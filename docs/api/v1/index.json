@@ -15,10 +15,10 @@
     "simulators_count": 30,
     "docs_count": 43,
     "vtables_count": 8,
-    "competitive_core_progress": "~80%",
+    "competitive_core_progress": "~84%",
     "reflection_abi_progress": "100%",
     "full_binary_codebase_progress": "~3%",
-    "research_scope_progress": "~72%"
+    "research_scope_progress": "~76%"
   },
   "ai_context_files": {
     "llms_txt": "https://hanzkii.github.io/cs2-reverse/docs/llms.txt",

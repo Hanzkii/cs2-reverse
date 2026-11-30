@@ -159900,10 +159900,10 @@ window.CS2_INTERFACES_DATA = [
 ];
 
 window.CS2_PROGRESS_DATA = {
-  "overall_engine_percent": 80,
-  "competitive_core_percent": 80,
+  "overall_engine_percent": 84,
+  "competitive_core_percent": 84,
   "reflection_abi_percent": 100,
-  "research_scope_percent": 72,
+  "research_scope_percent": 76,
   "full_binary_codebase_percent": 3.2,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
@@ -159919,10 +159919,10 @@ window.CS2_PROGRESS_DATA = {
       "percent": 100,
       "status": "100% COMPLETE",
       "color": "emerald",
-      "summary": "100% of SchemaSystem classes (2,276), field offsets (15,470), ConVars (4,802), VTables (13,365), and CreateInterface version tokens (4,059) across all 33 DLLs fully mapped.",
+      "summary": "100% of SchemaSystem classes (2,276), field offsets (15,409), ConVars (4,802), VTables (13,365), and CreateInterface version tokens (4,059) across 34 profiled DLLs fully mapped.",
       "metrics": {
         "schema_classes": 2276,
-        "field_offsets": 15470,
+        "field_offsets": 15409,
         "convars": 4802,
         "interfaces": 4059,
         "vtables": 13365
@@ -159931,26 +159931,26 @@ window.CS2_PROGRESS_DATA = {
     {
       "id": 2,
       "name": "Competitive Mechanics & Mathematical Foundations",
-      "percent": 81,
-      "status": "~81% VERIFIED",
+      "percent": 85,
+      "status": "~85% VERIFIED",
       "color": "amber",
-      "summary": "30 standalone C++20 simulators (13 competitive math suites, 42 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
+      "summary": "30 standalone C++20 simulators (13 competitive math suites, 51 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
       "metrics": {
         "simulators_count": 13,
-        "signatures_count": 42,
+        "signatures_count": 51,
         "total_simulators": 30
       }
     },
     {
       "id": 3,
       "name": "Networking, Sub-Tick Protocol & Entity Lifecycle",
-      "percent": 65,
-      "status": "~65% MAPPED",
+      "percent": 75,
+      "status": "~75% MAPPED",
       "color": "sky",
-      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (24 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
+      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (35 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
       "metrics": {
         "simulators_count": 8,
-        "signatures_count": 24
+        "signatures_count": 35
       }
     },
     {

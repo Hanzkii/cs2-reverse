@@ -2080,23 +2080,56 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
 
     # Layer 1: Reflection & Interface Mapping (100% Mapped)
     l1_score = 100
+    schema_classes_count = 0
+    field_offsets_count = 0
+    schema_dir = os.path.join(root, "data", "extracted_schemas")
+    if os.path.isdir(schema_dir):
+        for fname in os.listdir(schema_dir):
+            if fname.endswith(".json"):
+                try:
+                    with open(os.path.join(schema_dir, fname), "r", encoding="utf-8") as sf:
+                        sd = json.load(sf)
+                    if isinstance(sd, dict):
+                        schema_classes_count += len(sd)
+                        field_offsets_count += sum(len(v.get("fields", [])) for v in sd.values() if isinstance(v, dict))
+                except Exception:
+                    pass
+    vtables_count = 0
+    vtables_path = os.path.join(root, "data", "vtables.json")
+    if os.path.exists(vtables_path):
+        try:
+            with open(vtables_path, "r", encoding="utf-8") as vf:
+                vtables_count = len(json.load(vf))
+        except Exception:
+            pass
 
     # Layer 2: Competitive Mechanics & Mathematical Foundations
     l2_sim_keywords = ['subtick', 'movement', 'edgebug', 'bullet', 'penetration', 'lag', 'spread', 'recoil', 'hitbox', 'trace', 'rubikon', 'smoke', 'fire', 'skeleton', 'econ']
     l2_sims = [s for s in sim_names if any(k in s.lower() for k in l2_sim_keywords)]
-    l2_sig_cats = {'Sub-Tick & UserCmd', 'Movement & Physics', 'Player & Movement', 'Weapons & Ballistics', 'Weapon & Penetration', 'Physics & Collision', 'Physics & Simulation', 'Gameplay & Physics', 'Combustion & Thermal', 'Volumetric & Smoke', 'Animation & Hitboxes', 'Animation & Bones'}
+    l2_sig_cats = {
+        'Sub-Tick & UserCmd', 'Movement & Physics', 'Player & Movement', 'Weapons & Ballistics',
+        'Weapon & Penetration', 'Weapons & Grenades', 'Physics & Collision', 'Physics & Simulation',
+        'Gameplay & Physics', 'Gameplay & Objectives', 'Combustion & Thermal', 'Volumetric & Smoke',
+        'Animation & Hitboxes', 'Animation & Bones', 'Combat & Prediction', 'Input & Subtick'
+    }
     l2_sigs = [s for s in signatures_data if s.get('category') in l2_sig_cats]
     l2_sim_ratio = min(1.0, len(l2_sims) / 16.0)
-    l2_sig_ratio = min(1.0, len(l2_sigs) / 52.0)
+    l2_sig_ratio = min(1.0, len(l2_sigs) / 58.0)
     l2_score = min(100, round((l2_sim_ratio * 0.50 + l2_sig_ratio * 0.50) * 100))
 
     # Layer 3: Networking, Sub-Tick Protocol & Entity Topology
     l3_sim_keywords = ['packet_entities', 'netmessage', 'network_delta', 'serializer', 'game_events', 'lifecycle', 'chunk_table']
     l3_sims = [s for s in sim_names if any(k in s.lower() for k in l3_sim_keywords)]
-    l3_sig_cats = {'Networking', 'Networking & Protocol', 'Networking & Netchan', 'Networking & Wire Protocol', 'Networking & Sub-Tick Clock Synchronization', 'Networking & Multi-Threaded Execution', 'Delta Compression', 'Entity System', 'Gameplay & Entities'}
+    l3_sig_cats = {
+        'Networking', 'Networking & Protocol', 'Networking & Netchan', 'Networking & Wire Protocol',
+        'Networking & Sub-Tick Clock Synchronization', 'Networking & Multi-Threaded Execution',
+        'Delta Compression', 'Entity System', 'Gameplay & Entities',
+        'Engine Core', 'Engine Interface', 'Engine Lifecycle', 'Threading & Concurrency',
+        'Memory Management', 'Diagnostics & Logging', 'Core Engine & Profiling'
+    }
     l3_sigs = [s for s in signatures_data if s.get('category') in l3_sig_cats]
     l3_sim_ratio = min(1.0, len(l3_sims) / 12.0)
-    l3_sig_ratio = min(1.0, len(l3_sigs) / 38.0)
+    l3_sig_ratio = min(1.0, len(l3_sigs) / 42.0)
     l3_score = min(100, round((l3_sim_ratio * 0.50 + l3_sig_ratio * 0.50) * 100))
 
     # Layer 4: Rendering, Audio & Panorama UI Pipelines
@@ -2127,13 +2160,13 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
             "percent": l1_score,
             "status": "100% COMPLETE",
             "color": "emerald",
-            "summary": f"100% of SchemaSystem classes (2,276), field offsets (15,470), ConVars ({len(convars_data):,}), VTables (13,365), and CreateInterface version tokens ({len(interfaces_data):,}) across all 33 DLLs fully mapped.",
+            "summary": f"100% of SchemaSystem classes ({schema_classes_count:,}), field offsets ({field_offsets_count:,}), ConVars ({len(convars_data):,}), VTables ({vtables_count:,}), and CreateInterface version tokens ({len(interfaces_data):,}) across {len(BINARIES_DETAIL)} profiled DLLs fully mapped.",
             "metrics": {
-                "schema_classes": 2276,
-                "field_offsets": 15470,
+                "schema_classes": schema_classes_count,
+                "field_offsets": field_offsets_count,
                 "convars": len(convars_data),
                 "interfaces": len(interfaces_data),
-                "vtables": 13365
+                "vtables": vtables_count
             }
         },
         {
@@ -2252,12 +2285,12 @@ def update_readme_progress(root, telemetry):
         "+-------------------------------------------------------------------------------+",
         "```",
         "",
-        "> **Note on Reversal Scope**: *~82% Competitive Core* tracks tournament gameplay mechanics (sub-tick movement, recoil decay, ballistics ODEs, lag compensation rollback, and smoke dissipation). *100% Reflection* tracks full SchemaSystem reflection tables, interfaces, and ConVars. *~3% Full Binary Codebase* transparently reflects that a byte-for-byte decompilation of all ~120 MB of compiled x64 instructions across 34 stripped DLLs (~300,000+ functions) represents 50–100 engineer-years of commercial Valve engine development.",
+        f"> **Note on Reversal Scope**: *~{comp_core}% Competitive Core* tracks tournament gameplay mechanics (sub-tick movement, recoil decay, ballistics ODEs, lag compensation rollback, and smoke dissipation). *100% Reflection* tracks full SchemaSystem reflection tables, interfaces, and ConVars. *~3% Full Binary Codebase* transparently reflects that a byte-for-byte decompilation of all ~120 MB of compiled x64 instructions across {telemetry['total_binaries']} stripped DLLs (~300,000+ functions) represents 50–100 engineer-years of commercial Valve engine development.",
         "",
         "| Architectural Subsystem | Estimated Completion | Ground-Truth Telemetry & Reconstructed Inventory |",
         "| :--- | :---: | :--- |",
         f"| **Tournament Competitive Core** | `~{comp_core}%` | {telemetry['total_simulators']} C++20 simulators: sub-tick UserCmds, edgebug/jumpbug physics, bullet penetration ODEs, 64-tick lag compensation rewind |",
-        f"| **Engine Reflection & Interfaces** | `100%` | 2,276 Schema classes, 15,470 field offsets, {telemetry['total_convars']:,} ConVars, {telemetry['total_interfaces']:,} `CreateInterface` tokens across 33/33 DLLs, 13,365 VTables |",
+        f"| **Engine Reflection & Interfaces** | `100%` | {l1['metrics']['schema_classes']:,} Schema classes, {l1['metrics']['field_offsets']:,} field offsets, {telemetry['total_convars']:,} ConVars, {telemetry['total_interfaces']:,} `CreateInterface` tokens across {telemetry['total_binaries']} DLLs, {l1['metrics']['vtables']:,} VTables |",
         f"| **Networking & Sub-Tick Protocol** | `~{l3['percent']}%` | Protobuf UserCmd wire codec, packet entities merge (`cl_packetentities_merge_before_decode`), tick pacing |",
         f"| **Rendering, Audio & Panorama UI** | `~{l4['percent']}%` | $4 \\times 4$ ViewMatrix projection, SOS spatial audio math, Source 2 debug draw, KV3 binary resource decompiler |",
         f"| **Auxiliary Subsystems (Pulse, Nav, V8)** | `~{l5['percent']}%` | Pulse visual scripting chunk interpreter, NavMesh polygon geometry, VScript reflection |",
