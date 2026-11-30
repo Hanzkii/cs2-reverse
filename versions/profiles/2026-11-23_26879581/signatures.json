@@ -1,15 +1,15 @@
 {
   "source_dir": "versions/archive/2026-11-23_26879581",
-  "scanned_at": "2026-11-30 18:21:13",
-  "duration_seconds": 0.989,
-  "total_signatures": 92,
+  "scanned_at": "2026-11-30 18:43:16",
+  "duration_seconds": 1.046,
+  "total_signatures": 96,
   "metrics": {
-    "unchanged": 17,
+    "unchanged": 21,
     "shifted": 75,
     "broken": 0,
     "ambiguous": 0,
     "file_missing": 0,
-    "valid_unique": 92
+    "valid_unique": 96
   },
   "signatures": [
     {
@@ -1046,6 +1046,66 @@
       "delta_str": "+0x0",
       "pattern": "48 8B C4 48 89 48 08 55 53 56 57 48 8D A8 28 F7 FF FF 48 81 EC B8 09 00 00",
       "description": "Core Source 2 A* pathfinding search heuristic traversing CNavArea nodes with vertical elevation cost weighting."
+    },
+    {
+      "id": "nav_cnavarea_collectadjacentareas",
+      "name": "CNavArea::CollectAdjacentAreas",
+      "binary": "navsystem.dll",
+      "category": "Navigation & Pathfinding",
+      "status": "UNCHANGED",
+      "matches": 1,
+      "baseline_rva": "0x0003ed50",
+      "current_rva": "0x0003ed50",
+      "current_va": "0x18003ed50",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "pattern": "44 89 44 24 18 48 89 4C 24 08 55 53 56 57 41 54 41 55 41 56 41 57 48 8D",
+      "description": "Collects all adjacent NavConnection_t entries (polygon edges, off-mesh jumps, RB-tree links, and ladders) from a convex CNavArea."
+    },
+    {
+      "id": "nav_cnavarea_getclosestpointonarea",
+      "name": "CNavArea::GetClosestPointOnArea",
+      "binary": "navsystem.dll",
+      "category": "Navigation & Pathfinding",
+      "status": "UNCHANGED",
+      "matches": 1,
+      "baseline_rva": "0x000332e0",
+      "current_rva": "0x000332e0",
+      "current_va": "0x1800332e0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "pattern": "48 89 5C 24 18 55 48 81 EC 90 00 00 00 48 8B DA 0F 29 B4 24 80 00 00 00",
+      "description": "Computes the exact closest 3D point on a convex polygon CNavArea using fan triangulation from v[0]."
+    },
+    {
+      "id": "nav_cnavarea_getz",
+      "name": "CNavArea::GetZ",
+      "binary": "navsystem.dll",
+      "category": "Navigation & Pathfinding",
+      "status": "UNCHANGED",
+      "matches": 1,
+      "baseline_rva": "0x00033990",
+      "current_rva": "0x00033990",
+      "current_va": "0x180033990",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "pattern": "48 8B C4 48 89 58 18 55 56 57 41 54 41 55 41 56 41 57 48 8D 68 B8 48 81",
+      "description": "Samples the interpolated surface elevation Z at a 2D (x, y) coordinate on a convex CNavArea polygon."
+    },
+    {
+      "id": "nav_openlist_pushorupdate",
+      "name": "NavOpenList::PushOrUpdate",
+      "binary": "navsystem.dll",
+      "category": "Navigation & Pathfinding",
+      "status": "UNCHANGED",
+      "matches": 1,
+      "baseline_rva": "0x0003bc90",
+      "current_rva": "0x0003bc90",
+      "current_va": "0x18003bc90",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "pattern": "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 60 0F 29 74 24 50 48 8B D9 0F",
+      "description": "Inserts or updates a 24-byte OpenListEntry_t in the A* binary min-heap and maintains heap invariant."
     },
     {
       "id": "rendersystem_dx11_present",

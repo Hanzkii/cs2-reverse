@@ -3,17 +3,17 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 26879581).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 92 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 40 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 96 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 41 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~80% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 92 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 96 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
 - [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 27 modules.
 - [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,276 classes.
-- [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 27 standalone verification simulation suites.
+- [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 28 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
-- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 40 reverse engineering reports.
+- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 41 reverse engineering reports.
 - [Latest Patch Diff Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/latest_diff.json): Differential RVA shifts, schema offset drifts, and newly added ConVars.
 
 ## Post-Patch Self-Recovery Protocol (If CS2 Updates Before GitHub Is Updated)
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 92 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 96 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 92 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 96 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -187,8 +187,12 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `server.dll` | `CBaseEntity::Spawn` | `0x001541e0` | `0x1801541e0` | Gameplay & Entities |
 | `server.dll` | `CBaseEntity::Activate` | `0x00cd74b0` | `0x180cd74b0` | Gameplay & Entities |
 | `server.dll` | `CBaseEntity::SetNextThink` | `0x003e9470` | `0x1803e9470` | Gameplay & Entities |
+| `navsystem.dll` | `CNavArea::CollectAdjacentAreas` | `0x0003ed50` | `0x18003ed50` | Navigation & Pathfinding |
+| `navsystem.dll` | `CNavArea::GetClosestPointOnArea` | `0x000332e0` | `0x1800332e0` | Navigation & Pathfinding |
+| `navsystem.dll` | `CNavArea::GetZ` | `0x00033990` | `0x180033990` | Navigation & Pathfinding |
+| `navsystem.dll` | `NavOpenList::PushOrUpdate` | `0x0003bc90` | `0x18003bc90` | Navigation & Pathfinding |
 
-## Architecture Documentation Reports (40 Documents in `docs/*.md`)
+## Architecture Documentation Reports (41 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)
 - [01_network_framing.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/01_network_framing.md)
 - [02_flattened_serializers.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/02_flattened_serializers.md)
@@ -210,6 +214,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [18_lag_compensation_and_hitbox_backtracking.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/18_lag_compensation_and_hitbox_backtracking.md)
 - [19_hit_registration_and_armor_damage.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/19_hit_registration_and_armor_damage.md)
 - [20_source2_reconstructed_sdk_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/20_source2_reconstructed_sdk_architecture.md)
+- [21_navmesh_astar_pathfinding.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/21_navmesh_astar_pathfinding.md)
 - [21_panorama_ui_architecture_and_decompilation.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/21_panorama_ui_architecture_and_decompilation.md)
 - [22_engine_clockdrift_and_packetentities_merge.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/22_engine_clockdrift_and_packetentities_merge.md)
 - [23_server_parallel_snapshots.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/23_server_parallel_snapshots.md)
@@ -231,7 +236,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [weapon_spread_recoil_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/weapon_spread_recoil_physics.md)
 
 ================================================================================
-# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (92 ROUTINES)
+# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (96 ROUTINES)
 ================================================================================
 
 ### AngleVectors (client.dll)
@@ -877,6 +882,34 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **Current VA**: `0x1803e9470`
 - **IDA / Ghidra Pattern**: `40 53 56 57 48 83 EC 30 F3 0F 10 0D ?? ?? ?? ??`
 - **Description**: Registers entity next think tick into simulation think manager.
+
+### CNavArea::CollectAdjacentAreas (navsystem.dll)
+- **ID**: `nav_cnavarea_collectadjacentareas`
+- **Current RVA**: `0x0003ed50` (Baseline: `0x0003ed50`, Delta: `+0x0`)
+- **Current VA**: `0x18003ed50`
+- **IDA / Ghidra Pattern**: `44 89 44 24 18 48 89 4C 24 08 55 53 56 57 41 54 41 55 41 56 41 57 48 8D`
+- **Description**: Collects all adjacent NavConnection_t entries (polygon edges, off-mesh jumps, RB-tree links, and ladders) from a convex CNavArea.
+
+### CNavArea::GetClosestPointOnArea (navsystem.dll)
+- **ID**: `nav_cnavarea_getclosestpointonarea`
+- **Current RVA**: `0x000332e0` (Baseline: `0x000332e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800332e0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 55 48 81 EC 90 00 00 00 48 8B DA 0F 29 B4 24 80 00 00 00`
+- **Description**: Computes the exact closest 3D point on a convex polygon CNavArea using fan triangulation from v[0].
+
+### CNavArea::GetZ (navsystem.dll)
+- **ID**: `nav_cnavarea_getz`
+- **Current RVA**: `0x00033990` (Baseline: `0x00033990`, Delta: `+0x0`)
+- **Current VA**: `0x180033990`
+- **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 18 55 56 57 41 54 41 55 41 56 41 57 48 8D 68 B8 48 81`
+- **Description**: Samples the interpolated surface elevation Z at a 2D (x, y) coordinate on a convex CNavArea polygon.
+
+### NavOpenList::PushOrUpdate (navsystem.dll)
+- **ID**: `nav_openlist_pushorupdate`
+- **Current RVA**: `0x0003bc90` (Baseline: `0x0003bc90`, Delta: `+0x0`)
+- **Current VA**: `0x18003bc90`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 60 0F 29 74 24 50 48 8B D9 0F`
+- **Description**: Inserts or updates a 24-byte OpenListEntry_t in the A* binary min-heap and maintains heap invariant.
 
 ================================================================================
 # SECTION 2: CANONICAL VIRTUAL METHOD TABLES / VTABLES (8 TABLES)
@@ -22700,7 +22733,7 @@ public:
 - `+0x1ffc` (8188): `void* m_hSwitchToWeaponAfterThrow`
 
 ================================================================================
-# SECTION 5: ARCHITECTURAL REVERSE ENGINEERING REPORTS (40 DOCS)
+# SECTION 5: ARCHITECTURAL REVERSE ENGINEERING REPORTS (41 DOCS)
 ================================================================================
 
 ## Document: 00_tooling_and_methodology.md
@@ -27888,6 +27921,63 @@ Output:
  ALL SDK & GAME SUBSYSTEM INTEGRATION TESTS PASSED (100% C++20)!
 =================================================================
 ```
+
+--------------------------------------------------------------------------------
+
+## Document: 21_navmesh_astar_pathfinding.md
+# 21. Navigation Mesh & Weighted A* Pathfinding (`navsystem.dll`)
+
+> **Binary Target:** `navsystem.dll` (Build `26879581`)  
+> **Primary Entry Points:** `NavAreaBuildPath` (`0x18003bdf0`), `NavOpenList::PushOrUpdate` (`0x18003bc90`), `CNavArea::CollectAdjacentAreas` (`0x18003ed50`), `CNavArea::GetClosestPointOnArea` (`0x1800332e0`), `CNavArea::GetZ` (`0x180033990`)  
+> **C++20 Simulator:** [cs2_navmesh_astar_sim.cpp](simulators/cs2_navmesh_astar_sim.cpp)
+
+---
+
+## 1. Architectural Shift: Convex Polygons vs. Source 1 AABBs
+
+Unlike Source 1 (which represented `CNavArea` as axis-aligned rectangles with 4 cardinal edge lists), Source 2's `navsystem.dll` models every navigation area as an arbitrary **convex polygon** backed by `CNavMesh::m_Vertices` (`+0x28`, stride `0x0C`) and `CNavMesh::m_Polygons` (`+0x70`, stride `0x14`, vertex count at `+0x10`).
+
+### Reconstructed `CNavArea` Memory Layout
+| Offset | Type | Field | Description |
+| :--- | :--- | :--- | :--- |
+| `+0x08` | `int32_t` | `m_nPolygonIndex` | Index into `m_pNavMesh->m_Polygons` (`-1` if invalid) |
+| `+0x0C` | `Vector` | `m_vCenter` | Geometric 3D center |
+| `+0x24` | `Vector` | `m_vBoundsMin` | AABB minimum corner (used for fast squared-distance reject) |
+| `+0x30` | `Vector` | `m_vBoundsMax` | AABB maximum corner |
+| `+0x40` | `uint32_t` | `m_nAttributes` | Bit `17` (`0x20000`): area blocked / disabled |
+| `+0x48` | `uint32_t` | `m_nDynamicFlags` | Bits `9` / `11` (`0x200` / `0x800`): dynamic RB-tree link flags |
+| `+0x50` | `CNavMesh*` | `m_pNavMesh` | Owning navigation mesh |
+| `+0x60` | `uint32_t` | `m_nID` | Persistent area identifier |
+| `+0x64` | `int32_t` | `m_nNodeIndex` | Dense index into TLS/global `0x30`-byte pathfind state array |
+| `+0x70` | `void*[4]` | `m_EdgeConnections` | Per-edge `0x10`-byte connection lists |
+| `+0x90` | `void*[4]` | `m_OffMeshLinks` | Jump / drop / off-mesh connection lists |
+
+---
+
+## 2. Weighted 3D Euclidean A* & Thread-Safe TLS State
+
+`NavAreaBuildPath` (`0x18003bdf0`) executes a weighted 3D Euclidean A* search:
+
+1. **24-Byte Binary Min-Heap (`OpenListEntry_t`)**:
+   - `+0x00`: `CNavArea* area`
+   - `+0x08`: `float f_cost` (comparison key in `HeapifyDown` `0x180035150` / `HeapifyUp` `0x18003e070`)
+   - `+0x0C`: `float g_cost`
+   - `+0x10`: `uint64_t` auxiliary flags
+2. **48-Byte Thread-Local Node State (`0x30` stride)**:
+   - When `nav_pathfind_multithread` is enabled, each worker thread indexes its own `TLS + 0x48` array by `area->m_nNodeIndex` (`+0x64`), storing `m_vPathPos` (`+0x00`), `m_nOpenListIndex` (`+0x0C`), and `m_parent` (`+0x10`).
+3. **Generation-Stamped Closed Set**:
+   - Uses a `uint16_t` generation counter (`closedGen[idx] == currentGen`) to avoid `O(N)` array clears between queries.
+4. **Heuristic & Closest-Area Vertical Penalty**:
+   - Priority: `f = g + dist3D(entryPos, goalPos) * nav_pathfind_inadmissable_heuristic_factor`.
+   - Closest-area fallback penalizes vertical deltas exceeding `2 * StepHeight` (`2 * 18.0f = 36.0f`) by **3.0x**:
+     $$\Delta z_{\text{weighted}} = (\Delta z - \min(\Delta z, 36.0)) \times 3.0 + \min(\Delta z, 36.0)$$
+
+---
+
+## 3. Polygon Closest-Point & Connection Traversal
+
+- **`CNavArea::GetClosestPointOnArea` (`0x1800332e0`)**: Performs an AABB squared-distance reject against `m_vBoundsMin` / `m_vBoundsMax`, then triangulates the convex polygon as a fan from `v[0]` (`(v[0], v[i], v[i-1])`) and evaluates exact closest-point-on-3D-triangle (`0x1800f2af0`).
+- **`CNavArea::CollectAdjacentAreas` (`0x18003ed50`)**: Gathers `0x20`-byte `NavConnection_t` entries across polygon edges, off-mesh jumps (`connType = 8`), dynamic RB-tree links, and ladders (`connType = 5`).
 
 --------------------------------------------------------------------------------
 

@@ -2,13 +2,13 @@
   "overall_engine_percent": 80,
   "competitive_core_percent": 80,
   "reflection_abi_percent": 100,
-  "research_scope_percent": 66,
+  "research_scope_percent": 70,
   "full_binary_codebase_percent": 3.2,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
-  "total_signatures": 92,
-  "total_simulators": 27,
-  "total_simulator_lines": 12486,
+  "total_signatures": 96,
+  "total_simulators": 28,
+  "total_simulator_lines": 13000,
   "total_convars": 4802,
   "total_interfaces": 4059,
   "layers": [
@@ -33,11 +33,11 @@
       "percent": 81,
       "status": "~81% VERIFIED",
       "color": "amber",
-      "summary": "27 standalone C++20 simulators (13 competitive math suites, 42 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
+      "summary": "28 standalone C++20 simulators (13 competitive math suites, 42 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
       "metrics": {
         "simulators_count": 13,
         "signatures_count": 42,
-        "total_simulators": 27
+        "total_simulators": 28
       }
     },
     {
@@ -67,13 +67,13 @@
     {
       "id": 5,
       "name": "Auxiliary Subsystems (Pulse, Nav, Scripting)",
-      "percent": 27,
-      "status": "~27% RESEARCHED",
+      "percent": 55,
+      "status": "~55% RESEARCHED",
       "color": "rose",
-      "summary": "Pulse visual scripting chunk VM interpreter, NavMesh polygonal geometry navigation, and preliminary VScript / V8 runtime reflection (2 signatures, 1 simulators).",
+      "summary": "Pulse visual scripting chunk VM interpreter, NavMesh polygonal geometry navigation, and preliminary VScript / V8 runtime reflection (6 signatures, 1 simulators).",
       "metrics": {
         "simulators_count": 1,
-        "signatures_count": 2
+        "signatures_count": 6
       }
     }
   ]

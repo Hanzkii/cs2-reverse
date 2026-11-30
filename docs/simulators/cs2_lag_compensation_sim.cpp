@@ -8,7 +8,7 @@
  * Description:
  *   High-fidelity simulation test harness validating the mathematical
  *   mechanics of server-side lag compensation (CLagCompensationManager) in
- *   Source 2 (server.dll Build 26598758).
+ *   Source 2 (server.dll Build 26879581: 0x180804a60 / 0x180ebe7a0 / 0x180ed3500).
  *
  * Capabilities Demonstrated:
  *   1. 64-tick circular history ring buffer per tracked entity (1.0s retention).
@@ -33,6 +33,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cstdint>
+#include <limits>
 #include <optional>
 
 namespace cs2::sim {
@@ -494,6 +495,32 @@ public:
         while (pawn->ringBuffer.size() > RING_BUFFER_CAPACITY) {
             pawn->ringBuffer.pop_back();
         }
+    }
+
+    /**
+     * @brief ValidateAndClampLerpTime: Build 26879581 server.dll hardening.
+     * Rejects NaN/Inf/negative or > sv_maxunlag bogus lerp times ("StartLagCompensation: bogus lerp time %g for %s")
+     * and clamps cl_interp_ratio to [sv_client_min_interp_ratio, sv_client_max_interp_ratio].
+     */
+    [[nodiscard]] static float ValidateAndClampLerpTime(
+        float rawLerpTime,
+        float clientInterpRatio,
+        float minInterpRatio = 1.0f,
+        float maxInterpRatio = 2.0f,
+        float maxUnlag = MAX_UNLAG_DEFAULT,
+        bool* outWasBogus = nullptr) noexcept
+    {
+        if (outWasBogus) *outWasBogus = false;
+        if (!std::isfinite(clientInterpRatio) || clientInterpRatio < minInterpRatio || clientInterpRatio > maxInterpRatio) {
+            clientInterpRatio = std::clamp(std::isfinite(clientInterpRatio) ? clientInterpRatio : minInterpRatio, minInterpRatio, maxInterpRatio);
+        }
+        if (!std::isfinite(rawLerpTime) || rawLerpTime < 0.0f || rawLerpTime > maxUnlag) {
+            if (outWasBogus) *outWasBogus = true;
+            if (!std::isfinite(rawLerpTime) || rawLerpTime < 0.0f) return 0.0f;
+            return maxUnlag;
+        }
+        const float ratioLerp = clientInterpRatio * TICK_INTERVAL;
+        return std::min(std::max(rawLerpTime, ratioLerp), maxUnlag);
     }
 
     /**
@@ -985,8 +1012,34 @@ int main() {
     }
     std::cout << "  [SUCCESS] Teleport Discontinuity Breaker Verified.\n\n";
 
+    // ---------------------------------------------------------------------------
+    // TEST 6: Build 26879581 Bogus Lerp Time & Interp Ratio Validation
+    // ---------------------------------------------------------------------------
+    std::cout << "[TEST 6] Verifying Build 26879581 Bogus Lerp Time & cl_interp_ratio Guards...\n";
+    {
+        bool bogusNaN = false;
+        const float nanClamped = CLagCompensationManager::ValidateAndClampLerpTime(
+            std::numeric_limits<float>::quiet_NaN(), 5.0f, 1.0f, 2.0f, MAX_UNLAG_DEFAULT, &bogusNaN);
+        assert(bogusNaN && nanClamped == 0.0f);
+
+        bool bogusHigh = false;
+        const float highClamped = CLagCompensationManager::ValidateAndClampLerpTime(
+            0.750f, 2.0f, 1.0f, 2.0f, MAX_UNLAG_DEFAULT, &bogusHigh);
+        assert(bogusHigh && highClamped == MAX_UNLAG_DEFAULT);
+
+        bool validOk = false;
+        const float validLerp = CLagCompensationManager::ValidateAndClampLerpTime(
+            0.015625f, 1.0f, 1.0f, 2.0f, MAX_UNLAG_DEFAULT, &validOk);
+        assert(!validOk && std::abs(validLerp - TICK_INTERVAL) < 1e-6f);
+
+        std::cout << "  -> NaN Lerp Clamped: " << nanClamped << "s (bogus=" << bogusNaN << ") [PASS]\n";
+        std::cout << "  -> 750ms Lerp Clamped: " << highClamped << "s (sv_maxunlag=" << MAX_UNLAG_DEFAULT << "s) [PASS]\n";
+        std::cout << "  -> Valid 1-Tick Lerp: " << validLerp << "s [PASS]\n";
+    }
+    std::cout << "  [SUCCESS] Bogus Lerp & Interp Ratio Guards Verified.\n\n";
+
     std::cout << "=================================================================================\n";
-    std::cout << "  ALL 5 TEMPORAL ROLLBACK & LAG COMPENSATION TESTS COMPLETED: 100% PASS          \n";
+    std::cout << "  ALL 6 TEMPORAL ROLLBACK & LAG COMPENSATION TESTS COMPLETED: 100% PASS          \n";
     std::cout << "=================================================================================\n";
 
     return 0;

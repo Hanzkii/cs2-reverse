@@ -1,5 +1,5 @@
 {
-  "count": 40,
+  "count": 41,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -147,6 +147,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/20_source2_reconstructed_sdk_architecture.md",
       "size_bytes": 32115,
       "lines": 531
+    },
+    {
+      "filename": "21_navmesh_astar_pathfinding.md",
+      "title": "21. Navigation Mesh & Weighted A* Pathfinding (`navsystem.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/21_navmesh_astar_pathfinding.md",
+      "size_bytes": 3668,
+      "lines": 53
     },
     {
       "filename": "21_panorama_ui_architecture_and_decompilation.md",
