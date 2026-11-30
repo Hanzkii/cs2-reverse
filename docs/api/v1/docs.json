@@ -1,5 +1,5 @@
 {
-  "count": 41,
+  "count": 42,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -168,6 +168,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/22_engine_clockdrift_and_packetentities_merge.md",
       "size_bytes": 9493,
       "lines": 143
+    },
+    {
+      "filename": "22_timed_objective_and_radial_attenuation.md",
+      "title": "22. Timed Objective Lifecycle & Volumetric Shockwave Attenuation (`server.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/22_timed_objective_and_radial_attenuation.md",
+      "size_bytes": 3070,
+      "lines": 44
     },
     {
       "filename": "23_server_parallel_snapshots.md",

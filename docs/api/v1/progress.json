@@ -6,9 +6,9 @@
   "full_binary_codebase_percent": 3.2,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
-  "total_signatures": 96,
-  "total_simulators": 28,
-  "total_simulator_lines": 13000,
+  "total_signatures": 100,
+  "total_simulators": 29,
+  "total_simulator_lines": 13273,
   "total_convars": 4802,
   "total_interfaces": 4059,
   "layers": [
@@ -33,11 +33,11 @@
       "percent": 81,
       "status": "~81% VERIFIED",
       "color": "amber",
-      "summary": "28 standalone C++20 simulators (13 competitive math suites, 42 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
+      "summary": "29 standalone C++20 simulators (13 competitive math suites, 42 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
       "metrics": {
         "simulators_count": 13,
         "signatures_count": 42,
-        "total_simulators": 28
+        "total_simulators": 29
       }
     },
     {

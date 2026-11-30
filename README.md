@@ -40,7 +40,7 @@
 
 | Architectural Subsystem | Estimated Completion | Ground-Truth Telemetry & Reconstructed Inventory |
 | :--- | :---: | :--- |
-| **Tournament Competitive Core** | `~80%` | 28 C++20 simulators: sub-tick UserCmds, edgebug/jumpbug physics, bullet penetration ODEs, 64-tick lag compensation rewind |
+| **Tournament Competitive Core** | `~80%` | 29 C++20 simulators: sub-tick UserCmds, edgebug/jumpbug physics, bullet penetration ODEs, 64-tick lag compensation rewind |
 | **Engine Reflection & Interfaces** | `100%` | 2,276 Schema classes, 15,470 field offsets, 4,802 ConVars, 4,059 `CreateInterface` tokens across 33/33 DLLs, 13,365 VTables |
 | **Networking & Sub-Tick Protocol** | `~65%` | Protobuf UserCmd wire codec, packet entities merge (`cl_packetentities_merge_before_decode`), tick pacing |
 | **Rendering, Audio & Panorama UI** | `~43%` | $4 \times 4$ ViewMatrix projection, SOS spatial audio math, Source 2 debug draw, KV3 binary resource decompiler |

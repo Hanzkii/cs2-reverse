@@ -1,6 +1,6 @@
 # Source 2 (CS2) Clean-Room C++20 Simulation Suite
 
-This directory contains 29 standalone, zero-dependency C++20 simulation testbenches and execution runners. Each simulator is an authoritative mathematical and control-flow reconstruction of an internal Source 2 game engine subsystem, compiled and validated under MSVC x64 (`/std:c++20 /O2 /EHsc /W4 /WX`).
+This directory contains 30 standalone, zero-dependency C++20 simulation testbenches and execution runners. Each simulator is an authoritative mathematical and control-flow reconstruction of an internal Source 2 game engine subsystem, compiled and validated under MSVC x64 (`/std:c++20 /O2 /EHsc /W4 /WX`).
 
 ---
 
@@ -36,6 +36,7 @@ This directory contains 29 standalone, zero-dependency C++20 simulation testbenc
 | [`cs2_econ_item_wear_sim.cpp`](cs2_econ_item_wear_sim.cpp) | [`build_econ_item_wear_sim.bat`](build_econ_item_wear_sim.bat) | Skin Wear & Float Math | [`12_binary_patch_diffing_and_version_archiving.md`](../12_binary_patch_diffing_and_version_archiving.md) | IEEE-754 wear float interpolation, wear tier classification thresholds, pattern seed derivation |
 | [`cs2_movement_edgebug_jumpbug_sim.cpp`](cs2_movement_edgebug_jumpbug_sim.cpp) | [`build_edgebug_sim.bat`](build_edgebug_sim.bat) | Edge Bug & Jump Bug Physics | [`03_subtick_usercmd_and_prediction.md`](../03_subtick_usercmd_and_prediction.md) | Sub-tick jump impulse damage cancellation, non-standable ledge `ClipVelocity` deflection |
 | [`cs2_navmesh_astar_sim.cpp`](cs2_navmesh_astar_sim.cpp) | [`build_navmesh_astar_sim.bat`](build_navmesh_astar_sim.bat) | NavMesh A* Pathfinding | [`21_navmesh_astar_pathfinding.md`](../21_navmesh_astar_pathfinding.md) | 24-byte `OpenListEntry_t` min-heap, 48-byte TLS state, fan-triangulated `GetClosestPointOnArea`, `StepHeight` 3x vertical penalty |
+| [`cs2_objective_radial_sim.cpp`](cs2_objective_radial_sim.cpp) | [`build_objective_radial_sim.bat`](build_objective_radial_sim.bat) | Timed Objective & Shockwave | [`22_timed_objective_and_radial_attenuation.md`](../22_timed_objective_and_radial_attenuation.md) | `CPlantedC4` 50ms hold timeout, 3,000 u/s shockwave shell, `CVertexKDTree` blast sampling, directional facing attenuation |
 | [`test_sdk_game_integration.cpp`](test_sdk_game_integration.cpp) | [`build_sdk_game_integration.bat`](build_sdk_game_integration.bat) | SDK Master Test Suite | [`20_source2_reconstructed_sdk_architecture.md`](../20_source2_reconstructed_sdk_architecture.md) | Comprehensive cross-module integration test uniting `sdk/` and `game/` C++20 clean-room headers |
 
 ---
