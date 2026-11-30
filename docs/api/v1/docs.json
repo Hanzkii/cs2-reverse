@@ -1,5 +1,5 @@
 {
-  "count": 42,
+  "count": 43,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -175,6 +175,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/22_timed_objective_and_radial_attenuation.md",
       "size_bytes": 3070,
       "lines": 44
+    },
+    {
+      "filename": "23_client_damage_prediction_scope_guard.md",
+      "title": "23. Client Damage Prediction & `CTakeDamageSummaryScopeGuard` (`client.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/23_client_damage_prediction_scope_guard.md",
+      "size_bytes": 1942,
+      "lines": 30
     },
     {
       "filename": "23_server_parallel_snapshots.md",

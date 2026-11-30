@@ -23865,6 +23865,20 @@ window.CS2_SIMULATORS_DATA = [
   },
   {
     "id": "22",
+    "name": "cs2_damage_prediction_sim.cpp",
+    "title": "Damage Prediction",
+    "target": "client.dll & server.dll",
+    "runner": "build_damage_prediction_sim.bat",
+    "category": "Engine Simulation",
+    "badge": "Damage Prediction",
+    "checks": "Reconstructed C++20 simulation runner (239 lines) verifying Source 2 internal algorithms.",
+    "description": "Interactive engine visualizer and clean-room C++20 reference simulation for Damage Prediction.",
+    "addresses": [],
+    "code": "/**\n * cs2_damage_prediction_sim.cpp\n * Clean-Room C++20 Reconstruction of CS2 Client Damage Prediction & CTakeDamageSummaryScopeGuard\n *\n * Reversed from client.dll (Build 26879581):\n *   - C_CSPlayerPawn::IsDamagePredictionAllowed (0x180882fa0)\n *   - FX_EvaluateDamagePredictionFlags         (0x180d00020)\n *   - SchemaSystem: CTakeDamageInfo (280B), CTakeDamageResult (96B),\n *                   SummaryTakeDamageInfo_t (392B), CTakeDamageSummaryScopeGuard (32B)\n *\n * Implements:\n *   - Exact SchemaSystem memory layouts & offsets for CTakeDamageInfo, CTakeDamageResult,\n *     SummaryTakeDamageInfo_t, and CTakeDamageSummaryScopeGuard\n *   - FX_EvaluateDamagePredictionFlags bitmask packing (0x04 body, 0x08 head, 0x10 ragdoll)\n *   - RAII CTakeDamageSummaryScopeGuard batching rapid automatic-fire hits per target\n *     to prevent mid-spray view-angle prediction desyncs\n *\n * Compile: cl.exe /nologo /O2 /std:c++20 /EHsc /W4 /WX cs2_damage_prediction_sim.cpp\n */\n\n#include <algorithm>\n#include <cassert>\n#include <cmath>\n#include <cstdint>\n#include <iomanip>\n#include <iostream>\n#include <vector>\n\nnamespace cs2::prediction {\n\nconstexpr uint32_t kPredFlagBodyShotFx  = 0x04u; // +0x20 bit 2\nconstexpr uint32_t kPredFlagHeadShotFx  = 0x08u; // +0x20 bit 3\nconstexpr uint32_t kPredFlagKillRagdoll = 0x10u; // +0x20 bit 4\n\nstruct Vec3 {\n    float x = 0.0f;\n    float y = 0.0f;\n    float z = 0.0f;\n};\n\n// Reconstructed PredictedShotRecord_t (client.dll 0x180d00020, r13)\nstruct PredictedShotRecord_t {\n    uint8_t  pad00[0x20]{};\n    uint32_t m_nPredictionFlags = 0;      // +0x20 (0x04 | 0x08 | 0x10)\n    uint8_t  pad24[0x25]{};\n    bool     m_bPredictBodyShotFx = false; // +0x49\n    bool     m_bPredictHeadShotFx = false; // +0x4a\n    bool     m_bPredictKillRagdolls = false; // +0x4b\n};\n\nstruct DamagePredictionConVars {\n    bool sv_damage_prediction_allowed = true;\n    bool cl_predict_body_shot_fx      = true;\n    bool cl_predict_head_shot_fx      = true;\n    bool cl_predict_kill_ragdolls     = true;\n};\n\ninline bool IsDamagePredictionAllowed(bool pawnPredictableFlag, const DamagePredictionConVars& cvars) {\n    return pawnPredictableFlag && cvars.sv_damage_prediction_allowed;\n}\n\ninline void FX_EvaluateDamagePredictionFlags(\n    bool pawnPredictableFlag,\n    const DamagePredictionConVars& cvars,\n    PredictedShotRecord_t& outShot) {\n\n    if (!IsDamagePredictionAllowed(pawnPredictableFlag, cvars)) {\n        outShot.m_nPredictionFlags &= ~(kPredFlagBodyShotFx | kPredFlagHeadShotFx | kPredFlagKillRagdoll);\n        outShot.m_bPredictBodyShotFx = false;\n        outShot.m_bPredictHeadShotFx = false;\n        outShot.m_bPredictKillRagdolls = false;\n        return;\n    }\n\n    outShot.m_nPredictionFlags |= (kPredFlagBodyShotFx | kPredFlagHeadShotFx | kPredFlagKillRagdoll);\n    outShot.m_bPredictBodyShotFx   = cvars.cl_predict_body_shot_fx;\n    outShot.m_bPredictHeadShotFx   = cvars.cl_predict_head_shot_fx;\n    outShot.m_bPredictKillRagdolls = cvars.cl_predict_kill_ragdolls;\n}\n\n// Reconstructed CTakeDamageInfo (280 bytes = 0x118, Build 26879581)\nstruct CTakeDamageInfo {\n    uint8_t  vtablePad[0x08]{};\n    Vec3     m_vecDamageForce{};                      // +0x08\n    Vec3     m_vecDamagePosition{};                   // +0x14\n    Vec3     m_vecReportedPosition{};                 // +0x20\n    Vec3     m_vecDamageDirection{};                  // +0x2c\n    uint32_t m_hInflictor = 0xFFFFFFFFu;              // +0x38\n    uint32_t m_hAttacker  = 0xFFFFFFFFu;              // +0x3c\n    uint32_t m_hAbility   = 0xFFFFFFFFu;              // +0x40\n    float    m_flDamage   = 0.0f;                     // +0x44\n    float    m_flTotalledDamage = 0.0f;               // +0x48\n    int32_t  m_bitsDamageType   = 0;                  // +0x4c\n    int32_t  m_iDamageCustom    = 0;                  // +0x50\n    int32_t  m_iAmmoType        = 0;                  // +0x54\n    uint8_t  pad58[0x08]{};\n    float    m_flOriginalDamage = 0.0f;               // +0x60\n    bool     m_bShouldBleed     = false;              // +0x64\n    bool     m_bShouldSpark     = false;              // +0x65\n    uint8_t  pad66[0x0A]{};\n    uint64_t m_nDamageFlags     = 0;                  // +0x70\n    int32_t  m_iHitGroupId      = 0;                  // +0x78\n    int32_t  m_nNumObjectsPenetrated = 0;             // +0x7c\n    float    m_flFriendlyFireDamageReductionRatio = 1.0f; // +0x80\n    bool     m_bStoppedBullet   = false;              // +0x84\n    uint8_t  pad85[0x8B]{};\n    bool     m_bInTakeDamageFlow = false;             // +0x110\n    uint8_t  pad111[0x07]{};\n};\nstatic_assert(sizeof(CTakeDamageInfo) == 280, \"CTakeDamageInfo must match 280-byte schema size\");\n\n// Reconstructed CTakeDamageResult (96 bytes = 0x60, Build 26879581)\nstruct CTakeDamageResult {\n    const CTakeDamageInfo* m_pOriginatingInfo = nullptr; // +0x00\n    uint8_t  pad08[0x10]{};                              // +0x08 m_DestructibleHitGroupRequests\n    int32_t  m_nHealthLost = 0;                          // +0x18\n    int32_t  m_nHealthBefore = 0;                        // +0x1c\n    float    m_flDamageDealt = 0.0f;                     // +0x20\n    float    m_flPreModifiedDamage = 0.0f;               // +0x24\n    Vec3     m_vDamagePosition{};                        // +0x28\n    int32_t  m_nTotalledHealthLost = 0;                  // +0x34\n    float    m_flTotalledDamageDealt = 0.0f;             // +0x38\n    float    m_flTotalledPreModifiedDamage = 0.0f;       // +0x3c\n    float    m_flNewDamageAccumulatorValue = 0.0f;       // +0x40\n    uint32_t pad44 = 0;\n    uint64_t m_nDamageFlags = 0;                         // +0x48\n    bool     m_bWasDamageSuppressed = false;             // +0x50\n    bool     m_bSuppressFlinch = false;                  // +0x51\n    uint16_t pad52 = 0;\n    int32_t  m_nOverrideFlinchHitGroup = 0;              // +0x54\n    uint8_t  pad58[0x08]{};\n};\nstatic_assert(sizeof(CTakeDamageResult) == 96, \"CTakeDamageResult must match 96-byte schema size\");\n\n// Reconstructed SummaryTakeDamageInfo_t (392 bytes = 0x188, Build 26879581)\nstruct SummaryTakeDamageInfo_t {\n    int32_t           nSummarisedCount = 0; // +0x00\n    uint32_t          pad04 = 0;\n    CTakeDamageInfo   info{};               // +0x08 (280B)\n    CTakeDamageResult result{};             // +0x120 (96B)\n    uint32_t          hTarget = 0xFFFFFFFFu;// +0x180 (4B)\n    uint32_t          pad184 = 0;\n};\nstatic_assert(sizeof(SummaryTakeDamageInfo_t) == 392, \"SummaryTakeDamageInfo_t must match 392-byte schema size\");\n\n// Reconstructed CTakeDamageSummaryScopeGuard (RAII batcher preventing mid-spray desync)\nclass CTakeDamageSummaryScopeGuard {\npublic:\n    explicit CTakeDamageSummaryScopeGuard(std::vector<SummaryTakeDamageInfo_t>& outFlushed)\n        : outFlushed_(outFlushed) {}\n\n    ~CTakeDamageSummaryScopeGuard() {\n        Flush();\n    }\n\n    void AccumulateHit(uint32_t targetHandle, const CTakeDamageInfo& info, const CTakeDamageResult& res) {\n        for (auto& entry : m_vecSummaries) {\n            if (entry.hTarget == targetHandle) {\n                entry.nSummarisedCount += 1;\n                entry.info.m_flTotalledDamage += info.m_flDamage;\n                entry.result.m_nTotalledHealthLost += res.m_nHealthLost;\n                entry.result.m_flTotalledDamageDealt += res.m_flDamageDealt;\n                entry.result.m_flTotalledPreModifiedDamage += res.m_flPreModifiedDamage;\n                return;\n            }\n        }\n        SummaryTakeDamageInfo_t s{};\n        s.nSummarisedCount = 1;\n        s.hTarget = targetHandle;\n        s.info = info;\n        s.info.m_flTotalledDamage = info.m_flDamage;\n        s.result = res;\n        s.result.m_nTotalledHealthLost = res.m_nHealthLost;\n        s.result.m_flTotalledDamageDealt = res.m_flDamageDealt;\n        s.result.m_flTotalledPreModifiedDamage = res.m_flPreModifiedDamage;\n        m_vecSummaries.push_back(s);\n    }\n\n    void Flush() {\n        for (const auto& entry : m_vecSummaries) {\n            outFlushed_.push_back(entry);\n        }\n        m_vecSummaries.clear();\n    }\n\nprivate:\n    std::vector<SummaryTakeDamageInfo_t> m_vecSummaries; // +0x08\n    std::vector<SummaryTakeDamageInfo_t>& outFlushed_;\n};\n\n} // namespace cs2::prediction\n\nint main() {\n    using namespace cs2::prediction;\n\n    std::cout << \"=================================================================\\n\";\n    std::cout << \" CS2 Client Damage Prediction & Scope Guard Simulator (26879581)\\n\";\n    std::cout << \"=================================================================\\n\";\n\n    // 1. Test FX_EvaluateDamagePredictionFlags (0x180d00020)\n    DamagePredictionConVars cvars{};\n    PredictedShotRecord_t shotAllowed{};\n    FX_EvaluateDamagePredictionFlags(true, cvars, shotAllowed);\n    assert(shotAllowed.m_nPredictionFlags == (kPredFlagBodyShotFx | kPredFlagHeadShotFx | kPredFlagKillRagdoll));\n    assert(shotAllowed.m_bPredictBodyShotFx && shotAllowed.m_bPredictHeadShotFx && shotAllowed.m_bPredictKillRagdolls);\n    std::cout << \"[Test 1] FX_EvaluateDamagePredictionFlags (Allowed): flags=0x\"\n              << std::hex << shotAllowed.m_nPredictionFlags << std::dec << \" [PASS]\\n\";\n\n    // Disabled by server ConVar sv_damage_prediction_allowed = 0\n    cvars.sv_damage_prediction_allowed = false;\n    PredictedShotRecord_t shotBlocked{};\n    FX_EvaluateDamagePredictionFlags(true, cvars, shotBlocked);\n    assert(shotBlocked.m_nPredictionFlags == 0 && !shotBlocked.m_bPredictBodyShotFx);\n    std::cout << \"[Test 2] Server sv_damage_prediction_allowed=0 Gate: [PASS]\\n\";\n\n    // 2. Test CTakeDamageSummaryScopeGuard RAII multi-pellet / mid-spray batching\n    std::vector<SummaryTakeDamageInfo_t> flushed;\n    {\n        CTakeDamageSummaryScopeGuard guard(flushed);\n        CTakeDamageInfo d1{}; d1.m_flDamage = 27.0f; d1.m_iHitGroupId = 2; // chest\n        CTakeDamageResult r1{}; r1.m_nHealthLost = 27; r1.m_flDamageDealt = 27.0f;\n        guard.AccumulateHit(0x00010005u, d1, r1);\n\n        CTakeDamageInfo d2{}; d2.m_flDamage = 108.0f; d2.m_iHitGroupId = 1; // head\n        CTakeDamageResult r2{}; r2.m_nHealthLost = 73; r2.m_flDamageDealt = 108.0f;\n        guard.AccumulateHit(0x00010005u, d2, r2);\n    } // ~CTakeDamageSummaryScopeGuard flushes automatically\n\n    assert(flushed.size() == 1);\n    assert(flushed[0].nSummarisedCount == 2);\n    assert(flushed[0].result.m_nTotalledHealthLost == 100);\n    assert(std::abs(flushed[0].info.m_flTotalledDamage - 135.0f) < 1e-4f);\n    std::cout << \"[Test 3] CTakeDamageSummaryScopeGuard RAII Batching (count=\"\n              << flushed[0].nSummarisedCount << \", totalledHealthLost=\"\n              << flushed[0].result.m_nTotalledHealthLost << \"): [PASS]\\n\";\n\n    std::cout << \"\\n[PASS] All Client Damage Prediction & Scope Guard invariants verified.\\n\";\n    return 0;\n}\n",
+    "lineCount": 239
+  },
+  {
+    "id": "23",
     "name": "cs2_flattened_serializer_sim.cpp",
     "title": "Float Quantizer according to Source 2 bitstream specification",
     "target": "client.dll & server.dll",
@@ -23878,7 +23892,7 @@ window.CS2_SIMULATORS_DATA = [
     "lineCount": 236
   },
   {
-    "id": "23",
+    "id": "24",
     "name": "cs2_game_events_sim.cpp",
     "title": "Game Events",
     "target": "client.dll & server.dll",
@@ -23892,7 +23906,7 @@ window.CS2_SIMULATORS_DATA = [
     "lineCount": 265
   },
   {
-    "id": "24",
+    "id": "25",
     "name": "cs2_navmesh_astar_sim.cpp",
     "title": "* Clean-Room C++20 Reconstruction of Source 2 Navigation Mesh A* Pathfinding",
     "target": "client.dll & server.dll",
@@ -23906,7 +23920,7 @@ window.CS2_SIMULATORS_DATA = [
     "lineCount": 461
   },
   {
-    "id": "25",
+    "id": "26",
     "name": "cs2_netmessage_framing_sim.cpp",
     "title": "Netmessage Framing",
     "target": "client.dll & server.dll",
@@ -23920,7 +23934,7 @@ window.CS2_SIMULATORS_DATA = [
     "lineCount": 279
   },
   {
-    "id": "26",
+    "id": "27",
     "name": "cs2_network_delta_sim.cpp",
     "title": "Network Delta",
     "target": "client.dll & server.dll",
@@ -23934,7 +23948,7 @@ window.CS2_SIMULATORS_DATA = [
     "lineCount": 231
   },
   {
-    "id": "27",
+    "id": "28",
     "name": "cs2_objective_radial_sim.cpp",
     "title": "* Clean-Room C++20 Reconstruction of Source 2 Timed Objective & Volumetric Shockwave Attenuation",
     "target": "client.dll & server.dll",
@@ -23948,7 +23962,7 @@ window.CS2_SIMULATORS_DATA = [
     "lineCount": 273
   },
   {
-    "id": "28",
+    "id": "29",
     "name": "cs2_pulse_vm_sim.cpp",
     "title": "Pulse Vm",
     "target": "client.dll & server.dll",
@@ -23962,7 +23976,7 @@ window.CS2_SIMULATORS_DATA = [
     "lineCount": 219
   },
   {
-    "id": "29",
+    "id": "30",
     "name": "cs2_schemasystem_reflection_sim.cpp",
     "title": "Schemasystem Reflection",
     "target": "client.dll & server.dll",
@@ -26775,6 +26789,46 @@ window.CS2_SIGNATURES_DATA = [
     "delta_str": "+0x50b0",
     "last_verified_build": "26879581",
     "status": "SHIFTED"
+  },
+  {
+    "id": "client_isdamagepredictionallowed",
+    "name": "C_CSPlayerPawn::IsDamagePredictionAllowed",
+    "binary": "client.dll",
+    "category": "Combat & Prediction",
+    "baseline_rva": "0x00882fa0",
+    "baseline_va": "0x180882fa0",
+    "pattern": "48 89 5C 24 18 57 48 83 EC 30 80 B9 69 05 00 00 00 48 8B D9 0F 84 D1 00",
+    "pattern_type": "prologue",
+    "description": "Evaluates whether client-side hit-FX and ragdoll damage prediction is permitted for the local player pawn.",
+    "explanation": "Reconstructed from client.dll 0x180882fa0. Guards predicted hit confirmation against server sv_damage_prediction_allowed state and pawn validity (+0x569).",
+    "code_snippet": "bool C_CSPlayerPawn::IsDamagePredictionAllowed() const;",
+    "reconstructed_file": "docs/simulators/cs2_damage_prediction_sim.cpp",
+    "current_rva": "0x00882fa0",
+    "current_va": "0x180882fa0",
+    "delta_bytes": 0,
+    "delta_str": "+0x0",
+    "last_verified_build": "26879581",
+    "status": "UNCHANGED"
+  },
+  {
+    "id": "client_fx_evaluatedamagepredictionflags",
+    "name": "FX_EvaluateDamagePredictionFlags",
+    "binary": "client.dll",
+    "category": "Combat & Prediction",
+    "baseline_rva": "0x00d00020",
+    "baseline_va": "0x180d00020",
+    "pattern": "48 85 C9 74 4D E8 ?? ?? ?? ?? 84 C0 74 44 48 8B 05 ?? ?? ?? ?? 0F B6 48 58 41 83 4D 20 04",
+    "pattern_type": "ida",
+    "description": "Evaluates cl_predict_body_shot_fx, cl_predict_head_shot_fx, and cl_predict_kill_ragdolls into predicted shot bitmask (+0x20: 0x04/0x08/0x10) and booleans (+0x49/+0x4a/+0x4b).",
+    "explanation": "Reconstructed from client.dll 0x180d00020. Invokes IsDamagePredictionAllowed, then packs ConVar bools at +0x58 into shot record flags (0x04 body, 0x08 head, 0x10 ragdoll).",
+    "code_snippet": "void FX_EvaluateDamagePredictionFlags(C_CSPlayerPawn* pLocalPawn, PredictedShotRecord_t* pShot);",
+    "reconstructed_file": "docs/simulators/cs2_damage_prediction_sim.cpp",
+    "current_rva": "0x00d00020",
+    "current_va": "0x180d00020",
+    "delta_bytes": 0,
+    "delta_str": "+0x0",
+    "last_verified_build": "26879581",
+    "status": "UNCHANGED"
   }
 ];
 
@@ -159773,9 +159827,9 @@ window.CS2_PROGRESS_DATA = {
   "full_binary_codebase_percent": 3.2,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
-  "total_signatures": 100,
-  "total_simulators": 29,
-  "total_simulator_lines": 13273,
+  "total_signatures": 102,
+  "total_simulators": 30,
+  "total_simulator_lines": 13512,
   "total_convars": 4802,
   "total_interfaces": 4059,
   "layers": [
@@ -159800,11 +159854,11 @@ window.CS2_PROGRESS_DATA = {
       "percent": 81,
       "status": "~81% VERIFIED",
       "color": "amber",
-      "summary": "29 standalone C++20 simulators (13 competitive math suites, 42 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
+      "summary": "30 standalone C++20 simulators (13 competitive math suites, 42 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
       "metrics": {
         "simulators_count": 13,
         "signatures_count": 42,
-        "total_simulators": 29
+        "total_simulators": 30
       }
     },
     {

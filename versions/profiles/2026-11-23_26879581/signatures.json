@@ -1,15 +1,15 @@
 {
   "source_dir": "versions/archive/2026-11-23_26879581",
-  "scanned_at": "2026-11-30 19:23:30",
-  "duration_seconds": 1.0,
-  "total_signatures": 100,
+  "scanned_at": "2026-11-30 19:29:22",
+  "duration_seconds": 1.001,
+  "total_signatures": 102,
   "metrics": {
-    "unchanged": 21,
+    "unchanged": 23,
     "shifted": 79,
     "broken": 0,
     "ambiguous": 0,
     "file_missing": 0,
-    "valid_unique": 100
+    "valid_unique": 102
   },
   "signatures": [
     {
@@ -281,6 +281,36 @@
       "delta_str": "+0x3e50",
       "pattern": "48 8D 05 ?? ?? ?? ?? C7 44 24 6C 14 00 00 00 48 89 44 24 58 48 8D 4C 24 50 48 8D 05 ?? ?? ?? ?? 48 89 44 24 60 FF 15 ?? ?? ?? ?? 84 C0 74 01 CC 85 DB",
       "description": "Hierarchical Z-Buffer depth pyramid mip chain generator."
+    },
+    {
+      "id": "client_isdamagepredictionallowed",
+      "name": "C_CSPlayerPawn::IsDamagePredictionAllowed",
+      "binary": "client.dll",
+      "category": "Combat & Prediction",
+      "status": "UNCHANGED",
+      "matches": 1,
+      "baseline_rva": "0x00882fa0",
+      "current_rva": "0x00882fa0",
+      "current_va": "0x180882fa0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "pattern": "48 89 5C 24 18 57 48 83 EC 30 80 B9 69 05 00 00 00 48 8B D9 0F 84 D1 00",
+      "description": "Evaluates whether client-side hit-FX and ragdoll damage prediction is permitted for the local player pawn."
+    },
+    {
+      "id": "client_fx_evaluatedamagepredictionflags",
+      "name": "FX_EvaluateDamagePredictionFlags",
+      "binary": "client.dll",
+      "category": "Combat & Prediction",
+      "status": "UNCHANGED",
+      "matches": 1,
+      "baseline_rva": "0x00d00020",
+      "current_rva": "0x00d00020",
+      "current_va": "0x180d00020",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "pattern": "48 85 C9 74 4D E8 ?? ?? ?? ?? 84 C0 74 44 48 8B 05 ?? ?? ?? ?? 0F B6 48 58 41 83 4D 20 04",
+      "description": "Evaluates cl_predict_body_shot_fx, cl_predict_head_shot_fx, and cl_predict_kill_ragdolls into predicted shot bitmask (+0x20: 0x04/0x08/0x10) and booleans (+0x49/+0x4a/+0x4b)."
     },
     {
       "id": "server_los_smoke",
