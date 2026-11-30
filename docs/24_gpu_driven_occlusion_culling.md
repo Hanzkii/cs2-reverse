@@ -42,3 +42,24 @@ $$\text{if } Z_{\min} > Z_{\text{HZB}} \implies \text{Culled (InstanceCount} = 0
 ## 4. Reconstructed SDK Headers
 
 See [game/client/gpu_culling.h](../game/client/gpu_culling.h) and [sdk/include/client/gpu_culling.hpp](../sdk/include/client/gpu_culling.hpp).
+
+---
+
+## Fire Environment & Constant Buffer Binding (`CFireEnvironment` / `BindFireConstantBufferCsgo`)
+
+In `client.dll` (build `26879581`), volumetric/shader fire clusters are managed by the `CFireEnvironment` game system (`CGameSystemStaticFactory<CFireEnvironment>`, registered at `0x1800f6e10`, singleton `0x18223aa50`) and uploaded to the GPU via `BindFireConstantBufferCsgo` (`0x1811fafd0`).
+
+### Constant Buffer Layout (`0x1690` / 5,776 Bytes)
+`BindFireConstantBufferCsgo` allocates a `0x1690`-byte dynamic constant buffer from `IRenderContext` (`vtable +0x100`), populates it via `CFireEnvironment::PopulateFireConstantBuffer` (`0x180d42ff0`) under a re-entrant `CAtomicMutex` (`this + 0x1644`), unlocks (`vtable +0x108`), and binds it to shader parameter token `0xb2d2b412`:
+
+| Offset Range | Size | Field | Description |
+| :--- | :--- | :--- | :--- |
+| `0x000 .. 0x140` | `320` B | `float4 m_ClusterBounds[20]` | Packed cluster centroid `(x, y, z)` and bounding radius (`maxDist + 135.0f`) |
+| `0x140 .. 0x280` | `320` B | `float4 m_ClusterMeta[20]` | Packed cluster metadata (`field_0xc`, `field_0x10`) |
+| `0x280 .. 0x1680` | `5,120` B | `float4 m_ClusterNodes[20][16]` | Up to 20 active fire clusters, 16 `float4` nodes (`0x100` B) per cluster |
+| `0x1680 .. 0x1684` | `4` B | `int32_t m_nActiveFireCount` | Number of frustum-visible active fire clusters (`0..20`) |
+| `0x1684 .. 0x1688` | `4` B | `int32_t m_nVersion` | Constant buffer format version (`2`) |
+| `0x1688 .. 0x1690` | `8` B | `uint8_t _pad[8]` | 16-byte GPU constant buffer alignment padding |
+
+### Cluster Culling (`CFireEnvironment::ComputeClusterBoundsAndCull`)
+`CFireEnvironment::ComputeClusterBoundsAndCull` (`0x180d51310`) iterates `CFireEnvironment`'s 20 fixed slots (`this + 0x14 .. 0x1644`, stride `0x11c` / 284 bytes), verifies `nNodes != 0` and timestamp match (`entry->m_flTime == curtime`), computes the node centroid and max radial distance, adds a **`135.0f`** unit margin, and tests the view-relative AABB against the camera frustum (`0x181742280`).

@@ -194,8 +194,8 @@
       "filename": "24_gpu_driven_occlusion_culling.md",
       "title": "Chapter 24: GPU-Driven Occlusion Culling & Indirect Draw Architecture",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/24_gpu_driven_occlusion_culling.md",
-      "size_bytes": 3519,
-      "lines": 44
+      "size_bytes": 5563,
+      "lines": 65
     },
     {
       "filename": "25_entity_and_pawn_architecture.md",

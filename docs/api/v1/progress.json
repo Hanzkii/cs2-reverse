@@ -2,11 +2,11 @@
   "overall_engine_percent": 80,
   "competitive_core_percent": 80,
   "reflection_abi_percent": 100,
-  "research_scope_percent": 70,
+  "research_scope_percent": 72,
   "full_binary_codebase_percent": 3.2,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
-  "total_signatures": 102,
+  "total_signatures": 106,
   "total_simulators": 30,
   "total_simulator_lines": 13512,
   "total_convars": 4802,
@@ -55,13 +55,13 @@
     {
       "id": 4,
       "name": "Rendering, Audio & Panorama UI Pipelines",
-      "percent": 43,
-      "status": "~43% MAPPED",
+      "percent": 55,
+      "status": "~55% MAPPED",
       "color": "purple",
-      "summary": "4x4 ViewMatrix camera projection, procedural Web Audio (SOS math) spatialization, Source 2 debug draw wireframes, and KeyValues3 binary decompiler (7 render/audio signatures, 4 simulators).",
+      "summary": "4x4 ViewMatrix camera projection, procedural Web Audio (SOS math) spatialization, Source 2 debug draw wireframes, and KeyValues3 binary decompiler (11 render/audio signatures, 4 simulators).",
       "metrics": {
         "simulators_count": 4,
-        "signatures_count": 7
+        "signatures_count": 11
       }
     },
     {

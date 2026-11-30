@@ -3,10 +3,10 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 26879581).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 102 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 43 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 106 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 43 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~80% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 102 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 106 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
 - [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 27 modules.
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 102 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 106 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 102 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 106 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -197,6 +197,10 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `server.dll` | `CMapBombBlastData::SampleKDTree` | `0x00a3de10` | `0x180a3de10` | Gameplay & Objectives |
 | `client.dll` | `C_CSPlayerPawn::IsDamagePredictionAllowed` | `0x00882fa0` | `0x180882fa0` | Combat & Prediction |
 | `client.dll` | `FX_EvaluateDamagePredictionFlags` | `0x00d00020` | `0x180d00020` | Combat & Prediction |
+| `client.dll` | `CFireEnvironment::RegisterGameSystem` | `0x000f6e10` | `0x1800f6e10` | Rendering & Math |
+| `client.dll` | `BindFireConstantBufferCsgo` | `0x011fafd0` | `0x1811fafd0` | Rendering & Math |
+| `client.dll` | `CFireEnvironment::PopulateFireConstantBuffer` | `0x00d42ff0` | `0x180d42ff0` | Rendering & Math |
+| `client.dll` | `CFireEnvironment::ComputeClusterBoundsAndCull` | `0x00d51310` | `0x180d51310` | Rendering & Math |
 
 ## Architecture Documentation Reports (43 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)

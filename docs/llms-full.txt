@@ -3,10 +3,10 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 26879581).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 102 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 43 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 106 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 43 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~80% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 102 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 106 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
 - [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 27 modules.
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 102 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 106 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 102 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 106 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -197,6 +197,10 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `server.dll` | `CMapBombBlastData::SampleKDTree` | `0x00a3de10` | `0x180a3de10` | Gameplay & Objectives |
 | `client.dll` | `C_CSPlayerPawn::IsDamagePredictionAllowed` | `0x00882fa0` | `0x180882fa0` | Combat & Prediction |
 | `client.dll` | `FX_EvaluateDamagePredictionFlags` | `0x00d00020` | `0x180d00020` | Combat & Prediction |
+| `client.dll` | `CFireEnvironment::RegisterGameSystem` | `0x000f6e10` | `0x1800f6e10` | Rendering & Math |
+| `client.dll` | `BindFireConstantBufferCsgo` | `0x011fafd0` | `0x1811fafd0` | Rendering & Math |
+| `client.dll` | `CFireEnvironment::PopulateFireConstantBuffer` | `0x00d42ff0` | `0x180d42ff0` | Rendering & Math |
+| `client.dll` | `CFireEnvironment::ComputeClusterBoundsAndCull` | `0x00d51310` | `0x180d51310` | Rendering & Math |
 
 ## Architecture Documentation Reports (43 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)
@@ -244,7 +248,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [weapon_spread_recoil_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/weapon_spread_recoil_physics.md)
 
 ================================================================================
-# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (102 ROUTINES)
+# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (106 ROUTINES)
 ================================================================================
 
 ### AngleVectors (client.dll)
@@ -960,6 +964,34 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **Current VA**: `0x180d00020`
 - **IDA / Ghidra Pattern**: `48 85 C9 74 4D E8 ?? ?? ?? ?? 84 C0 74 44 48 8B 05 ?? ?? ?? ?? 0F B6 48 58 41 83 4D 20 04`
 - **Description**: Evaluates cl_predict_body_shot_fx, cl_predict_head_shot_fx, and cl_predict_kill_ragdolls into predicted shot bitmask (+0x20: 0x04/0x08/0x10) and booleans (+0x49/+0x4a/+0x4b).
+
+### CFireEnvironment::RegisterGameSystem (client.dll)
+- **ID**: `client_cfireenvironment_register`
+- **Current RVA**: `0x000f6e10` (Baseline: `0x000f6e10`, Delta: `+0x0`)
+- **Current VA**: `0x1800f6e10`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 48 8D 15 95 40 BB 01 48 8D 0D F6 79`
+- **Description**: Registers CFireEnvironment via CGameSystemStaticFactory and binds the g_pFireEnvironment singleton (0x18223aa50).
+
+### BindFireConstantBufferCsgo (client.dll)
+- **ID**: `client_bindfireconstantbuffercsgo`
+- **Current RVA**: `0x011fafd0` (Baseline: `0x011fafd0`, Delta: `+0x0`)
+- **Current VA**: `0x1811fafd0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 41 56 48 83 EC 40 66`
+- **Description**: Allocates a 0x1690-byte (5,776-byte) dynamic GPU constant buffer, populates it via CFireEnvironment, and binds it to shader slot 0xb2d2b412.
+
+### CFireEnvironment::PopulateFireConstantBuffer (client.dll)
+- **ID**: `client_cfireenvironment_populatecb`
+- **Current RVA**: `0x00d42ff0` (Baseline: `0x00d42ff0`, Delta: `+0x0`)
+- **Current VA**: `0x180d42ff0`
+- **IDA / Ghidra Pattern**: `48 8B C4 4C 89 40 18 53 55 41 55 41 56 48 81 EC`
+- **Description**: Thread-safely iterates 20 fire cluster slots (stride 0x11c) under CAtomicMutex (+0x1644), culls against the view frustum, and packs the 0x1690-byte FireConstantBuffer_t.
+
+### CFireEnvironment::ComputeClusterBoundsAndCull (client.dll)
+- **ID**: `client_cfireenvironment_cull`
+- **Current RVA**: `0x00d51310` (Baseline: `0x00d51310`, Delta: `+0x0`)
+- **Current VA**: `0x180d51310`
+- **IDA / Ghidra Pattern**: `48 8B C4 53 41 55 41 57 48 81 EC 80 00 00 00 4C`
+- **Description**: Computes the centroid and bounding sphere (maxDist + 135.0f) of a fire cluster's nodes and tests the view-relative AABB against the camera frustum.
 
 ================================================================================
 # SECTION 2: CANONICAL VIRTUAL METHOD TABLES / VTABLES (8 TABLES)
@@ -28519,6 +28551,27 @@ $$\text{if } Z_{\min} > Z_{\text{HZB}} \implies \text{Culled (InstanceCount} = 0
 ## 4. Reconstructed SDK Headers
 
 See [game/client/gpu_culling.h](../game/client/gpu_culling.h) and [sdk/include/client/gpu_culling.hpp](../sdk/include/client/gpu_culling.hpp).
+
+---
+
+## Fire Environment & Constant Buffer Binding (`CFireEnvironment` / `BindFireConstantBufferCsgo`)
+
+In `client.dll` (build `26879581`), volumetric/shader fire clusters are managed by the `CFireEnvironment` game system (`CGameSystemStaticFactory<CFireEnvironment>`, registered at `0x1800f6e10`, singleton `0x18223aa50`) and uploaded to the GPU via `BindFireConstantBufferCsgo` (`0x1811fafd0`).
+
+### Constant Buffer Layout (`0x1690` / 5,776 Bytes)
+`BindFireConstantBufferCsgo` allocates a `0x1690`-byte dynamic constant buffer from `IRenderContext` (`vtable +0x100`), populates it via `CFireEnvironment::PopulateFireConstantBuffer` (`0x180d42ff0`) under a re-entrant `CAtomicMutex` (`this + 0x1644`), unlocks (`vtable +0x108`), and binds it to shader parameter token `0xb2d2b412`:
+
+| Offset Range | Size | Field | Description |
+| :--- | :--- | :--- | :--- |
+| `0x000 .. 0x140` | `320` B | `float4 m_ClusterBounds[20]` | Packed cluster centroid `(x, y, z)` and bounding radius (`maxDist + 135.0f`) |
+| `0x140 .. 0x280` | `320` B | `float4 m_ClusterMeta[20]` | Packed cluster metadata (`field_0xc`, `field_0x10`) |
+| `0x280 .. 0x1680` | `5,120` B | `float4 m_ClusterNodes[20][16]` | Up to 20 active fire clusters, 16 `float4` nodes (`0x100` B) per cluster |
+| `0x1680 .. 0x1684` | `4` B | `int32_t m_nActiveFireCount` | Number of frustum-visible active fire clusters (`0..20`) |
+| `0x1684 .. 0x1688` | `4` B | `int32_t m_nVersion` | Constant buffer format version (`2`) |
+| `0x1688 .. 0x1690` | `8` B | `uint8_t _pad[8]` | 16-byte GPU constant buffer alignment padding |
+
+### Cluster Culling (`CFireEnvironment::ComputeClusterBoundsAndCull`)
+`CFireEnvironment::ComputeClusterBoundsAndCull` (`0x180d51310`) iterates `CFireEnvironment`'s 20 fixed slots (`this + 0x14 .. 0x1644`, stride `0x11c` / 284 bytes), verifies `nNodes != 0` and timestamp match (`entry->m_flTime == curtime`), computes the node centroid and max radial distance, adds a **`135.0f`** unit margin, and tests the view-relative AABB against the camera frustum (`0x181742280`).
 
 --------------------------------------------------------------------------------
 
