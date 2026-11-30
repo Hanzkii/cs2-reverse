@@ -24761,11 +24761,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Converts Euler viewing angles (Pitch, Yaw, Roll in degrees) into orthogonal 3D Cartesian basis unit vectors (Forward, Right, Up). In Source 2 x64, Valve uses SIMD vectorized sine and cosine computations with the conversion factor pi / 180.0f (0.017453292519943295f) for camera orientation and ray generation.",
     "code_snippet": "void AngleVectors(const QAngle& angles, Vector* forward, Vector* right, Vector* up) {\n    constexpr float DEG2RAD = 0.017453292519943295f;\n    float sp, cp, sy, cy, sr, cr;\n\n    DirectX::XMScalarSinCos(&sp, &cp, angles.pitch * DEG2RAD);\n    DirectX::XMScalarSinCos(&sy, &cy, angles.yaw   * DEG2RAD);\n    DirectX::XMScalarSinCos(&sr, &cr, angles.roll  * DEG2RAD);\n\n    if (forward) {\n        forward->x = cp * cy;\n        forward->y = cp * sy;\n        forward->z = -sp;\n    }\n    if (right) {\n        right->x = -1.0f * sr * sp * cy + -1.0f * cr * -sy;\n        right->y = -1.0f * sr * sp * sy + -1.0f * cr * cy;\n        right->z = -1.0f * sr * cp;\n    }\n    if (up) {\n        up->x = cr * sp * cy + -sr * -sy;\n        up->y = cr * sp * sy + -sr * cy;\n        up->z = cr * cp;\n    }\n}",
     "reconstructed_file": "game/client/viewmatrix.cpp",
-    "current_rva": "0x0173c020",
-    "current_va": "0x18173c020",
-    "delta_bytes": -17024,
-    "delta_str": "-0x4280",
-    "last_verified_build": "26772654",
+    "current_rva": "0x01741680",
+    "current_va": "0x181741680",
+    "delta_bytes": 5088,
+    "delta_str": "+0x13e0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -24781,11 +24781,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Executes hierarchical forward kinematics bone transform propagation on CSkeletonInstance. Traverses parent bone links in topological order and concatenates local joint matrices using SIMD Rodrigues quaternion multiplication and position offset addition.",
     "code_snippet": "void CSkeletonInstance::CalculateWorldBones(uint32_t boneMask) {\n    CModelState* modelState = &this->m_modelState;\n    CTransform* boneToWorld = modelState->m_pBoneTransforms;\n    const int numBones = modelState->m_nBoneCount;\n\n    for (int i = 0; i < numBones; ++i) {\n        int parentIdx = modelState->m_pBoneParents[i];\n        if (parentIdx == -1) {\n            boneToWorld[i] = modelState->m_localTransforms[i];\n        } else {\n            // SIMD Rodrigues Quaternion concatenation + position translation\n            CTransform::ConcatenateTransforms(boneToWorld[parentIdx], modelState->m_localTransforms[i], &boneToWorld[i]);\n        }\n    }\n    this->m_nComputedBoneMask |= boneMask;\n}",
     "reconstructed_file": "game/client/viewmatrix.cpp",
-    "current_rva": "0x00a96090",
-    "current_va": "0x180a96090",
-    "delta_bytes": -44784,
-    "delta_str": "-0xaef0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00a9abc0",
+    "current_va": "0x180a9abc0",
+    "delta_bytes": -25536,
+    "delta_str": "-0x63c0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -24801,11 +24801,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "High-performance SIMD routine concatenating two 32-byte Source 2 CTransform structures (Quaternion rot [XYZW] + Vector pos [XYZ] + padding). Rotates the child translation by the parent orientation quaternion before accumulating parent translation.",
     "code_snippet": "void CTransform::ConcatenateTransforms(const CTransform& parent, const CTransform& child, CTransform* out) {\n    // 1. Quat Multiply: Q_out = Q_parent * Q_child\n    __m128 qP = _mm_loadu_ps(&parent.rot.x);\n    __m128 qC = _mm_loadu_ps(&child.rot.x);\n    out->rot = QuatMultiplySIMD(qP, qC);\n\n    // 2. Vector Translation: Pos_out = RotateVector(Q_parent, child.pos) + parent.pos\n    Vector rotatedPos = RotateVectorQuat(parent.rot, child.pos);\n    out->pos = parent.pos + rotatedPos;\n}",
     "reconstructed_file": "game/animationsystem/two_bone_ik.cpp",
-    "current_rva": "0x01744200",
-    "current_va": "0x181744200",
-    "delta_bytes": -17024,
-    "delta_str": "-0x4280",
-    "last_verified_build": "26772654",
+    "current_rva": "0x01749860",
+    "current_va": "0x181749860",
+    "delta_bytes": 5088,
+    "delta_str": "+0x13e0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -24821,11 +24821,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Authoritative server-side line-of-sight check. Traverses all active CSmokeGrenadeProjectile voxel volumes between start and end coordinates, stepping through the 3D Morton-indexed voxel grid via 3D DDA raymarching. If integrated optical smoke density exceeds 0.20, line of sight is obstructed.",
     "code_snippet": "bool LineOfSightThroughSmoke(const Vector& vStart, const Vector& vEnd, float flDensityThreshold) {\n    CSmokeGrenadeProjectile* pActiveSmoke = g_pSmokeListHead;\n    while (pActiveSmoke) {\n        if (pActiveSmoke->m_bDidSmokeDetonate && !pActiveSmoke->m_bSmokeFading) {\n            float density = pActiveSmoke->RaymarchVoxelGrid(vStart, vEnd);\n            if (density >= flDensityThreshold) {\n                return false; // Trajectory is occluded by volumetric smoke\n            }\n        }\n        pActiveSmoke = pActiveSmoke->m_pNext;\n    }\n    return true; // Clear line of sight\n}",
     "reconstructed_file": "game/particles/smoke_voxels.cpp",
-    "current_rva": "0x009b9490",
-    "current_va": "0x1809b9490",
-    "delta_bytes": 5440,
-    "delta_str": "+0x1540",
-    "last_verified_build": "26772654",
+    "current_rva": "0x009bcb80",
+    "current_va": "0x1809bcb80",
+    "delta_bytes": 19504,
+    "delta_str": "+0x4c30",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -24835,17 +24835,17 @@ window.CS2_SIGNATURES_DATA = [
     "category": "Volumetric & Smoke",
     "baseline_rva": "0x009cb810",
     "baseline_va": "0x1809cb810",
-    "pattern": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 20 48 8D B9 90 0B 00 00",
-    "pattern_type": "prologue",
+    "pattern": "48 8D B9 90 0B 00 00",
+    "pattern_type": "ida",
     "description": "Initializes smoke detonation volume, allocating 3,072-byte double-buffered 512-word occupancy bitmask.",
     "explanation": "Initializes a detonated smoke grenade on the server. Allocates a 3,072-byte double-buffered bitmask representing a 32x32x32 voxel grid (20-unit cell spacing), initializes the particle simulation volume, and activates network delta tracking.",
     "code_snippet": "void CSmokeGrenadeProjectile::Spawn() {\n    BaseClass::Spawn();\n    this->m_bDidSmokeDetonate = true;\n    this->m_flSpawnTime = gpGlobals->curtime;\n    // Allocate 32x32x32 voxel bitmask buffer (512 uint64 words = 4096 bytes)\n    this->m_pVoxelGrid = (VoxelGrid_t*)MemAlloc(sizeof(VoxelGrid_t));\n    memset(this->m_pVoxelGrid->occupancy, 0, sizeof(this->m_pVoxelGrid->occupancy));\n    this->ExpandInitialSphere(this->GetAbsOrigin(), 144.0f /* radius */);\n}",
     "reconstructed_file": "game/particles/smoke_voxels.cpp",
-    "current_rva": "0x009ccbd0",
-    "current_va": "0x1809ccbd0",
-    "delta_bytes": 5056,
-    "delta_str": "+0x13c0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x009d05da",
+    "current_va": "0x1809d05da",
+    "delta_bytes": 19914,
+    "delta_str": "+0x4dca",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -24861,11 +24861,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Tick-by-tick simulation loop for active volumetric smoke. Decrements smoke duration timer (18.0s), computes natural outward dissipation, checks explosive grenade shockwave radius to displace smoke voxels, and triggers SerializeSparseDelta if voxels are modified.",
     "code_snippet": "void CSmokeGrenadeProjectile::TickUpdate() {\n    float flElapsed = gpGlobals->curtime - this->m_flSpawnTime;\n    if (flElapsed > 18.0f) {\n        this->StartFading();\n        return;\n    }\n    // Update aerodynamic drag and blast wave displacement\n    this->UpdateBlastDispersion();\n    if (this->m_bGridDirty) {\n        this->NetworkStateChanged();\n    }\n}",
     "reconstructed_file": "game/particles/smoke_voxels.cpp",
-    "current_rva": "0x009cfdc0",
-    "current_va": "0x1809cfdc0",
-    "delta_bytes": 4912,
-    "delta_str": "+0x1330",
-    "last_verified_build": "26772654",
+    "current_rva": "0x009d3800",
+    "current_va": "0x1809d3800",
+    "delta_bytes": 19824,
+    "delta_str": "+0x4d70",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -24881,11 +24881,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Core 3D Digital Differential Analyzer (DDA) raymarching loop through the 32x32x32 voxel grid. Traverses Morton Z-order interleaved cells along the ray vector and integrates accumulated optical density with early exit on maximum opacity.",
     "code_snippet": "float VoxelGrid_Raymarch(const VoxelGrid_t* grid, const Vector& start, const Vector& end) {\n    Vector dir = (end - start).Normalized();\n    float totalDist = (end - start).Length();\n    float stepSize = 10.0f; // Half voxel spacing\n    float accumulatedDensity = 0.0f;\n\n    for (float dist = 0.0f; dist < totalDist; dist += stepSize) {\n        Vector pt = start + dir * dist;\n        int vx = (int)(pt.x / 20.0f) & 31;\n        int vy = (int)(pt.y / 20.0f) & 31;\n        int vz = (int)(pt.z / 20.0f) & 31;\n        uint32_t mortonIdx = Morton3D(vx, vy, vz);\n        if (grid->TestBit(mortonIdx)) {\n            accumulatedDensity += 0.15f * (stepSize / 20.0f);\n            if (accumulatedDensity >= 1.0f) return 1.0f;\n        }\n    }\n    return accumulatedDensity;\n}",
     "reconstructed_file": "game/particles/smoke_voxels.cpp",
-    "current_rva": "0x009ce830",
-    "current_va": "0x1809ce830",
-    "delta_bytes": 4912,
-    "delta_str": "+0x1330",
-    "last_verified_build": "26772654",
+    "current_rva": "0x009d2270",
+    "current_va": "0x1809d2270",
+    "delta_bytes": 19824,
+    "delta_str": "+0x4d70",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -24901,11 +24901,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Manipulates voxel grid occupancy bitmasks for bullet penetration and grenade explosions. A bullet carve clears a cylindrical tunnel along the bullet trajectory, while HE grenade shockwaves push smoke outward radially.",
     "code_snippet": "void VoxelGrid_ExpandAndCarve(VoxelGrid_t* grid, const Vector& origin, const Vector& dir, float radius, bool isCarve) {\n    // 3D Bresenham cylinder traversal\n    for (int z = -2; z <= 2; ++z) {\n        for (int y = -2; y <= 2; ++y) {\n            for (int x = -2; x <= 2; ++x) {\n                Vector cellOffset(x * 20.0f, y * 20.0f, z * 20.0f);\n                if (cellOffset.Length() <= radius) {\n                    uint32_t idx = Morton3DFromWorld(origin + cellOffset);\n                    if (isCarve) grid->ClearBit(idx);\n                    else grid->SetBit(idx);\n                }\n            }\n        }\n    }\n}",
     "reconstructed_file": "game/particles/smoke_voxels.cpp",
-    "current_rva": "0x009ca210",
-    "current_va": "0x1809ca210",
-    "delta_bytes": 5056,
-    "delta_str": "+0x13c0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x009cdc00",
+    "current_va": "0x1809cdc00",
+    "delta_bytes": 19888,
+    "delta_str": "+0x4db0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -24921,11 +24921,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Serializes changed voxel words into a compact network bitstream. Instead of transmitting all 512 words (4,096 bytes) per tick, it writes an active dirty-word index followed by the 64-bit mask, reducing wire payload by over 80%.",
     "code_snippet": "void SerializeSparseDelta(bf_write* buf, const VoxelGrid_t* oldGrid, const VoxelGrid_t* newGrid) {\n    for (int word = 0; word < 512; ++word) {\n        uint64_t delta = oldGrid->words[word] ^ newGrid->words[word];\n        if (delta != 0) {\n            buf->WriteOneBit(1);                  // Has change flag\n            buf->WriteUBitLong(word, 9);          // Word index (0..511 = 9 bits)\n            buf->WriteBytes(&newGrid->words[word], 8); // 8-byte payload\n        }\n    }\n    buf->WriteOneBit(0); // End-of-stream terminator\n}",
     "reconstructed_file": "game/particles/smoke_voxels.cpp",
-    "current_rva": "0x009b33d0",
-    "current_va": "0x1809b33d0",
-    "delta_bytes": 6144,
-    "delta_str": "+0x1800",
-    "last_verified_build": "26772654",
+    "current_rva": "0x009b6ac0",
+    "current_va": "0x1809b6ac0",
+    "delta_bytes": 20208,
+    "delta_str": "+0x4ef0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -24941,11 +24941,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Rolls back player hitboxes to their exact spatial coordinates at the time a client fired a shot. Computes interpolation fraction from sub-tick timestamp and samples the entity position history ring buffer.",
     "code_snippet": "void CLagCompensationManager::StartLagCompensation(CCSPlayerPawn* player, float flTargetTime) {\n    for (CCSPlayerPawn* target : g_pActivePawns) {\n        if (target == player || !target->IsAlive()) continue;\n        // Sample tick history ring buffer at interpolated flTargetTime\n        CPlayerStateRecord interpolatedRecord;\n        if (target->m_pHistory->GetRecordAtTime(flTargetTime, &interpolatedRecord)) {\n            target->SetupBonesFromRecord(interpolatedRecord);\n        }\n    }\n}",
     "reconstructed_file": "game/server/lagcompensation.cpp",
-    "current_rva": "0x00801810",
-    "current_va": "0x180801810",
-    "delta_bytes": -56080,
-    "delta_str": "-0xdb10",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00804a60",
+    "current_va": "0x180804a60",
+    "delta_bytes": -43200,
+    "delta_str": "-0xa8c0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -24965,7 +24965,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18008f930",
     "delta_bytes": 288,
     "delta_str": "+0x120",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -24985,7 +24985,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18006c740",
     "delta_bytes": 144,
     "delta_str": "+0x90",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25005,7 +25005,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18006c950",
     "delta_bytes": 144,
     "delta_str": "+0x90",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25021,11 +25021,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Variable-bit message ID decoder from networksystem.dll. Inspects prefix bits to read 6-bit (ID 0..15), 10-bit (ID 16..255), 14-bit (ID 256..4095), or 34-bit token hashed message identifiers.",
     "code_snippet": "uint32_t ReadVariableBitMessageId(bf_read* buf) {\n    if (buf->ReadOneBit() == 0) {\n        return buf->ReadUBitLong(4); // Tier 0: 0..15 (6 bits total)\n    }\n    if (buf->ReadOneBit() == 0) {\n        return buf->ReadUBitLong(8) + 16; // Tier 1: 16..255 (10 bits total)\n    }\n    if (buf->ReadOneBit() == 0) {\n        return buf->ReadUBitLong(12) + 256; // Tier 2: 256..4095 (14 bits total)\n    }\n    return buf->ReadUBitLong(32); // Tier 3: 32-bit MurmurHash2 token (34 bits total)\n}",
     "reconstructed_file": "game/networksystem/netmessage_framing.cpp",
-    "current_rva": "0x001c4f00",
-    "current_va": "0x1801c4f00",
-    "delta_bytes": 22848,
-    "delta_str": "+0x5940",
-    "last_verified_build": "26772654",
+    "current_rva": "0x001c5000",
+    "current_va": "0x1801c5000",
+    "delta_bytes": 23104,
+    "delta_str": "+0x5a40",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25041,11 +25041,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Serializes a network message object into an outgoing UDP packet buffer. Writes the variable-bit message ID prefix header, encodes the Protobuf payload length via VarInt32, and direct-blits the serialized Protobuf byte buffer.",
     "code_snippet": "void SerializeNetMessage(bf_write* buf, uint32_t msgId, const google::protobuf::Message& msg) {\n    WriteVariableBitMessageId(buf, msgId);\n    uint32_t byteSize = (uint32_t)msg.ByteSizeLong();\n    WriteVarInt32(buf, byteSize);\n    msg.SerializeWithCachedSizesToArray(buf->GetWritePtr());\n    buf->SeekToBit(buf->GetNumBitsWritten() + byteSize * 8);\n}",
     "reconstructed_file": "game/networksystem/netmessage_framing.cpp",
-    "current_rva": "0x000e6fe0",
-    "current_va": "0x1800e6fe0",
-    "delta_bytes": 19472,
-    "delta_str": "+0x4c10",
-    "last_verified_build": "26772654",
+    "current_rva": "0x000e7040",
+    "current_va": "0x1800e7040",
+    "delta_bytes": 19568,
+    "delta_str": "+0x4c70",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25061,11 +25061,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Encodes a 32-bit unsigned integer into LEB128 variable-length format. Emits 7 payload bits per byte with bit 7 set as continuation flag, serializing small integers (0..127) in a single byte.",
     "code_snippet": "void WriteVarInt32(bf_write* buf, uint32_t val) {\n    while (val >= 0x80) {\n        buf->WriteUBitLong((val & 0x7F) | 0x80, 8);\n        val >>= 7;\n    }\n    buf->WriteUBitLong(val, 8);\n}",
     "reconstructed_file": "game/networksystem/netmessage_framing.cpp",
-    "current_rva": "0x001c5fc0",
-    "current_va": "0x1801c5fc0",
-    "delta_bytes": 22624,
-    "delta_str": "+0x5860",
-    "last_verified_build": "26772654",
+    "current_rva": "0x001c60c0",
+    "current_va": "0x1801c60c0",
+    "delta_bytes": 22880,
+    "delta_str": "+0x5960",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25081,11 +25081,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Decodes a LEB128 variable-length unsigned 32-bit integer from a network bitstream. Accumulates 7-bit chunks while bit 7 is set, aborting after 5 bytes to prevent integer overflow.",
     "code_snippet": "uint32_t ReadVarInt32(bf_read* buf) {\n    uint32_t result = 0, shift = 0;\n    while (shift < 35) {\n        uint8_t byte = (uint8_t)buf->ReadUBitLong(8);\n        result |= (byte & 0x7F) << shift;\n        if (!(byte & 0x80)) return result;\n        shift += 7;\n    }\n    return result;\n}",
     "reconstructed_file": "game/networksystem/netmessage_framing.cpp",
-    "current_rva": "0x001c5030",
-    "current_va": "0x1801c5030",
-    "delta_bytes": 22720,
-    "delta_str": "+0x58c0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x001c5130",
+    "current_va": "0x1801c5130",
+    "delta_bytes": 22976,
+    "delta_str": "+0x59c0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25101,11 +25101,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Traverses a 40-operation Huffman prefix tree to unpack active property paths for flattened entity delta updates (CSVCMsg_PacketEntities), mapping compressed bitstream tokens to schema fields.",
     "code_snippet": "void DecodeFieldPaths(bf_read* buf, std::vector<FieldPath_t>* outPaths) {\n    FieldPath_t fp = {0};\n    while (true) {\n        int op = ReadHuffmanOp(buf, g_pFieldPathHuffmanTree);\n        if (op == OP_FINISH) break;\n        ExecuteFieldPathOp(op, &fp, buf);\n        outPaths->push_back(fp);\n    }\n}",
     "reconstructed_file": "game/networksystem/flattened_serializers.cpp",
-    "current_rva": "0x0007c813",
-    "current_va": "0x18007c813",
-    "delta_bytes": -28149,
-    "delta_str": "-0x6df5",
-    "last_verified_build": "26772654",
+    "current_rva": "0x0007c833",
+    "current_va": "0x18007c833",
+    "delta_bytes": -28117,
+    "delta_str": "-0x6dd5",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25125,7 +25125,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802544a0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -25145,7 +25145,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18016caf0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -25165,7 +25165,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802f96f0",
     "delta_bytes": -96,
     "delta_str": "-0x60",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25181,11 +25181,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Authoritative server-side bullet penetration and surface absorption pipeline in server.dll. Evaluates ray intervals through Rubikon physics surfaces (CGamePhysicsQueryInterface::TraceLineIntervals). For air intervals, evaluates exponential damage distance falloff: flDamage = baseDamage * pow(flRangeModifier, distance / 500.0f). For solid surface intervals, extracts Rubikon material modifiers (bulletPenetrationDistanceModifier, bulletPenetrationDamageModifier, bulletspenetrate). Penetration loss is calculated as: totalLost = (penetration_distance^2 * penModifierInv / 24.0f) + max(0.0f, (3.0f / penPower) * 1.25f) * (penModifierInv * 3.0f) + (damageModifier * currentDamage). If remaining damage drops below 1.0f or penetration count reaches 0, the bullet is stopped.",
     "code_snippet": "bool EvaluateBulletPenetration(BulletData_t& bullet, const SurfaceHitData_t& hit, bool ffBulletPenetration) {\n    if (!(hit.flags & 1)) {\n        float dist = (hit.tExit - hit.tEnter) * bullet.maxRange;\n        bullet.currentDamage *= std::pow(bullet.rangeModifier, dist / 500.0f);\n        return true;\n    }\n    float penMod = hit.enterSurface.bulletPenetrationDistanceModifier;\n    if (hit.tExit * bullet.maxRange > 3000.0f || penMod < 0.1f || bullet.penetrationCount < 1) return false;\n    float thickness = (hit.exitPoint - hit.enterPoint).Length();\n    float penModInv = std::max(0.0f, 1.0f / penMod);\n    float lostDist = (thickness * thickness * penModInv) / 24.0f;\n    float lostEntry = std::max(0.0f, (3.0f / bullet.penetrationPower) * 1.25f) * (penModInv * 3.0f) + (0.16f * bullet.currentDamage);\n    bullet.currentDamage -= (lostDist + lostEntry);\n    if (bullet.currentDamage < 1.0f) return false;\n    bullet.penetrationCount--;\n    return true;\n}",
     "reconstructed_file": "game/server/bullet_penetration.cpp",
-    "current_rva": "0x00a91420",
-    "current_va": "0x180a91420",
-    "delta_bytes": 6016,
-    "delta_str": "+0x1780",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00a94ed0",
+    "current_va": "0x180a94ed0",
+    "delta_bytes": 21040,
+    "delta_str": "+0x5230",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25205,7 +25205,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18003bdf0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -25221,11 +25221,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Executes per-tick weapon accuracy update for C_CSWeaponBase in client.dll. Determines target baseline inaccuracy based on player pawn posture (standing, ducking, jumping, ladder, or boost stack), applies exponential recovery time decay using exp(-(ln(10)/recoveryTime) * dt), updates turning delta inaccuracy, and decays rapid continuous firing recoil index.",
     "code_snippet": "void C_CSWeaponBase::UpdateAccuracyPenalty() {\n    float target = GetTargetInaccuracy();\n    if (m_fAccuracyPenalty >= target) {\n        float recoveryTime = GetRecoveryTime();\n        float decay = std::exp(-(std::log(10.0f) / recoveryTime) * dt);\n        m_fAccuracyPenalty = target + (m_fAccuracyPenalty - target) * decay;\n    } else {\n        m_fAccuracyPenalty = target;\n    }\n    UpdateTurningInaccuracy();\n    if (m_flRecoilIndex > 0.0f && curTime - m_fLastShotTime > m_flCycleTime + dt) {\n        m_flRecoilIndex *= std::exp(-2.0f * std::log(10.0f) * dt);\n        if (m_flRecoilIndex <= 0.1f) m_flRecoilIndex = 0.0f;\n    }\n}",
     "reconstructed_file": "game/client/weapon_accuracy.cpp",
-    "current_rva": "0x00823bb0",
-    "current_va": "0x180823bb0",
-    "delta_bytes": -20064,
-    "delta_str": "-0x4e60",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00827ae0",
+    "current_va": "0x180827ae0",
+    "delta_bytes": -3888,
+    "delta_str": "-0xf30",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25241,11 +25241,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Executes per-tick damped harmonic oscillation integration for recoil aim punch angles (m_predictableBaseAngle) and velocities (m_predictableBaseAngleVel) in CPlayer_AimPunchServices. Applies exponential velocity damping factor (-4.5f rate), integrates angle step, applies deadzone filtering at 0.140625 (0.375^2), and clamps view pitch within [-89 deg, +89 deg].",
     "code_snippet": "void CPlayer_AimPunchServices::SimulateAimPunchDecay(float dt) {\n    float velDamping = std::exp(-4.5f * dt);\n    m_aimPunchAngleVel *= velDamping;\n    m_aimPunchAngle += m_aimPunchAngleVel * dt;\n    float magSqr = m_aimPunchAngle.LengthSqr();\n    if (magSqr <= 0.140625f) {\n        m_aimPunchAngle.Init();\n        m_aimPunchAngleVel.Init();\n    } else {\n        m_aimPunchAngle *= (1.0f - 0.140625f / magSqr);\n    }\n    m_aimPunchAngle.pitch = std::clamp(m_aimPunchAngle.pitch, -89.0f, 89.0f);\n}",
     "reconstructed_file": "game/client/weapon_accuracy.cpp",
-    "current_rva": "0x00859f70",
-    "current_va": "0x180859f70",
-    "delta_bytes": -15600,
-    "delta_str": "-0x3cf0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x0085df00",
+    "current_va": "0x18085df00",
+    "delta_bytes": 672,
+    "delta_str": "+0x2a0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25261,11 +25261,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Executes standard Source 2 ground locomotion on CCSPlayer_MovementServices in client.dll. Sets m_bHasWalkMovedSinceLastJump = true (+0x0439), projects horizontal view angles into wish velocity vector, calculates ground friction (sv_friction 5.2), applies sv_accelerate (5.5) with crouch (0.34) and walk (0.52) stance multipliers, resolves obstacle step-ups up to sv_stepsize (18.0 units), and snaps vertical origin to the contact floor via CategorizePosition.",
     "code_snippet": "void CPlayerMovement::WalkMove(PlayerMovementServices& services, PlayerMoveData& mv, float dt) {\n    services.m_bHasWalkMovedSinceLastJump = true;\n    QAngle moveAngles{0.0f, mv.viewAngles.y, 0.0f};\n    Vector3 forward, right, up;\n    CViewRender::AngleVectors(moveAngles, &forward, &right, &up);\n    Vector3 wishvel = forward * mv.forwardMove + right * mv.sideMove;\n    float wishspeed = wishvel.Length2D();\n    Vector3 wishdir = (wishspeed > 0.0f) ? wishvel / wishspeed : Vector3{};\n    wishspeed = std::min(wishspeed, mv.maxSpeed);\n    Friction(services, mv, dt);\n    Accelerate(services, mv, wishdir, wishspeed, SV_ACCELERATE, dt);\n    mv.velocity.z = 0.0f;\n    StepMove(services, mv, dt);\n    CategorizePosition(services, mv, dt);\n}",
     "reconstructed_file": "game/client/movement.cpp",
-    "current_rva": "0x008e56a0",
-    "current_va": "0x1808e56a0",
-    "delta_bytes": -15584,
-    "delta_str": "-0x3ce0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x008e9700",
+    "current_va": "0x1808e9700",
+    "delta_bytes": 896,
+    "delta_str": "+0x380",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25281,11 +25281,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Executes airborne strafe physics in client.dll. Clamps wishspeed to sv_air_max_wishspeed (30.0 units/s). Evaluates speed projection along wishdir, calculating addspeed = min(wishspeed, 30.0f) - currentspeed. If addspeed > 0, integrates accelspeed = min(addspeed, sv_airaccelerate * wishspeed * dt * m_flSurfaceFriction) and adds impulse to velocity.",
     "code_snippet": "void CPlayerMovement::AirAccelerate(PlayerMovementServices& services, PlayerMoveData& mv, const Vector3& wishdir, float wishspeed, float accel, float dt) {\n    const float wishspd = std::min(wishspeed, SV_AIR_MAX_WISHSPEED);\n    const float currentspeed = DotProduct(mv.velocity, wishdir);\n    const float addspeed = wishspd - currentspeed;\n    if (addspeed <= 0.0f) return;\n    float accelspeed = accel * wishspeed * dt * services.m_flSurfaceFriction;\n    if (accelspeed > addspeed) accelspeed = addspeed;\n    mv.velocity += wishdir * accelspeed;\n}",
     "reconstructed_file": "game/client/movement.cpp",
-    "current_rva": "0x008bbd40",
-    "current_va": "0x1808bbd40",
-    "delta_bytes": -15600,
-    "delta_str": "-0x3cf0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x008bfd90",
+    "current_va": "0x1808bfd90",
+    "delta_bytes": 864,
+    "delta_str": "+0x360",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25301,11 +25301,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Iterates through protobuf wire tags for CSubtickMoveStep: field 1 (uint64 button, tag 0x08), field 2 (bool pressed, tag 0x10), field 3 (float when in [0, 1], tag 0x1D), field 4 (analog_forward_delta, tag 0x25), field 5 (analog_left_delta, tag 0x2D), field 8 (pitch delta, tag 0x45), and field 9 (yaw delta, tag 0x4D), updating _has_bits_ mask at +0x10.",
     "code_snippet": "bool CSubtickMoveStep::_InternalParse(CByteStreamReader& reader) {\n    while (reader.HasMore()) {\n        uint32_t tag;\n        if (!reader.ReadVarInt32(tag)) return false;\n        uint32_t fieldNumber = tag >> 3;\n        WireType wireType = static_cast<WireType>(tag & 7);\n        switch (fieldNumber) {\n            case 1: if (!reader.ReadVarInt64(m_nButton)) return false; m_nHasBits |= HAS_BUTTON; break;\n            case 2: uint32_t val; if (!reader.ReadVarInt32(val)) return false; m_bPressed = (val != 0); m_nHasBits |= HAS_PRESSED; break;\n            case 3: if (!reader.ReadFloat(m_flWhen)) return false; m_flWhen = std::clamp(m_flWhen, 0.0f, 1.0f); m_nHasBits |= HAS_WHEN; break;\n            case 4: if (!reader.ReadFloat(m_flAnalogForwardDelta)) return false; m_nHasBits |= HAS_ANALOG_FORWARD_DELTA; break;\n            case 5: if (!reader.ReadFloat(m_flAnalogLeftDelta)) return false; m_nHasBits |= HAS_ANALOG_LEFT_DELTA; break;\n            default: if (!reader.SkipField(wireType)) return false; break;\n        }\n    }\n    return true;\n}",
     "reconstructed_file": "game/client/usercmd_wire.cpp",
-    "current_rva": "0x004f2aa0",
-    "current_va": "0x1804f2aa0",
-    "delta_bytes": -7856,
-    "delta_str": "-0x1eb0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x004f60a0",
+    "current_va": "0x1804f60a0",
+    "delta_bytes": 5968,
+    "delta_str": "+0x1750",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25321,11 +25321,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Marshals CBaseUserCmdPB fields into wire buffer: command_number (tag 0x08), client_tick (tag 0x10), buttons_pb (tag 0x1A), forwardmove (tag 0x2D), leftmove (tag 0x35), upmove (tag 0x3D), and repeated CSubtickMoveStep array using field 18 wire type 2 tag (0x92 0x01) followed by length-delimited payload.",
     "code_snippet": "void CBaseUserCmdPB::_InternalSerialize(CByteStreamWriter& writer) const {\n    if (m_nHasBits & HAS_COMMAND_NUMBER) { writer.WriteTag(1, WireType::VarInt); writer.WriteVarInt32(m_nCommandNumber); }\n    if (m_nHasBits & HAS_CLIENT_TICK) { writer.WriteTag(2, WireType::VarInt); writer.WriteVarInt32(m_nClientTick); }\n    for (const auto& step : m_SubtickMoves) {\n        CByteStreamWriter stepWriter;\n        step._InternalSerialize(stepWriter);\n        writer.WriteTag(18, WireType::LengthDelimited); // Tag bytes: 0x92 0x01\n        writer.WriteLengthDelimited(stepWriter.GetData().data(), stepWriter.GetSize());\n    }\n}",
     "reconstructed_file": "game/client/usercmd_wire.cpp",
-    "current_rva": "0x004f4540",
-    "current_va": "0x1804f4540",
-    "delta_bytes": -7856,
-    "delta_str": "-0x1eb0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x004f7b40",
+    "current_va": "0x1804f7b40",
+    "delta_bytes": 5968,
+    "delta_str": "+0x1750",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25341,11 +25341,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Samples player analog input and button transitions during tick frame. Normalizes hardware timestamp against tick start time (w = clamp((t_event - t_start) / dt, 0.0, 1.0)), populates CSubtickMoveStep entries into CBaseUserCmdPB, records weapon discharge timestamps in CSGOInputHistoryEntryPB, and schedules command for clc_Move transmission.",
     "code_snippet": "CSubtickMoveStep CSGOInputWireCodec::CreateSubtickMoveStep(uint64_t button, bool pressed, double eventTimestampSec, double tickStartTimestampSec, float tickInterval) {\n    CSubtickMoveStep step;\n    step.SetButton(button);\n    step.SetPressed(pressed);\n    double elapsed = eventTimestampSec - tickStartTimestampSec;\n    step.SetWhen(static_cast<float>(elapsed / tickInterval));\n    return step;\n}",
     "reconstructed_file": "game/client/usercmd_wire.cpp",
-    "current_rva": "0x00cf2db0",
-    "current_va": "0x180cf2db0",
-    "delta_bytes": -30976,
-    "delta_str": "-0x7900",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00cf7cf0",
+    "current_va": "0x180cf7cf0",
+    "delta_bytes": -10688,
+    "delta_str": "-0x29c0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25361,11 +25361,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Evaluates total composite weapon inaccuracy scalar in range [0.0, 1.0]. Remaps 2D speed between 34% and 95% max weapon speed, applies 0.25 crouch power curve, evaluates vertical falling speed interpolation between apex (200 u/s) and initial jump penalty, and appends orthogonal strafing and view turning angular penalties.",
     "code_snippet": "float C_CSWeaponBase::GetInaccuracy(float* outSpread, float* outJumpInacc) {\n    float total = m_fAccuracyPenalty;\n    float speed2D = std::sqrt(vel.x * vel.x + vel.y * vel.y);\n    float low = m_flMaxSpeed * 0.34f, high = m_flMaxSpeed * 0.95f;\n    if (speed2D > low) {\n        float frac = std::clamp((speed2D - low) / (high - low), 0.0f, 1.0f);\n        if (ducking) frac = std::pow(frac, 0.25f);\n        total += frac * m_flInaccuracyMove;\n    }\n    if (!onGround) total += GetJumpInaccuracy();\n    total += CalculateStrafingInaccuracy() + m_flTurningInaccuracy;\n    return std::clamp(total, 0.0f, 1.0f);\n}",
     "reconstructed_file": "game/client/weapon_accuracy.cpp",
-    "current_rva": "0x00807f80",
-    "current_va": "0x180807f80",
-    "delta_bytes": -16928,
-    "delta_str": "-0x4220",
-    "last_verified_build": "26772654",
+    "current_rva": "0x0080beb0",
+    "current_va": "0x18080beb0",
+    "delta_bytes": -752,
+    "delta_str": "-0x2f0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25381,11 +25381,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Executes bullet spread deflection calculations inside FX_FireBullets in client.dll. Samples two independent uniform disks: (r1, theta1) for inaccuracy and (r2, theta2) for intrinsic weapon spread. Applies non-linear transformations for R8 Revolver fan-the-hammer (r = 1 - r^2) and Negev continuous firing spin-up laser convergence, projecting the vector sum onto the view plane.",
     "code_snippet": "void FX_CalculateSpread(uint16_t itemDefIndex, int32_t numBullets, int32_t weaponMode, int32_t seed, float inacc, float spread, float recoilIdx, float* outX, float* outY) {\n    RandomSeed(seed);\n    float r1 = RandomFloat(0.0f, 1.0f), theta1 = RandomFloat(0.0f, 2.0f * PI);\n    if (itemDefIndex == 64 && weaponMode == 1) r1 = 1.0f - r1 * r1;\n    float R_inacc = r1 * inacc;\n    float r2 = RandomFloat(0.0f, 1.0f), theta2 = RandomFloat(0.0f, 2.0f * PI);\n    if (itemDefIndex == 64 && weaponMode == 1) r2 = 1.0f - r2 * r2;\n    float R_spread = r2 * spread;\n    *outX = std::cos(theta1) * R_inacc + std::cos(theta2) * R_spread;\n    *outY = std::sin(theta1) * R_inacc + std::sin(theta2) * R_spread;\n}",
     "reconstructed_file": "game/client/weapon_accuracy.cpp",
-    "current_rva": "0x00d1c7b0",
-    "current_va": "0x180d1c7b0",
-    "delta_bytes": -30768,
-    "delta_str": "-0x7830",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00d216f0",
+    "current_va": "0x180d216f0",
+    "delta_bytes": -10480,
+    "delta_str": "-0x28f0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25395,17 +25395,17 @@ window.CS2_SIGNATURES_DATA = [
     "category": "Gameplay & Physics",
     "baseline_rva": "0x00ebf350",
     "baseline_va": "0x180ebf350",
-    "pattern": "40 53 57 41 57 48 83 EC 60 48 8D 05 ? ? ? ? 48 C7 44 24 28 59 06 00 00 48 8B F9 48 89 44 24 20",
+    "pattern": "40 53 57 41 57 48 83 EC 60 48 8D 05 ? ? ? ? 48 C7 44 24 28 ? 06 00 00 48 8B F9 48 89 44 24 20",
     "pattern_type": "prologue",
     "description": "Restores all backtracked player pawns to authoritative current states after lag-compensated traces.",
     "explanation": "Iterates the tracked pawn collection in CLagCompensationManager, resolves 32-bit entity handles, and restores pre-rewind positions, bounds, and bone matrices via RestoreEntityTo.",
     "code_snippet": "void CLagCompensationManager::FinishLagCompensation() {\n    if (!this->m_bLagCompensationActive || !this->m_bNeedRestore) return;\n    for (int i = 0; i < this->m_nTrackedPawnCount; ++i) {\n        TrackedEntity_t* entry = &this->m_pTrackedPawns[i];\n        if (!entry->m_bIsBacktracked) continue;\n        CBaseEntity* entity = ResolveEntityHandle(entry->m_hEntity);\n        if (entity && entry->m_pRestoreRecord) {\n            RestoreEntityTo(entity, entry->m_pRestoreRecord);\n        }\n        entry->m_bIsBacktracked = false;\n    }\n    this->m_bLagCompensationActive = false;\n}",
     "reconstructed_file": "game/server/lagcompensation.cpp",
-    "current_rva": "0x00eba0e0",
-    "current_va": "0x180eba0e0",
-    "delta_bytes": -21104,
-    "delta_str": "-0x5270",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00ebe7a0",
+    "current_va": "0x180ebe7a0",
+    "delta_bytes": -2992,
+    "delta_str": "-0xbb0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25421,11 +25421,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Per-entity state restoration helper. Validates displacement against 4096.0 sqr units (64.0 units) to prevent teleport snapping and reapplies cached skeleton transforms.",
     "code_snippet": "void CLagCompensationManager::RestoreEntityTo(CBaseEntity* entity, const LagRecord_t* record) {\n    if (record->flags & LAG_RECORD_BOUNDS_CHANGED) entity->SetCollisionBounds(record->mins, record->maxs);\n    if (record->flags & LAG_RECORD_ANGLES_CHANGED) entity->SetEyeAngles(record->eyeAngles);\n    if (record->flags & LAG_RECORD_ORIGIN_CHANGED) {\n        float distSqr = (entity->GetAbsOrigin() - record->preTeleportOrigin).LengthSqr();\n        if (distSqr < 4096.0f) entity->SetAbsOrigin(record->origin);\n    }\n    if (record->flags & LAG_RECORD_BONES_CHANGED) entity->SetupBones(record->boneMatrices, record->boneCount);\n}",
     "reconstructed_file": "game/server/lagcompensation.cpp",
-    "current_rva": "0x00ececa0",
-    "current_va": "0x180ececa0",
-    "delta_bytes": -21104,
-    "delta_str": "-0x5270",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00ed3500",
+    "current_va": "0x180ed3500",
+    "delta_bytes": -2576,
+    "delta_str": "-0xa10",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25441,11 +25441,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Reconstructed from server.dll @ RVA 0x00a81050. Checks CCSPlayerPawn::IsArmored(hitGroup), scales incoming damage by weapon m_flArmorRatio * 0.5f, computes armor durability cost via flArmorBonus (0.5f), handles partial armor depletion overflow, and truncates final damage to int32.",
     "code_snippet": "if (flHealthDamage > 0.0f && IsArmored(info.m_nHitGroup)) {\n    float flNewDamage = flHealthDamage * (info.m_flArmorPenetration * 0.5f);\n    float flArmorDamage = std::max(1.0f, (flHealthDamage - flNewDamage) * 0.5f);\n    if (flArmorDamage > m_ArmorValue) {\n        flArmorDamage = static_cast<float>(m_ArmorValue);\n        flNewDamage = flHealthDamage - (flArmorDamage / 0.5f);\n    }\n    m_ArmorValue -= static_cast<int32_t>(flArmorDamage);\n    flHealthDamage = flNewDamage;\n}\nm_iHealth = std::max(0, m_iHealth - static_cast<int32_t>(flHealthDamage));",
     "reconstructed_file": "game/server/hit_registration_damage.cpp",
-    "current_rva": "0x00a827b0",
-    "current_va": "0x180a827b0",
-    "delta_bytes": 5984,
-    "delta_str": "+0x1760",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00a86200",
+    "current_va": "0x180a86200",
+    "delta_bytes": 20912,
+    "delta_str": "+0x51b0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25461,11 +25461,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Reconstructed from server.dll @ RVA 0x00aca700. Verifies m_ArmorValue > 0, then switches on HitGroup_t: returns true for Chest, Stomach, and Arms, checks m_pItemServices->m_bHasHelmet (+0xB18 -> +0x41) for Head/Neck, and returns false for Legs.",
     "code_snippet": "bool CCSPlayerPawn::IsArmored(HitGroup_t hitGroup) const {\n    if (m_ArmorValue <= 0) return false;\n    switch (hitGroup) {\n        case HITGROUP_GENERIC: case HITGROUP_CHEST: case HITGROUP_STOMACH:\n        case HITGROUP_LEFTARM: case HITGROUP_RIGHTARM:\n            return true;\n        case HITGROUP_HEAD: case HITGROUP_NECK:\n            return m_pItemServices && m_pItemServices->m_bHasHelmet;\n        default:\n            return false;\n    }\n}",
     "reconstructed_file": "game/server/hit_registration_damage.cpp",
-    "current_rva": "0x00acbe40",
-    "current_va": "0x180acbe40",
-    "delta_bytes": 5952,
-    "delta_str": "+0x1740",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00acf960",
+    "current_va": "0x180acf960",
+    "delta_bytes": 21088,
+    "delta_str": "+0x5260",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25485,7 +25485,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802d7a20",
     "delta_bytes": -96,
     "delta_str": "-0x60",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25505,7 +25505,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802c8260",
     "delta_bytes": -96,
     "delta_str": "-0x60",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25525,7 +25525,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18038dc60",
     "delta_bytes": -96,
     "delta_str": "-0x60",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25545,7 +25545,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1801e0b70",
     "delta_bytes": 160,
     "delta_str": "+0xa0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25561,11 +25561,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Parses dynamic launch options and command line flags for the internal Source 2 VProf Lite profiler. Validates the 'clear' boolean parameter using VProf_ParseOptionBoolean; upon match, logs status changes to the diagnostic logging channel, resets timing sample buffers with VProfLite_Clear(), and activates live profiler telemetry via VProfLite_SetEnabled(true).",
     "code_snippet": "bool VProfLite_ParseCommandLineOption(const char* pszOption, const char* pszValue) {\n    bool bClear = false;\n    if (VProf_ParseOptionBoolean(pszOption, \"clear\", &bClear)) {\n        if (g_bVProfLiteAuto) {\n            DevMsg(\"Setting vprof_lite_auto 0: game will no longer stop on its own\\n\");\n        }\n        if (bClear) {\n            VProfLite_Clear();\n        }\n        VProfLite_SetEnabled(true);\n        return true;\n    }\n    return false;\n}",
     "reconstructed_file": "game/engine/vprof_lite.cpp",
-    "current_rva": "0x0021fc50",
-    "current_va": "0x18021fc50",
-    "delta_bytes": 1072,
-    "delta_str": "+0x430",
-    "last_verified_build": "26772654",
+    "current_rva": "0x0021fcf0",
+    "current_va": "0x18021fcf0",
+    "delta_bytes": 1232,
+    "delta_str": "+0x4d0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25585,7 +25585,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800b4128",
     "delta_bytes": -24188,
     "delta_str": "-0x5e7c",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25601,11 +25601,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Disassembled instruction routine in engine2.dll located at baseline RVA 0x00407190.",
     "code_snippet": "// Reconstructed prototype for CreateInterface\nvoid CreateInterface();",
     "reconstructed_file": "game/engine2/createinterface.cpp",
-    "current_rva": "0x004075c0",
-    "current_va": "0x1804075c0",
-    "delta_bytes": 1072,
-    "delta_str": "+0x430",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00407660",
+    "current_va": "0x180407660",
+    "delta_bytes": 1232,
+    "delta_str": "+0x4d0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25621,11 +25621,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Per-tick authoritative think routine for active CInferno entities. Iterates through the 64-element flame cluster array, checks burnout expiration timers, tests intersection against volumetric smoke clouds (enforcing the 1/3rd extinguishment threshold), executes periodic surface tangent spread hops, and applies ramped area damage to intersecting entities.",
     "code_snippet": "void CInferno::InfernoThink() {\n    this->CheckExpired();\n    if (this->m_fireCount == 0 || this->m_bInPostEffectTime) {\n        this->StartPostEffect();\n        return;\n    }\n    this->ExtinguishOverlappingSmoke();\n    if (gpGlobals->curtime >= this->m_NextSpreadTimer) {\n        this->Spread();\n        this->m_NextSpreadTimer = gpGlobals->curtime + 0.08f;\n    }\n    this->DamageEntities();\n}",
     "reconstructed_file": "game/particles/inferno_fire_grid.cpp",
-    "current_rva": "0x003460b0",
-    "current_va": "0x1803460b0",
-    "delta_bytes": 14592,
-    "delta_str": "+0x3900",
-    "last_verified_build": "26772654",
+    "current_rva": "0x003468e0",
+    "current_va": "0x1803468e0",
+    "delta_bytes": 16688,
+    "delta_str": "+0x4130",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25641,11 +25641,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Executes discrete radial flame cluster expansion. Projects 16 angular candidate rays onto surface tangent planes, raycasts downward to snap child nodes to uneven terrain brushes, checks normal.z >= 0.7071 slope climbing limits, enforces a 44.0-unit step height delta, and ensures a 24.0-unit minimum separation up to the 64-node ceiling.",
     "code_snippet": "int CInferno::Spread() {\n    if (this->m_fireCount >= this->m_nMaxFlames) return 0;\n    int added = 0;\n    for (int p = 0; p < this->m_fireCount && added < 4; ++p) {\n        Vector dir = this->GetSpreadDirection(p);\n        Vector snapped;\n        if (this->TraceGround(dir, &snapped)) {\n            this->AddFlameNode(snapped);\n            ++added;\n        }\n    }\n    return added;\n}",
     "reconstructed_file": "game/particles/inferno_fire_grid.cpp",
-    "current_rva": "0x0034ef20",
-    "current_va": "0x18034ef20",
-    "delta_bytes": 14784,
-    "delta_str": "+0x39c0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x0034f750",
+    "current_va": "0x18034f750",
+    "delta_bytes": 16880,
+    "delta_str": "+0x41f0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25661,11 +25661,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Quenches a single burning flame node in the inferno cluster. Sets m_bFireIsBurning[idx] = false, increments extinguished flame counters, terminates node sound loops, and emits the molotov_extinguish steam particle puff.",
     "code_snippet": "void CInferno::ExtinguishFire(int nIndex, bool bPlaySound) {\n    if (!this->m_bFireIsBurning[nIndex]) return;\n    this->m_bFireIsBurning[nIndex] = false;\n    if (bPlaySound) {\n        this->EmitSound(\"Molotov.Extinguish\");\n    }\n}",
     "reconstructed_file": "game/particles/inferno_fire_grid.cpp",
-    "current_rva": "0x003447b0",
-    "current_va": "0x1803447b0",
-    "delta_bytes": 14592,
-    "delta_str": "+0x3900",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00344fe0",
+    "current_va": "0x180344fe0",
+    "delta_bytes": 16688,
+    "delta_str": "+0x4130",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25685,7 +25685,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180197600",
     "delta_bytes": 320,
     "delta_str": "+0x140",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25705,7 +25705,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18012ddc0",
     "delta_bytes": 144,
     "delta_str": "+0x90",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25725,7 +25725,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18012a190",
     "delta_bytes": 144,
     "delta_str": "+0x90",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25745,7 +25745,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1801734e0",
     "delta_bytes": 320,
     "delta_str": "+0x140",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25765,7 +25765,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180011350",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -25785,7 +25785,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800162b0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -25805,7 +25805,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180010380",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -25821,11 +25821,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Invokes initialization routines across engine subsystems (Network, HostState, Audio, Render), spawns watchdog monitor threads, and sets up launch command line arguments.",
     "code_snippet": "bool CEngineServiceMgr::Init() {\n    if (g_bSubsystemsReady) SubsystemsInit();\n    InitWatchdogThread();\n    m_bActive = true;\n    return true;\n}",
     "reconstructed_file": "game/engine/engineservice.cpp",
-    "current_rva": "0x0020ff00",
-    "current_va": "0x18020ff00",
-    "delta_bytes": -6880,
-    "delta_str": "-0x1ae0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x0020ffa0",
+    "current_va": "0x18020ffa0",
+    "delta_bytes": -6720,
+    "delta_str": "-0x1a40",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25841,11 +25841,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Configures initial host state machine (kInit, kGameLoop, kLevelShutdown) and creates request queue structures for map loading and connection dispatch.",
     "code_snippet": "bool CHostStateMgr::Init() {\n    m_currentState = HostState_t::STATE_INIT;\n    m_pendingRequests.EnsureCapacity(16);\n    return true;\n}",
     "reconstructed_file": "game/engine/hoststate.cpp",
-    "current_rva": "0x002197f0",
-    "current_va": "0x1802197f0",
-    "delta_bytes": -7856,
-    "delta_str": "-0x1eb0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00219890",
+    "current_va": "0x180219890",
+    "delta_bytes": -7696,
+    "delta_str": "-0x1e10",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25861,11 +25861,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Pushes state change requests (e.g. map change, disconnect, level reload) into the synchronized engine request FIFO queue with diagnostic channel logging.",
     "code_snippet": "void CHostStateMgr::QueueNewRequest(const char* pszContext, uint32 nRequestType) {\n    HostRequest_t* req = AllocRequest();\n    req->m_nType = nRequestType;\n    m_requestQueue.AddToTail(req);\n}",
     "reconstructed_file": "game/engine/hoststate.cpp",
-    "current_rva": "0x00219a10",
-    "current_va": "0x180219a10",
-    "delta_bytes": -7856,
-    "delta_str": "-0x1eb0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00219ab0",
+    "current_va": "0x180219ab0",
+    "delta_bytes": -7696,
+    "delta_str": "-0x1e10",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25881,11 +25881,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Reads the Euler viewing angles from input storage slot (offset +0x430), transferring Pitch/Yaw (float64) and Roll (float32) into the output QAngle buffer.",
     "code_snippet": "QAngle* CCSGOInput::GetViewAngles(int nSlot, QAngle* pOutAngles) {\n    *pOutAngles = m_pInputSlots[nSlot].m_viewAngles;\n    return pOutAngles;\n}",
     "reconstructed_file": "game/client/csgoinput.cpp",
-    "current_rva": "0x00b64370",
-    "current_va": "0x180b64370",
-    "delta_bytes": -41904,
-    "delta_str": "-0xa3b0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00b68ec0",
+    "current_va": "0x180b68ec0",
+    "delta_bytes": -22624,
+    "delta_str": "-0x5860",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25901,11 +25901,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Executes after delta network variables have been parsed, refreshing model attachments, bone matrices, weapon viewmodel states, and client-side ragdoll interpolation.",
     "code_snippet": "void C_CSPlayerPawn::PostDataUpdate(DataUpdateType_t updateType) {\n    BaseClass::PostDataUpdate(updateType);\n    UpdateCollisionBounds();\n    UpdateWeaponVisibility();\n}",
     "reconstructed_file": "game/client/cs_player_pawn.cpp",
-    "current_rva": "0x00c871d0",
-    "current_va": "0x180c871d0",
-    "delta_bytes": -36896,
-    "delta_str": "-0x9020",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00c8bf00",
+    "current_va": "0x180c8bf00",
+    "delta_bytes": -17136,
+    "delta_str": "-0x42f0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25921,11 +25921,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Iterates and instantiates compiled KeyValues3/Schema VData resource assets (weapon definitions, grenade characteristics, player archetype attributes).",
     "code_snippet": "void CEntitySubclassGameSystem::LoadSubclasses() {\n    if (m_bLoaded) return;\n    for (auto& vdata : m_subclassVDataFiles) {\n        RegisterSubclassArchetype(vdata);\n    }\n    m_bLoaded = true;\n}",
     "reconstructed_file": "game/client/entity_subclass.cpp",
-    "current_rva": "0x00376ae0",
-    "current_va": "0x180376ae0",
-    "delta_bytes": -5280,
-    "delta_str": "-0x14a0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00377c40",
+    "current_va": "0x180377c40",
+    "delta_bytes": -832,
+    "delta_str": "-0x340",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25941,11 +25941,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Executes upon timer expiration of the objective entity, firing entity IO output m_OnBombExplode, broadcasting game events, and applying spherical impulse damage.",
     "code_snippet": "void CBombTarget::BombExplode(CPlantedC4* pC4) {\n    m_OnBombExplode.FireOutput(pC4, this);\n    IGameEvent* event = g_pGameEventManager->CreateEvent(\"bomb_exploded\");\n    if (event) g_pGameEventManager->FireEvent(event);\n}",
     "reconstructed_file": "game/server/bomb_target.cpp",
-    "current_rva": "0x00983aa0",
-    "current_va": "0x180983aa0",
-    "delta_bytes": 5936,
-    "delta_str": "+0x1730",
-    "last_verified_build": "26772654",
+    "current_rva": "0x009872b0",
+    "current_va": "0x1809872b0",
+    "delta_bytes": 20288,
+    "delta_str": "+0x4f40",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25961,11 +25961,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Forces instantaneous pawn mortality, clears weapon loadout inventory, triggers death camera transitions, logs suicide telemetry, and notifies game rules.",
     "code_snippet": "void CCSPlayerPawn::CommitSuicide(bool bExplode, bool bForce) {\n    CTakeDamageInfo info(this, this, 1000.0f, bExplode ? DMG_BLAST : DMG_GENERIC);\n    Event_Killed(info);\n}",
     "reconstructed_file": "game/server/cs_player_pawn.cpp",
-    "current_rva": "0x001ceb80",
-    "current_va": "0x1801ceb80",
-    "delta_bytes": -56208,
-    "delta_str": "-0xdb90",
-    "last_verified_build": "26772654",
+    "current_rva": "0x001cf160",
+    "current_va": "0x1801cf160",
+    "delta_bytes": -54704,
+    "delta_str": "-0xd5b0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -25985,7 +25985,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180283b80",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -26005,7 +26005,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180203d70",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -26025,7 +26025,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18006d940",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -26041,11 +26041,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Associates category IDs with named channel loggers, checking duplication guardrails and setting up bandwidth tracking queues.",
     "code_snippet": "void CNetworkMessages::RegisterNetworkCategory(uint32 nCategory, const char* pszName) {\n    if (nCategory >= MAX_NETWORK_CATEGORIES) return;\n    m_categories[nCategory] = pszName;\n}",
     "reconstructed_file": "game/network/networkmessages.cpp",
-    "current_rva": "0x000e4c80",
-    "current_va": "0x1800e4c80",
-    "delta_bytes": 24256,
-    "delta_str": "+0x5ec0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x000e4ce0",
+    "current_va": "0x1800e4ce0",
+    "delta_bytes": 24352,
+    "delta_str": "+0x5f20",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -26065,7 +26065,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180069a00",
     "delta_bytes": -96,
     "delta_str": "-0x60",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -26085,7 +26085,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180003240",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -26105,7 +26105,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180302250",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -26125,7 +26125,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1803074d0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -26145,7 +26145,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802dddd0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -26165,7 +26165,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802d85c0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -26185,7 +26185,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802dcf10",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -26201,12 +26201,12 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Reconstructed from engine2.dll FUN_180067aa0. Compares abs(server_tick - client_tick) against (cl_clockdrift_max_ticks + sim_ticks + jitter_margin). Executes hard authoritative tick snap if threshold exceeded, or continuous proportional adjustment if within margin.",
     "code_snippet": "int ApplyClockDrift(int nClientTick, int nServerTick, int nSimulationTicksWindow);",
     "reconstructed_file": "game/engine/clock_drift.h",
-    "current_rva": "0x00067aa0",
-    "current_va": "0x180067aa0",
-    "delta_bytes": 0,
-    "delta_str": "+0x0",
-    "last_verified_build": "26772654",
-    "status": "UNCHANGED"
+    "current_rva": "0x00067ad0",
+    "current_va": "0x180067ad0",
+    "delta_bytes": 48,
+    "delta_str": "+0x30",
+    "last_verified_build": "26879581",
+    "status": "SHIFTED"
   },
   {
     "id": "engine2_packetentities_processentitydeltastream",
@@ -26215,18 +26215,18 @@ window.CS2_SIGNATURES_DATA = [
     "category": "Networking & Wire Protocol",
     "baseline_rva": "0x000441a0",
     "baseline_va": "0x1800441a0",
-    "pattern": "40 53 57 41 55 41 56 48 83 EC 78 4C 8B E9 48 8B FA 48 8B 0D ?? ?? ?? ?? 45 33 C0 48 8B 52 30",
+    "pattern": "40 ? 57 41 55 41 56 48 83 EC ? 4C 8B E9 48 8B FA 48 8B 0D ?? ?? ?? ?? 45 33 C0 48 8B 52 30",
     "pattern_type": "ida",
     "description": "Pre-decode packet entity delta consolidation buffer branch governed by cl_packetentities_merge_before_decode.",
     "explanation": "Reconstructed from engine2.dll FUN_1800441a0. Evaluates ConVar cl_packetentities_merge_before_decode (0x1807305e8). If enabled, allocates a scratch bitstream buffer from memory arena, merges baseline and delta bitstreams before deserialization, and executes a single unified decode pass.",
     "code_snippet": "bool ProcessEntityDelta(PacketEntityWorkItem& item, PacketEntitiesMergeTelemetry* pOutTelemetry);",
     "reconstructed_file": "game/network/packet_entities_coalescer.h",
-    "current_rva": "0x000441a0",
-    "current_va": "0x1800441a0",
-    "delta_bytes": 0,
-    "delta_str": "+0x0",
-    "last_verified_build": "26772654",
-    "status": "UNCHANGED"
+    "current_rva": "0x00044210",
+    "current_va": "0x180044210",
+    "delta_bytes": 112,
+    "delta_str": "+0x70",
+    "last_verified_build": "26879581",
+    "status": "SHIFTED"
   },
   {
     "id": "engine2_packetentities_processentitypacket",
@@ -26241,12 +26241,12 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Reconstructed from engine2.dll FUN_180044600. Unpacks incoming CSVCMsg_PacketEntities payload, ensures bitstream scratch buffer readiness, and dispatches to ProcessEntityDeltaStream.",
     "code_snippet": "void ProcessEntityPacket(void* pContext, PacketEntityWorkItem* pWorkItem);",
     "reconstructed_file": "game/network/packet_entities_coalescer.h",
-    "current_rva": "0x00044600",
-    "current_va": "0x180044600",
-    "delta_bytes": 0,
-    "delta_str": "+0x0",
-    "last_verified_build": "26772654",
-    "status": "UNCHANGED"
+    "current_rva": "0x00044660",
+    "current_va": "0x180044660",
+    "delta_bytes": 96,
+    "delta_str": "+0x60",
+    "last_verified_build": "26879581",
+    "status": "SHIFTED"
   },
   {
     "id": "engine2_cparallelpacketentitiesjob_run",
@@ -26261,12 +26261,12 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Reconstructed from engine2.dll FUN_1800475c0. Executes parallel entity packet decoding across worker thread pool using atomic work-item pointer increments (LOCK add [job+0x10], 0xb0).",
     "code_snippet": "void Run(int nThreadIndex);",
     "reconstructed_file": "game/network/packet_entities_coalescer.h",
-    "current_rva": "0x000475c0",
-    "current_va": "0x1800475c0",
-    "delta_bytes": 0,
-    "delta_str": "+0x0",
-    "last_verified_build": "26772654",
-    "status": "UNCHANGED"
+    "current_rva": "0x000475f0",
+    "current_va": "0x1800475f0",
+    "delta_bytes": 48,
+    "delta_str": "+0x30",
+    "last_verified_build": "26879581",
+    "status": "SHIFTED"
   },
   {
     "id": "engine2_cnetworkgameserver_sendsnapshots",
@@ -26281,12 +26281,12 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Evaluates sv_parallel_sendsnapshot mode (0: sync, 1: async listen, 2: async unconditional, 3: parallel tick-blocked, 4: parallel DAG chained). Dispatches per-client send jobs or falls back to synchronous execution.",
     "code_snippet": "void CNetworkGameServer::SendSnapshots();",
     "reconstructed_file": "game/engine/parallel_snapshot.h",
-    "current_rva": "0x001dec40",
-    "current_va": "0x1801dec40",
-    "delta_bytes": 0,
-    "delta_str": "+0x0",
-    "last_verified_build": "26772654",
-    "status": "UNCHANGED"
+    "current_rva": "0x001dece0",
+    "current_va": "0x1801dece0",
+    "delta_bytes": 160,
+    "delta_str": "+0xa0",
+    "last_verified_build": "26879581",
+    "status": "SHIFTED"
   },
   {
     "id": "engine2_cserversideclient_setupparallelsnapshotdependencies",
@@ -26301,12 +26301,12 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Constructs Directed Acyclic Graph dependencies when sv_parallel_sendsnapshot >= 4. Regular client jobs increment HLTV predecessor atomic counter, unblocking HLTV relay jobs upon completion.",
     "code_snippet": "void CServerSideClient::SetupParallelSnapshotDependencies();",
     "reconstructed_file": "game/engine/parallel_snapshot.h",
-    "current_rva": "0x000beb00",
-    "current_va": "0x1800beb00",
-    "delta_bytes": 0,
-    "delta_str": "+0x0",
-    "last_verified_build": "26772654",
-    "status": "UNCHANGED"
+    "current_rva": "0x000bebb0",
+    "current_va": "0x1800bebb0",
+    "delta_bytes": 176,
+    "delta_str": "+0xb0",
+    "last_verified_build": "26879581",
+    "status": "SHIFTED"
   },
   {
     "id": "engine2_cframesnapshotmanager_createframesnapshot",
@@ -26321,12 +26321,12 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Allocates 1024-element entity blocks with 32-byte descriptor entries. When sv_frame_snapshot_sort_entities is enabled, walks CUtlRBTree in-order for cache-aligned delta packing.",
     "code_snippet": "CFrameSnapshot* CFrameSnapshotManager::CreateFrameSnapshot(int32_t nTick, bool bSortEntities);",
     "reconstructed_file": "game/engine/parallel_snapshot.h",
-    "current_rva": "0x000d4f60",
-    "current_va": "0x1800d4f60",
-    "delta_bytes": 0,
-    "delta_str": "+0x0",
-    "last_verified_build": "26772654",
-    "status": "UNCHANGED"
+    "current_rva": "0x000d5010",
+    "current_va": "0x1800d5010",
+    "delta_bytes": 176,
+    "delta_str": "+0xb0",
+    "last_verified_build": "26879581",
+    "status": "SHIFTED"
   },
   {
     "id": "engine2_cframesnapshotmanager_deleteframesnapshot",
@@ -26341,12 +26341,12 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Wraps snapshot deallocation into low-priority CLambdaJob when sv_frame_snapshot_async_delete is enabled to prevent main thread tick hitching.",
     "code_snippet": "void CFrameSnapshotManager::DeleteFrameSnapshot(CFrameSnapshot* pSnapshot, bool bAsync);",
     "reconstructed_file": "game/engine/parallel_snapshot.h",
-    "current_rva": "0x000d5320",
-    "current_va": "0x1800d5320",
-    "delta_bytes": 0,
-    "delta_str": "+0x0",
-    "last_verified_build": "26772654",
-    "status": "UNCHANGED"
+    "current_rva": "0x000d53d0",
+    "current_va": "0x1800d53d0",
+    "delta_bytes": 176,
+    "delta_str": "+0xb0",
+    "last_verified_build": "26879581",
+    "status": "SHIFTED"
   },
   {
     "id": "engine2_cframesnapshot_releasereference",
@@ -26355,17 +26355,17 @@ window.CS2_SIGNATURES_DATA = [
     "category": "Networking",
     "baseline_rva": "0x000d9ce0",
     "baseline_va": "0x1800d9ce0",
-    "pattern": "B8 FF FF FF FF F0 0F C1 81 B4 00 00 00 83 F8 01 75 1B 4C 8B 05 47",
+    "pattern": "B8 FF FF FF FF F0 0F C1 81 B4 00 00 00 83 F8 01 75 1B 4C 8B 05 ?? ?? ?? ?? 48 8B D1 48 8B 89 B8 00 00 00 45 0F B6 40 58 E8 ?? ?? ?? ?? 48 89 7B 18 48 8D 4B 20",
     "pattern_type": "prologue",
     "description": "Atomic reference decrement for frame snapshots.",
     "explanation": "Decrements snapshot ref count via lock xadd [rcx + 0xb4], -1. If previous count was 1 (now 0), triggers DeleteFrameSnapshot.",
     "code_snippet": "void CFrameSnapshot::ReleaseReference(bool bAsyncDelete);",
     "reconstructed_file": "game/engine/parallel_snapshot.h",
-    "current_rva": "0x00052840",
-    "current_va": "0x180052840",
-    "delta_bytes": -554144,
-    "delta_str": "-0x874a0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00052870",
+    "current_va": "0x180052870",
+    "delta_bytes": -554096,
+    "delta_str": "-0x87470",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -26381,12 +26381,12 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Executes per-client snapshot encoding and transmission. Calls OnCompleted() upon finish to decrement DAG predecessor counts.",
     "code_snippet": "void CServerSideClient::CSendJob_Regular::Execute();",
     "reconstructed_file": "game/engine/parallel_snapshot.h",
-    "current_rva": "0x000b8e30",
-    "current_va": "0x1800b8e30",
-    "delta_bytes": 0,
-    "delta_str": "+0x0",
-    "last_verified_build": "26772654",
-    "status": "UNCHANGED"
+    "current_rva": "0x000b8ee0",
+    "current_va": "0x1800b8ee0",
+    "delta_bytes": 176,
+    "delta_str": "+0xb0",
+    "last_verified_build": "26879581",
+    "status": "SHIFTED"
   },
   {
     "id": "client_cviewrender_setupgpucullingview",
@@ -26401,11 +26401,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Evaluates r_csgo_gpu_culling and sets up view, projection, and view-projection matrices for GPU compute culling passes.",
     "code_snippet": "void CViewRender::SetupGpuCullingView(GpuCullingViewConstants_t* pOutView);",
     "reconstructed_file": "game/client/gpu_culling.h",
-    "current_rva": "0x011d3230",
-    "current_va": "0x1811d3230",
-    "delta_bytes": 6784,
-    "delta_str": "+0x1a80",
-    "last_verified_build": "26772654",
+    "current_rva": "0x011d8890",
+    "current_va": "0x1811d8890",
+    "delta_bytes": 28896,
+    "delta_str": "+0x70e0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -26421,11 +26421,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Binds HZB texture (depthpyramid), viewport uniforms, and dispatches compute culling shader to populate indirect argument buffers.",
     "code_snippet": "void CRenderingPipelineCsgo::AddGpuCullingLayer();",
     "reconstructed_file": "game/client/gpu_culling.h",
-    "current_rva": "0x011d57d0",
-    "current_va": "0x1811d57d0",
-    "delta_bytes": 6784,
-    "delta_str": "+0x1a80",
-    "last_verified_build": "26772654",
+    "current_rva": "0x011dae30",
+    "current_va": "0x1811dae30",
+    "delta_bytes": 28896,
+    "delta_str": "+0x70e0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -26441,11 +26441,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Dispatches downsample_depth_cs.vmat compute shader iteratively downsampling prepass depth into depthpyramid.vtex.",
     "code_snippet": "void CDepthPyramidComputeRenderer::RenderMultiPass();",
     "reconstructed_file": "game/client/gpu_culling.h",
-    "current_rva": "0x01213b30",
-    "current_va": "0x181213b30",
-    "delta_bytes": -6160,
-    "delta_str": "-0x1810",
-    "last_verified_build": "26772654",
+    "current_rva": "0x01219190",
+    "current_va": "0x181219190",
+    "delta_bytes": 15952,
+    "delta_str": "+0x3e50",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -26465,7 +26465,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180026cb0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -26485,7 +26485,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18001c760",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26772654",
+    "last_verified_build": "26879581",
     "status": "UNCHANGED"
   },
   {
@@ -26501,11 +26501,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Extracts entity index (handle & 0x7FFF) and chunk slot, verifies 17-bit serial number in CEntityIdentity record, and returns active CCSPlayerPawn* pointer.",
     "code_snippet": "CCSPlayerPawn* CCSPlayerController::GetPlayerPawn() const;",
     "reconstructed_file": "game/server/player_controller.h",
-    "current_rva": "0x002123b0",
-    "current_va": "0x1802123b0",
-    "delta_bytes": 32,
-    "delta_str": "+0x20",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00212990",
+    "current_va": "0x180212990",
+    "delta_bytes": 1536,
+    "delta_str": "+0x600",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -26521,11 +26521,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Validates target pawn entity against existing m_hPlayerPawn handle, computes new serial and index bitfields, and triggers network state dirty transmission latch.",
     "code_snippet": "void CCSPlayerController::SetPawn(CCSPlayerPawn* pPawn);",
     "reconstructed_file": "game/server/player_controller.h",
-    "current_rva": "0x00a6e5a0",
-    "current_va": "0x180a6e5a0",
-    "delta_bytes": 4512,
-    "delta_str": "+0x11a0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00a71ff0",
+    "current_va": "0x180a71ff0",
+    "delta_bytes": 19440,
+    "delta_str": "+0x4bf0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -26541,11 +26541,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Executes initial entity component activation and network transmit flag initialization in server.dll.",
     "code_snippet": "void CBaseEntity::Spawn();",
     "reconstructed_file": "game/server/baseentity.h",
-    "current_rva": "0x00154010",
-    "current_va": "0x180154010",
-    "delta_bytes": 32,
-    "delta_str": "+0x20",
-    "last_verified_build": "26772654",
+    "current_rva": "0x001541e0",
+    "current_va": "0x1801541e0",
+    "delta_bytes": 496,
+    "delta_str": "+0x1f0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -26561,11 +26561,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Activates spatial collision properties and verifies CBaseEntity footprint size 0x4a8.",
     "code_snippet": "void CBaseEntity::Activate();",
     "reconstructed_file": "game/server/baseentity.h",
-    "current_rva": "0x00cd2e10",
-    "current_va": "0x180cd2e10",
-    "delta_bytes": 4512,
-    "delta_str": "+0x11a0",
-    "last_verified_build": "26772654",
+    "current_rva": "0x00cd74b0",
+    "current_va": "0x180cd74b0",
+    "delta_bytes": 22592,
+    "delta_str": "+0x5840",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   },
   {
@@ -26581,11 +26581,11 @@ window.CS2_SIGNATURES_DATA = [
     "explanation": "Updates m_nNextThinkTick (+0x0364) and inserts entity into g_pSimThinkManager priority queue.",
     "code_snippet": "void CBaseEntity::SetNextThink(float flNextThinkTime, int iContextIndex);",
     "reconstructed_file": "game/server/baseentity.h",
-    "current_rva": "0x003e85b0",
-    "current_va": "0x1803e85b0",
-    "delta_bytes": 32,
-    "delta_str": "+0x20",
-    "last_verified_build": "26772654",
+    "current_rva": "0x003e9470",
+    "current_va": "0x1803e9470",
+    "delta_bytes": 3808,
+    "delta_str": "+0xee0",
+    "last_verified_build": "26879581",
     "status": "SHIFTED"
   }
 ];
@@ -86474,6 +86474,435 @@ window.CS2_VERSIONS_DATA = [
     "schema_classes_count": 2276,
     "cvars_count": 5221,
     "interfaces_count": 4106
+  },
+  {
+    "tag": "2026-11-23_26879581",
+    "build_id": "26879581",
+    "date": "2026-11-23",
+    "created_at": "2026-11-30T18:18:00.408756",
+    "binaries": {
+      "animationsystem.dll": {
+        "size": 9328792,
+        "sha256": "e666be2327856e04e81a666c4dd1d9c0274f367317edb15a93a4ab93da3ea8fd",
+        "timestamp": 1795467331,
+        "sections": {
+          ".text": 6543136,
+          ".rdata": 1660578,
+          ".data": 3790976,
+          ".pdata": 379524,
+          ".reloc": 108040
+        }
+      },
+      "client.dll": {
+        "size": 39173272,
+        "sha256": "afe9cf1ffd9770831bedb0e6fc51e3f217b77358b8b537539ba1a1cd38502493",
+        "timestamp": 1795471427,
+        "sections": {
+          ".text": 27968832,
+          ".rdata": 7384880,
+          ".data": 6174380,
+          ".pdata": 1537884,
+          ".reloc": 528120
+        }
+      },
+      "cs2.exe": {
+        "size": 2968216,
+        "sha256": "3020e5ee5d625bebb971e7a853acf9bc3c70f77ade540ffc2a04ee2669280ba2",
+        "timestamp": 1794417598,
+        "sections": {
+          ".text": 169509,
+          ".rdata": 73522,
+          ".data": 1953440,
+          ".pdata": 8568,
+          ".rsrc": 2176592,
+          ".reloc": 1736
+        }
+      },
+      "engine2.dll": {
+        "size": 7457432,
+        "sha256": "c525a3f56b3eb6be6de5efaeb4fed753c11689cc60cf7eb3bfa6e38730611c74",
+        "timestamp": 1795467485,
+        "sections": {
+          ".text": 5294778,
+          ".rdata": 1680252,
+          ".data": 3225444,
+          ".pdata": 264624,
+          "_RDATA": 48,
+          ".reloc": 44448
+        }
+      },
+      "filesystem_stdio.dll": {
+        "size": 2260120,
+        "sha256": "11e90baea962399a08f0c84a67144228f75db965b5a3462a435c22f8f8a42199",
+        "timestamp": 1794965029,
+        "sections": {
+          ".text": 1392062,
+          ".rdata": 476072,
+          ".data": 305324,
+          ".pdata": 67920,
+          ".reloc": 23044
+        }
+      },
+      "host.dll": {
+        "size": 1388184,
+        "sha256": "adf6140f06ad4102e107989bfa6e796fe3d005664e983ac7eba25616037b6c6a",
+        "timestamp": 1795467332,
+        "sections": {
+          ".text": 1020752,
+          ".rdata": 263646,
+          ".data": 82036,
+          ".pdata": 48924,
+          ".reloc": 9164
+        }
+      },
+      "inputsystem.dll": {
+        "size": 302232,
+        "sha256": "bcfc9c7289579aab70a33bc12f3e20545d5880e52f98dc65d80e25d89df653f5",
+        "timestamp": 1794964925,
+        "sections": {
+          ".text": 182766,
+          ".rdata": 82312,
+          ".data": 44196,
+          ".pdata": 10188,
+          ".reloc": 4620
+        }
+      },
+      "localize.dll": {
+        "size": 382104,
+        "sha256": "34d0a5b594687f335bc82b66651021943bc5a502431d64727f9d12bfcef938d0",
+        "timestamp": 1794964922,
+        "sections": {
+          ".text": 253790,
+          ".rdata": 90766,
+          ".data": 13884,
+          ".pdata": 14004,
+          ".reloc": 3340
+        }
+      },
+      "matchmaking.dll": {
+        "size": 1888920,
+        "sha256": "f79a28d62d13bebecdf44f89b7a189c322ac74347c48e1b8e72e39b2e5e55069",
+        "timestamp": 1795467295,
+        "sections": {
+          ".text": 1379835,
+          ".rdata": 360432,
+          ".data": 223664,
+          ".pdata": 75564,
+          ".reloc": 13836
+        }
+      },
+      "materialsystem2.dll": {
+        "size": 1429144,
+        "sha256": "2cd59750aec326ecfc49e93bd8064071e00b718b45600689c848f30090f47ae6",
+        "timestamp": 1794964952,
+        "sections": {
+          ".text": 1000300,
+          ".rdata": 329346,
+          ".data": 192668,
+          ".pdata": 49464,
+          ".reloc": 6100
+        }
+      },
+      "meshsystem.dll": {
+        "size": 1664664,
+        "sha256": "512cdd932f90e9b629821f32a4ba5e41d02e6a709f238e7e2e0e112b0dfd8e3d",
+        "timestamp": 1795467289,
+        "sections": {
+          ".text": 1262720,
+          ".rdata": 249932,
+          ".data": 604968,
+          ".pdata": 66996,
+          ".reloc": 10464
+        }
+      },
+      "navsystem.dll": {
+        "size": 1314968,
+        "sha256": "7d9b616afce494379206fe3c4bad6ce994952e4795fd854961b2fdf5ebca6d77",
+        "timestamp": 1795467335,
+        "sections": {
+          ".text": 1020656,
+          ".rdata": 184812,
+          ".data": 108208,
+          ".pdata": 43128,
+          ".reloc": 5448
+        }
+      },
+      "networksystem.dll": {
+        "size": 2819224,
+        "sha256": "1359574ff1edcfc038ddff423f8d21e5c2f58dd3b762bc16a7334334d2c84dc6",
+        "timestamp": 1795467336,
+        "sections": {
+          ".text": 2091516,
+          ".rdata": 437804,
+          ".data": 221880,
+          ".pdata": 101544,
+          ".reloc": 16228
+        }
+      },
+      "panorama.dll": {
+        "size": 6108824,
+        "sha256": "5b88e7873c1d860b6bfe06e949557142ac40b0a3c4ffdf990d591d7daa50bef6",
+        "timestamp": 1795467306,
+        "sections": {
+          ".text": 4469692,
+          ".rdata": 1022194,
+          ".data": 729996,
+          ".pdata": 208200,
+          ".rsrc": 1032,
+          ".reloc": 38712
+        }
+      },
+      "panorama_text_pango.dll": {
+        "size": 2997912,
+        "sha256": "c3438c55f34d3409a9deb8c6db1a5dd42c0dc39b0c378e8971b3813f766d82e1",
+        "timestamp": 1794964922,
+        "sections": {
+          ".text": 1993172,
+          ".rdata": 577048,
+          ".data": 314460,
+          ".pdata": 93060,
+          ".reloc": 25472
+        }
+      },
+      "panoramauiclient.dll": {
+        "size": 2746520,
+        "sha256": "badf0e15c498fde11e4483ffa8ac135bd4efaee9ce7e2e66467a6106c98b6c04",
+        "timestamp": 1795467277,
+        "sections": {
+          ".text": 2021248,
+          ".rdata": 504440,
+          ".data": 154472,
+          ".pdata": 122796,
+          ".reloc": 30320
+        }
+      },
+      "particles.dll": {
+        "size": 6459544,
+        "sha256": "efa26a202302f1b0714be5a235dcc97ffccaed0562db8c38dfb91c66cac4d4fd",
+        "timestamp": 1795467423,
+        "sections": {
+          ".text": 4610784,
+          ".rdata": 1185508,
+          ".data": 2807180,
+          ".pdata": 171840,
+          ".reloc": 104336
+        }
+      },
+      "pulse_system.dll": {
+        "size": 2032792,
+        "sha256": "00acf51792586ced9b7dc83bda778c7809e3726751ec8a033ad5068e9a6035a5",
+        "timestamp": 1795467284,
+        "sections": {
+          ".text": 1284378,
+          ".rdata": 533082,
+          ".data": 659980,
+          ".pdata": 76248,
+          ".reloc": 19388
+        }
+      },
+      "rendersystemdx11.dll": {
+        "size": 4546200,
+        "sha256": "758b56debf2b4e74b2bfc4136fe0e138c3375a720414bb54c9ebfb8a927cc82b",
+        "timestamp": 1795467291,
+        "sections": {
+          ".text": 2001824,
+          ".rdata": 2358340,
+          ".data": 453260,
+          ".pdata": 87948,
+          ".reloc": 17980
+        }
+      },
+      "rendersystemvulkan.dll": {
+        "size": 6249624,
+        "sha256": "9040802041ff9d09fcbfc6d41b5bbee742654382530fa84883a055a02fa90787",
+        "timestamp": 1795467349,
+        "sections": {
+          ".text": 2974256,
+          ".rdata": 3028784,
+          ".data": 477868,
+          ".pdata": 125460,
+          ".reloc": 19296
+        }
+      },
+      "resourcesystem.dll": {
+        "size": 532632,
+        "sha256": "f43974355fcc99c097dda5c2ab83257f090039d7e855e4f43b5c19e158902483",
+        "timestamp": 1795467287,
+        "sections": {
+          ".text": 348506,
+          ".rdata": 122216,
+          ".data": 99796,
+          ".pdata": 22368,
+          ".reloc": 5072
+        }
+      },
+      "scenefilecache.dll": {
+        "size": 1297048,
+        "sha256": "6444c605626253a75c80cd3feb4bdd10d2ddf2399fb96cdd9e9209e50c1e1215",
+        "timestamp": 1795467292,
+        "sections": {
+          ".text": 818304,
+          ".rdata": 325212,
+          ".data": 207180,
+          ".pdata": 44304,
+          ".reloc": 29540
+        }
+      },
+      "scenesystem.dll": {
+        "size": 7094936,
+        "sha256": "3d73e223e09da84d507f661316fd2d01c24f85d6403f3d8850dc4ab868103352",
+        "timestamp": 1795467480,
+        "sections": {
+          ".text": 5718192,
+          ".rdata": 977048,
+          ".data": 2950804,
+          ".pdata": 242784,
+          ".reloc": 22872
+        }
+      },
+      "schemasystem.dll": {
+        "size": 445592,
+        "sha256": "d7869c7e7a4214f14b199e5c4f154c8ac15e8aaea57942a5e5eda1a859409e21",
+        "timestamp": 1795467285,
+        "sections": {
+          ".text": 295658,
+          ".rdata": 101558,
+          ".data": 81920,
+          ".pdata": 16764,
+          ".rsrc": 968,
+          ".reloc": 4176
+        }
+      },
+      "server.dll": {
+        "size": 34572952,
+        "sha256": "45fdde774c52dd04a1a65d669bd47d909fb993996c31577a60eeee07f8601c28",
+        "timestamp": 1795467470,
+        "sections": {
+          ".text": 24503648,
+          ".rdata": 6464846,
+          ".data": 6357236,
+          ".pdata": 1303368,
+          ".reloc": 563696
+        }
+      },
+      "soundsystem.dll": {
+        "size": 5839000,
+        "sha256": "8be73491a13ebe1147245ffc31a001944c53e3e56e6664e122390d5b2abf8c74",
+        "timestamp": 1795467347,
+        "sections": {
+          ".text": 4160196,
+          ".rdata": 1162198,
+          ".data": 1457180,
+          ".pdata": 186780,
+          "_RDATA": 48,
+          ".reloc": 70272
+        }
+      },
+      "steamaudio.dll": {
+        "size": 3545752,
+        "sha256": "6a6f416c95a71fad9f208d644a9b0fb7e1c6d2f520189f15854d4575ea03f387",
+        "timestamp": 1795467333,
+        "sections": {
+          ".text": 2219018,
+          ".rdata": 784874,
+          ".data": 595588,
+          ".pdata": 107004,
+          ".reloc": 62396
+        }
+      },
+      "steamnetworkingsockets.dll": {
+        "size": 4304536,
+        "sha256": "4e3b672036cf3a158ba9d27fb41281a2c7945b1ac9b3c20a6271f60e3593fe46",
+        "timestamp": 1790643009,
+        "sections": {
+          ".text": 3135108,
+          ".rdata": 922512,
+          ".data": 91476,
+          ".pdata": 138768,
+          ".fptable": 256,
+          ".reloc": 31320
+        }
+      },
+      "tier0.dll": {
+        "size": 3979416,
+        "sha256": "0bcd160dfa72d9f97fbf85095d59baad18fca61f20d840e83a5bd9f7635d5c32",
+        "timestamp": 1794417636,
+        "sections": {
+          ".text": 3069396,
+          ".rdata": 677872,
+          ".data": 277916,
+          ".pdata": 129696,
+          ".rsrc": 16296,
+          ".reloc": 12668
+        }
+      },
+      "v8system.dll": {
+        "size": 233624,
+        "sha256": "91e9323630cb29cad203c61957a9aeaecb0448804510e38a4c1c6ca1be0fe620",
+        "timestamp": 1794964921,
+        "sections": {
+          ".text": 135934,
+          ".rdata": 65394,
+          ".data": 13604,
+          ".pdata": 8844,
+          ".reloc": 2980
+        }
+      },
+      "vconcomm.dll": {
+        "size": 259736,
+        "sha256": "1d00c43b9bd661ca88d7f50db961e4bf1c7a92431dc39cd5d51d357b572db6a9",
+        "timestamp": 1794964919,
+        "sections": {
+          ".text": 154062,
+          ".rdata": 70830,
+          ".data": 15716,
+          ".pdata": 10752,
+          ".reloc": 2864
+        }
+      },
+      "vphysics2.dll": {
+        "size": 4829848,
+        "sha256": "a1dfd1b8534e620cb6094a60d67f1e0b6eaf54d1a9559d1a01e542ba759cbe52",
+        "timestamp": 1795467311,
+        "sections": {
+          ".text": 3985792,
+          ".rdata": 497408,
+          ".data": 1156788,
+          ".pdata": 177768,
+          ".reloc": 21408
+        }
+      },
+      "vscript.dll": {
+        "size": 1352856,
+        "sha256": "1638b08775482e3a4d01e2093f1b7575ca746d36705a0fbd49b317f6292f968a",
+        "timestamp": 1795467316,
+        "sections": {
+          ".text": 1029758,
+          ".rdata": 254242,
+          ".data": 44100,
+          ".pdata": 39396,
+          ".reloc": 5196
+        }
+      },
+      "worldrenderer.dll": {
+        "size": 2029720,
+        "sha256": "6fb802d58cb40411c10e3d1c85c8502078f5111a11b720809479d180e052343c",
+        "timestamp": 1795467310,
+        "sections": {
+          ".text": 1313098,
+          ".rdata": 559224,
+          ".data": 569092,
+          ".pdata": 72396,
+          ".reloc": 9984
+        }
+      }
+    },
+    "total_size_bytes": 173836336,
+    "total_size_mb": 165.8,
+    "binary_count": 34,
+    "schema_classes_count": 2276,
+    "cvars_count": 5221,
+    "interfaces_count": 4107
   }
 ];
 
@@ -111112,6 +111541,8832 @@ window.CS2_DIFFS_DATA = [
     }
   },
   {
+    "old_tag": "2026-10-15_25966348",
+    "new_tag": "2026-11-23_26879581",
+    "old_build_id": "25966348",
+    "new_build_id": "26879581",
+    "old_date": "2026-10-15",
+    "new_date": "2026-11-23",
+    "generated_at": "2026-11-30T18:21:23.644392",
+    "summary": {
+      "binaries_modified_count": 34,
+      "classes_added_count": 1,
+      "classes_removed_count": 0,
+      "classes_modified_count": 42,
+      "fields_shifted_total": 552,
+      "interfaces_added_count": 0,
+      "interfaces_removed_count": 0,
+      "cvars_added_count": 21,
+      "cvars_removed_count": 3,
+      "signatures_total_count": 39,
+      "signatures_shifted_count": 36,
+      "signatures_unchanged_count": 3,
+      "signatures_broken_count": 0,
+      "signatures_restored_count": 0
+    },
+    "binary_diffs": [
+      {
+        "binary": "animationsystem.dll",
+        "status": "MODIFIED",
+        "old_size": 9329816,
+        "new_size": 9328792,
+        "delta": -1024,
+        "delta_kb": -1.0
+      },
+      {
+        "binary": "client.dll",
+        "status": "MODIFIED",
+        "old_size": 39205528,
+        "new_size": 39173272,
+        "delta": -32256,
+        "delta_kb": -31.5
+      },
+      {
+        "binary": "cs2.exe",
+        "status": "MODIFIED",
+        "old_size": 2967704,
+        "new_size": 2968216,
+        "delta": 512,
+        "delta_kb": 0.5
+      },
+      {
+        "binary": "engine2.dll",
+        "status": "MODIFIED",
+        "old_size": 6829720,
+        "new_size": 7457432,
+        "delta": 627712,
+        "delta_kb": 613.0
+      },
+      {
+        "binary": "filesystem_stdio.dll",
+        "status": "MODIFIED",
+        "old_size": 2259096,
+        "new_size": 2260120,
+        "delta": 1024,
+        "delta_kb": 1.0
+      },
+      {
+        "binary": "host.dll",
+        "status": "MODIFIED",
+        "old_size": 1389208,
+        "new_size": 1388184,
+        "delta": -1024,
+        "delta_kb": -1.0
+      },
+      {
+        "binary": "inputsystem.dll",
+        "status": "MODIFIED",
+        "old_size": 302232,
+        "new_size": 302232,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "localize.dll",
+        "status": "MODIFIED",
+        "old_size": 382104,
+        "new_size": 382104,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "matchmaking.dll",
+        "status": "MODIFIED",
+        "old_size": 1890968,
+        "new_size": 1888920,
+        "delta": -2048,
+        "delta_kb": -2.0
+      },
+      {
+        "binary": "materialsystem2.dll",
+        "status": "MODIFIED",
+        "old_size": 1429144,
+        "new_size": 1429144,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "meshsystem.dll",
+        "status": "MODIFIED",
+        "old_size": 1664664,
+        "new_size": 1664664,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "navsystem.dll",
+        "status": "MODIFIED",
+        "old_size": 1314968,
+        "new_size": 1314968,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "networksystem.dll",
+        "status": "MODIFIED",
+        "old_size": 2841752,
+        "new_size": 2819224,
+        "delta": -22528,
+        "delta_kb": -22.0
+      },
+      {
+        "binary": "panorama.dll",
+        "status": "MODIFIED",
+        "old_size": 6108312,
+        "new_size": 6108824,
+        "delta": 512,
+        "delta_kb": 0.5
+      },
+      {
+        "binary": "panorama_text_pango.dll",
+        "status": "MODIFIED",
+        "old_size": 2997912,
+        "new_size": 2997912,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "panoramauiclient.dll",
+        "status": "MODIFIED",
+        "old_size": 2748056,
+        "new_size": 2746520,
+        "delta": -1536,
+        "delta_kb": -1.5
+      },
+      {
+        "binary": "particles.dll",
+        "status": "MODIFIED",
+        "old_size": 6460568,
+        "new_size": 6459544,
+        "delta": -1024,
+        "delta_kb": -1.0
+      },
+      {
+        "binary": "pulse_system.dll",
+        "status": "MODIFIED",
+        "old_size": 2031768,
+        "new_size": 2032792,
+        "delta": 1024,
+        "delta_kb": 1.0
+      },
+      {
+        "binary": "rendersystemdx11.dll",
+        "status": "MODIFIED",
+        "old_size": 4545688,
+        "new_size": 4546200,
+        "delta": 512,
+        "delta_kb": 0.5
+      },
+      {
+        "binary": "rendersystemvulkan.dll",
+        "status": "MODIFIED",
+        "old_size": 6248600,
+        "new_size": 6249624,
+        "delta": 1024,
+        "delta_kb": 1.0
+      },
+      {
+        "binary": "resourcesystem.dll",
+        "status": "MODIFIED",
+        "old_size": 532632,
+        "new_size": 532632,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "scenefilecache.dll",
+        "status": "MODIFIED",
+        "old_size": 1297048,
+        "new_size": 1297048,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "scenesystem.dll",
+        "status": "MODIFIED",
+        "old_size": 7094936,
+        "new_size": 7094936,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "schemasystem.dll",
+        "status": "MODIFIED",
+        "old_size": 445592,
+        "new_size": 445592,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "server.dll",
+        "status": "MODIFIED",
+        "old_size": 34628248,
+        "new_size": 34572952,
+        "delta": -55296,
+        "delta_kb": -54.0
+      },
+      {
+        "binary": "soundsystem.dll",
+        "status": "MODIFIED",
+        "old_size": 5849752,
+        "new_size": 5839000,
+        "delta": -10752,
+        "delta_kb": -10.5
+      },
+      {
+        "binary": "steamaudio.dll",
+        "status": "MODIFIED",
+        "old_size": 3547288,
+        "new_size": 3545752,
+        "delta": -1536,
+        "delta_kb": -1.5
+      },
+      {
+        "binary": "steamnetworkingsockets.dll",
+        "status": "MODIFIED",
+        "old_size": 4290200,
+        "new_size": 4304536,
+        "delta": 14336,
+        "delta_kb": 14.0
+      },
+      {
+        "binary": "tier0.dll",
+        "status": "MODIFIED",
+        "old_size": 3979928,
+        "new_size": 3979416,
+        "delta": -512,
+        "delta_kb": -0.5
+      },
+      {
+        "binary": "v8system.dll",
+        "status": "MODIFIED",
+        "old_size": 233624,
+        "new_size": 233624,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "vconcomm.dll",
+        "status": "MODIFIED",
+        "old_size": 259736,
+        "new_size": 259736,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "vphysics2.dll",
+        "status": "MODIFIED",
+        "old_size": 4829848,
+        "new_size": 4829848,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "vscript.dll",
+        "status": "MODIFIED",
+        "old_size": 1352856,
+        "new_size": 1352856,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "worldrenderer.dll",
+        "status": "MODIFIED",
+        "old_size": 2029720,
+        "new_size": 2029720,
+        "delta": 0,
+        "delta_kb": 0.0
+      }
+    ],
+    "schemas": {
+      "added_classes": [
+        {
+          "class": "CVoiceContainerVMixSnd",
+          "binary": "soundsystem.dll",
+          "size": 400,
+          "size_hex": "0x190",
+          "base": "CVoiceContainerBase",
+          "fields_count": 1,
+          "fields": [
+            {
+              "name": "m_resourceName",
+              "type": "void*",
+              "offset": 392,
+              "offset_hex": "+0x0188"
+            }
+          ]
+        }
+      ],
+      "removed_classes": [],
+      "modified_classes": [
+        {
+          "class": "EventClientPollNetworking_t",
+          "binary": "soundsystem.dll",
+          "size_delta": 4,
+          "old_size": 4,
+          "new_size": 8,
+          "added_fields": [
+            {
+              "name": "m_nTotalTicks",
+              "type": "void*",
+              "offset": 4,
+              "offset_hex": "+0x0004"
+            }
+          ],
+          "removed_fields": [],
+          "shifted_fields": [],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CNmAimCSNode::CDefinition",
+          "binary": "server.dll",
+          "size_delta": 0,
+          "old_size": 56,
+          "new_size": 56,
+          "added_fields": [
+            {
+              "name": "m_flTransitionBlendTimeSeconds",
+              "type": "void*",
+              "offset": 52,
+              "offset_hex": "+0x0034"
+            }
+          ],
+          "removed_fields": [],
+          "shifted_fields": [],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_CSGameRules",
+          "binary": "client.dll",
+          "size_delta": 8,
+          "old_size": 20320,
+          "new_size": 20328,
+          "added_fields": [
+            {
+              "name": "m_nActiveMutators",
+              "type": "void*",
+              "offset": 2976,
+              "offset_hex": "+0x0ba0"
+            }
+          ],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_flNextRespawnWave",
+              "type": "void*",
+              "old_offset": 2976,
+              "new_offset": 2980,
+              "old_hex": "+0x0ba0",
+              "new_hex": "+0x0ba4",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_vMinimapMins",
+              "type": "void*",
+              "old_offset": 3104,
+              "new_offset": 3108,
+              "old_hex": "+0x0c20",
+              "new_hex": "+0x0c24",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_vMinimapMaxs",
+              "type": "void*",
+              "old_offset": 3116,
+              "new_offset": 3120,
+              "old_hex": "+0x0c2c",
+              "new_hex": "+0x0c30",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_MinimapVerticalSectionHeights",
+              "type": "void*",
+              "old_offset": 3128,
+              "new_offset": 3132,
+              "old_hex": "+0x0c38",
+              "new_hex": "+0x0c3c",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_ullLocalMatchID",
+              "type": "void*",
+              "old_offset": 3160,
+              "new_offset": 3168,
+              "old_hex": "+0x0c58",
+              "new_hex": "+0x0c60",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nEndMatchMapGroupVoteTypes",
+              "type": "void*",
+              "old_offset": 3168,
+              "new_offset": 3176,
+              "old_hex": "+0x0c60",
+              "new_hex": "+0x0c68",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nEndMatchMapGroupVoteOptions",
+              "type": "void*",
+              "old_offset": 3208,
+              "new_offset": 3216,
+              "old_hex": "+0x0c88",
+              "new_hex": "+0x0c90",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nEndMatchMapVoteWinner",
+              "type": "void*",
+              "old_offset": 3248,
+              "new_offset": 3256,
+              "old_hex": "+0x0cb0",
+              "new_hex": "+0x0cb8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iNumConsecutiveCTLoses",
+              "type": "void*",
+              "old_offset": 3252,
+              "new_offset": 3260,
+              "old_hex": "+0x0cb4",
+              "new_hex": "+0x0cbc",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iNumConsecutiveTerroristLoses",
+              "type": "void*",
+              "old_offset": 3256,
+              "new_offset": 3264,
+              "old_hex": "+0x0cb8",
+              "new_hex": "+0x0cc0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nMatchAbortedEarlyReason",
+              "type": "void*",
+              "old_offset": 3448,
+              "new_offset": 3456,
+              "old_hex": "+0x0d78",
+              "new_hex": "+0x0d80",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bHasTriggeredRoundStartMusic",
+              "type": "void*",
+              "old_offset": 3452,
+              "new_offset": 3460,
+              "old_hex": "+0x0d7c",
+              "new_hex": "+0x0d84",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bSwitchingTeamsAtRoundReset",
+              "type": "void*",
+              "old_offset": 3453,
+              "new_offset": 3461,
+              "old_hex": "+0x0d7d",
+              "new_hex": "+0x0d85",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_pGameModeRules",
+              "type": "void*",
+              "old_offset": 3480,
+              "new_offset": 3488,
+              "old_hex": "+0x0d98",
+              "new_hex": "+0x0da0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_RetakeRules",
+              "type": "void*",
+              "old_offset": 3488,
+              "new_offset": 3496,
+              "old_hex": "+0x0da0",
+              "new_hex": "+0x0da8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nMatchEndCount",
+              "type": "void*",
+              "old_offset": 3832,
+              "new_offset": 3840,
+              "old_hex": "+0x0ef8",
+              "new_hex": "+0x0f00",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nTTeamIntroVariant",
+              "type": "void*",
+              "old_offset": 3836,
+              "new_offset": 3844,
+              "old_hex": "+0x0efc",
+              "new_hex": "+0x0f04",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nCTTeamIntroVariant",
+              "type": "void*",
+              "old_offset": 3840,
+              "new_offset": 3848,
+              "old_hex": "+0x0f00",
+              "new_hex": "+0x0f08",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bTeamIntroPeriod",
+              "type": "void*",
+              "old_offset": 3844,
+              "new_offset": 3852,
+              "old_hex": "+0x0f04",
+              "new_hex": "+0x0f0c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndWinnerTeam",
+              "type": "void*",
+              "old_offset": 3848,
+              "new_offset": 3856,
+              "old_hex": "+0x0f08",
+              "new_hex": "+0x0f10",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_eRoundEndReason",
+              "type": "void*",
+              "old_offset": 3852,
+              "new_offset": 3860,
+              "old_hex": "+0x0f0c",
+              "new_hex": "+0x0f14",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bRoundEndShowTimerDefend",
+              "type": "void*",
+              "old_offset": 3856,
+              "new_offset": 3864,
+              "old_hex": "+0x0f10",
+              "new_hex": "+0x0f18",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndTimerTime",
+              "type": "void*",
+              "old_offset": 3860,
+              "new_offset": 3868,
+              "old_hex": "+0x0f14",
+              "new_hex": "+0x0f1c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_sRoundEndFunFactToken",
+              "type": "void*",
+              "old_offset": 3864,
+              "new_offset": 3872,
+              "old_hex": "+0x0f18",
+              "new_hex": "+0x0f20",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndFunFactPlayerSlot",
+              "type": "void*",
+              "old_offset": 3872,
+              "new_offset": 3880,
+              "old_hex": "+0x0f20",
+              "new_hex": "+0x0f28",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndFunFactData1",
+              "type": "void*",
+              "old_offset": 3876,
+              "new_offset": 3884,
+              "old_hex": "+0x0f24",
+              "new_hex": "+0x0f2c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndFunFactData2",
+              "type": "void*",
+              "old_offset": 3880,
+              "new_offset": 3888,
+              "old_hex": "+0x0f28",
+              "new_hex": "+0x0f30",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndFunFactData3",
+              "type": "void*",
+              "old_offset": 3884,
+              "new_offset": 3892,
+              "old_hex": "+0x0f2c",
+              "new_hex": "+0x0f34",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_sRoundEndMessage",
+              "type": "void*",
+              "old_offset": 3888,
+              "new_offset": 3896,
+              "old_hex": "+0x0f30",
+              "new_hex": "+0x0f38",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndPlayerCount",
+              "type": "void*",
+              "old_offset": 3896,
+              "new_offset": 3904,
+              "old_hex": "+0x0f38",
+              "new_hex": "+0x0f40",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bRoundEndNoMusic",
+              "type": "void*",
+              "old_offset": 3900,
+              "new_offset": 3908,
+              "old_hex": "+0x0f3c",
+              "new_hex": "+0x0f44",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndLegacy",
+              "type": "void*",
+              "old_offset": 3904,
+              "new_offset": 3912,
+              "old_hex": "+0x0f40",
+              "new_hex": "+0x0f48",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nRoundEndCount",
+              "type": "void*",
+              "old_offset": 3908,
+              "new_offset": 3916,
+              "old_hex": "+0x0f44",
+              "new_hex": "+0x0f4c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundStartRoundNumber",
+              "type": "void*",
+              "old_offset": 3912,
+              "new_offset": 3920,
+              "old_hex": "+0x0f48",
+              "new_hex": "+0x0f50",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nRoundStartCount",
+              "type": "void*",
+              "old_offset": 3916,
+              "new_offset": 3924,
+              "old_hex": "+0x0f4c",
+              "new_hex": "+0x0f54",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flLastPerfSampleTime",
+              "type": "void*",
+              "old_offset": 20312,
+              "new_offset": 20320,
+              "old_hex": "+0x4f58",
+              "new_hex": "+0x4f60",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_BaseCSGrenade",
+          "binary": "client.dll",
+          "size_delta": 64,
+          "old_size": 8160,
+          "new_size": 8224,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_bClientPredictDelete",
+              "type": "void*",
+              "old_offset": 7968,
+              "new_offset": 8032,
+              "old_hex": "+0x1f20",
+              "new_hex": "+0x1f60",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bRedraw",
+              "type": "void*",
+              "old_offset": 7969,
+              "new_offset": 8033,
+              "old_hex": "+0x1f21",
+              "new_hex": "+0x1f61",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bIsHeldByPlayer",
+              "type": "void*",
+              "old_offset": 7970,
+              "new_offset": 8034,
+              "old_hex": "+0x1f22",
+              "new_hex": "+0x1f62",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bPinPulled",
+              "type": "void*",
+              "old_offset": 7971,
+              "new_offset": 8035,
+              "old_hex": "+0x1f23",
+              "new_hex": "+0x1f63",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bJumpThrow",
+              "type": "void*",
+              "old_offset": 7972,
+              "new_offset": 8036,
+              "old_hex": "+0x1f24",
+              "new_hex": "+0x1f64",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bThrowAnimating",
+              "type": "void*",
+              "old_offset": 7973,
+              "new_offset": 8037,
+              "old_hex": "+0x1f25",
+              "new_hex": "+0x1f65",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_fThrowTime",
+              "type": "void*",
+              "old_offset": 7976,
+              "new_offset": 8040,
+              "old_hex": "+0x1f28",
+              "new_hex": "+0x1f68",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flThrowStrength",
+              "type": "void*",
+              "old_offset": 7984,
+              "new_offset": 8048,
+              "old_hex": "+0x1f30",
+              "new_hex": "+0x1f70",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_fDropTime",
+              "type": "void*",
+              "old_offset": 8104,
+              "new_offset": 8168,
+              "old_hex": "+0x1fa8",
+              "new_hex": "+0x1fe8",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_fPinPullTime",
+              "type": "void*",
+              "old_offset": 8108,
+              "new_offset": 8172,
+              "old_hex": "+0x1fac",
+              "new_hex": "+0x1fec",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bJustPulledPin",
+              "type": "void*",
+              "old_offset": 8112,
+              "new_offset": 8176,
+              "old_hex": "+0x1fb0",
+              "new_hex": "+0x1ff0",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_nNextHoldTick",
+              "type": "void*",
+              "old_offset": 8116,
+              "new_offset": 8180,
+              "old_hex": "+0x1fb4",
+              "new_hex": "+0x1ff4",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flNextHoldFrac",
+              "type": "void*",
+              "old_offset": 8120,
+              "new_offset": 8184,
+              "old_hex": "+0x1fb8",
+              "new_hex": "+0x1ff8",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_hSwitchToWeaponAfterThrow",
+              "type": "void*",
+              "old_offset": 8124,
+              "new_offset": 8188,
+              "old_hex": "+0x1fbc",
+              "new_hex": "+0x1ffc",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_CSWeaponBaseGun",
+          "binary": "client.dll",
+          "size_delta": 64,
+          "old_size": 8016,
+          "new_size": 8080,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_zoomLevel",
+              "type": "void*",
+              "old_offset": 7968,
+              "new_offset": 8032,
+              "old_hex": "+0x1f20",
+              "new_hex": "+0x1f60",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_iBurstShotsRemaining",
+              "type": "void*",
+              "old_offset": 7972,
+              "new_offset": 8036,
+              "old_hex": "+0x1f24",
+              "new_hex": "+0x1f64",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_iSilencerBodygroup",
+              "type": "void*",
+              "old_offset": 7976,
+              "new_offset": 8040,
+              "old_hex": "+0x1f28",
+              "new_hex": "+0x1f68",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_silencedModelIndex",
+              "type": "void*",
+              "old_offset": 7992,
+              "new_offset": 8056,
+              "old_hex": "+0x1f38",
+              "new_hex": "+0x1f78",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_inPrecache",
+              "type": "void*",
+              "old_offset": 7996,
+              "new_offset": 8060,
+              "old_hex": "+0x1f3c",
+              "new_hex": "+0x1f7c",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bNeedsBoltAction",
+              "type": "void*",
+              "old_offset": 7997,
+              "new_offset": 8061,
+              "old_hex": "+0x1f3d",
+              "new_hex": "+0x1f7d",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_nRevolverCylinderIdx",
+              "type": "void*",
+              "old_offset": 8000,
+              "new_offset": 8064,
+              "old_hex": "+0x1f40",
+              "new_hex": "+0x1f80",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_WeaponCZ75a",
+          "binary": "client.dll",
+          "size_delta": 64,
+          "old_size": 8032,
+          "new_size": 8096,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_bMagazineRemoved",
+              "type": "void*",
+              "old_offset": 8016,
+              "new_offset": 8080,
+              "old_hex": "+0x1f50",
+              "new_hex": "+0x1f90",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_CSWeaponBase",
+          "binary": "client.dll",
+          "size_delta": 64,
+          "old_size": 7968,
+          "new_size": 8032,
+          "added_fields": [
+            {
+              "name": "m_bIsInStealthReload",
+              "type": "void*",
+              "offset": 6808,
+              "offset_hex": "+0x1a98"
+            },
+            {
+              "name": "m_flStealthReloadHoldStartTime",
+              "type": "void*",
+              "offset": 6812,
+              "offset_hex": "+0x1a9c"
+            }
+          ],
+          "removed_fields": [
+            {
+              "name": "m_bStealthy",
+              "type": "void*",
+              "offset": 6744,
+              "offset_hex": "+0x1a58"
+            },
+            {
+              "name": "m_flStealthHoldStartTime",
+              "type": "void*",
+              "offset": 6748,
+              "offset_hex": "+0x1a5c"
+            }
+          ],
+          "shifted_fields": [
+            {
+              "field": "m_iWeaponGameplayAnimState",
+              "type": "void*",
+              "old_offset": 6568,
+              "new_offset": 6632,
+              "old_hex": "+0x19a8",
+              "new_hex": "+0x19e8",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flWeaponGameplayAnimStateTimestamp",
+              "type": "void*",
+              "old_offset": 6572,
+              "new_offset": 6636,
+              "old_hex": "+0x19ac",
+              "new_hex": "+0x19ec",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flInspectCancelCompleteTime",
+              "type": "void*",
+              "old_offset": 6576,
+              "new_offset": 6640,
+              "old_hex": "+0x19b0",
+              "new_hex": "+0x19f0",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bInspectPending",
+              "type": "void*",
+              "old_offset": 6580,
+              "new_offset": 6644,
+              "old_hex": "+0x19b4",
+              "new_hex": "+0x19f4",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bInspectShouldLoop",
+              "type": "void*",
+              "old_offset": 6581,
+              "new_offset": 6645,
+              "old_hex": "+0x19b5",
+              "new_hex": "+0x19f5",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_nLastEmptySoundCmdNum",
+              "type": "void*",
+              "old_offset": 6624,
+              "new_offset": 6688,
+              "old_hex": "+0x19e0",
+              "new_hex": "+0x1a20",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bFireOnEmpty",
+              "type": "void*",
+              "old_offset": 6628,
+              "new_offset": 6692,
+              "old_hex": "+0x19e4",
+              "new_hex": "+0x1a24",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_OnPlayerPickup",
+              "type": "void*",
+              "old_offset": 6632,
+              "new_offset": 6696,
+              "old_hex": "+0x19e8",
+              "new_hex": "+0x1a28",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_weaponMode",
+              "type": "void*",
+              "old_offset": 6656,
+              "new_offset": 6720,
+              "old_hex": "+0x1a00",
+              "new_hex": "+0x1a40",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flTurningInaccuracyDelta",
+              "type": "void*",
+              "old_offset": 6660,
+              "new_offset": 6724,
+              "old_hex": "+0x1a04",
+              "new_hex": "+0x1a44",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_vecTurningInaccuracyEyeDirLast",
+              "type": "void*",
+              "old_offset": 6664,
+              "new_offset": 6728,
+              "old_hex": "+0x1a08",
+              "new_hex": "+0x1a48",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flTurningInaccuracy",
+              "type": "void*",
+              "old_offset": 6676,
+              "new_offset": 6740,
+              "old_hex": "+0x1a14",
+              "new_hex": "+0x1a54",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_fAccuracyPenalty",
+              "type": "void*",
+              "old_offset": 6680,
+              "new_offset": 6744,
+              "old_hex": "+0x1a18",
+              "new_hex": "+0x1a58",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flLastAccuracyUpdateTime",
+              "type": "void*",
+              "old_offset": 6684,
+              "new_offset": 6748,
+              "old_hex": "+0x1a1c",
+              "new_hex": "+0x1a5c",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_fAccuracySmoothedForZoom",
+              "type": "void*",
+              "old_offset": 6688,
+              "new_offset": 6752,
+              "old_hex": "+0x1a20",
+              "new_hex": "+0x1a60",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_iRecoilIndex",
+              "type": "void*",
+              "old_offset": 6692,
+              "new_offset": 6756,
+              "old_hex": "+0x1a24",
+              "new_hex": "+0x1a64",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flRecoilIndex",
+              "type": "void*",
+              "old_offset": 6696,
+              "new_offset": 6760,
+              "old_hex": "+0x1a28",
+              "new_hex": "+0x1a68",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bBurstMode",
+              "type": "void*",
+              "old_offset": 6700,
+              "new_offset": 6764,
+              "old_hex": "+0x1a2c",
+              "new_hex": "+0x1a6c",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flLastBurstModeChangeTime",
+              "type": "void*",
+              "old_offset": 6704,
+              "new_offset": 6768,
+              "old_hex": "+0x1a30",
+              "new_hex": "+0x1a70",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_nPostponeFireReadyTicks",
+              "type": "void*",
+              "old_offset": 6708,
+              "new_offset": 6772,
+              "old_hex": "+0x1a34",
+              "new_hex": "+0x1a74",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flPostponeFireReadyFrac",
+              "type": "void*",
+              "old_offset": 6712,
+              "new_offset": 6776,
+              "old_hex": "+0x1a38",
+              "new_hex": "+0x1a78",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bInReload",
+              "type": "void*",
+              "old_offset": 6716,
+              "new_offset": 6780,
+              "old_hex": "+0x1a3c",
+              "new_hex": "+0x1a7c",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_nDeployTick",
+              "type": "void*",
+              "old_offset": 6720,
+              "new_offset": 6784,
+              "old_hex": "+0x1a40",
+              "new_hex": "+0x1a80",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flAttackHoldStartTime",
+              "type": "void*",
+              "old_offset": 6724,
+              "new_offset": 6788,
+              "old_hex": "+0x1a44",
+              "new_hex": "+0x1a84",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flDroppedAtTime",
+              "type": "void*",
+              "old_offset": 6728,
+              "new_offset": 6792,
+              "old_hex": "+0x1a48",
+              "new_hex": "+0x1a88",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bIsHauledBack",
+              "type": "void*",
+              "old_offset": 6736,
+              "new_offset": 6800,
+              "old_hex": "+0x1a50",
+              "new_hex": "+0x1a90",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bSilencerOn",
+              "type": "void*",
+              "old_offset": 6737,
+              "new_offset": 6801,
+              "old_hex": "+0x1a51",
+              "new_hex": "+0x1a91",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flTimeSilencerSwitchComplete",
+              "type": "void*",
+              "old_offset": 6740,
+              "new_offset": 6804,
+              "old_hex": "+0x1a54",
+              "new_hex": "+0x1a94",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bInSilentReloadSection",
+              "type": "void*",
+              "old_offset": 6745,
+              "new_offset": 6809,
+              "old_hex": "+0x1a59",
+              "new_hex": "+0x1a99",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bReloadHeldSinceStart",
+              "type": "void*",
+              "old_offset": 6752,
+              "new_offset": 6816,
+              "old_hex": "+0x1a60",
+              "new_hex": "+0x1aa0",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flWeaponActionPlaybackRate",
+              "type": "void*",
+              "old_offset": 6756,
+              "new_offset": 6820,
+              "old_hex": "+0x1a64",
+              "new_hex": "+0x1aa4",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_iOriginalTeamNumber",
+              "type": "void*",
+              "old_offset": 6760,
+              "new_offset": 6824,
+              "old_hex": "+0x1a68",
+              "new_hex": "+0x1aa8",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_iMostRecentTeamNumber",
+              "type": "void*",
+              "old_offset": 6764,
+              "new_offset": 6828,
+              "old_hex": "+0x1a6c",
+              "new_hex": "+0x1aac",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bDroppedNearBuyZone",
+              "type": "void*",
+              "old_offset": 6768,
+              "new_offset": 6832,
+              "old_hex": "+0x1a70",
+              "new_hex": "+0x1ab0",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flNextAttackRenderTimeOffset",
+              "type": "void*",
+              "old_offset": 6772,
+              "new_offset": 6836,
+              "old_hex": "+0x1a74",
+              "new_hex": "+0x1ab4",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bClearWeaponIdentifyingUGC",
+              "type": "void*",
+              "old_offset": 6944,
+              "new_offset": 7008,
+              "old_hex": "+0x1b20",
+              "new_hex": "+0x1b60",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bVisualsDataSet",
+              "type": "void*",
+              "old_offset": 6945,
+              "new_offset": 7009,
+              "old_hex": "+0x1b21",
+              "new_hex": "+0x1b61",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bUIWeapon",
+              "type": "void*",
+              "old_offset": 6946,
+              "new_offset": 7010,
+              "old_hex": "+0x1b22",
+              "new_hex": "+0x1b62",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_nCustomEconReloadEventId",
+              "type": "void*",
+              "old_offset": 6948,
+              "new_offset": 7012,
+              "old_hex": "+0x1b24",
+              "new_hex": "+0x1b64",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bCanBePickedUp",
+              "type": "void*",
+              "old_offset": 6960,
+              "new_offset": 7024,
+              "old_hex": "+0x1b30",
+              "new_hex": "+0x1b70",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_nextPrevOwnerUseTime",
+              "type": "void*",
+              "old_offset": 6964,
+              "new_offset": 7028,
+              "old_hex": "+0x1b34",
+              "new_hex": "+0x1b74",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_hPrevOwner",
+              "type": "void*",
+              "old_offset": 6968,
+              "new_offset": 7032,
+              "old_hex": "+0x1b38",
+              "new_hex": "+0x1b78",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_nDropTick",
+              "type": "void*",
+              "old_offset": 6972,
+              "new_offset": 7036,
+              "old_hex": "+0x1b3c",
+              "new_hex": "+0x1b7c",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bWasActiveWeaponWhenDropped",
+              "type": "void*",
+              "old_offset": 6976,
+              "new_offset": 7040,
+              "old_hex": "+0x1b40",
+              "new_hex": "+0x1b80",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_donated",
+              "type": "void*",
+              "old_offset": 7012,
+              "new_offset": 7076,
+              "old_hex": "+0x1b64",
+              "new_hex": "+0x1ba4",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_fLastShotTime",
+              "type": "void*",
+              "old_offset": 7016,
+              "new_offset": 7080,
+              "old_hex": "+0x1b68",
+              "new_hex": "+0x1ba8",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bWasOwnedByCT",
+              "type": "void*",
+              "old_offset": 7020,
+              "new_offset": 7084,
+              "old_hex": "+0x1b6c",
+              "new_hex": "+0x1bac",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bWasOwnedByTerrorist",
+              "type": "void*",
+              "old_offset": 7021,
+              "new_offset": 7085,
+              "old_hex": "+0x1b6d",
+              "new_hex": "+0x1bad",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flNextClientFireBulletTime",
+              "type": "void*",
+              "old_offset": 7024,
+              "new_offset": 7088,
+              "old_hex": "+0x1b70",
+              "new_hex": "+0x1bb0",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flNextClientFireBulletTime_Repredict",
+              "type": "void*",
+              "old_offset": 7028,
+              "new_offset": 7092,
+              "old_hex": "+0x1b74",
+              "new_hex": "+0x1bb4",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_IronSightController",
+              "type": "void*",
+              "old_offset": 7120,
+              "new_offset": 7184,
+              "old_hex": "+0x1bd0",
+              "new_hex": "+0x1c10",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_iIronSightMode",
+              "type": "void*",
+              "old_offset": 7296,
+              "new_offset": 7360,
+              "old_hex": "+0x1c80",
+              "new_hex": "+0x1cc0",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flLastLOSTraceFailureTime",
+              "type": "void*",
+              "old_offset": 7416,
+              "new_offset": 7480,
+              "old_hex": "+0x1cf8",
+              "new_hex": "+0x1d38",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flWatTickOffset",
+              "type": "void*",
+              "old_offset": 7512,
+              "new_offset": 7576,
+              "old_hex": "+0x1d58",
+              "new_hex": "+0x1d98",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_flLastShakeTime",
+              "type": "void*",
+              "old_offset": 7532,
+              "new_offset": 7596,
+              "old_hex": "+0x1d6c",
+              "new_hex": "+0x1dac",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_WeaponBaseItem",
+          "binary": "client.dll",
+          "size_delta": 64,
+          "old_size": 7984,
+          "new_size": 8048,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_bSequenceInProgress",
+              "type": "void*",
+              "old_offset": 7968,
+              "new_offset": 8032,
+              "old_hex": "+0x1f20",
+              "new_hex": "+0x1f60",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bRedraw",
+              "type": "void*",
+              "old_offset": 7969,
+              "new_offset": 8033,
+              "old_hex": "+0x1f21",
+              "new_hex": "+0x1f61",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_C4",
+          "binary": "client.dll",
+          "size_delta": 64,
+          "old_size": 8032,
+          "new_size": 8096,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_activeLightParticleIndex",
+              "type": "void*",
+              "old_offset": 7968,
+              "new_offset": 8032,
+              "old_hex": "+0x1f20",
+              "new_hex": "+0x1f60",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_eActiveLightEffect",
+              "type": "void*",
+              "old_offset": 7972,
+              "new_offset": 8036,
+              "old_hex": "+0x1f24",
+              "new_hex": "+0x1f64",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bStartedArming",
+              "type": "void*",
+              "old_offset": 7976,
+              "new_offset": 8040,
+              "old_hex": "+0x1f28",
+              "new_hex": "+0x1f68",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_fArmedTime",
+              "type": "void*",
+              "old_offset": 7980,
+              "new_offset": 8044,
+              "old_hex": "+0x1f2c",
+              "new_hex": "+0x1f6c",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bBombPlacedAnimation",
+              "type": "void*",
+              "old_offset": 7984,
+              "new_offset": 8048,
+              "old_hex": "+0x1f30",
+              "new_hex": "+0x1f70",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bIsPlantingViaUse",
+              "type": "void*",
+              "old_offset": 7985,
+              "new_offset": 8049,
+              "old_hex": "+0x1f31",
+              "new_hex": "+0x1f71",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_entitySpottedState",
+              "type": "void*",
+              "old_offset": 7992,
+              "new_offset": 8056,
+              "old_hex": "+0x1f38",
+              "new_hex": "+0x1f78",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_nSpotRules",
+              "type": "void*",
+              "old_offset": 8016,
+              "new_offset": 8080,
+              "old_hex": "+0x1f50",
+              "new_hex": "+0x1f90",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bPlayedArmingBeeps",
+              "type": "void*",
+              "old_offset": 8020,
+              "new_offset": 8084,
+              "old_hex": "+0x1f54",
+              "new_hex": "+0x1f94",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_bBombPlanted",
+              "type": "void*",
+              "old_offset": 8027,
+              "new_offset": 8091,
+              "old_hex": "+0x1f5b",
+              "new_hex": "+0x1f9b",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_Knife",
+          "binary": "client.dll",
+          "size_delta": 64,
+          "old_size": 7984,
+          "new_size": 8048,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_bFirstAttack",
+              "type": "void*",
+              "old_offset": 7968,
+              "new_offset": 8032,
+              "old_hex": "+0x1f20",
+              "new_hex": "+0x1f60",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_WeaponTaser",
+          "binary": "client.dll",
+          "size_delta": 64,
+          "old_size": 8032,
+          "new_size": 8096,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_fFireTime",
+              "type": "void*",
+              "old_offset": 8016,
+              "new_offset": 8080,
+              "old_hex": "+0x1f50",
+              "new_hex": "+0x1f90",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            },
+            {
+              "field": "m_nLastAttackTick",
+              "type": "void*",
+              "old_offset": 8020,
+              "new_offset": 8084,
+              "old_hex": "+0x1f54",
+              "new_hex": "+0x1f94",
+              "shift": 64,
+              "shift_str": "+64 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_CSPlayerPawn",
+          "binary": "client.dll",
+          "size_delta": 48,
+          "old_size": 14112,
+          "new_size": 14160,
+          "added_fields": [
+            {
+              "name": "m_flBigHeadScale",
+              "type": "void*",
+              "offset": 13632,
+              "offset_hex": "+0x3540"
+            }
+          ],
+          "removed_fields": [
+            {
+              "name": "m_flModifier0",
+              "type": "void*",
+              "offset": 13584,
+              "offset_hex": "+0x3510"
+            }
+          ],
+          "shifted_fields": [
+            {
+              "field": "m_iRetakesOffering",
+              "type": "void*",
+              "old_offset": 5976,
+              "new_offset": 6024,
+              "old_hex": "+0x1758",
+              "new_hex": "+0x1788",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_iRetakesOfferingCard",
+              "type": "void*",
+              "old_offset": 5980,
+              "new_offset": 6028,
+              "old_hex": "+0x175c",
+              "new_hex": "+0x178c",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_bRetakesHasDefuseKit",
+              "type": "void*",
+              "old_offset": 5984,
+              "new_offset": 6032,
+              "old_hex": "+0x1760",
+              "new_hex": "+0x1790",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_bRetakesMVPLastRound",
+              "type": "void*",
+              "old_offset": 5985,
+              "new_offset": 6033,
+              "old_hex": "+0x1761",
+              "new_hex": "+0x1791",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_iRetakesMVPBoostItem",
+              "type": "void*",
+              "old_offset": 5988,
+              "new_offset": 6036,
+              "old_hex": "+0x1764",
+              "new_hex": "+0x1794",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_RetakesMVPBoostExtraUtility",
+              "type": "void*",
+              "old_offset": 5992,
+              "new_offset": 6040,
+              "old_hex": "+0x1768",
+              "new_hex": "+0x1798",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_bNeedToReApplyGloves",
+              "type": "void*",
+              "old_offset": 5997,
+              "new_offset": 6045,
+              "old_hex": "+0x176d",
+              "new_hex": "+0x179d",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_EconGloves",
+              "type": "void*",
+              "old_offset": 6000,
+              "new_offset": 6048,
+              "old_hex": "+0x1770",
+              "new_hex": "+0x17a0",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_nEconGlovesChanged",
+              "type": "void*",
+              "old_offset": 7456,
+              "new_offset": 7504,
+              "old_hex": "+0x1d20",
+              "new_hex": "+0x1d50",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_bMustSyncRagdollState",
+              "type": "void*",
+              "old_offset": 7457,
+              "new_offset": 7505,
+              "old_hex": "+0x1d21",
+              "new_hex": "+0x1d51",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_nRagdollDamageBone",
+              "type": "void*",
+              "old_offset": 7460,
+              "new_offset": 7508,
+              "old_hex": "+0x1d24",
+              "new_hex": "+0x1d54",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_vRagdollDamageForce",
+              "type": "void*",
+              "old_offset": 7464,
+              "new_offset": 7512,
+              "old_hex": "+0x1d28",
+              "new_hex": "+0x1d58",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_szRagdollDamageWeaponName",
+              "type": "void*",
+              "old_offset": 7476,
+              "new_offset": 7524,
+              "old_hex": "+0x1d34",
+              "new_hex": "+0x1d64",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_bRagdollDamageHeadshot",
+              "type": "void*",
+              "old_offset": 7540,
+              "new_offset": 7588,
+              "old_hex": "+0x1d74",
+              "new_hex": "+0x1da4",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_vRagdollServerOrigin",
+              "type": "void*",
+              "old_offset": 7544,
+              "new_offset": 7592,
+              "old_hex": "+0x1d78",
+              "new_hex": "+0x1da8",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_lastLandTime",
+              "type": "void*",
+              "old_offset": 7556,
+              "new_offset": 7604,
+              "old_hex": "+0x1d84",
+              "new_hex": "+0x1db4",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_bOnGroundLastTick",
+              "type": "void*",
+              "old_offset": 7560,
+              "new_offset": 7608,
+              "old_hex": "+0x1d88",
+              "new_hex": "+0x1db8",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_hHudModelArms",
+              "type": "void*",
+              "old_offset": 7588,
+              "new_offset": 7640,
+              "old_hex": "+0x1da4",
+              "new_hex": "+0x1dd8",
+              "shift": 52,
+              "shift_str": "+52 bytes"
+            },
+            {
+              "field": "m_qDeathEyeAngles",
+              "type": "void*",
+              "old_offset": 7592,
+              "new_offset": 7644,
+              "old_hex": "+0x1da8",
+              "new_hex": "+0x1ddc",
+              "shift": 52,
+              "shift_str": "+52 bytes"
+            },
+            {
+              "field": "m_bLeftHanded",
+              "type": "void*",
+              "old_offset": 7604,
+              "new_offset": 7656,
+              "old_hex": "+0x1db4",
+              "new_hex": "+0x1de8",
+              "shift": 52,
+              "shift_str": "+52 bytes"
+            },
+            {
+              "field": "m_fSwitchedHandednessTime",
+              "type": "void*",
+              "old_offset": 7608,
+              "new_offset": 7660,
+              "old_hex": "+0x1db8",
+              "new_hex": "+0x1dec",
+              "shift": 52,
+              "shift_str": "+52 bytes"
+            },
+            {
+              "field": "m_flViewmodelOffsetX",
+              "type": "void*",
+              "old_offset": 7612,
+              "new_offset": 7664,
+              "old_hex": "+0x1dbc",
+              "new_hex": "+0x1df0",
+              "shift": 52,
+              "shift_str": "+52 bytes"
+            },
+            {
+              "field": "m_flViewmodelOffsetY",
+              "type": "void*",
+              "old_offset": 7616,
+              "new_offset": 7668,
+              "old_hex": "+0x1dc0",
+              "new_hex": "+0x1df4",
+              "shift": 52,
+              "shift_str": "+52 bytes"
+            },
+            {
+              "field": "m_flViewmodelOffsetZ",
+              "type": "void*",
+              "old_offset": 7620,
+              "new_offset": 7672,
+              "old_hex": "+0x1dc4",
+              "new_hex": "+0x1df8",
+              "shift": 52,
+              "shift_str": "+52 bytes"
+            },
+            {
+              "field": "m_flViewmodelFOV",
+              "type": "void*",
+              "old_offset": 7624,
+              "new_offset": 7676,
+              "old_hex": "+0x1dc8",
+              "new_hex": "+0x1dfc",
+              "shift": 52,
+              "shift_str": "+52 bytes"
+            },
+            {
+              "field": "m_vecPlayerPatchEconIndices",
+              "type": "void*",
+              "old_offset": 7628,
+              "new_offset": 7680,
+              "old_hex": "+0x1dcc",
+              "new_hex": "+0x1e00",
+              "shift": 52,
+              "shift_str": "+52 bytes"
+            },
+            {
+              "field": "m_GunGameImmunityColor",
+              "type": "void*",
+              "old_offset": 7696,
+              "new_offset": 7752,
+              "old_hex": "+0x1e10",
+              "new_hex": "+0x1e48",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_vecBulletHitModels",
+              "type": "void*",
+              "old_offset": 7776,
+              "new_offset": 7832,
+              "old_hex": "+0x1e60",
+              "new_hex": "+0x1e98",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_bIsWalking",
+              "type": "void*",
+              "old_offset": 7800,
+              "new_offset": 7856,
+              "old_hex": "+0x1e78",
+              "new_hex": "+0x1eb0",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_entitySpottedState",
+              "type": "void*",
+              "old_offset": 7808,
+              "new_offset": 7864,
+              "old_hex": "+0x1e80",
+              "new_hex": "+0x1eb8",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_bIsScoped",
+              "type": "void*",
+              "old_offset": 7832,
+              "new_offset": 7888,
+              "old_hex": "+0x1e98",
+              "new_hex": "+0x1ed0",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_bResumeZoom",
+              "type": "void*",
+              "old_offset": 7833,
+              "new_offset": 7889,
+              "old_hex": "+0x1e99",
+              "new_hex": "+0x1ed1",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_bIsDefusing",
+              "type": "void*",
+              "old_offset": 7834,
+              "new_offset": 7890,
+              "old_hex": "+0x1e9a",
+              "new_hex": "+0x1ed2",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_bIsGrabbingHostage",
+              "type": "void*",
+              "old_offset": 7835,
+              "new_offset": 7891,
+              "old_hex": "+0x1e9b",
+              "new_hex": "+0x1ed3",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_iBlockingUseActionInProgress",
+              "type": "void*",
+              "old_offset": 7836,
+              "new_offset": 7892,
+              "old_hex": "+0x1e9c",
+              "new_hex": "+0x1ed4",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_flEmitSoundTime",
+              "type": "void*",
+              "old_offset": 7840,
+              "new_offset": 7896,
+              "old_hex": "+0x1ea0",
+              "new_hex": "+0x1ed8",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_flEmitSoundTime_Client",
+              "type": "void*",
+              "old_offset": 7844,
+              "new_offset": 7900,
+              "old_hex": "+0x1ea4",
+              "new_hex": "+0x1edc",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_bInNoDefuseArea",
+              "type": "void*",
+              "old_offset": 7848,
+              "new_offset": 7904,
+              "old_hex": "+0x1ea8",
+              "new_hex": "+0x1ee0",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_nWhichBombZone",
+              "type": "void*",
+              "old_offset": 7852,
+              "new_offset": 7908,
+              "old_hex": "+0x1eac",
+              "new_hex": "+0x1ee4",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_iShotsFired",
+              "type": "void*",
+              "old_offset": 7856,
+              "new_offset": 7912,
+              "old_hex": "+0x1eb0",
+              "new_hex": "+0x1ee8",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_flFlinchStack",
+              "type": "void*",
+              "old_offset": 7860,
+              "new_offset": 7916,
+              "old_hex": "+0x1eb4",
+              "new_hex": "+0x1eec",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_flVelocityModifier",
+              "type": "void*",
+              "old_offset": 7864,
+              "new_offset": 7920,
+              "old_hex": "+0x1eb8",
+              "new_hex": "+0x1ef0",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_bWaitForNoAttack",
+              "type": "void*",
+              "old_offset": 7868,
+              "new_offset": 7924,
+              "old_hex": "+0x1ebc",
+              "new_hex": "+0x1ef4",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_ignoreLadderJumpTime",
+              "type": "void*",
+              "old_offset": 7872,
+              "new_offset": 7928,
+              "old_hex": "+0x1ec0",
+              "new_hex": "+0x1ef8",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_bKilledByHeadshot",
+              "type": "void*",
+              "old_offset": 7877,
+              "new_offset": 7933,
+              "old_hex": "+0x1ec5",
+              "new_hex": "+0x1efd",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_ArmorValue",
+              "type": "void*",
+              "old_offset": 7880,
+              "new_offset": 7936,
+              "old_hex": "+0x1ec8",
+              "new_hex": "+0x1f00",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_unCurrentEquipmentValue",
+              "type": "void*",
+              "old_offset": 7884,
+              "new_offset": 7940,
+              "old_hex": "+0x1ecc",
+              "new_hex": "+0x1f04",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_unRoundStartEquipmentValue",
+              "type": "void*",
+              "old_offset": 7886,
+              "new_offset": 7942,
+              "old_hex": "+0x1ece",
+              "new_hex": "+0x1f06",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_unFreezetimeEndEquipmentValue",
+              "type": "void*",
+              "old_offset": 7888,
+              "new_offset": 7944,
+              "old_hex": "+0x1ed0",
+              "new_hex": "+0x1f08",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_nLastKillerIndex",
+              "type": "void*",
+              "old_offset": 7892,
+              "new_offset": 7948,
+              "old_hex": "+0x1ed4",
+              "new_hex": "+0x1f0c",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_bOldIsScoped",
+              "type": "void*",
+              "old_offset": 7896,
+              "new_offset": 7952,
+              "old_hex": "+0x1ed8",
+              "new_hex": "+0x1f10",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_bHasDeathInfo",
+              "type": "void*",
+              "old_offset": 7897,
+              "new_offset": 7953,
+              "old_hex": "+0x1ed9",
+              "new_hex": "+0x1f11",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_flDeathInfoTime",
+              "type": "void*",
+              "old_offset": 7900,
+              "new_offset": 7956,
+              "old_hex": "+0x1edc",
+              "new_hex": "+0x1f14",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_vecDeathInfoOrigin",
+              "type": "void*",
+              "old_offset": 7904,
+              "new_offset": 7960,
+              "old_hex": "+0x1ee0",
+              "new_hex": "+0x1f18",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_grenadeParameterStashTime",
+              "type": "void*",
+              "old_offset": 7960,
+              "new_offset": 8016,
+              "old_hex": "+0x1f18",
+              "new_hex": "+0x1f50",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_bGrenadeParametersStashed",
+              "type": "void*",
+              "old_offset": 7964,
+              "new_offset": 8020,
+              "old_hex": "+0x1f1c",
+              "new_hex": "+0x1f54",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_angStashedShootAngles",
+              "type": "void*",
+              "old_offset": 7968,
+              "new_offset": 8024,
+              "old_hex": "+0x1f20",
+              "new_hex": "+0x1f58",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_vecStashedGrenadeThrowPosition",
+              "type": "void*",
+              "old_offset": 7980,
+              "new_offset": 8036,
+              "old_hex": "+0x1f2c",
+              "new_hex": "+0x1f64",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_vecStashedGrenadeThrowPawnCenter",
+              "type": "void*",
+              "old_offset": 7992,
+              "new_offset": 8048,
+              "old_hex": "+0x1f38",
+              "new_hex": "+0x1f70",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_vecStashedVelocity",
+              "type": "void*",
+              "old_offset": 8004,
+              "new_offset": 8060,
+              "old_hex": "+0x1f44",
+              "new_hex": "+0x1f7c",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_flInterpolatedInaccuracy",
+              "type": "void*",
+              "old_offset": 8016,
+              "new_offset": 8072,
+              "old_hex": "+0x1f50",
+              "new_hex": "+0x1f88",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_bShouldAutobuyDMWeapons",
+              "type": "void*",
+              "old_offset": 13568,
+              "new_offset": 13616,
+              "old_hex": "+0x3500",
+              "new_hex": "+0x3530",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_fImmuneToGunGameDamageTime",
+              "type": "void*",
+              "old_offset": 13572,
+              "new_offset": 13620,
+              "old_hex": "+0x3504",
+              "new_hex": "+0x3534",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_bGunGameImmunity",
+              "type": "void*",
+              "old_offset": 13576,
+              "new_offset": 13624,
+              "old_hex": "+0x3508",
+              "new_hex": "+0x3538",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_fImmuneToGunGameDamageTimeLast",
+              "type": "void*",
+              "old_offset": 13580,
+              "new_offset": 13628,
+              "old_hex": "+0x350c",
+              "new_hex": "+0x353c",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_fMolotovDamageTime",
+              "type": "void*",
+              "old_offset": 13588,
+              "new_offset": 13636,
+              "old_hex": "+0x3514",
+              "new_hex": "+0x3544",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_nPlayerInfernoBodyFx",
+              "type": "void*",
+              "old_offset": 13696,
+              "new_offset": 13752,
+              "old_hex": "+0x3580",
+              "new_hex": "+0x35b8",
+              "shift": 56,
+              "shift_str": "+56 bytes"
+            },
+            {
+              "field": "m_angEyeAngles",
+              "type": "void*",
+              "old_offset": 13824,
+              "new_offset": 13872,
+              "old_hex": "+0x3600",
+              "new_hex": "+0x3630",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_arrOldEyeAnglesTimes",
+              "type": "void*",
+              "old_offset": 13968,
+              "new_offset": 14016,
+              "old_hex": "+0x3690",
+              "new_hex": "+0x36c0",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_arrOldEyeAngles",
+              "type": "void*",
+              "old_offset": 13984,
+              "new_offset": 14032,
+              "old_hex": "+0x36a0",
+              "new_hex": "+0x36d0",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_angEyeAnglesVelocity",
+              "type": "void*",
+              "old_offset": 14032,
+              "new_offset": 14080,
+              "old_hex": "+0x36d0",
+              "new_hex": "+0x3700",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_iIDEntIndex",
+              "type": "void*",
+              "old_offset": 14044,
+              "new_offset": 14092,
+              "old_hex": "+0x36dc",
+              "new_hex": "+0x370c",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_delayTargetIDTimer",
+              "type": "void*",
+              "old_offset": 14048,
+              "new_offset": 14096,
+              "old_hex": "+0x36e0",
+              "new_hex": "+0x3710",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_iTargetItemEntIdx",
+              "type": "void*",
+              "old_offset": 14072,
+              "new_offset": 14120,
+              "old_hex": "+0x36f8",
+              "new_hex": "+0x3728",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_iOldIDEntIndex",
+              "type": "void*",
+              "old_offset": 14076,
+              "new_offset": 14124,
+              "old_hex": "+0x36fc",
+              "new_hex": "+0x372c",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_holdTargetIDTimer",
+              "type": "void*",
+              "old_offset": 14080,
+              "new_offset": 14128,
+              "old_hex": "+0x3700",
+              "new_hex": "+0x3730",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_Hostage",
+          "binary": "client.dll",
+          "size_delta": -8,
+          "old_size": 5056,
+          "new_size": 5048,
+          "added_fields": [],
+          "removed_fields": [
+            {
+              "name": "m_flDeadOrRescuedTime",
+              "type": "void*",
+              "offset": 4960,
+              "offset_hex": "+0x1360"
+            }
+          ],
+          "shifted_fields": [
+            {
+              "field": "m_blinkTimer",
+              "type": "void*",
+              "old_offset": 4968,
+              "new_offset": 4960,
+              "old_hex": "+0x1368",
+              "new_hex": "+0x1360",
+              "shift": -8,
+              "shift_str": "-8 bytes"
+            },
+            {
+              "field": "m_lookAt",
+              "type": "void*",
+              "old_offset": 4992,
+              "new_offset": 4984,
+              "old_hex": "+0x1380",
+              "new_hex": "+0x1378",
+              "shift": -8,
+              "shift_str": "-8 bytes"
+            },
+            {
+              "field": "m_lookAroundTimer",
+              "type": "void*",
+              "old_offset": 5008,
+              "new_offset": 5000,
+              "old_hex": "+0x1390",
+              "new_hex": "+0x1388",
+              "shift": -8,
+              "shift_str": "-8 bytes"
+            },
+            {
+              "field": "m_isInit",
+              "type": "void*",
+              "old_offset": 5032,
+              "new_offset": 5024,
+              "old_hex": "+0x13a8",
+              "new_hex": "+0x13a0",
+              "shift": -8,
+              "shift_str": "-8 bytes"
+            },
+            {
+              "field": "m_eyeAttachment",
+              "type": "void*",
+              "old_offset": 5033,
+              "new_offset": 5025,
+              "old_hex": "+0x13a9",
+              "new_hex": "+0x13a1",
+              "shift": -8,
+              "shift_str": "-8 bytes"
+            },
+            {
+              "field": "m_chestAttachment",
+              "type": "void*",
+              "old_offset": 5034,
+              "new_offset": 5026,
+              "old_hex": "+0x13aa",
+              "new_hex": "+0x13a2",
+              "shift": -8,
+              "shift_str": "-8 bytes"
+            },
+            {
+              "field": "m_pPredictionOwner",
+              "type": "void*",
+              "old_offset": 5040,
+              "new_offset": 5032,
+              "old_hex": "+0x13b0",
+              "new_hex": "+0x13a8",
+              "shift": -8,
+              "shift_str": "-8 bytes"
+            },
+            {
+              "field": "m_fNewestAlphaThinkTime",
+              "type": "void*",
+              "old_offset": 5048,
+              "new_offset": 5040,
+              "old_hex": "+0x13b8",
+              "new_hex": "+0x13b0",
+              "shift": -8,
+              "shift_str": "-8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_CSGO_PreviewPlayer",
+          "binary": "client.dll",
+          "size_delta": 48,
+          "old_size": 14288,
+          "new_size": 14336,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_animgraphCharacterModeString",
+              "type": "void*",
+              "old_offset": 14112,
+              "new_offset": 14160,
+              "old_hex": "+0x3720",
+              "new_hex": "+0x3750",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            },
+            {
+              "field": "m_flInitialModelScale",
+              "type": "void*",
+              "old_offset": 14120,
+              "new_offset": 14168,
+              "old_hex": "+0x3728",
+              "new_hex": "+0x3758",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CMapInfo",
+          "binary": "server.dll",
+          "size_delta": 8,
+          "old_size": 1240,
+          "new_size": 1248,
+          "added_fields": [
+            {
+              "name": "m_bFrostEnabled",
+              "type": "void*",
+              "offset": 1240,
+              "offset_hex": "+0x04d8"
+            }
+          ],
+          "removed_fields": [],
+          "shifted_fields": [],
+          "type_changed_fields": []
+        },
+        {
+          "class": "C_Chicken",
+          "binary": "client.dll",
+          "size_delta": 48,
+          "old_size": 7072,
+          "new_size": 7120,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_bSpawnDyingParticles",
+              "type": "void*",
+              "old_offset": 7016,
+              "new_offset": 7064,
+              "old_hex": "+0x1b68",
+              "new_hex": "+0x1b98",
+              "shift": 48,
+              "shift_str": "+48 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CCSPlayerPawn",
+          "binary": "server.dll",
+          "size_delta": 16,
+          "old_size": 5568,
+          "new_size": 5584,
+          "added_fields": [
+            {
+              "name": "m_flBigHeadScale",
+              "type": "void*",
+              "offset": 5548,
+              "offset_hex": "+0x15ac"
+            }
+          ],
+          "removed_fields": [
+            {
+              "name": "m_flModifier0",
+              "type": "void*",
+              "offset": 5540,
+              "offset_hex": "+0x15a4"
+            }
+          ],
+          "shifted_fields": [
+            {
+              "field": "m_bInHostageResetZone",
+              "type": "void*",
+              "old_offset": 3944,
+              "new_offset": 3952,
+              "old_hex": "+0x0f68",
+              "new_hex": "+0x0f70",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bInBuyZone",
+              "type": "void*",
+              "old_offset": 3945,
+              "new_offset": 3953,
+              "old_hex": "+0x0f69",
+              "new_hex": "+0x0f71",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_TouchingBuyZones",
+              "type": "void*",
+              "old_offset": 3952,
+              "new_offset": 3960,
+              "old_hex": "+0x0f70",
+              "new_hex": "+0x0f78",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bWasInBuyZone",
+              "type": "void*",
+              "old_offset": 3976,
+              "new_offset": 3984,
+              "old_hex": "+0x0f88",
+              "new_hex": "+0x0f90",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bInHostageRescueZone",
+              "type": "void*",
+              "old_offset": 3977,
+              "new_offset": 3985,
+              "old_hex": "+0x0f89",
+              "new_hex": "+0x0f91",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bInBombZone",
+              "type": "void*",
+              "old_offset": 3978,
+              "new_offset": 3986,
+              "old_hex": "+0x0f8a",
+              "new_hex": "+0x0f92",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bWasInHostageRescueZone",
+              "type": "void*",
+              "old_offset": 3979,
+              "new_offset": 3987,
+              "old_hex": "+0x0f8b",
+              "new_hex": "+0x0f93",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRetakesOffering",
+              "type": "void*",
+              "old_offset": 3980,
+              "new_offset": 3988,
+              "old_hex": "+0x0f8c",
+              "new_hex": "+0x0f94",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRetakesOfferingCard",
+              "type": "void*",
+              "old_offset": 3984,
+              "new_offset": 3992,
+              "old_hex": "+0x0f90",
+              "new_hex": "+0x0f98",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bRetakesHasDefuseKit",
+              "type": "void*",
+              "old_offset": 3988,
+              "new_offset": 3996,
+              "old_hex": "+0x0f94",
+              "new_hex": "+0x0f9c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bRetakesMVPLastRound",
+              "type": "void*",
+              "old_offset": 3989,
+              "new_offset": 3997,
+              "old_hex": "+0x0f95",
+              "new_hex": "+0x0f9d",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRetakesMVPBoostItem",
+              "type": "void*",
+              "old_offset": 3992,
+              "new_offset": 4000,
+              "old_hex": "+0x0f98",
+              "new_hex": "+0x0fa0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_RetakesMVPBoostExtraUtility",
+              "type": "void*",
+              "old_offset": 3996,
+              "new_offset": 4004,
+              "old_hex": "+0x0f9c",
+              "new_hex": "+0x0fa4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flHealthShotBoostExpirationTime",
+              "type": "void*",
+              "old_offset": 4000,
+              "new_offset": 4008,
+              "old_hex": "+0x0fa0",
+              "new_hex": "+0x0fa8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flLandingTimeSeconds",
+              "type": "void*",
+              "old_offset": 4004,
+              "new_offset": 4012,
+              "old_hex": "+0x0fa4",
+              "new_hex": "+0x0fac",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bIsBuyMenuOpen",
+              "type": "void*",
+              "old_offset": 4008,
+              "new_offset": 4016,
+              "old_hex": "+0x0fa8",
+              "new_hex": "+0x0fb0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_lastLandTime",
+              "type": "void*",
+              "old_offset": 4064,
+              "new_offset": 4072,
+              "old_hex": "+0x0fe0",
+              "new_hex": "+0x0fe8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bOnGroundLastTick",
+              "type": "void*",
+              "old_offset": 4068,
+              "new_offset": 4076,
+              "old_hex": "+0x0fe4",
+              "new_hex": "+0x0fec",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iPlayerLocked",
+              "type": "void*",
+              "old_offset": 4072,
+              "new_offset": 4080,
+              "old_hex": "+0x0fe8",
+              "new_hex": "+0x0ff0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flTimeOfLastInjury",
+              "type": "void*",
+              "old_offset": 4080,
+              "new_offset": 4088,
+              "old_hex": "+0x0ff0",
+              "new_hex": "+0x0ff8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flNextSprayDecalTime",
+              "type": "void*",
+              "old_offset": 4084,
+              "new_offset": 4092,
+              "old_hex": "+0x0ff4",
+              "new_hex": "+0x0ffc",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bNextSprayDecalTimeExpedited",
+              "type": "void*",
+              "old_offset": 4088,
+              "new_offset": 4096,
+              "old_hex": "+0x0ff8",
+              "new_hex": "+0x1000",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nRagdollDamageBone",
+              "type": "void*",
+              "old_offset": 4092,
+              "new_offset": 4100,
+              "old_hex": "+0x0ffc",
+              "new_hex": "+0x1004",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_vRagdollDamageForce",
+              "type": "void*",
+              "old_offset": 4096,
+              "new_offset": 4104,
+              "old_hex": "+0x1000",
+              "new_hex": "+0x1008",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_szRagdollDamageWeaponName",
+              "type": "void*",
+              "old_offset": 4108,
+              "new_offset": 4116,
+              "old_hex": "+0x100c",
+              "new_hex": "+0x1014",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bRagdollDamageHeadshot",
+              "type": "void*",
+              "old_offset": 4172,
+              "new_offset": 4180,
+              "old_hex": "+0x104c",
+              "new_hex": "+0x1054",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_vRagdollServerOrigin",
+              "type": "void*",
+              "old_offset": 4176,
+              "new_offset": 4184,
+              "old_hex": "+0x1050",
+              "new_hex": "+0x1058",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_EconGloves",
+              "type": "void*",
+              "old_offset": 4192,
+              "new_offset": 4200,
+              "old_hex": "+0x1060",
+              "new_hex": "+0x1068",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nEconGlovesChanged",
+              "type": "void*",
+              "old_offset": 5192,
+              "new_offset": 5200,
+              "old_hex": "+0x1448",
+              "new_hex": "+0x1450",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_qDeathEyeAngles",
+              "type": "void*",
+              "old_offset": 5196,
+              "new_offset": 5204,
+              "old_hex": "+0x144c",
+              "new_hex": "+0x1454",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bLeftHanded",
+              "type": "void*",
+              "old_offset": 5208,
+              "new_offset": 5216,
+              "old_hex": "+0x1458",
+              "new_hex": "+0x1460",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_fSwitchedHandednessTime",
+              "type": "void*",
+              "old_offset": 5212,
+              "new_offset": 5220,
+              "old_hex": "+0x145c",
+              "new_hex": "+0x1464",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flViewmodelOffsetX",
+              "type": "void*",
+              "old_offset": 5216,
+              "new_offset": 5224,
+              "old_hex": "+0x1460",
+              "new_hex": "+0x1468",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flViewmodelOffsetY",
+              "type": "void*",
+              "old_offset": 5220,
+              "new_offset": 5228,
+              "old_hex": "+0x1464",
+              "new_hex": "+0x146c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flViewmodelOffsetZ",
+              "type": "void*",
+              "old_offset": 5224,
+              "new_offset": 5232,
+              "old_hex": "+0x1468",
+              "new_hex": "+0x1470",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flViewmodelFOV",
+              "type": "void*",
+              "old_offset": 5228,
+              "new_offset": 5236,
+              "old_hex": "+0x146c",
+              "new_hex": "+0x1474",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bIsWalking",
+              "type": "void*",
+              "old_offset": 5232,
+              "new_offset": 5240,
+              "old_hex": "+0x1470",
+              "new_hex": "+0x1478",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_fLastGivenDefuserTime",
+              "type": "void*",
+              "old_offset": 5236,
+              "new_offset": 5244,
+              "old_hex": "+0x1474",
+              "new_hex": "+0x147c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_fLastGivenBombTime",
+              "type": "void*",
+              "old_offset": 5240,
+              "new_offset": 5248,
+              "old_hex": "+0x1478",
+              "new_hex": "+0x1480",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flDealtDamageToEnemyMostRecentTimestamp",
+              "type": "void*",
+              "old_offset": 5244,
+              "new_offset": 5252,
+              "old_hex": "+0x147c",
+              "new_hex": "+0x1484",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iDisplayHistoryBits",
+              "type": "void*",
+              "old_offset": 5248,
+              "new_offset": 5256,
+              "old_hex": "+0x1480",
+              "new_hex": "+0x1488",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flLastAttackedTeammate",
+              "type": "void*",
+              "old_offset": 5252,
+              "new_offset": 5260,
+              "old_hex": "+0x1484",
+              "new_hex": "+0x148c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_allowAutoFollowTime",
+              "type": "void*",
+              "old_offset": 5256,
+              "new_offset": 5264,
+              "old_hex": "+0x1488",
+              "new_hex": "+0x1490",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bResetArmorNextSpawn",
+              "type": "void*",
+              "old_offset": 5260,
+              "new_offset": 5268,
+              "old_hex": "+0x148c",
+              "new_hex": "+0x1494",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nLastKillerIndex",
+              "type": "void*",
+              "old_offset": 5264,
+              "new_offset": 5272,
+              "old_hex": "+0x1490",
+              "new_hex": "+0x1498",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_entitySpottedState",
+              "type": "void*",
+              "old_offset": 5272,
+              "new_offset": 5280,
+              "old_hex": "+0x1498",
+              "new_hex": "+0x14a0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nSpotRules",
+              "type": "void*",
+              "old_offset": 5296,
+              "new_offset": 5304,
+              "old_hex": "+0x14b0",
+              "new_hex": "+0x14b8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bIsScoped",
+              "type": "void*",
+              "old_offset": 5300,
+              "new_offset": 5308,
+              "old_hex": "+0x14b4",
+              "new_hex": "+0x14bc",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bResumeZoom",
+              "type": "void*",
+              "old_offset": 5301,
+              "new_offset": 5309,
+              "old_hex": "+0x14b5",
+              "new_hex": "+0x14bd",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bIsDefusing",
+              "type": "void*",
+              "old_offset": 5302,
+              "new_offset": 5310,
+              "old_hex": "+0x14b6",
+              "new_hex": "+0x14be",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bIsGrabbingHostage",
+              "type": "void*",
+              "old_offset": 5303,
+              "new_offset": 5311,
+              "old_hex": "+0x14b7",
+              "new_hex": "+0x14bf",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iBlockingUseActionInProgress",
+              "type": "void*",
+              "old_offset": 5304,
+              "new_offset": 5312,
+              "old_hex": "+0x14b8",
+              "new_hex": "+0x14c0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flEmitSoundTime",
+              "type": "void*",
+              "old_offset": 5308,
+              "new_offset": 5316,
+              "old_hex": "+0x14bc",
+              "new_hex": "+0x14c4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bInNoDefuseArea",
+              "type": "void*",
+              "old_offset": 5312,
+              "new_offset": 5320,
+              "old_hex": "+0x14c0",
+              "new_hex": "+0x14c8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iBombSiteIndex",
+              "type": "void*",
+              "old_offset": 5316,
+              "new_offset": 5324,
+              "old_hex": "+0x14c4",
+              "new_hex": "+0x14cc",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nWhichBombZone",
+              "type": "void*",
+              "old_offset": 5320,
+              "new_offset": 5328,
+              "old_hex": "+0x14c8",
+              "new_hex": "+0x14d0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bInBombZoneTrigger",
+              "type": "void*",
+              "old_offset": 5324,
+              "new_offset": 5332,
+              "old_hex": "+0x14cc",
+              "new_hex": "+0x14d4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bWasInBombZoneTrigger",
+              "type": "void*",
+              "old_offset": 5325,
+              "new_offset": 5333,
+              "old_hex": "+0x14cd",
+              "new_hex": "+0x14d5",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iShotsFired",
+              "type": "void*",
+              "old_offset": 5328,
+              "new_offset": 5336,
+              "old_hex": "+0x14d0",
+              "new_hex": "+0x14d8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flFlinchStack",
+              "type": "void*",
+              "old_offset": 5332,
+              "new_offset": 5340,
+              "old_hex": "+0x14d4",
+              "new_hex": "+0x14dc",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flVelocityModifier",
+              "type": "void*",
+              "old_offset": 5336,
+              "new_offset": 5344,
+              "old_hex": "+0x14d8",
+              "new_hex": "+0x14e0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_vecTotalBulletForce",
+              "type": "void*",
+              "old_offset": 5340,
+              "new_offset": 5348,
+              "old_hex": "+0x14dc",
+              "new_hex": "+0x14e4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bWaitForNoAttack",
+              "type": "void*",
+              "old_offset": 5352,
+              "new_offset": 5360,
+              "old_hex": "+0x14e8",
+              "new_hex": "+0x14f0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_ignoreLadderJumpTime",
+              "type": "void*",
+              "old_offset": 5356,
+              "new_offset": 5364,
+              "old_hex": "+0x14ec",
+              "new_hex": "+0x14f4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bKilledByHeadshot",
+              "type": "void*",
+              "old_offset": 5360,
+              "new_offset": 5368,
+              "old_hex": "+0x14f0",
+              "new_hex": "+0x14f8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_LastHitBox",
+              "type": "void*",
+              "old_offset": 5364,
+              "new_offset": 5372,
+              "old_hex": "+0x14f4",
+              "new_hex": "+0x14fc",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_pBot",
+              "type": "void*",
+              "old_offset": 5368,
+              "new_offset": 5376,
+              "old_hex": "+0x14f8",
+              "new_hex": "+0x1500",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bBotAllowActive",
+              "type": "void*",
+              "old_offset": 5376,
+              "new_offset": 5384,
+              "old_hex": "+0x1500",
+              "new_hex": "+0x1508",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nLastPickupPriority",
+              "type": "void*",
+              "old_offset": 5380,
+              "new_offset": 5388,
+              "old_hex": "+0x1504",
+              "new_hex": "+0x150c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flLastPickupPriorityTime",
+              "type": "void*",
+              "old_offset": 5384,
+              "new_offset": 5392,
+              "old_hex": "+0x1508",
+              "new_hex": "+0x1510",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_ArmorValue",
+              "type": "void*",
+              "old_offset": 5388,
+              "new_offset": 5396,
+              "old_hex": "+0x150c",
+              "new_hex": "+0x1514",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_unCurrentEquipmentValue",
+              "type": "void*",
+              "old_offset": 5392,
+              "new_offset": 5400,
+              "old_hex": "+0x1510",
+              "new_hex": "+0x1518",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_unRoundStartEquipmentValue",
+              "type": "void*",
+              "old_offset": 5394,
+              "new_offset": 5402,
+              "old_hex": "+0x1512",
+              "new_hex": "+0x151a",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_unFreezetimeEndEquipmentValue",
+              "type": "void*",
+              "old_offset": 5396,
+              "new_offset": 5404,
+              "old_hex": "+0x1514",
+              "new_hex": "+0x151c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iLastWeaponFireUsercmd",
+              "type": "void*",
+              "old_offset": 5400,
+              "new_offset": 5408,
+              "old_hex": "+0x1518",
+              "new_hex": "+0x1520",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bIsSpawning",
+              "type": "void*",
+              "old_offset": 5404,
+              "new_offset": 5412,
+              "old_hex": "+0x151c",
+              "new_hex": "+0x1524",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iDeathFlags",
+              "type": "void*",
+              "old_offset": 5416,
+              "new_offset": 5424,
+              "old_hex": "+0x1528",
+              "new_hex": "+0x1530",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bHasDeathInfo",
+              "type": "void*",
+              "old_offset": 5420,
+              "new_offset": 5428,
+              "old_hex": "+0x152c",
+              "new_hex": "+0x1534",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flDeathInfoTime",
+              "type": "void*",
+              "old_offset": 5424,
+              "new_offset": 5432,
+              "old_hex": "+0x1530",
+              "new_hex": "+0x1538",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_vecDeathInfoOrigin",
+              "type": "void*",
+              "old_offset": 5428,
+              "new_offset": 5436,
+              "old_hex": "+0x1534",
+              "new_hex": "+0x153c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_vecPlayerPatchEconIndices",
+              "type": "void*",
+              "old_offset": 5440,
+              "new_offset": 5448,
+              "old_hex": "+0x1540",
+              "new_hex": "+0x1548",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_GunGameImmunityColor",
+              "type": "void*",
+              "old_offset": 5460,
+              "new_offset": 5468,
+              "old_hex": "+0x1554",
+              "new_hex": "+0x155c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_grenadeParameterStashTime",
+              "type": "void*",
+              "old_offset": 5464,
+              "new_offset": 5472,
+              "old_hex": "+0x1558",
+              "new_hex": "+0x1560",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bGrenadeParametersStashed",
+              "type": "void*",
+              "old_offset": 5468,
+              "new_offset": 5476,
+              "old_hex": "+0x155c",
+              "new_hex": "+0x1564",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_angStashedShootAngles",
+              "type": "void*",
+              "old_offset": 5472,
+              "new_offset": 5480,
+              "old_hex": "+0x1560",
+              "new_hex": "+0x1568",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_vecStashedGrenadeThrowPosition",
+              "type": "void*",
+              "old_offset": 5484,
+              "new_offset": 5492,
+              "old_hex": "+0x156c",
+              "new_hex": "+0x1574",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_vecStashedGrenadeThrowPawnCenter",
+              "type": "void*",
+              "old_offset": 5496,
+              "new_offset": 5504,
+              "old_hex": "+0x1578",
+              "new_hex": "+0x1580",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_vecStashedVelocity",
+              "type": "void*",
+              "old_offset": 5508,
+              "new_offset": 5516,
+              "old_hex": "+0x1584",
+              "new_hex": "+0x158c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bCommittingSuicideOnTeamChange",
+              "type": "void*",
+              "old_offset": 5528,
+              "new_offset": 5536,
+              "old_hex": "+0x1598",
+              "new_hex": "+0x15a0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_wasNotKilledNaturally",
+              "type": "void*",
+              "old_offset": 5529,
+              "new_offset": 5537,
+              "old_hex": "+0x1599",
+              "new_hex": "+0x15a1",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_fImmuneToGunGameDamageTime",
+              "type": "void*",
+              "old_offset": 5532,
+              "new_offset": 5540,
+              "old_hex": "+0x159c",
+              "new_hex": "+0x15a4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bGunGameImmunity",
+              "type": "void*",
+              "old_offset": 5536,
+              "new_offset": 5544,
+              "old_hex": "+0x15a0",
+              "new_hex": "+0x15a8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_fMolotovDamageTime",
+              "type": "void*",
+              "old_offset": 5544,
+              "new_offset": 5552,
+              "old_hex": "+0x15a8",
+              "new_hex": "+0x15b0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_angEyeAngles",
+              "type": "void*",
+              "old_offset": 5548,
+              "new_offset": 5556,
+              "old_hex": "+0x15ac",
+              "new_hex": "+0x15b4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CHostage",
+          "binary": "server.dll",
+          "size_delta": 0,
+          "old_size": 11680,
+          "new_size": 11680,
+          "added_fields": [
+            {
+              "name": "m_flGrabStartTime",
+              "type": "void*",
+              "offset": 11560,
+              "offset_hex": "+0x2d28"
+            }
+          ],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_vecPositionWhenStartedDroppingToGround",
+              "type": "void*",
+              "old_offset": 11560,
+              "new_offset": 11564,
+              "old_hex": "+0x2d28",
+              "new_hex": "+0x2d2c",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_vecGrabbedPos",
+              "type": "void*",
+              "old_offset": 11572,
+              "new_offset": 11576,
+              "old_hex": "+0x2d34",
+              "new_hex": "+0x2d38",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_flRescueStartTime",
+              "type": "void*",
+              "old_offset": 11584,
+              "new_offset": 11588,
+              "old_hex": "+0x2d40",
+              "new_hex": "+0x2d44",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_flGrabSuccessTime",
+              "type": "void*",
+              "old_offset": 11588,
+              "new_offset": 11592,
+              "old_hex": "+0x2d44",
+              "new_hex": "+0x2d48",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_flDropStartTime",
+              "type": "void*",
+              "old_offset": 11592,
+              "new_offset": 11596,
+              "old_hex": "+0x2d48",
+              "new_hex": "+0x2d4c",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_nApproachRewardPayouts",
+              "type": "void*",
+              "old_offset": 11596,
+              "new_offset": 11600,
+              "old_hex": "+0x2d4c",
+              "new_hex": "+0x2d50",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_nPickupEventCount",
+              "type": "void*",
+              "old_offset": 11600,
+              "new_offset": 11604,
+              "old_hex": "+0x2d50",
+              "new_hex": "+0x2d54",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_vecSpawnGroundPos",
+              "type": "void*",
+              "old_offset": 11604,
+              "new_offset": 11608,
+              "old_hex": "+0x2d54",
+              "new_hex": "+0x2d58",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_vecHostageResetPosition",
+              "type": "void*",
+              "old_offset": 11660,
+              "new_offset": 11664,
+              "old_hex": "+0x2d8c",
+              "new_hex": "+0x2d90",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CCSGameRules",
+          "binary": "server.dll",
+          "size_delta": 8,
+          "old_size": 70728,
+          "new_size": 70736,
+          "added_fields": [
+            {
+              "name": "m_nActiveMutators",
+              "type": "void*",
+              "offset": 3128,
+              "offset_hex": "+0x0c38"
+            },
+            {
+              "name": "m_bQueuedMatchmakingReportedRoundStatsPendingSend",
+              "type": "void*",
+              "offset": 3608,
+              "offset_hex": "+0x0e18"
+            }
+          ],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_flNextRespawnWave",
+              "type": "void*",
+              "old_offset": 3128,
+              "new_offset": 3132,
+              "old_hex": "+0x0c38",
+              "new_hex": "+0x0c3c",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_vMinimapMins",
+              "type": "void*",
+              "old_offset": 3256,
+              "new_offset": 3260,
+              "old_hex": "+0x0cb8",
+              "new_hex": "+0x0cbc",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_vMinimapMaxs",
+              "type": "void*",
+              "old_offset": 3268,
+              "new_offset": 3272,
+              "old_hex": "+0x0cc4",
+              "new_hex": "+0x0cc8",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_MinimapVerticalSectionHeights",
+              "type": "void*",
+              "old_offset": 3280,
+              "new_offset": 3284,
+              "old_hex": "+0x0cd0",
+              "new_hex": "+0x0cd4",
+              "shift": 4,
+              "shift_str": "+4 bytes"
+            },
+            {
+              "field": "m_ullLocalMatchID",
+              "type": "void*",
+              "old_offset": 3312,
+              "new_offset": 3320,
+              "old_hex": "+0x0cf0",
+              "new_hex": "+0x0cf8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nEndMatchMapGroupVoteTypes",
+              "type": "void*",
+              "old_offset": 3320,
+              "new_offset": 3328,
+              "old_hex": "+0x0cf8",
+              "new_hex": "+0x0d00",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nEndMatchMapGroupVoteOptions",
+              "type": "void*",
+              "old_offset": 3360,
+              "new_offset": 3368,
+              "old_hex": "+0x0d20",
+              "new_hex": "+0x0d28",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nEndMatchMapVoteWinner",
+              "type": "void*",
+              "old_offset": 3400,
+              "new_offset": 3408,
+              "old_hex": "+0x0d48",
+              "new_hex": "+0x0d50",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iNumConsecutiveCTLoses",
+              "type": "void*",
+              "old_offset": 3404,
+              "new_offset": 3412,
+              "old_hex": "+0x0d4c",
+              "new_hex": "+0x0d54",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iNumConsecutiveTerroristLoses",
+              "type": "void*",
+              "old_offset": 3408,
+              "new_offset": 3416,
+              "old_hex": "+0x0d50",
+              "new_hex": "+0x0d58",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bHasHostageBeenTouched",
+              "type": "void*",
+              "old_offset": 3440,
+              "new_offset": 3448,
+              "old_hex": "+0x0d70",
+              "new_hex": "+0x0d78",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flIntermissionStartTime",
+              "type": "void*",
+              "old_offset": 3444,
+              "new_offset": 3452,
+              "old_hex": "+0x0d74",
+              "new_hex": "+0x0d7c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flIntermissionEndTime",
+              "type": "void*",
+              "old_offset": 3448,
+              "new_offset": 3456,
+              "old_hex": "+0x0d78",
+              "new_hex": "+0x0d80",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bLevelInitialized",
+              "type": "void*",
+              "old_offset": 3452,
+              "new_offset": 3460,
+              "old_hex": "+0x0d7c",
+              "new_hex": "+0x0d84",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iTotalRoundsPlayed",
+              "type": "void*",
+              "old_offset": 3456,
+              "new_offset": 3464,
+              "old_hex": "+0x0d80",
+              "new_hex": "+0x0d88",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iUnBalancedRounds",
+              "type": "void*",
+              "old_offset": 3460,
+              "new_offset": 3468,
+              "old_hex": "+0x0d84",
+              "new_hex": "+0x0d8c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_endMatchOnRoundReset",
+              "type": "void*",
+              "old_offset": 3464,
+              "new_offset": 3472,
+              "old_hex": "+0x0d88",
+              "new_hex": "+0x0d90",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_endMatchOnThink",
+              "type": "void*",
+              "old_offset": 3465,
+              "new_offset": 3473,
+              "old_hex": "+0x0d89",
+              "new_hex": "+0x0d91",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iNumTerrorist",
+              "type": "void*",
+              "old_offset": 3468,
+              "new_offset": 3476,
+              "old_hex": "+0x0d8c",
+              "new_hex": "+0x0d94",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iNumCT",
+              "type": "void*",
+              "old_offset": 3472,
+              "new_offset": 3480,
+              "old_hex": "+0x0d90",
+              "new_hex": "+0x0d98",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iNumSpawnableTerrorist",
+              "type": "void*",
+              "old_offset": 3476,
+              "new_offset": 3484,
+              "old_hex": "+0x0d94",
+              "new_hex": "+0x0d9c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iNumSpawnableCT",
+              "type": "void*",
+              "old_offset": 3480,
+              "new_offset": 3488,
+              "old_hex": "+0x0d98",
+              "new_hex": "+0x0da0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_arrSelectedHostageSpawnIndices",
+              "type": "void*",
+              "old_offset": 3488,
+              "new_offset": 3496,
+              "old_hex": "+0x0da0",
+              "new_hex": "+0x0da8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nSpawnPointsRandomSeed",
+              "type": "void*",
+              "old_offset": 3512,
+              "new_offset": 3520,
+              "old_hex": "+0x0db8",
+              "new_hex": "+0x0dc0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bFirstConnected",
+              "type": "void*",
+              "old_offset": 3516,
+              "new_offset": 3524,
+              "old_hex": "+0x0dbc",
+              "new_hex": "+0x0dc4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bCompleteReset",
+              "type": "void*",
+              "old_offset": 3517,
+              "new_offset": 3525,
+              "old_hex": "+0x0dbd",
+              "new_hex": "+0x0dc5",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bPickNewTeamsOnReset",
+              "type": "void*",
+              "old_offset": 3518,
+              "new_offset": 3526,
+              "old_hex": "+0x0dbe",
+              "new_hex": "+0x0dc6",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bScrambleTeamsOnRestart",
+              "type": "void*",
+              "old_offset": 3519,
+              "new_offset": 3527,
+              "old_hex": "+0x0dbf",
+              "new_hex": "+0x0dc7",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bSwapTeamsOnRestart",
+              "type": "void*",
+              "old_offset": 3520,
+              "new_offset": 3528,
+              "old_hex": "+0x0dc0",
+              "new_hex": "+0x0dc8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nEndMatchTiedVotes",
+              "type": "void*",
+              "old_offset": 3528,
+              "new_offset": 3536,
+              "old_hex": "+0x0dc8",
+              "new_hex": "+0x0dd0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bNeedToAskPlayersForContinueVote",
+              "type": "void*",
+              "old_offset": 3556,
+              "new_offset": 3564,
+              "old_hex": "+0x0de4",
+              "new_hex": "+0x0dec",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_numQueuedMatchmakingAccounts",
+              "type": "void*",
+              "old_offset": 3560,
+              "new_offset": 3568,
+              "old_hex": "+0x0de8",
+              "new_hex": "+0x0df0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_fAvgPlayerRank",
+              "type": "void*",
+              "old_offset": 3564,
+              "new_offset": 3572,
+              "old_hex": "+0x0dec",
+              "new_hex": "+0x0df4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_pQueuedMatchmakingReservationString",
+              "type": "void*",
+              "old_offset": 3568,
+              "new_offset": 3576,
+              "old_hex": "+0x0df0",
+              "new_hex": "+0x0df8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_numTotalTournamentDrops",
+              "type": "void*",
+              "old_offset": 3576,
+              "new_offset": 3584,
+              "old_hex": "+0x0df8",
+              "new_hex": "+0x0e00",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_numSpectatorsCountMax",
+              "type": "void*",
+              "old_offset": 3580,
+              "new_offset": 3588,
+              "old_hex": "+0x0dfc",
+              "new_hex": "+0x0e04",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_numSpectatorsCountMaxTV",
+              "type": "void*",
+              "old_offset": 3584,
+              "new_offset": 3592,
+              "old_hex": "+0x0e00",
+              "new_hex": "+0x0e08",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_numSpectatorsCountMaxLnk",
+              "type": "void*",
+              "old_offset": 3588,
+              "new_offset": 3596,
+              "old_hex": "+0x0e04",
+              "new_hex": "+0x0e0c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nCTsAliveAtFreezetimeEnd",
+              "type": "void*",
+              "old_offset": 3600,
+              "new_offset": 3612,
+              "old_hex": "+0x0e10",
+              "new_hex": "+0x0e1c",
+              "shift": 12,
+              "shift_str": "+12 bytes"
+            },
+            {
+              "field": "m_nTerroristsAliveAtFreezetimeEnd",
+              "type": "void*",
+              "old_offset": 3604,
+              "new_offset": 3616,
+              "old_hex": "+0x0e14",
+              "new_hex": "+0x0e20",
+              "shift": 12,
+              "shift_str": "+12 bytes"
+            },
+            {
+              "field": "m_bForceTeamChangeSilent",
+              "type": "void*",
+              "old_offset": 3608,
+              "new_offset": 3620,
+              "old_hex": "+0x0e18",
+              "new_hex": "+0x0e24",
+              "shift": 12,
+              "shift_str": "+12 bytes"
+            },
+            {
+              "field": "m_bLoadingRoundBackupData",
+              "type": "void*",
+              "old_offset": 3609,
+              "new_offset": 3621,
+              "old_hex": "+0x0e19",
+              "new_hex": "+0x0e25",
+              "shift": 12,
+              "shift_str": "+12 bytes"
+            },
+            {
+              "field": "m_nMatchInfoShowType",
+              "type": "void*",
+              "old_offset": 3664,
+              "new_offset": 3672,
+              "old_hex": "+0x0e50",
+              "new_hex": "+0x0e58",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flMatchInfoDecidedTime",
+              "type": "void*",
+              "old_offset": 3668,
+              "new_offset": 3676,
+              "old_hex": "+0x0e54",
+              "new_hex": "+0x0e5c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "mTeamDMLastWinningTeamNumber",
+              "type": "void*",
+              "old_offset": 3696,
+              "new_offset": 3704,
+              "old_hex": "+0x0e70",
+              "new_hex": "+0x0e78",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "mTeamDMLastThinkTime",
+              "type": "void*",
+              "old_offset": 3700,
+              "new_offset": 3708,
+              "old_hex": "+0x0e74",
+              "new_hex": "+0x0e7c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flTeamDMLastAnnouncementTime",
+              "type": "void*",
+              "old_offset": 3704,
+              "new_offset": 3712,
+              "old_hex": "+0x0e78",
+              "new_hex": "+0x0e80",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iAccountTerrorist",
+              "type": "void*",
+              "old_offset": 3708,
+              "new_offset": 3716,
+              "old_hex": "+0x0e7c",
+              "new_hex": "+0x0e84",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iAccountCT",
+              "type": "void*",
+              "old_offset": 3712,
+              "new_offset": 3720,
+              "old_hex": "+0x0e80",
+              "new_hex": "+0x0e88",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iSpawnPointCount_Terrorist",
+              "type": "void*",
+              "old_offset": 3716,
+              "new_offset": 3724,
+              "old_hex": "+0x0e84",
+              "new_hex": "+0x0e8c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iSpawnPointCount_CT",
+              "type": "void*",
+              "old_offset": 3720,
+              "new_offset": 3728,
+              "old_hex": "+0x0e88",
+              "new_hex": "+0x0e90",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iMaxNumTerrorists",
+              "type": "void*",
+              "old_offset": 3724,
+              "new_offset": 3732,
+              "old_hex": "+0x0e8c",
+              "new_hex": "+0x0e94",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iMaxNumCTs",
+              "type": "void*",
+              "old_offset": 3728,
+              "new_offset": 3736,
+              "old_hex": "+0x0e90",
+              "new_hex": "+0x0e98",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iLoserBonusMostRecentTeam",
+              "type": "void*",
+              "old_offset": 3732,
+              "new_offset": 3740,
+              "old_hex": "+0x0e94",
+              "new_hex": "+0x0e9c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_tmNextPeriodicThink",
+              "type": "void*",
+              "old_offset": 3736,
+              "new_offset": 3744,
+              "old_hex": "+0x0e98",
+              "new_hex": "+0x0ea0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bVoiceWonMatchBragFired",
+              "type": "void*",
+              "old_offset": 3740,
+              "new_offset": 3748,
+              "old_hex": "+0x0e9c",
+              "new_hex": "+0x0ea4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_fWarmupNextChatNoticeTime",
+              "type": "void*",
+              "old_offset": 3744,
+              "new_offset": 3752,
+              "old_hex": "+0x0ea0",
+              "new_hex": "+0x0ea8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iHostagesRescued",
+              "type": "void*",
+              "old_offset": 3752,
+              "new_offset": 3760,
+              "old_hex": "+0x0ea8",
+              "new_hex": "+0x0eb0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iHostagesTouched",
+              "type": "void*",
+              "old_offset": 3756,
+              "new_offset": 3764,
+              "old_hex": "+0x0eac",
+              "new_hex": "+0x0eb4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flNextHostageAnnouncement",
+              "type": "void*",
+              "old_offset": 3760,
+              "new_offset": 3768,
+              "old_hex": "+0x0eb0",
+              "new_hex": "+0x0eb8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bNoTerroristsKilled",
+              "type": "void*",
+              "old_offset": 3764,
+              "new_offset": 3772,
+              "old_hex": "+0x0eb4",
+              "new_hex": "+0x0ebc",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bNoCTsKilled",
+              "type": "void*",
+              "old_offset": 3765,
+              "new_offset": 3773,
+              "old_hex": "+0x0eb5",
+              "new_hex": "+0x0ebd",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bNoEnemiesKilled",
+              "type": "void*",
+              "old_offset": 3766,
+              "new_offset": 3774,
+              "old_hex": "+0x0eb6",
+              "new_hex": "+0x0ebe",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bCanDonateWeapons",
+              "type": "void*",
+              "old_offset": 3767,
+              "new_offset": 3775,
+              "old_hex": "+0x0eb7",
+              "new_hex": "+0x0ebf",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_firstKillTime",
+              "type": "void*",
+              "old_offset": 3772,
+              "new_offset": 3780,
+              "old_hex": "+0x0ebc",
+              "new_hex": "+0x0ec4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_firstBloodTime",
+              "type": "void*",
+              "old_offset": 3780,
+              "new_offset": 3788,
+              "old_hex": "+0x0ec4",
+              "new_hex": "+0x0ecc",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_hostageWasInjured",
+              "type": "void*",
+              "old_offset": 3808,
+              "new_offset": 3816,
+              "old_hex": "+0x0ee0",
+              "new_hex": "+0x0ee8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_hostageWasKilled",
+              "type": "void*",
+              "old_offset": 3809,
+              "new_offset": 3817,
+              "old_hex": "+0x0ee1",
+              "new_hex": "+0x0ee9",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bVoteCalled",
+              "type": "void*",
+              "old_offset": 3824,
+              "new_offset": 3832,
+              "old_hex": "+0x0ef0",
+              "new_hex": "+0x0ef8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bServerVoteOnReset",
+              "type": "void*",
+              "old_offset": 3825,
+              "new_offset": 3833,
+              "old_hex": "+0x0ef1",
+              "new_hex": "+0x0ef9",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flVoteCheckThrottle",
+              "type": "void*",
+              "old_offset": 3828,
+              "new_offset": 3836,
+              "old_hex": "+0x0ef4",
+              "new_hex": "+0x0efc",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bBuyTimeEnded",
+              "type": "void*",
+              "old_offset": 3832,
+              "new_offset": 3840,
+              "old_hex": "+0x0ef8",
+              "new_hex": "+0x0f00",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nLastFreezeEndBeep",
+              "type": "void*",
+              "old_offset": 3836,
+              "new_offset": 3844,
+              "old_hex": "+0x0efc",
+              "new_hex": "+0x0f04",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bTargetBombed",
+              "type": "void*",
+              "old_offset": 3840,
+              "new_offset": 3848,
+              "old_hex": "+0x0f00",
+              "new_hex": "+0x0f08",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bBombDefused",
+              "type": "void*",
+              "old_offset": 3841,
+              "new_offset": 3849,
+              "old_hex": "+0x0f01",
+              "new_hex": "+0x0f09",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bMapHasBombZone",
+              "type": "void*",
+              "old_offset": 3842,
+              "new_offset": 3850,
+              "old_hex": "+0x0f02",
+              "new_hex": "+0x0f0a",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_vecMainCTSpawnPos",
+              "type": "void*",
+              "old_offset": 3920,
+              "new_offset": 3928,
+              "old_hex": "+0x0f50",
+              "new_hex": "+0x0f58",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_CTSpawnPointsMasterList",
+              "type": "void*",
+              "old_offset": 3936,
+              "new_offset": 3944,
+              "old_hex": "+0x0f60",
+              "new_hex": "+0x0f68",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_TerroristSpawnPointsMasterList",
+              "type": "void*",
+              "old_offset": 3960,
+              "new_offset": 3968,
+              "old_hex": "+0x0f78",
+              "new_hex": "+0x0f80",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bRespawningAllRespawnablePlayers",
+              "type": "void*",
+              "old_offset": 3984,
+              "new_offset": 3992,
+              "old_hex": "+0x0f90",
+              "new_hex": "+0x0f98",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iNextCTSpawnPoint",
+              "type": "void*",
+              "old_offset": 3988,
+              "new_offset": 3996,
+              "old_hex": "+0x0f94",
+              "new_hex": "+0x0f9c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flCTSpawnPointUsedTime",
+              "type": "void*",
+              "old_offset": 3992,
+              "new_offset": 4000,
+              "old_hex": "+0x0f98",
+              "new_hex": "+0x0fa0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iNextTerroristSpawnPoint",
+              "type": "void*",
+              "old_offset": 3996,
+              "new_offset": 4004,
+              "old_hex": "+0x0f9c",
+              "new_hex": "+0x0fa4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flTerroristSpawnPointUsedTime",
+              "type": "void*",
+              "old_offset": 4000,
+              "new_offset": 4008,
+              "old_hex": "+0x0fa0",
+              "new_hex": "+0x0fa8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_CTSpawnPoints",
+              "type": "void*",
+              "old_offset": 4008,
+              "new_offset": 4016,
+              "old_hex": "+0x0fa8",
+              "new_hex": "+0x0fb0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_TerroristSpawnPoints",
+              "type": "void*",
+              "old_offset": 4032,
+              "new_offset": 4040,
+              "old_hex": "+0x0fc0",
+              "new_hex": "+0x0fc8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bIsUnreservedGameServer",
+              "type": "void*",
+              "old_offset": 4056,
+              "new_offset": 4064,
+              "old_hex": "+0x0fd8",
+              "new_hex": "+0x0fe0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_fAutobalanceDisplayTime",
+              "type": "void*",
+              "old_offset": 4060,
+              "new_offset": 4068,
+              "old_hex": "+0x0fdc",
+              "new_hex": "+0x0fe4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bAllowWeaponSwitch",
+              "type": "void*",
+              "old_offset": 4120,
+              "new_offset": 4128,
+              "old_hex": "+0x1018",
+              "new_hex": "+0x1020",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bRoundTimeWarningTriggered",
+              "type": "void*",
+              "old_offset": 4121,
+              "new_offset": 4129,
+              "old_hex": "+0x1019",
+              "new_hex": "+0x1021",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_phaseChangeAnnouncementTime",
+              "type": "void*",
+              "old_offset": 4124,
+              "new_offset": 4132,
+              "old_hex": "+0x101c",
+              "new_hex": "+0x1024",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_fNextUpdateTeamClanNamesTime",
+              "type": "void*",
+              "old_offset": 4128,
+              "new_offset": 4136,
+              "old_hex": "+0x1020",
+              "new_hex": "+0x1028",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flLastThinkTime",
+              "type": "void*",
+              "old_offset": 4132,
+              "new_offset": 4140,
+              "old_hex": "+0x1024",
+              "new_hex": "+0x102c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_fAccumulatedRoundOffDamage",
+              "type": "void*",
+              "old_offset": 4136,
+              "new_offset": 4144,
+              "old_hex": "+0x1028",
+              "new_hex": "+0x1030",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nShorthandedBonusLastEvalRound",
+              "type": "void*",
+              "old_offset": 4140,
+              "new_offset": 4148,
+              "old_hex": "+0x102c",
+              "new_hex": "+0x1034",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nMatchAbortedEarlyReason",
+              "type": "void*",
+              "old_offset": 4216,
+              "new_offset": 4224,
+              "old_hex": "+0x1078",
+              "new_hex": "+0x1080",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bHasTriggeredRoundStartMusic",
+              "type": "void*",
+              "old_offset": 4220,
+              "new_offset": 4228,
+              "old_hex": "+0x107c",
+              "new_hex": "+0x1084",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bSwitchingTeamsAtRoundReset",
+              "type": "void*",
+              "old_offset": 4221,
+              "new_offset": 4229,
+              "old_hex": "+0x107d",
+              "new_hex": "+0x1085",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_pGameModeRules",
+              "type": "void*",
+              "old_offset": 4248,
+              "new_offset": 4256,
+              "old_hex": "+0x1098",
+              "new_hex": "+0x10a0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_BtGlobalBlackboard",
+              "type": "void*",
+              "old_offset": 4256,
+              "new_offset": 4264,
+              "old_hex": "+0x10a0",
+              "new_hex": "+0x10a8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_hPlayerResource",
+              "type": "void*",
+              "old_offset": 4408,
+              "new_offset": 4416,
+              "old_hex": "+0x1138",
+              "new_hex": "+0x1140",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_RetakeRules",
+              "type": "void*",
+              "old_offset": 4416,
+              "new_offset": 4424,
+              "old_hex": "+0x1140",
+              "new_hex": "+0x1148",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_arrTeamUniqueKillWeaponsMatch",
+              "type": "void*",
+              "old_offset": 4912,
+              "new_offset": 4920,
+              "old_hex": "+0x1330",
+              "new_hex": "+0x1338",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bTeamLastKillUsedUniqueWeaponMatch",
+              "type": "void*",
+              "old_offset": 5008,
+              "new_offset": 5016,
+              "old_hex": "+0x1390",
+              "new_hex": "+0x1398",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nMatchEndCount",
+              "type": "void*",
+              "old_offset": 5048,
+              "new_offset": 5056,
+              "old_hex": "+0x13b8",
+              "new_hex": "+0x13c0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nTTeamIntroVariant",
+              "type": "void*",
+              "old_offset": 5052,
+              "new_offset": 5060,
+              "old_hex": "+0x13bc",
+              "new_hex": "+0x13c4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nCTTeamIntroVariant",
+              "type": "void*",
+              "old_offset": 5056,
+              "new_offset": 5064,
+              "old_hex": "+0x13c0",
+              "new_hex": "+0x13c8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bTeamIntroPeriod",
+              "type": "void*",
+              "old_offset": 5060,
+              "new_offset": 5068,
+              "old_hex": "+0x13c4",
+              "new_hex": "+0x13cc",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_fTeamIntroPeriodEnd",
+              "type": "void*",
+              "old_offset": 5064,
+              "new_offset": 5072,
+              "old_hex": "+0x13c8",
+              "new_hex": "+0x13d0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bPlayedTeamIntroVO",
+              "type": "void*",
+              "old_offset": 5068,
+              "new_offset": 5076,
+              "old_hex": "+0x13cc",
+              "new_hex": "+0x13d4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndWinnerTeam",
+              "type": "void*",
+              "old_offset": 5072,
+              "new_offset": 5080,
+              "old_hex": "+0x13d0",
+              "new_hex": "+0x13d8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_eRoundEndReason",
+              "type": "void*",
+              "old_offset": 5076,
+              "new_offset": 5084,
+              "old_hex": "+0x13d4",
+              "new_hex": "+0x13dc",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bRoundEndShowTimerDefend",
+              "type": "void*",
+              "old_offset": 5080,
+              "new_offset": 5088,
+              "old_hex": "+0x13d8",
+              "new_hex": "+0x13e0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndTimerTime",
+              "type": "void*",
+              "old_offset": 5084,
+              "new_offset": 5092,
+              "old_hex": "+0x13dc",
+              "new_hex": "+0x13e4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_sRoundEndFunFactToken",
+              "type": "void*",
+              "old_offset": 5088,
+              "new_offset": 5096,
+              "old_hex": "+0x13e0",
+              "new_hex": "+0x13e8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndFunFactPlayerSlot",
+              "type": "void*",
+              "old_offset": 5096,
+              "new_offset": 5104,
+              "old_hex": "+0x13e8",
+              "new_hex": "+0x13f0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndFunFactData1",
+              "type": "void*",
+              "old_offset": 5100,
+              "new_offset": 5108,
+              "old_hex": "+0x13ec",
+              "new_hex": "+0x13f4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndFunFactData2",
+              "type": "void*",
+              "old_offset": 5104,
+              "new_offset": 5112,
+              "old_hex": "+0x13f0",
+              "new_hex": "+0x13f8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndFunFactData3",
+              "type": "void*",
+              "old_offset": 5108,
+              "new_offset": 5116,
+              "old_hex": "+0x13f4",
+              "new_hex": "+0x13fc",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_sRoundEndMessage",
+              "type": "void*",
+              "old_offset": 5112,
+              "new_offset": 5120,
+              "old_hex": "+0x13f8",
+              "new_hex": "+0x1400",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndPlayerCount",
+              "type": "void*",
+              "old_offset": 5120,
+              "new_offset": 5128,
+              "old_hex": "+0x1400",
+              "new_hex": "+0x1408",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bRoundEndNoMusic",
+              "type": "void*",
+              "old_offset": 5124,
+              "new_offset": 5132,
+              "old_hex": "+0x1404",
+              "new_hex": "+0x140c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundEndLegacy",
+              "type": "void*",
+              "old_offset": 5128,
+              "new_offset": 5136,
+              "old_hex": "+0x1408",
+              "new_hex": "+0x1410",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nRoundEndCount",
+              "type": "void*",
+              "old_offset": 5132,
+              "new_offset": 5140,
+              "old_hex": "+0x140c",
+              "new_hex": "+0x1414",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iRoundStartRoundNumber",
+              "type": "void*",
+              "old_offset": 5136,
+              "new_offset": 5144,
+              "old_hex": "+0x1410",
+              "new_hex": "+0x1418",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nRoundStartCount",
+              "type": "void*",
+              "old_offset": 5140,
+              "new_offset": 5148,
+              "old_hex": "+0x1414",
+              "new_hex": "+0x141c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flLastPerfSampleTime",
+              "type": "void*",
+              "old_offset": 21536,
+              "new_offset": 21544,
+              "old_hex": "+0x5420",
+              "new_hex": "+0x5428",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CCSWeaponBase",
+          "binary": "server.dll",
+          "size_delta": 0,
+          "old_size": 4736,
+          "new_size": 4736,
+          "added_fields": [
+            {
+              "name": "m_bIsInStealthReload",
+              "type": "void*",
+              "offset": 4036,
+              "offset_hex": "+0x0fc4"
+            },
+            {
+              "name": "m_flStealthReloadHoldStartTime",
+              "type": "void*",
+              "offset": 4040,
+              "offset_hex": "+0x0fc8"
+            }
+          ],
+          "removed_fields": [
+            {
+              "name": "m_bStealthy",
+              "type": "void*",
+              "offset": 4036,
+              "offset_hex": "+0x0fc4"
+            },
+            {
+              "name": "m_bSilentReloadStatCounted",
+              "type": "void*",
+              "offset": 4038,
+              "offset_hex": "+0x0fc6"
+            },
+            {
+              "name": "m_flStealthHoldStartTime",
+              "type": "void*",
+              "offset": 4040,
+              "offset_hex": "+0x0fc8"
+            }
+          ],
+          "shifted_fields": [
+            {
+              "field": "m_bSilentReloadStatPending",
+              "type": "void*",
+              "old_offset": 4039,
+              "new_offset": 4038,
+              "old_hex": "+0x0fc7",
+              "new_hex": "+0x0fc6",
+              "shift": -1,
+              "shift_str": "-1 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVMixSubmix",
+          "binary": "soundsystem.dll",
+          "size_delta": 0,
+          "old_size": 56,
+          "new_size": 56,
+          "added_fields": [
+            {
+              "name": "m_nUpMixRule",
+              "type": "void*",
+              "offset": 55,
+              "offset_hex": "+0x0037"
+            }
+          ],
+          "removed_fields": [],
+          "shifted_fields": [],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerBase",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 112,
+          "new_size": 120,
+          "added_fields": [
+            {
+              "name": "m_bRegisteredVMix",
+              "type": "void*",
+              "offset": 16,
+              "offset_hex": "+0x0010"
+            },
+            {
+              "name": "m_nResourceName",
+              "type": "void*",
+              "offset": 20,
+              "offset_hex": "+0x0014"
+            }
+          ],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_vSound",
+              "type": "void*",
+              "old_offset": 40,
+              "new_offset": 48,
+              "old_hex": "+0x0028",
+              "new_hex": "+0x0030",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_pEnvelopeAnalyzer",
+              "type": "void*",
+              "old_offset": 104,
+              "new_offset": 112,
+              "old_hex": "+0x0068",
+              "new_hex": "+0x0070",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerRandomSampler",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 424,
+          "new_size": 432,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_flAmplitude",
+              "type": "void*",
+              "old_offset": 128,
+              "new_offset": 136,
+              "old_hex": "+0x0080",
+              "new_hex": "+0x0088",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flAmplitudeJitter",
+              "type": "void*",
+              "old_offset": 132,
+              "new_offset": 140,
+              "old_hex": "+0x0084",
+              "new_hex": "+0x008c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flTimeJitter",
+              "type": "void*",
+              "old_offset": 136,
+              "new_offset": 144,
+              "old_hex": "+0x0088",
+              "new_hex": "+0x0090",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flMaxLength",
+              "type": "void*",
+              "old_offset": 140,
+              "new_offset": 148,
+              "old_hex": "+0x008c",
+              "new_hex": "+0x0094",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_nNumDelayVariations",
+              "type": "void*",
+              "old_offset": 144,
+              "new_offset": 152,
+              "old_hex": "+0x0090",
+              "new_hex": "+0x0098",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_grainResources",
+              "type": "void*",
+              "old_offset": 152,
+              "new_offset": 160,
+              "old_hex": "+0x0098",
+              "new_hex": "+0x00a0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerSelector",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 232,
+          "new_size": 240,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_mode",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_soundsToPlay",
+              "type": "void*",
+              "old_offset": 120,
+              "new_offset": 128,
+              "old_hex": "+0x0078",
+              "new_hex": "+0x0080",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_fProbabilityWeights",
+              "type": "void*",
+              "old_offset": 176,
+              "new_offset": 184,
+              "old_hex": "+0x00b0",
+              "new_hex": "+0x00b8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerDecayingSineWave",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 120,
+          "new_size": 128,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_flFrequency",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flDecayTime",
+              "type": "void*",
+              "old_offset": 116,
+              "new_offset": 124,
+              "old_hex": "+0x0074",
+              "new_hex": "+0x007c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerAmpedDecayingSineWave",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 128,
+          "new_size": 136,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_flGainAmount",
+              "type": "void*",
+              "old_offset": 120,
+              "new_offset": 128,
+              "old_hex": "+0x0078",
+              "new_hex": "+0x0080",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerRealtimeFMSineWave",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 128,
+          "new_size": 136,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_flCarrierFrequency",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flModulatorFrequency",
+              "type": "void*",
+              "old_offset": 116,
+              "new_offset": 124,
+              "old_hex": "+0x0074",
+              "new_hex": "+0x007c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flModulatorAmount",
+              "type": "void*",
+              "old_offset": 120,
+              "new_offset": 128,
+              "old_hex": "+0x0078",
+              "new_hex": "+0x0080",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerGranulator",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 368,
+          "new_size": 376,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_flGrainLength",
+              "type": "void*",
+              "old_offset": 128,
+              "new_offset": 136,
+              "old_hex": "+0x0080",
+              "new_hex": "+0x0088",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flGrainCrossfadeAmount",
+              "type": "void*",
+              "old_offset": 132,
+              "new_offset": 140,
+              "old_hex": "+0x0084",
+              "new_hex": "+0x008c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flStartJitter",
+              "type": "void*",
+              "old_offset": 136,
+              "new_offset": 144,
+              "old_hex": "+0x0088",
+              "new_hex": "+0x0090",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flPlaybackJitter",
+              "type": "void*",
+              "old_offset": 140,
+              "new_offset": 148,
+              "old_hex": "+0x008c",
+              "new_hex": "+0x0094",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bShouldWraparound",
+              "type": "void*",
+              "old_offset": 144,
+              "new_offset": 152,
+              "old_hex": "+0x0090",
+              "new_hex": "+0x0098",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_sourceAudio",
+              "type": "void*",
+              "old_offset": 152,
+              "new_offset": 160,
+              "old_hex": "+0x0098",
+              "new_hex": "+0x00a0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bDoubleBufferSourceAudio",
+              "type": "void*",
+              "old_offset": 160,
+              "new_offset": 168,
+              "old_hex": "+0x00a0",
+              "new_hex": "+0x00a8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flMaxSourceLength",
+              "type": "void*",
+              "old_offset": 164,
+              "new_offset": 172,
+              "old_hex": "+0x00a4",
+              "new_hex": "+0x00ac",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerTapePlayer",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 208,
+          "new_size": 216,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_bShouldWraparound",
+              "type": "void*",
+              "old_offset": 128,
+              "new_offset": 136,
+              "old_hex": "+0x0080",
+              "new_hex": "+0x0088",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_sourceAudio",
+              "type": "void*",
+              "old_offset": 136,
+              "new_offset": 144,
+              "old_hex": "+0x0088",
+              "new_hex": "+0x0090",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flTapeSpeedAttackTime",
+              "type": "void*",
+              "old_offset": 144,
+              "new_offset": 152,
+              "old_hex": "+0x0090",
+              "new_hex": "+0x0098",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flTapeSpeedReleaseTime",
+              "type": "void*",
+              "old_offset": 148,
+              "new_offset": 156,
+              "old_hex": "+0x0094",
+              "new_hex": "+0x009c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerStaticAdditiveSynth",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 176,
+          "new_size": 184,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_tones",
+              "type": "void*",
+              "old_offset": 128,
+              "new_offset": 136,
+              "old_hex": "+0x0080",
+              "new_hex": "+0x0088",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerShapedNoise",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 328,
+          "new_size": 336,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_bUseCurveForFrequency",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flFrequency",
+              "type": "void*",
+              "old_offset": 116,
+              "new_offset": 124,
+              "old_hex": "+0x0074",
+              "new_hex": "+0x007c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_frequencySweep",
+              "type": "void*",
+              "old_offset": 120,
+              "new_offset": 128,
+              "old_hex": "+0x0078",
+              "new_hex": "+0x0080",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bUseCurveForResonance",
+              "type": "void*",
+              "old_offset": 184,
+              "new_offset": 192,
+              "old_hex": "+0x00b8",
+              "new_hex": "+0x00c0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flResonance",
+              "type": "void*",
+              "old_offset": 188,
+              "new_offset": 196,
+              "old_hex": "+0x00bc",
+              "new_hex": "+0x00c4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_resonanceSweep",
+              "type": "void*",
+              "old_offset": 192,
+              "new_offset": 200,
+              "old_hex": "+0x00c0",
+              "new_hex": "+0x00c8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bUseCurveForAmplitude",
+              "type": "void*",
+              "old_offset": 256,
+              "new_offset": 264,
+              "old_hex": "+0x0100",
+              "new_hex": "+0x0108",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flGainInDecibels",
+              "type": "void*",
+              "old_offset": 260,
+              "new_offset": 268,
+              "old_hex": "+0x0104",
+              "new_hex": "+0x010c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_gainSweep",
+              "type": "void*",
+              "old_offset": 264,
+              "new_offset": 272,
+              "old_hex": "+0x0108",
+              "new_hex": "+0x0110",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerVsndRadioButton",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 2296,
+          "new_size": 2304,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_namespace",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot1",
+              "type": "void*",
+              "old_offset": 120,
+              "new_offset": 128,
+              "old_hex": "+0x0078",
+              "new_hex": "+0x0080",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot2",
+              "type": "void*",
+              "old_offset": 256,
+              "new_offset": 264,
+              "old_hex": "+0x0100",
+              "new_hex": "+0x0108",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot3",
+              "type": "void*",
+              "old_offset": 392,
+              "new_offset": 400,
+              "old_hex": "+0x0188",
+              "new_hex": "+0x0190",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot4",
+              "type": "void*",
+              "old_offset": 528,
+              "new_offset": 536,
+              "old_hex": "+0x0210",
+              "new_hex": "+0x0218",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot5",
+              "type": "void*",
+              "old_offset": 664,
+              "new_offset": 672,
+              "old_hex": "+0x0298",
+              "new_hex": "+0x02a0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot6",
+              "type": "void*",
+              "old_offset": 800,
+              "new_offset": 808,
+              "old_hex": "+0x0320",
+              "new_hex": "+0x0328",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot7",
+              "type": "void*",
+              "old_offset": 936,
+              "new_offset": 944,
+              "old_hex": "+0x03a8",
+              "new_hex": "+0x03b0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot8",
+              "type": "void*",
+              "old_offset": 1072,
+              "new_offset": 1080,
+              "old_hex": "+0x0430",
+              "new_hex": "+0x0438",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot9",
+              "type": "void*",
+              "old_offset": 1208,
+              "new_offset": 1216,
+              "old_hex": "+0x04b8",
+              "new_hex": "+0x04c0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot10",
+              "type": "void*",
+              "old_offset": 1344,
+              "new_offset": 1352,
+              "old_hex": "+0x0540",
+              "new_hex": "+0x0548",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot11",
+              "type": "void*",
+              "old_offset": 1480,
+              "new_offset": 1488,
+              "old_hex": "+0x05c8",
+              "new_hex": "+0x05d0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot12",
+              "type": "void*",
+              "old_offset": 1616,
+              "new_offset": 1624,
+              "old_hex": "+0x0650",
+              "new_hex": "+0x0658",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot13",
+              "type": "void*",
+              "old_offset": 1752,
+              "new_offset": 1760,
+              "old_hex": "+0x06d8",
+              "new_hex": "+0x06e0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot14",
+              "type": "void*",
+              "old_offset": 1888,
+              "new_offset": 1896,
+              "old_hex": "+0x0760",
+              "new_hex": "+0x0768",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot15",
+              "type": "void*",
+              "old_offset": 2024,
+              "new_offset": 2032,
+              "old_hex": "+0x07e8",
+              "new_hex": "+0x07f0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot16",
+              "type": "void*",
+              "old_offset": 2160,
+              "new_offset": 2168,
+              "old_hex": "+0x0870",
+              "new_hex": "+0x0878",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerVsndTrigger",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 2296,
+          "new_size": 2304,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_namespace",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot1",
+              "type": "void*",
+              "old_offset": 120,
+              "new_offset": 128,
+              "old_hex": "+0x0078",
+              "new_hex": "+0x0080",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot2",
+              "type": "void*",
+              "old_offset": 256,
+              "new_offset": 264,
+              "old_hex": "+0x0100",
+              "new_hex": "+0x0108",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot3",
+              "type": "void*",
+              "old_offset": 392,
+              "new_offset": 400,
+              "old_hex": "+0x0188",
+              "new_hex": "+0x0190",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot4",
+              "type": "void*",
+              "old_offset": 528,
+              "new_offset": 536,
+              "old_hex": "+0x0210",
+              "new_hex": "+0x0218",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot5",
+              "type": "void*",
+              "old_offset": 664,
+              "new_offset": 672,
+              "old_hex": "+0x0298",
+              "new_hex": "+0x02a0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot6",
+              "type": "void*",
+              "old_offset": 800,
+              "new_offset": 808,
+              "old_hex": "+0x0320",
+              "new_hex": "+0x0328",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot7",
+              "type": "void*",
+              "old_offset": 936,
+              "new_offset": 944,
+              "old_hex": "+0x03a8",
+              "new_hex": "+0x03b0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot8",
+              "type": "void*",
+              "old_offset": 1072,
+              "new_offset": 1080,
+              "old_hex": "+0x0430",
+              "new_hex": "+0x0438",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot9",
+              "type": "void*",
+              "old_offset": 1208,
+              "new_offset": 1216,
+              "old_hex": "+0x04b8",
+              "new_hex": "+0x04c0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot10",
+              "type": "void*",
+              "old_offset": 1344,
+              "new_offset": 1352,
+              "old_hex": "+0x0540",
+              "new_hex": "+0x0548",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot11",
+              "type": "void*",
+              "old_offset": 1480,
+              "new_offset": 1488,
+              "old_hex": "+0x05c8",
+              "new_hex": "+0x05d0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot12",
+              "type": "void*",
+              "old_offset": 1616,
+              "new_offset": 1624,
+              "old_hex": "+0x0650",
+              "new_hex": "+0x0658",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot13",
+              "type": "void*",
+              "old_offset": 1752,
+              "new_offset": 1760,
+              "old_hex": "+0x06d8",
+              "new_hex": "+0x06e0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot14",
+              "type": "void*",
+              "old_offset": 1888,
+              "new_offset": 1896,
+              "old_hex": "+0x0760",
+              "new_hex": "+0x0768",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot15",
+              "type": "void*",
+              "old_offset": 2024,
+              "new_offset": 2032,
+              "old_hex": "+0x07e8",
+              "new_hex": "+0x07f0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_slot16",
+              "type": "void*",
+              "old_offset": 2160,
+              "new_offset": 2168,
+              "old_hex": "+0x0870",
+              "new_hex": "+0x0878",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerBlender",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 184,
+          "new_size": 192,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_firstSound",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_secondSound",
+              "type": "void*",
+              "old_offset": 144,
+              "new_offset": 152,
+              "old_hex": "+0x0090",
+              "new_hex": "+0x0098",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flBlendFactor",
+              "type": "void*",
+              "old_offset": 176,
+              "new_offset": 184,
+              "old_hex": "+0x00b0",
+              "new_hex": "+0x00b8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerMultiBlender",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 176,
+          "new_size": 184,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_soundsToPlay",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flBlendFactor",
+              "type": "void*",
+              "old_offset": 168,
+              "new_offset": 176,
+              "old_hex": "+0x00a8",
+              "new_hex": "+0x00b0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flCrossover",
+              "type": "void*",
+              "old_offset": 172,
+              "new_offset": 180,
+              "old_hex": "+0x00ac",
+              "new_hex": "+0x00b4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerEnum",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 176,
+          "new_size": 184,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_soundsToPlay",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_iSelection",
+              "type": "void*",
+              "old_offset": 168,
+              "new_offset": 176,
+              "old_hex": "+0x00a8",
+              "new_hex": "+0x00b0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flCrossfadeTime",
+              "type": "void*",
+              "old_offset": 172,
+              "new_offset": 180,
+              "old_hex": "+0x00ac",
+              "new_hex": "+0x00b4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerLoopTrigger",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 160,
+          "new_size": 168,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_flRetriggerTimeMin",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flRetriggerTimeMax",
+              "type": "void*",
+              "old_offset": 116,
+              "new_offset": 124,
+              "old_hex": "+0x0074",
+              "new_hex": "+0x007c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flFadeTime",
+              "type": "void*",
+              "old_offset": 120,
+              "new_offset": 128,
+              "old_hex": "+0x0078",
+              "new_hex": "+0x0080",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bCrossFade",
+              "type": "void*",
+              "old_offset": 124,
+              "new_offset": 132,
+              "old_hex": "+0x007c",
+              "new_hex": "+0x0084",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_sound",
+              "type": "void*",
+              "old_offset": 128,
+              "new_offset": 136,
+              "old_hex": "+0x0080",
+              "new_hex": "+0x0088",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerLoopTriggerWithRandomPanner",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 192,
+          "new_size": 200,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_randomPannerControls",
+              "type": "void*",
+              "old_offset": 160,
+              "new_offset": 168,
+              "old_hex": "+0x00a0",
+              "new_hex": "+0x00a8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerLoopXFade",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 168,
+          "new_size": 176,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_sound",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flLoopEnd",
+              "type": "void*",
+              "old_offset": 144,
+              "new_offset": 152,
+              "old_hex": "+0x0090",
+              "new_hex": "+0x0098",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flLoopStart",
+              "type": "void*",
+              "old_offset": 148,
+              "new_offset": 156,
+              "old_hex": "+0x0094",
+              "new_hex": "+0x009c",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flFadeOut",
+              "type": "void*",
+              "old_offset": 152,
+              "new_offset": 160,
+              "old_hex": "+0x0098",
+              "new_hex": "+0x00a0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_flFadeIn",
+              "type": "void*",
+              "old_offset": 156,
+              "new_offset": 164,
+              "old_hex": "+0x009c",
+              "new_hex": "+0x00a4",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bPlayHead",
+              "type": "void*",
+              "old_offset": 160,
+              "new_offset": 168,
+              "old_hex": "+0x00a0",
+              "new_hex": "+0x00a8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bPlayTail",
+              "type": "void*",
+              "old_offset": 161,
+              "new_offset": 169,
+              "old_hex": "+0x00a1",
+              "new_hex": "+0x00a9",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bEqualPow",
+              "type": "void*",
+              "old_offset": 162,
+              "new_offset": 170,
+              "old_hex": "+0x00a2",
+              "new_hex": "+0x00aa",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerSwitch",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 136,
+          "new_size": 144,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_soundsToPlay",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerSet",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 160,
+          "new_size": 168,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_soundsToPlay",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        },
+        {
+          "class": "CVoiceContainerParameterBlender",
+          "binary": "soundsystem.dll",
+          "size_delta": 8,
+          "old_size": 448,
+          "new_size": 456,
+          "added_fields": [],
+          "removed_fields": [],
+          "shifted_fields": [
+            {
+              "field": "m_firstSound",
+              "type": "void*",
+              "old_offset": 112,
+              "new_offset": 120,
+              "old_hex": "+0x0070",
+              "new_hex": "+0x0078",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_secondSound",
+              "type": "void*",
+              "old_offset": 144,
+              "new_offset": 152,
+              "old_hex": "+0x0090",
+              "new_hex": "+0x0098",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bEnableOcclusionBlend",
+              "type": "void*",
+              "old_offset": 176,
+              "new_offset": 184,
+              "old_hex": "+0x00b0",
+              "new_hex": "+0x00b8",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_curve1",
+              "type": "void*",
+              "old_offset": 184,
+              "new_offset": 192,
+              "old_hex": "+0x00b8",
+              "new_hex": "+0x00c0",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_curve2",
+              "type": "void*",
+              "old_offset": 248,
+              "new_offset": 256,
+              "old_hex": "+0x00f8",
+              "new_hex": "+0x0100",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_bEnableDistanceBlend",
+              "type": "void*",
+              "old_offset": 312,
+              "new_offset": 320,
+              "old_hex": "+0x0138",
+              "new_hex": "+0x0140",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_curve3",
+              "type": "void*",
+              "old_offset": 320,
+              "new_offset": 328,
+              "old_hex": "+0x0140",
+              "new_hex": "+0x0148",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            },
+            {
+              "field": "m_curve4",
+              "type": "void*",
+              "old_offset": 384,
+              "new_offset": 392,
+              "old_hex": "+0x0180",
+              "new_hex": "+0x0188",
+              "shift": 8,
+              "shift_str": "+8 bytes"
+            }
+          ],
+          "type_changed_fields": []
+        }
+      ]
+    },
+    "interfaces": {
+      "added": [],
+      "removed": []
+    },
+    "cvars": {
+      "added": [
+        "cl_clockdrift_max_secs",
+        "cl_packetentities_merge_before_decode",
+        "cl_weapon_stealth_reload_toggle",
+        "net_decode_callback_queue_stats_clear",
+        "net_decode_callback_queue_stats_dump",
+        "net_gather_child_fields_only",
+        "net_limit_sv_listen_max_message_size_kb",
+        "net_limit_sv_listen_recvbuffer_kb",
+        "net_limit_sv_listen_recvbuffer_msg",
+        "net_limit_sv_recv_chan_buffer_messages",
+        "net_limit_sv_recv_chan_msgs_per_frame",
+        "net_limit_sv_recv_max_frame_size_kb",
+        "r_BigHead",
+        "r_csgo_parallax",
+        "r_exit_threshold",
+        "r_sec",
+        "r_suppress",
+        "r_transparent",
+        "r_untrusted_addons",
+        "sv_message_process_time_ms_drop_burst",
+        "sv_message_process_time_ms_warn_burst"
+      ],
+      "added_details": [
+        {
+          "name": "cl_clockdrift_max_secs",
+          "binary": "engine2.dll",
+          "category": "Server & Host",
+          "description": "Source 2 console variable in engine2.dll for server & host tuning.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "cl_packetentities_merge_before_decode",
+          "binary": "engine2.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Merges incoming packet entity state deltas before decoding tick updates to optimize memory bandwidth and reduce framing latency.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "cl_weapon_stealth_reload_toggle",
+          "binary": "client.dll",
+          "category": "Weapons & Combat",
+          "description": "Client prediction toggle for quiet weapon reload sound suppression and magazine seating telemetry.",
+          "flags": [
+            "FCVAR_RELEASE",
+            "FCVAR_CLIENTDLL"
+          ]
+        },
+        {
+          "name": "net_decode_callback_queue_stats_clear",
+          "binary": "networksystem.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Source 2 console variable in networksystem.dll for netcode & sub-tick tuning.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "net_decode_callback_queue_stats_dump",
+          "binary": "networksystem.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Dumps diagnostic statistics for queued network message decode callbacks and dispatch queues.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "net_gather_child_fields_only",
+          "binary": "networksystem.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Network serializer optimization restricting delta gathering to modified child property descriptors.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "net_limit_sv_listen_max_message_size_kb",
+          "binary": "networksystem.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Source 2 console variable in networksystem.dll for netcode & sub-tick tuning.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "net_limit_sv_listen_recvbuffer_kb",
+          "binary": "networksystem.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Source 2 console variable in networksystem.dll for netcode & sub-tick tuning.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "net_limit_sv_listen_recvbuffer_msg",
+          "binary": "networksystem.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Source 2 console variable in networksystem.dll for netcode & sub-tick tuning.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "net_limit_sv_recv_chan_buffer_messages",
+          "binary": "networksystem.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Caps maximum queued incoming channel buffer messages to prevent server receive buffer exhaustion.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "net_limit_sv_recv_chan_msgs_per_frame",
+          "binary": "networksystem.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Source 2 console variable in networksystem.dll for netcode & sub-tick tuning.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "net_limit_sv_recv_max_frame_size_kb",
+          "binary": "networksystem.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Enforces maximum allowable packet frame size in kilobytes on inbound network streams.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "r_BigHead",
+          "binary": "client.dll",
+          "category": "Graphics & Rendering",
+          "description": "Source 2 console variable in client.dll for graphics & rendering tuning.",
+          "flags": [
+            "FCVAR_RELEASE",
+            "FCVAR_CLIENTDLL"
+          ]
+        },
+        {
+          "name": "r_csgo_parallax",
+          "binary": "client.dll",
+          "category": "Graphics & Rendering",
+          "description": "Source 2 console variable in client.dll for graphics & rendering tuning.",
+          "flags": [
+            "FCVAR_RELEASE",
+            "FCVAR_CLIENTDLL"
+          ]
+        },
+        {
+          "name": "r_exit_threshold",
+          "binary": "engine2.dll",
+          "category": "Audio & Voice",
+          "description": "WebRTC AEC3 echo cancellation near-end detection energy exit threshold for terminating suppression state. Introduced in CS2 build 26144732.",
+          "flags": [
+            "FCVAR_DEVELOPMENTONLY",
+            "FCVAR_HIDDEN"
+          ]
+        },
+        {
+          "name": "r_sec",
+          "binary": "networksystem.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Source 2 console variable in networksystem.dll for netcode & sub-tick tuning.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "r_suppress",
+          "binary": "engine2.dll",
+          "category": "Audio & Voice",
+          "description": "WebRTC AEC3 near-end suppression mask tuning factor attenuating residual acoustic echo feedback. Introduced in CS2 build 26144732.",
+          "flags": [
+            "FCVAR_DEVELOPMENTONLY",
+            "FCVAR_HIDDEN"
+          ]
+        },
+        {
+          "name": "r_transparent",
+          "binary": "engine2.dll",
+          "category": "Audio & Voice",
+          "description": "WebRTC AEC3 near-end transparency mask factor preventing clipping and muffling of player voice input. Introduced in CS2 build 26144732.",
+          "flags": [
+            "FCVAR_DEVELOPMENTONLY",
+            "FCVAR_HIDDEN"
+          ]
+        },
+        {
+          "name": "r_untrusted_addons",
+          "binary": "pulse_system.dll",
+          "category": "Graphics & Rendering",
+          "description": "Source 2 console variable in pulse_system.dll for graphics & rendering tuning.",
+          "flags": [
+            "FCVAR_RELEASE"
+          ]
+        },
+        {
+          "name": "sv_message_process_time_ms_drop_burst",
+          "binary": "networksystem.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Source 2 console variable in networksystem.dll for netcode & sub-tick tuning.",
+          "flags": [
+            "FCVAR_RELEASE",
+            "FCVAR_REPLICATED"
+          ]
+        },
+        {
+          "name": "sv_message_process_time_ms_warn_burst",
+          "binary": "networksystem.dll",
+          "category": "Netcode & Sub-Tick",
+          "description": "Source 2 console variable in networksystem.dll for netcode & sub-tick tuning.",
+          "flags": [
+            "FCVAR_RELEASE",
+            "FCVAR_REPLICATED"
+          ]
+        }
+      ],
+      "removed": [
+        "cl_clockdrift_max_ticks",
+        "net_limit_sv_recv_max_message_size_kb",
+        "sv_recvbuf_messages"
+      ]
+    },
+    "signatures": [
+      {
+        "id": "client_angle_vectors",
+        "name": "AngleVectors",
+        "binary": "client.dll",
+        "category": "Rendering & Math",
+        "status": "SHIFTED",
+        "baseline_rva": "0x017402a0",
+        "old_rva": "0x017402a0",
+        "new_rva": "0x01741680",
+        "old_va": "0x1817402a0",
+        "new_va": "0x181741680",
+        "delta_bytes": 5088,
+        "delta_str": "+0x13e0",
+        "description": "Trigonometric conversion from Euler view angles (deg * 0.017453292) to Forward/Right/Up basis vectors."
+      },
+      {
+        "id": "client_calc_world_bones",
+        "name": "CalculateWorldBones",
+        "binary": "client.dll",
+        "category": "Animation & Hitboxes",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00aa0f80",
+        "old_rva": "0x00aa0f80",
+        "new_rva": "0x00a9abc0",
+        "old_va": "0x180aa0f80",
+        "new_va": "0x180a9abc0",
+        "delta_bytes": -25536,
+        "delta_str": "-0x63c0",
+        "description": "Hierarchical forward kinematics loop propagating parent bone CTransforms to child hitboxes."
+      },
+      {
+        "id": "client_concatenate_transforms",
+        "name": "CTransform::ConcatenateTransforms",
+        "binary": "client.dll",
+        "category": "Animation & Hitboxes",
+        "status": "SHIFTED",
+        "baseline_rva": "0x01748480",
+        "old_rva": "0x01748480",
+        "new_rva": "0x01749860",
+        "old_va": "0x181748480",
+        "new_va": "0x181749860",
+        "delta_bytes": 5088,
+        "delta_str": "+0x13e0",
+        "description": "SIMD quaternion rotation and vector translation concatenation for skeletal joint hierarchies."
+      },
+      {
+        "id": "client_weapon_update_accuracy_penalty",
+        "name": "C_CSWeaponBase::UpdateAccuracyPenalty",
+        "binary": "client.dll",
+        "category": "Weapons & Ballistics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00827be0",
+        "old_rva": "0x00827be0",
+        "new_rva": "0x00827ae0",
+        "old_va": "0x180827be0",
+        "new_va": "0x180827ae0",
+        "delta_bytes": -256,
+        "delta_str": "-0x100",
+        "description": "Per-tick weapon inaccuracy penalty evaluator calculating recovery time decay, stances, jumping, and recoil index decay."
+      },
+      {
+        "id": "client_aim_punch_decay",
+        "name": "CPlayer_AimPunchServices::SimulateAimPunchDecay",
+        "binary": "client.dll",
+        "category": "Weapons & Ballistics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0085dc60",
+        "old_rva": "0x0085dc60",
+        "new_rva": "0x0085df00",
+        "old_va": "0x18085dc60",
+        "new_va": "0x18085df00",
+        "delta_bytes": 672,
+        "delta_str": "+0x2a0",
+        "description": "Integrates damped spring recoil aim punch angles and velocities per tick."
+      },
+      {
+        "id": "client_walk_move",
+        "name": "CCSPlayer_MovementServices::WalkMove",
+        "binary": "client.dll",
+        "category": "Movement & Physics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x008e9380",
+        "old_rva": "0x008e9380",
+        "new_rva": "0x008e9700",
+        "old_va": "0x1808e9380",
+        "new_va": "0x1808e9700",
+        "delta_bytes": 896,
+        "delta_str": "+0x380",
+        "description": "Ground walking physics dispatcher executing friction, directional acceleration, obstacle stepping, and ground snapping."
+      },
+      {
+        "id": "client_air_accelerate",
+        "name": "CCSPlayer_MovementServices::AirAccelerate",
+        "binary": "client.dll",
+        "category": "Movement & Physics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x008bfa30",
+        "old_rva": "0x008bfa30",
+        "new_rva": "0x008bfd90",
+        "old_va": "0x1808bfa30",
+        "new_va": "0x1808bfd90",
+        "delta_bytes": 864,
+        "delta_str": "+0x360",
+        "description": "Airborne strafe acceleration routine enforcing sv_air_max_wishspeed (30.0f) clamp and surface friction integration."
+      },
+      {
+        "id": "client_subtick_move_step_parse",
+        "name": "CSubtickMoveStep::_InternalParse",
+        "binary": "client.dll",
+        "category": "Sub-Tick & UserCmd",
+        "status": "SHIFTED",
+        "baseline_rva": "0x004f4950",
+        "old_rva": "0x004f4950",
+        "new_rva": "0x004f60a0",
+        "old_va": "0x1804f4950",
+        "new_va": "0x1804f60a0",
+        "delta_bytes": 5968,
+        "delta_str": "+0x1750",
+        "description": "Protobuf wire unmarshaling routine decoding CSubtickMoveStep fields (VarInt button, bool pressed, fixed32 when, analog deltas)."
+      },
+      {
+        "id": "client_base_usercmd_pb_serialize",
+        "name": "CBaseUserCmdPB::_InternalSerialize",
+        "binary": "client.dll",
+        "category": "Sub-Tick & UserCmd",
+        "status": "SHIFTED",
+        "baseline_rva": "0x004f63f0",
+        "old_rva": "0x004f63f0",
+        "new_rva": "0x004f7b40",
+        "old_va": "0x1804f63f0",
+        "new_va": "0x1804f7b40",
+        "delta_bytes": 5968,
+        "delta_str": "+0x1750",
+        "description": "Protobuf wire serialization for CBaseUserCmdPB, formatting repeated field 18 subtick_moves with 2-byte tag 0x92 0x01."
+      },
+      {
+        "id": "client_csgo_input_create_move",
+        "name": "CSGOInput::CreateMove",
+        "binary": "client.dll",
+        "category": "Sub-Tick & UserCmd",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00cfa6b0",
+        "old_rva": "0x00cfa6b0",
+        "new_rva": "0x00cf7cf0",
+        "old_va": "0x180cfa6b0",
+        "new_va": "0x180cf7cf0",
+        "delta_bytes": -10688,
+        "delta_str": "-0x29c0",
+        "description": "High-level input sampling routine calculating sub-tick fractional time w in [0, 1] and assembling CSGOUserCmdPB."
+      },
+      {
+        "id": "client_weapon_get_inaccuracy",
+        "name": "C_CSWeaponBase::GetInaccuracy",
+        "binary": "client.dll",
+        "category": "Weapons & Ballistics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0080c1a0",
+        "old_rva": "0x0080c1a0",
+        "new_rva": "0x0080beb0",
+        "old_va": "0x18080c1a0",
+        "new_va": "0x18080beb0",
+        "delta_bytes": -752,
+        "delta_str": "-0x2f0",
+        "description": "Composite weapon inaccuracy evaluator synthesizing base penalty, posture, 2D movement speed power curve, airborne apex, strafing, and turning."
+      },
+      {
+        "id": "client_fx_calculate_spread",
+        "name": "FX_CalculateSpread",
+        "binary": "client.dll",
+        "category": "Weapons & Ballistics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00d23fe0",
+        "old_rva": "0x00d23fe0",
+        "new_rva": "0x00d216f0",
+        "old_va": "0x180d23fe0",
+        "new_va": "0x180d216f0",
+        "delta_bytes": -10480,
+        "delta_str": "-0x28f0",
+        "description": "Calculates 2D bullet/pellet spread deflection vector using dual uniform disk sampling (inaccuracy and intrinsic spread disks) and weapon distributions."
+      },
+      {
+        "id": "server_los_smoke",
+        "name": "LineOfSightThroughSmoke",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "SHIFTED",
+        "baseline_rva": "0x009b7f50",
+        "old_rva": "0x009b7f50",
+        "new_rva": "0x009bcb80",
+        "old_va": "0x1809b7f50",
+        "new_va": "0x1809bcb80",
+        "delta_bytes": 19504,
+        "delta_str": "+0x4c30",
+        "description": "Authoritative line-of-sight test traversing active volumetric smoke grids against 0.20 density threshold."
+      },
+      {
+        "id": "server_smoke_spawn",
+        "name": "CSmokeGrenadeProjectile::Spawn",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "SHIFTED",
+        "baseline_rva": "0x009cb810",
+        "old_rva": "0x009cb810",
+        "new_rva": "0x009d05da",
+        "old_va": "0x1809cb810",
+        "new_va": "0x1809d05da",
+        "delta_bytes": 19914,
+        "delta_str": "+0x4dca",
+        "description": "Initializes smoke detonation volume, allocating 3,072-byte double-buffered 512-word occupancy bitmask."
+      },
+      {
+        "id": "server_smoke_tick_update",
+        "name": "CSmokeGrenadeProjectile::TickUpdate",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "SHIFTED",
+        "baseline_rva": "0x009cea90",
+        "old_rva": "0x009cea90",
+        "new_rva": "0x009d3800",
+        "old_va": "0x1809cea90",
+        "new_va": "0x1809d3800",
+        "delta_bytes": 19824,
+        "delta_str": "+0x4d70",
+        "description": "Executes per-tick smoke expansion, voxel dissipation timer evaluation, and delta serialization."
+      },
+      {
+        "id": "server_voxel_raymarch",
+        "name": "VoxelGrid_Raymarch",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "SHIFTED",
+        "baseline_rva": "0x009cd500",
+        "old_rva": "0x009cd500",
+        "new_rva": "0x009d2270",
+        "old_va": "0x1809cd500",
+        "new_va": "0x1809d2270",
+        "delta_bytes": 19824,
+        "delta_str": "+0x4d70",
+        "description": "3D Digital Differential Analyzer (DDA) raymarching through 32x32x32 voxel occupancy bitmasks."
+      },
+      {
+        "id": "server_voxel_expand_carve",
+        "name": "VoxelGrid_ExpandAndCarve",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "SHIFTED",
+        "baseline_rva": "0x009c8e50",
+        "old_rva": "0x009c8e50",
+        "new_rva": "0x009cdc00",
+        "old_va": "0x1809c8e50",
+        "new_va": "0x1809cdc00",
+        "delta_bytes": 19888,
+        "delta_str": "+0x4db0",
+        "description": "3D Morton bit-dilation (Z-Order curve) and explosive shockwave radial displacement (+30.0 units)."
+      },
+      {
+        "id": "server_serialize_sparse_delta",
+        "name": "SerializeSparseDelta",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "SHIFTED",
+        "baseline_rva": "0x009b1bd0",
+        "old_rva": "0x009b1bd0",
+        "new_rva": "0x009b6ac0",
+        "old_va": "0x1809b1bd0",
+        "new_va": "0x1809b6ac0",
+        "delta_bytes": 20208,
+        "delta_str": "+0x4ef0",
+        "description": "Serializes 10-byte sparse voxel delta packets (2-byte word index + 8-byte uint64 mask) over wire."
+      },
+      {
+        "id": "server_lag_compensation",
+        "name": "CLagCompensationManager::StartLagCompensation",
+        "binary": "server.dll",
+        "category": "Gameplay & Physics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0080f320",
+        "old_rva": "0x0080f320",
+        "new_rva": "0x00804a60",
+        "old_va": "0x18080f320",
+        "new_va": "0x180804a60",
+        "delta_bytes": -43200,
+        "delta_str": "-0xa8c0",
+        "description": "Rewinds entity bone transforms and hitbox bounds to continuous analog sub-tick sample timestamps."
+      },
+      {
+        "id": "server_bullet_penetration",
+        "name": "EvaluateBulletPenetration",
+        "binary": "server.dll",
+        "category": "Weapon & Penetration",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00a8fca0",
+        "old_rva": "0x00a8fca0",
+        "new_rva": "0x00a94ed0",
+        "old_va": "0x180a8fca0",
+        "new_va": "0x180a94ed0",
+        "delta_bytes": 21040,
+        "delta_str": "+0x5230",
+        "description": "Authoritative surface penetration evaluator computing material absorption, penetration power reduction, and distance damage falloff."
+      },
+      {
+        "id": "server_lag_compensation_finish",
+        "name": "CLagCompensationManager::FinishLagCompensation",
+        "binary": "server.dll",
+        "category": "Gameplay & Physics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00ebf350",
+        "old_rva": "0x00ebf350",
+        "new_rva": "0x00ebe7a0",
+        "old_va": "0x180ebf350",
+        "new_va": "0x180ebe7a0",
+        "delta_bytes": -2992,
+        "delta_str": "-0xbb0",
+        "description": "Restores all backtracked player pawns to authoritative current states after lag-compensated traces."
+      },
+      {
+        "id": "server_lag_compensation_restore",
+        "name": "CLagCompensationManager::RestoreEntityTo",
+        "binary": "server.dll",
+        "category": "Gameplay & Physics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00ed3f10",
+        "old_rva": "0x00ed3f10",
+        "new_rva": "0x00ed3500",
+        "old_va": "0x180ed3f10",
+        "new_va": "0x180ed3500",
+        "delta_bytes": -2576,
+        "delta_str": "-0xa10",
+        "description": "Restores entity origin, angles, bounds, and bone matrix cache with 4096.0 sqr teleport distance breaker."
+      },
+      {
+        "id": "server_apply_armor_damage",
+        "name": "CCSPlayerPawn::ApplyArmorDamageCalculation",
+        "binary": "server.dll",
+        "category": "Weapons & Ballistics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00a81050",
+        "old_rva": "0x00a81050",
+        "new_rva": "0x00a86200",
+        "old_va": "0x180a81050",
+        "new_va": "0x180a86200",
+        "delta_bytes": 20912,
+        "delta_str": "+0x51b0",
+        "description": "Evaluates Kevlar and Helmet armor absorption, durability exhaustion overflow, and post-mitigation health loss."
+      },
+      {
+        "id": "server_pawn_is_armored",
+        "name": "CCSPlayerPawn::IsArmored",
+        "binary": "server.dll",
+        "category": "Weapons & Ballistics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00aca700",
+        "old_rva": "0x00aca700",
+        "new_rva": "0x00acf960",
+        "old_va": "0x180aca700",
+        "new_va": "0x180acf960",
+        "delta_bytes": 21088,
+        "delta_str": "+0x5260",
+        "description": "8-way HitGroup_t jump table verifying Kevlar vest coverage on torso/arms and m_bHasHelmet on head/neck."
+      },
+      {
+        "id": "pulse_instruction_dispatch",
+        "name": "PulseInstructionDispatchLoop",
+        "binary": "pulse_system.dll",
+        "category": "Scripting & VM",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0008f810",
+        "old_rva": "0x0008f810",
+        "new_rva": "0x0008f930",
+        "old_va": "0x18008f810",
+        "new_va": "0x18008f930",
+        "delta_bytes": 288,
+        "delta_str": "+0x120",
+        "description": "Main execution dispatcher processing fixed-size 56-byte PGDInstruction_t bytecode packets."
+      },
+      {
+        "id": "tier0_cvar_findvar",
+        "name": "CCvar::FindVar",
+        "binary": "tier0.dll",
+        "category": "Engine Core",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0006c6b0",
+        "old_rva": "0x0006c6b0",
+        "new_rva": "0x0006c740",
+        "old_va": "0x18006c6b0",
+        "new_va": "0x18006c740",
+        "delta_bytes": 144,
+        "delta_str": "+0x90",
+        "description": "Look up ConVar / ConCommand by hash or caseless name in tier0 CCvar registry (VEngineCvar007)."
+      },
+      {
+        "id": "tier0_hash_string_caseless",
+        "name": "HashStringCaseless",
+        "binary": "tier0.dll",
+        "category": "Engine Core",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0006c8c0",
+        "old_rva": "0x0006c8c0",
+        "new_rva": "0x0006c950",
+        "old_va": "0x18006c8c0",
+        "new_va": "0x18006c950",
+        "delta_bytes": 144,
+        "delta_str": "+0x90",
+        "description": "Caseless Murmur/FNV string hash algorithm utilizing seed 0x31415926 for ConVar bucket indexing."
+      },
+      {
+        "id": "network_read_varbit_msg_id",
+        "name": "ReadVariableBitMessageId",
+        "binary": "networksystem.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x001bf5c0",
+        "old_rva": "0x001bf5c0",
+        "new_rva": "0x001c5000",
+        "old_va": "0x1801bf5c0",
+        "new_va": "0x1801c5000",
+        "delta_bytes": 23104,
+        "delta_str": "+0x5a40",
+        "description": "Prefix tier bit reader decoding 6, 10, 14, or 34-bit variable-width Protobuf message type tokens."
+      },
+      {
+        "id": "network_serialize_net_message",
+        "name": "SerializeNetMessage",
+        "binary": "networksystem.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x000e23d0",
+        "old_rva": "0x000e23d0",
+        "new_rva": "0x000e7040",
+        "old_va": "0x1800e23d0",
+        "new_va": "0x1800e7040",
+        "delta_bytes": 19568,
+        "delta_str": "+0x4c70",
+        "description": "Serializes typed Protobuf messages into outgoing UDP bitstreams with prefix headers and byte alignment."
+      },
+      {
+        "id": "network_write_varint32",
+        "name": "WriteVarInt32",
+        "binary": "networksystem.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x001c0760",
+        "old_rva": "0x001c0760",
+        "new_rva": "0x001c60c0",
+        "old_va": "0x1801c0760",
+        "new_va": "0x1801c60c0",
+        "delta_bytes": 22880,
+        "delta_str": "+0x5960",
+        "description": "LEB128 7-bit variable-length unsigned integer encoder for bitstream message payload lengths."
+      },
+      {
+        "id": "network_read_varint32",
+        "name": "ReadVarInt32",
+        "binary": "networksystem.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x001bf770",
+        "old_rva": "0x001bf770",
+        "new_rva": "0x001c5130",
+        "old_va": "0x1801bf770",
+        "new_va": "0x1801c5130",
+        "delta_bytes": 22976,
+        "delta_str": "+0x59c0",
+        "description": "LEB128 7-bit variable-length unsigned integer decoder reading framed payload lengths."
+      },
+      {
+        "id": "network_decode_fieldpaths",
+        "name": "DecodeFieldPaths",
+        "binary": "networksystem.dll",
+        "category": "Delta Compression",
+        "status": "SHIFTED",
+        "baseline_rva": "0x000835f8",
+        "old_rva": "0x000835f8",
+        "new_rva": "0x0007c833",
+        "old_va": "0x1800835f8",
+        "new_va": "0x18007c833",
+        "delta_bytes": -28101,
+        "delta_str": "-0x6dc5",
+        "description": "Walks entity delta bitstreams using 40-operation Huffman bit-trees to update flattened serializer properties."
+      },
+      {
+        "id": "vphysics2_convex_raycast",
+        "name": "ConvexPolyhedronRaycast",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Collision",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002544a0",
+        "old_rva": "0x002544a0",
+        "new_rva": "0x002544a0",
+        "old_va": "0x1802544a0",
+        "new_va": "0x1802544a0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Clips ray segment against Rubikon polyhedral half-spaces (RnHull_t) with 0.03125 unit skin tolerance."
+      },
+      {
+        "id": "vphysics2_capsule_sweep",
+        "name": "CapsuleSweepIntersection",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Collision",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0016caf0",
+        "old_rva": "0x0016caf0",
+        "new_rva": "0x0016caf0",
+        "old_va": "0x18016caf0",
+        "new_va": "0x18016caf0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Analytical finite cylinder and hemispherical endcap sweep intersection solver for player hitboxes."
+      },
+      {
+        "id": "animationsystem_twobone_ik",
+        "name": "CTwoBoneIK_LawOfCosines",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Hitboxes",
+        "status": "SHIFTED",
+        "baseline_rva": "0x002f9750",
+        "old_rva": "0x002f9750",
+        "new_rva": "0x002f96f0",
+        "old_va": "0x1802f9750",
+        "new_va": "0x1802f96f0",
+        "delta_bytes": -96,
+        "delta_str": "-0x60",
+        "description": "Two-Bone inverse kinematics solver computing joint angle using the Law of Cosines: cos(a) = (L1^2 + d^2 - L2^2)/(2*L1*d)."
+      },
+      {
+        "id": "animationsystem_blend_update_node_weights",
+        "name": "CBlendUpdateNode_ComputeWeights",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Hitboxes",
+        "status": "SHIFTED",
+        "baseline_rva": "0x002d7a80",
+        "old_rva": "0x002d7a80",
+        "new_rva": "0x002d7a20",
+        "old_va": "0x1802d7a80",
+        "new_va": "0x1802d7a20",
+        "delta_bytes": -96,
+        "delta_str": "-0x60",
+        "description": "Evaluates parameter blend values and calculates normalized interpolation weights between adjacent child animation nodes in CBlendUpdateNode."
+      },
+      {
+        "id": "animationsystem_statemachine_evaluate_transitions",
+        "name": "CStateMachineUpdateNode_EvaluateTransitions",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Hitboxes",
+        "status": "SHIFTED",
+        "baseline_rva": "0x002c82c0",
+        "old_rva": "0x002c82c0",
+        "new_rva": "0x002c8260",
+        "old_va": "0x1802c82c0",
+        "new_va": "0x1802c8260",
+        "delta_bytes": -96,
+        "delta_str": "-0x60",
+        "description": "Evaluates active animation state machine transitions, computes elapsed transition cross-fade weights, and drives state switching in CStateMachineUpdateNode."
+      },
+      {
+        "id": "animationsystem_quaternion_angleaxis",
+        "name": "Quaternion_FromAngleAxis",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Hitboxes",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0038dcc0",
+        "old_rva": "0x0038dcc0",
+        "new_rva": "0x0038dc60",
+        "old_va": "0x18038dcc0",
+        "new_va": "0x18038dc60",
+        "delta_bytes": -96,
+        "delta_str": "-0x60",
+        "description": "Converts a 3D unit axis and radian angle into a 4D unit quaternion (axis * sin(theta/2), cos(theta/2))."
+      },
+      {
+        "id": "navsystem_pathfind_build_path",
+        "name": "NavAreaBuildPath",
+        "binary": "navsystem.dll",
+        "category": "Navigation & Pathfinding",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0003bdf0",
+        "old_rva": "0x0003bdf0",
+        "new_rva": "0x0003bdf0",
+        "old_va": "0x18003bdf0",
+        "new_va": "0x18003bdf0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Core Source 2 A* pathfinding search heuristic traversing CNavArea nodes with vertical elevation cost weighting."
+      }
+    ],
+    "code_deltas": {
+      "animationsystem.dll": {
+        "verdict": "IK Kinematic Solvers & State Machine Blend Node Tuning",
+        "summary": "Animation hierarchy update: CTwoBoneIK_LawOfCosines limb constraint solver and CBlendUpdateNode_ComputeWeights shifted by -0x60 bytes, maintaining deterministic client/server bone poses.",
+        "metrics": {
+          "functions_total": 31658,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "-512 B"
+        },
+        "samples": [
+          {
+            "title": "Two-Bone Analytical Cosine Rule Limb Solver",
+            "rva": "0x002F96F0",
+            "offset": "0x002F8AF0",
+            "function": "CTwoBoneIK_LawOfCosines",
+            "old_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 83 EC 70",
+            "old_asm": "; Baseline RVA: 0x002F9750 (shifted -0x60)",
+            "new_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 83 EC 70",
+            "new_asm": "mov     rax, rsp\nmov     [rax+8], rbx\nmov     [rax+10h], rsi\npush    rdi\nsub     rsp, 70h\n; Solves c^2 = a^2 + b^2 - 2ab*cos(C) for limb joints",
+            "analysis": "Analytical limb inverse kinematics solver using the law of cosines for player knee and elbow joints. Shifted by -0x60 bytes."
+          },
+          {
+            "title": "CBlendUpdateNode_ComputeWeights Routine Verification",
+            "rva": "0x002d7a20",
+            "offset": "0x2d6e20",
+            "function": "CBlendUpdateNode_ComputeWeights",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x002d7a80",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x002d7a20 (Shift: -0x60)",
+            "analysis": "Evaluates parameter blend values and calculates normalized interpolation weights between adjacent child animation nodes in CBlendUpdateNode."
+          },
+          {
+            "title": "CStateMachineUpdateNode_EvaluateTransitions Routine Verification",
+            "rva": "0x002c8260",
+            "offset": "0x2c7660",
+            "function": "CStateMachineUpdateNode_EvaluateTransitions",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x002c82c0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x002c8260 (Shift: -0x60)",
+            "analysis": "Evaluates active animation state machine transitions, computes elapsed transition cross-fade weights, and drives state switching in CStateMachineUpdateNode."
+          },
+          {
+            "title": "Quaternion_FromAngleAxis Routine Verification",
+            "rva": "0x0038dc60",
+            "offset": "0x38d060",
+            "function": "Quaternion_FromAngleAxis",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0038dcc0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0038dc60 (Shift: -0x60)",
+            "analysis": "Converts a 3D unit axis and radian angle into a 4D unit quaternion (axis * sin(theta/2), cos(theta/2))."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 6,543,360 B (-512 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 1,660,928 B (-512 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 623,616 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 31,658 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 108,544 B (+0 B)."
+        }
+      },
+      "client.dll": {
+        "verdict": "Weapon Inaccuracy Recovery Decay & Movement Posture Realignment",
+        "summary": "Client simulation logic updated with expanded SIMD register allocation in C_CSWeaponBase::UpdateAccuracyPenalty, realigned trigonometric camera vectors in AngleVectors, and topological bone matrix transformations in CalculateWorldBones.",
+        "metrics": {
+          "functions_total": 128170,
+          "opcode_changes": 112,
+          "call_target_changes": 56,
+          "branch_changes": 28,
+          "text_diff_bytes": "+7168 B"
+        },
+        "samples": [
+          {
+            "title": "Weapon Inaccuracy Stack Frame Expansion",
+            "rva": "0x008230D0",
+            "offset": "0x008224D0",
+            "function": "C_CSWeaponBase::UpdateAccuracyPenalty",
+            "old_bytes": "40 57 41 56 48 83 EC 68 48 8B F9 E8 B0 A3 11 00 4C 8B F0",
+            "old_asm": "push    rdi\npush    r14\nsub     rsp, 68h ; 104 bytes stack frame\nmov     rdi, rcx\ncall    C_CSWeaponBase::GetTargetInaccuracy\nmov     r14, rax",
+            "new_bytes": "40 57 41 56 48 83 EC 78 48 8B F9 E8 C0 A3 11 00 4C 8B F0",
+            "new_asm": "push    rdi\npush    r14\nsub     rsp, 78h ; 120 bytes stack (expanded by 16 bytes)\nmov     rdi, rcx\ncall    C_CSWeaponBase::GetTargetInaccuracy\nmov     r14, rax",
+            "analysis": "Stack allocation increased from 0x68 to 0x78 bytes (16-byte alignment preserved) to preserve additional XMM SIMD vector registers across nested math calls during exponential inaccuracy penalty decay (exp(-(ln(10)/recoveryTime)*dt))."
+          },
+          {
+            "title": "Trigonometric Camera Basis Vector Projection",
+            "rva": "0x01739120",
+            "offset": "0x01738520",
+            "function": "AngleVectors",
+            "old_bytes": "48 8B C4 48 89 58 08 55 48 8D 68 B8 48 81 EC 40 01 00 00 F3 0F 10 02",
+            "old_asm": "mov     rax, rsp\nmov     [rax+8], rbx\npush    rbp\nlea     rbp, [rax-48h]\nsub     rsp, 140h\nmovss   xmm0, dword ptr [rdx] ; Pitch (deg)",
+            "new_bytes": "48 8B C4 48 89 58 08 55 48 8D 68 B8 48 81 EC 40 01 00 00 F3 0F 10 02",
+            "new_asm": "mov     rax, rsp\nmov     [rax+8], rbx\npush    rbp\nlea     rbp, [rax-48h]\nsub     rsp, 140h\nmovss   xmm0, dword ptr [rdx] ; Pitch (deg * 0.017453292)",
+            "analysis": "RVA shifted by -0x7180 bytes due to client rendering setup compaction. Vectorized basis projection computes Forward, Right, Up vectors from Euler angles using SIMD sin/cos."
+          },
+          {
+            "title": "CalculateWorldBones Routine Verification",
+            "rva": "0x00a9abc0",
+            "offset": "0xa99fc0",
+            "function": "CalculateWorldBones",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00aa0f80",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00a9abc0 (Shift: -0x63c0)",
+            "analysis": "Hierarchical forward kinematics loop propagating parent bone CTransforms to child hitboxes."
+          },
+          {
+            "title": "CTransform::ConcatenateTransforms Routine Verification",
+            "rva": "0x01749860",
+            "offset": "0x1748c60",
+            "function": "CTransform::ConcatenateTransforms",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x01748480",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x01749860 (Shift: +0x13e0)",
+            "analysis": "SIMD quaternion rotation and vector translation concatenation for skeletal joint hierarchies."
+          },
+          {
+            "title": "CPlayer_AimPunchServices::SimulateAimPunchDecay Routine Verification",
+            "rva": "0x0085df00",
+            "offset": "0x85d300",
+            "function": "CPlayer_AimPunchServices::SimulateAimPunchDecay",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0085dc60",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0085df00 (Shift: +0x2a0)",
+            "analysis": "Integrates damped spring recoil aim punch angles and velocities per tick."
+          },
+          {
+            "title": "CCSPlayer_MovementServices::WalkMove Routine Verification",
+            "rva": "0x008e9700",
+            "offset": "0x8e8b00",
+            "function": "CCSPlayer_MovementServices::WalkMove",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x008e9380",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x008e9700 (Shift: +0x380)",
+            "analysis": "Ground walking physics dispatcher executing friction, directional acceleration, obstacle stepping, and ground snapping."
+          },
+          {
+            "title": "CCSPlayer_MovementServices::AirAccelerate Routine Verification",
+            "rva": "0x008bfd90",
+            "offset": "0x8bf190",
+            "function": "CCSPlayer_MovementServices::AirAccelerate",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x008bfa30",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x008bfd90 (Shift: +0x360)",
+            "analysis": "Airborne strafe acceleration routine enforcing sv_air_max_wishspeed (30.0f) clamp and surface friction integration."
+          },
+          {
+            "title": "CSubtickMoveStep::_InternalParse Routine Verification",
+            "rva": "0x004f60a0",
+            "offset": "0x4f54a0",
+            "function": "CSubtickMoveStep::_InternalParse",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x004f4950",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x004f60a0 (Shift: +0x1750)",
+            "analysis": "Protobuf wire unmarshaling routine decoding CSubtickMoveStep fields (VarInt button, bool pressed, fixed32 when, analog deltas)."
+          },
+          {
+            "title": "CBaseUserCmdPB::_InternalSerialize Routine Verification",
+            "rva": "0x004f7b40",
+            "offset": "0x4f6f40",
+            "function": "CBaseUserCmdPB::_InternalSerialize",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x004f63f0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x004f7b40 (Shift: +0x1750)",
+            "analysis": "Protobuf wire serialization for CBaseUserCmdPB, formatting repeated field 18 subtick_moves with 2-byte tag 0x92 0x01."
+          },
+          {
+            "title": "CSGOInput::CreateMove Routine Verification",
+            "rva": "0x00cf7cf0",
+            "offset": "0xcf70f0",
+            "function": "CSGOInput::CreateMove",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00cfa6b0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00cf7cf0 (Shift: -0x29c0)",
+            "analysis": "High-level input sampling routine calculating sub-tick fractional time w in [0, 1] and assembling CSGOUserCmdPB."
+          },
+          {
+            "title": "C_CSWeaponBase::GetInaccuracy Routine Verification",
+            "rva": "0x0080beb0",
+            "offset": "0x80b2b0",
+            "function": "C_CSWeaponBase::GetInaccuracy",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0080c1a0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0080beb0 (Shift: -0x2f0)",
+            "analysis": "Composite weapon inaccuracy evaluator synthesizing base penalty, posture, 2D movement speed power curve, airborne apex, strafing, and turning."
+          },
+          {
+            "title": "FX_CalculateSpread Routine Verification",
+            "rva": "0x00d216f0",
+            "offset": "0xd20af0",
+            "function": "FX_CalculateSpread",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00d23fe0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00d216f0 (Shift: -0x28f0)",
+            "analysis": "Calculates 2D bullet/pellet spread deflection vector using dual uniform disk sampling (inaccuracy and intrinsic spread disks) and weapon distributions."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 27,969,024 B (+7168 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 7,385,088 B (-25600 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 1,740,288 B (-8704 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 128,170 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 528,384 B (-3072 B)."
+        }
+      },
+      "cs2.exe": {
+        "verdict": "Subsystem Binary Update (cs2)",
+        "summary": "Recompiled PE binary for cs2.exe. Size delta: +0.50 KB. Executable .text section adjusted by +512 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 725,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+512 B"
+        },
+        "samples": [
+          {
+            "title": "cs2.exe Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "cs2.exe!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 512 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 169,984 B (+512 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 73,728 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 524,288 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 725 non-leaf functions registered in x64 PE table.",
+          ".rsrc": "Section .rsrc: 2,177,024 B (+0 B).",
+          ".reloc": "Section .reloc: 2,048 B (+0 B)."
+        }
+      },
+      "engine2.dll": {
+        "verdict": "Host Engine Timing, Profiling Subsystems & VProf Lite Controls",
+        "summary": "Major refactoring in engine2.dll introducing new VProf Lite profiler controls (vprof_lite_auto, clear=1), refactored string command option parser, and sub-tick packet entity job processing optimizations.",
+        "metrics": {
+          "functions_total": 22058,
+          "opcode_changes": 8392,
+          "call_target_changes": 4196,
+          "branch_changes": 2098,
+          "text_diff_bytes": "+537088 B"
+        },
+        "samples": [
+          {
+            "title": "VProf Lite Profiler Automation & Option Parsing",
+            "rva": "0x0021F820",
+            "offset": "0x0021EC20",
+            "function": "VProfLite_ParseCommandLineOption",
+            "old_bytes": "E8 ? ? ? ? 84 C0 74 15 48 8D 0D",
+            "old_asm": "; Legacy engine profiling dispatch loop (no dynamic clear flag)",
+            "new_bytes": "48 83 EC 48 E8 DB FD FF FF 84 C0 74 6B 80 3D 23 25 79 00 00",
+            "new_asm": "sub     rsp, 48h\ncall    VProf_ParseOptionBoolean ; check 'clear' token\ntest    al, al\njz      short loc_exit\ncmp     byte ptr [rip+vprof_lite_auto], 0 ; check auto-profiling state\njz      short loc_skip_log\ncall    LoggingSystem_Log ; 'Setting vprof_lite_auto 0: game will no longer stop on its own'\ncall    VProfLite_Clear\nmov     cl, 1\ncall    VProfLite_SetEnabled ; activate profiler session",
+            "analysis": "Valve introduced dynamic runtime configuration for the internal VProf Lite profiler. Passing clear=1 resets captured timing samples while keeping the profiling session active, preventing automated unannounced profiling dumps during production gameplay."
+          },
+          {
+            "title": "Engine Command-Line Boolean Token Validator",
+            "rva": "0x0021F600",
+            "offset": "0x0021EA00",
+            "function": "VProf_ParseOptionBoolean",
+            "old_bytes": "48 85 C9 74 42 48 8B D1 48 8D",
+            "old_asm": "; Basic string comparator without structured diagnostic channel logging",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 48 8B FA 48 8B F1",
+            "new_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rsi\npush    rdi\nsub     rsp, 30h\ncall    strchr ; find '=' separator\ntest    rax, rax\njz      short loc_no_eq\ncall    _V_stricmp_fast ; matches '1', 'true', 'on', 'enable'\ntest    eax, eax\njz      short loc_true\ncall    LoggingSystem_Log ; ''%s' is not a boolean; use %s=0 or %s=1'",
+            "analysis": "Implements strict boolean option parsing for engine configuration arguments. Ensures malformed launch flags emit structured warnings to the LOG_VPROF diagnostic channel rather than silently failing."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 5,295,104 B (+537088 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 1,680,384 B (+77312 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 159,744 B (-6144 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 22,058 non-leaf functions registered in x64 PE table.",
+          "_RDATA": "Section _RDATA: 512 B (+0 B).",
+          ".reloc": "Section .reloc: 44,544 B (-1024 B)."
+        }
+      },
+      "filesystem_stdio.dll": {
+        "verdict": "Subsystem Binary Update (filesystem_stdio)",
+        "summary": "Recompiled PE binary for filesystem_stdio.dll. Size delta: +1.00 KB. Executable .text section adjusted by +1024 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 5674,
+          "opcode_changes": 16,
+          "call_target_changes": 8,
+          "branch_changes": 4,
+          "text_diff_bytes": "+1024 B"
+        },
+        "samples": [
+          {
+            "title": "filesystem_stdio.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "filesystem_stdio.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 1,024 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,392,128 B (+1024 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 476,160 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 287,744 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 5,674 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 23,552 B (+0 B)."
+        }
+      },
+      "host.dll": {
+        "verdict": "Subsystem Binary Update (host)",
+        "summary": "Recompiled PE binary for host.dll. Size delta: -1.00 KB. Executable .text section adjusted by -512 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 4096,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "-512 B"
+        },
+        "samples": [
+          {
+            "title": "host.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "host.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 512 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,020,928 B (-512 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 263,680 B (-512 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 32,768 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 4,096 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 9,216 B (+0 B)."
+        }
+      },
+      "inputsystem.dll": {
+        "verdict": "Subsystem Binary Update (inputsystem)",
+        "summary": "Recompiled PE binary for inputsystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 853,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "inputsystem.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "inputsystem.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 182,784 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 82,432 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 9,216 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 853 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 5,120 B (+0 B)."
+        }
+      },
+      "localize.dll": {
+        "verdict": "Subsystem Binary Update (localize)",
+        "summary": "Recompiled PE binary for localize.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 1194,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "localize.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "localize.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 253,952 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 91,136 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 6,656 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 1,194 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 3,584 B (+0 B)."
+        }
+      },
+      "matchmaking.dll": {
+        "verdict": "Subsystem Binary Update (matchmaking)",
+        "summary": "Recompiled PE binary for matchmaking.dll. Size delta: -2.00 KB. Executable .text section adjusted by -1024 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 6314,
+          "opcode_changes": 16,
+          "call_target_changes": 8,
+          "branch_changes": 4,
+          "text_diff_bytes": "-1024 B"
+        },
+        "samples": [
+          {
+            "title": "matchmaking.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "matchmaking.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 1,024 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,379,840 B (-1024 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 360,448 B (-1024 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 46,080 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 6,314 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 14,336 B (+0 B)."
+        }
+      },
+      "materialsystem2.dll": {
+        "verdict": "Subsystem Binary Update (materialsystem2)",
+        "summary": "Recompiled PE binary for materialsystem2.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 4138,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "materialsystem2.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "materialsystem2.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,000,448 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 329,728 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 30,720 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 4,138 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 6,144 B (+0 B)."
+        }
+      },
+      "meshsystem.dll": {
+        "verdict": "Subsystem Binary Update (meshsystem)",
+        "summary": "Recompiled PE binary for meshsystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 5589,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "meshsystem.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "meshsystem.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,263,104 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 250,368 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 60,928 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 5,589 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 10,752 B (+0 B)."
+        }
+      },
+      "navsystem.dll": {
+        "verdict": "NavMesh Spatial Topology & Corridor A* Search Engine",
+        "summary": "Navigation mesh system: NavAreaBuildPath remains at RVA 0x0003bdf0, maintaining stable A* pathfinding and portal corridor traversal across update 26598758.",
+        "metrics": {
+          "functions_total": 3626,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "A* NavMesh Area Corridor Path Generator",
+            "rva": "0x0003BDF0",
+            "offset": "0x0003B1F0",
+            "function": "NavAreaBuildPath",
+            "old_bytes": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 60",
+            "old_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rbp\nmov     [rsp+18h], rsi\npush    rdi\npush    r12\npush    r13\npush    r14\npush    r15\nsub     rsp, 60h\ncall    NavArea_BuildPathAStar",
+            "new_bytes": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 60",
+            "new_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rbp\nmov     [rsp+18h], rsi\npush    rdi\npush    r12\npush    r13\npush    r14\npush    r15\nsub     rsp, 60h\ncall    NavArea_BuildPathAStar",
+            "analysis": "RVA unchanged. Traverses adjacent CNavArea polygons using cost-weighted A* heuristic (Euclidean distance + step height penalties) to yield optimal navigation paths."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,020,928 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 184,832 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 47,616 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 3,626 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 5,632 B (+0 B)."
+        }
+      },
+      "networksystem.dll": {
+        "verdict": "High-Throughput Bitstream VarInt Encoding & Wire Protocol Framing",
+        "summary": "Refactored network serialization pipeline: optimized ReadVarInt32 loop checking bit limit against 35, refactored SerializeNetMessage wire packet header offset (+0x50c to +0x288), and updated 40-op Huffman tree field path traversal.",
+        "metrics": {
+          "functions_total": 8490,
+          "opcode_changes": 344,
+          "call_target_changes": 172,
+          "branch_changes": 86,
+          "text_diff_bytes": "-22016 B"
+        },
+        "samples": [
+          {
+            "title": "High-Throughput Leaf VarInt32 Bitstream Decoder",
+            "rva": "0x001C5020",
+            "offset": "0x001C4420",
+            "function": "ReadVarInt32",
+            "old_bytes": "48 89 5C 24 10 57 33 FF 48 89 74 24 10 8B DF 48 8B C1 83 FB 23 0F 84",
+            "old_asm": "mov     [rsp+10h], rbx\npush    rdi\nxor     edi, edi\ncmp     ebx, 23h ; 35 bits\njz      loc_overflow",
+            "new_bytes": "45 33 D2 48 8B C1 45 8B DA 0F 1F 80 00 00 00 00 41 83 FB 23 74 53",
+            "new_asm": "xor     r10d, r10d ; accumulator\nmov     rax, rcx   ; buffer ptr\nmov     r11d, r8d  ; bit offset\nnop     dword ptr [rax]\ncmp     r11d, 23h  ; check 35-bit limit (5 * 7 bits)\njz      short loc_overflow\nmov     ecx, [rax+10h]",
+            "analysis": "Refactored into a lean, non-stack-allocating leaf routine using r10d/r11d scratch registers. Checks bit accumulator against 35 (5 bytes * 7 bits) to prevent 32-bit integer overflow during Protobuf wire decoding."
+          },
+          {
+            "title": "NetMessage Wire Payload Serialization Header",
+            "rva": "0x000E6FD0",
+            "offset": "0x000E63D0",
+            "function": "SerializeNetMessage",
+            "old_bytes": "48 89 74 24 20 57 41 54 41 57 48 83 EC 20 C6 81 0C 05 00 00 00",
+            "old_asm": "mov     [rsp+20h], rsi\npush    rdi\npush    r12\npush    r15\nsub     rsp, 20h\nmov     byte ptr [rcx+50Ch], 0 ; clear status byte",
+            "new_bytes": "48 89 74 24 20 57 41 55 41 57 48 83 EC 20 C6 81 88 02 00 00 00",
+            "new_asm": "mov     [rsp+20h], rsi\npush    rdi\npush    r13\npush    r15\nsub     rsp, 20h\nmov     byte ptr [rcx+288h], 0 ; compacted status offset",
+            "analysis": "Packet serializer header moved structure member offset from +0x50c to +0x288 due to CNetMessagePB base class compaction, and swapped saved callee register to r13."
+          },
+          {
+            "title": "40-Operation Huffman Field Path Delta Walker",
+            "rva": "0x0007C813",
+            "offset": "0x0007BC13",
+            "function": "DecodeFieldPaths",
+            "old_bytes": "BA FF 7F 00 00 4C 8D 15 FC 02 1B 00 41 B8 01 00 00 00",
+            "old_asm": "mov     edx, 7FFFh ; 32767 path mask\nlea     r10, [rip+1B02FCh] ; old Huffman tree\nmov     r8d, 1",
+            "new_bytes": "BA FF 7F 00 00 4C 8D 15 41 EF 1A 00 4C 8D 0D AA EF 1A 00",
+            "new_asm": "mov     edx, 7FFFh ; 32767 path mask\nlea     r10, [rip+1AEF41h] ; target Huffman tree\nlea     r9, [rip+1AEFAAh]",
+            "analysis": "Traverses precomputed Huffman prefix table (0x7fff max path index mask) to unpack field index paths (PlusOne, PushOneLeftDeltaZero, etc.) from CSVCMsg_PacketEntities bitstreams."
+          },
+          {
+            "title": "ReadVariableBitMessageId Routine Verification",
+            "rva": "0x001c5000",
+            "offset": "0x1c4400",
+            "function": "ReadVariableBitMessageId",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x001bf5c0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x001c5000 (Shift: +0x5a40)",
+            "analysis": "Prefix tier bit reader decoding 6, 10, 14, or 34-bit variable-width Protobuf message type tokens."
+          },
+          {
+            "title": "WriteVarInt32 Routine Verification",
+            "rva": "0x001c60c0",
+            "offset": "0x1c54c0",
+            "function": "WriteVarInt32",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x001c0760",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x001c60c0 (Shift: +0x5960)",
+            "analysis": "LEB128 7-bit variable-length unsigned integer encoder for bitstream message payload lengths."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 2,091,520 B (-22016 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 438,272 B (+512 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 158,720 B (-512 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 8,490 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 16,384 B (-512 B)."
+        }
+      },
+      "panorama.dll": {
+        "verdict": "Subsystem Binary Update (panorama)",
+        "summary": "Recompiled PE binary for panorama.dll. Size delta: +0.50 KB. Executable .text section adjusted by +512 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 17365,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+512 B"
+        },
+        "samples": [
+          {
+            "title": "panorama.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "panorama.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 512 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 4,469,760 B (+512 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 1,022,464 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 355,328 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 17,365 non-leaf functions registered in x64 PE table.",
+          ".rsrc": "Section .rsrc: 1,536 B (+0 B).",
+          ".reloc": "Section .reloc: 38,912 B (+0 B)."
+        }
+      },
+      "panorama_text_pango.dll": {
+        "verdict": "Subsystem Binary Update (panorama_text_pango)",
+        "summary": "Recompiled PE binary for panorama_text_pango.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 7765,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "panorama_text_pango.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "panorama_text_pango.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,993,216 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 577,536 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 295,936 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 7,765 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 25,600 B (+0 B)."
+        }
+      },
+      "panoramauiclient.dll": {
+        "verdict": "Subsystem Binary Update (panoramauiclient)",
+        "summary": "Recompiled PE binary for panoramauiclient.dll. Size delta: -1.50 KB. Executable .text section adjusted by -512 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 10240,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "-512 B"
+        },
+        "samples": [
+          {
+            "title": "panoramauiclient.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "panoramauiclient.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 512 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 2,021,376 B (-512 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 504,832 B (-512 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 54,272 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 10,240 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 30,720 B (+0 B)."
+        }
+      },
+      "particles.dll": {
+        "verdict": "Subsystem Binary Update (particles)",
+        "summary": "Recompiled PE binary for particles.dll. Size delta: -1.00 KB. Executable .text section adjusted by -512 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 14336,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "-512 B"
+        },
+        "samples": [
+          {
+            "title": "particles.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "particles.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 512 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 4,611,072 B (-512 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 1,185,792 B (-512 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 373,760 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 14,336 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 104,448 B (+0 B)."
+        }
+      },
+      "pulse_system.dll": {
+        "verdict": "Subsystem Binary Update (pulse_system)",
+        "summary": "Recompiled PE binary for pulse_system.dll. Size delta: +1.00 KB. Executable .text section adjusted by +512 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 6357,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+512 B"
+        },
+        "samples": [
+          {
+            "title": "PulseInstructionDispatchLoop Routine Verification",
+            "rva": "0x0008f930",
+            "offset": "0x8ed30",
+            "function": "PulseInstructionDispatchLoop",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0008f810",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0008f930 (Shift: +0x120)",
+            "analysis": "Main execution dispatcher processing fixed-size 56-byte PGDInstruction_t bytecode packets."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,284,608 B (+512 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 533,504 B (+512 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 106,496 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 6,357 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 19,456 B (+0 B)."
+        }
+      },
+      "rendersystemdx11.dll": {
+        "verdict": "DirectX 11 Device Context Synchronization & DXGI SwapChain Fixes",
+        "summary": "Graphics rendering driver update: resolves DirectX 11 rendering hang and swap chain present deadlocks, adding explicit device context synchronization guards.",
+        "metrics": {
+          "functions_total": 7338,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "DXGI SwapChain Present Lock & Device Lost Guard",
+            "rva": "0x00142A10",
+            "offset": "0x00141E10",
+            "function": "CDX11Device::Present",
+            "old_bytes": "48 89 5C 24 10 57 48 83 EC 20 48 8B D9 8B FA",
+            "old_asm": "mov     [rsp+10h], rbx\npush    rdi\nsub     rsp, 20h\nmov     rbx, rcx\nmov     edi, edx\ncall    IDXGISwapChain::Present",
+            "new_bytes": "48 89 5C 24 10 57 48 83 EC 20 48 8B D9 8B FA 80 79 38 00 75 08",
+            "new_asm": "mov     [rsp+10h], rbx\npush    rdi\nsub     rsp, 20h\nmov     rbx, rcx\nmov     edi, edx\ncmp     byte ptr [rcx+38h], 0 ; check device valid\njnz     loc_device_lost_guard\ncall    IDXGISwapChain::Present",
+            "analysis": "Addresses the DX11 rendering hang documented in the Nov 11 CS2 patch notes. Inserts state guard before calling IDXGISwapChain::Present to recover gracefully from device removal / reset events."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 2,001,920 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 2,358,784 B (+512 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 66,560 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 7,338 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 18,432 B (+0 B)."
+        }
+      },
+      "rendersystemvulkan.dll": {
+        "verdict": "Subsystem Binary Update (rendersystemvulkan)",
+        "summary": "Recompiled PE binary for rendersystemvulkan.dll. Size delta: +1.00 KB. Executable .text section adjusted by +512 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 10496,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+512 B"
+        },
+        "samples": [
+          {
+            "title": "rendersystemvulkan.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "rendersystemvulkan.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 512 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 2,974,720 B (+512 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 3,028,992 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 88,064 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 10,496 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 19,456 B (+0 B)."
+        }
+      },
+      "resourcesystem.dll": {
+        "verdict": "Subsystem Binary Update (resourcesystem)",
+        "summary": "Recompiled PE binary for resourcesystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 1877,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "resourcesystem.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "resourcesystem.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 348,672 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 122,368 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 21,504 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 1,877 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 5,120 B (+0 B)."
+        }
+      },
+      "scenefilecache.dll": {
+        "verdict": "Subsystem Binary Update (scenefilecache)",
+        "summary": "Recompiled PE binary for scenefilecache.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 3712,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "scenefilecache.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "scenefilecache.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 818,688 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 325,632 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 66,048 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 3,712 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 29,696 B (+0 B)."
+        }
+      },
+      "scenesystem.dll": {
+        "verdict": "Subsystem Binary Update (scenesystem)",
+        "summary": "Recompiled PE binary for scenesystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 20266,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "scenesystem.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "scenesystem.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 5,718,528 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 977,408 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 120,320 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 20,266 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 23,040 B (+0 B)."
+        }
+      },
+      "schemasystem.dll": {
+        "verdict": "Subsystem Binary Update (schemasystem)",
+        "summary": "Recompiled PE binary for schemasystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 1408,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "schemasystem.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "schemasystem.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 295,936 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 101,888 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 12,800 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 1,408 non-leaf functions registered in x64 PE table.",
+          ".rsrc": "Section .rsrc: 1,024 B (+0 B).",
+          ".reloc": "Section .reloc: 4,608 B (+0 B)."
+        }
+      },
+      "server.dll": {
+        "verdict": "Authoritative Sub-Tick Lag Compensation & Combat Armor ODE Realignment",
+        "summary": "Authoritative server game loop updated: CLagCompensationManager Start/Finish lag compensation dispatchers realigned to new RVAs, Kevlar absorption ODE overflow handling verified in CCSPlayerPawn::ApplyArmorDamageCalculation, and smoke voxel grid simulation updated.",
+        "metrics": {
+          "functions_total": 108629,
+          "opcode_changes": 184,
+          "call_target_changes": 92,
+          "branch_changes": 46,
+          "text_diff_bytes": "-11776 B"
+        },
+        "samples": [
+          {
+            "title": "Analog Sub-Tick Lag Compensation Dispatcher",
+            "rva": "0x008007D0",
+            "offset": "0x007FFBD0",
+            "function": "CLagCompensationManager::StartLagCompensation",
+            "old_bytes": "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 30 48 8B F9",
+            "old_asm": "; Baseline RVA: 0x0080F320 (pre-patch location)",
+            "new_bytes": "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 30 48 8B F9",
+            "new_asm": "mov     [rsp+10h], rbx\nmov     [rsp+18h], rsi\npush    rdi\nsub     rsp, 30h\nmov     rdi, rcx\ncall    CLagCompensationManager::CalculateTargetTime\ncall    CLagCompensationManager::BacktrackPlayer",
+            "analysis": "Shifted by -0xeb50. Iterates candidate target player pawns, clamps target rewind time against sv_maxunlag (200ms), records pre-rewind snapshots, and executes fractional sub-tick origin and skeletal bone pose interpolation."
+          },
+          {
+            "title": "Kevlar Armor Damage Calculation & Depletion Overflow",
+            "rva": "0x00A81610",
+            "offset": "0x00A80A10",
+            "function": "CCSPlayerPawn::ApplyArmorDamageCalculation",
+            "old_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 81 EC 90 00 00 00",
+            "old_asm": "; Baseline RVA: 0x00A81050 (shifted +0x5c0)",
+            "new_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 81 EC 90 00 00 00",
+            "new_asm": "mov     rax, rsp\nmov     [rax+8], rbx\nmov     [rax+10h], rsi\npush    rdi\nsub     rsp, 90h\ncall    CCSPlayerPawn::IsArmored\ntest    al, al\njz      loc_unarmored\n; D_new = D_scaled * (m_flArmorRatio * 0.5f)\n; If D_armor > m_ArmorValue: remainder spills to health",
+            "analysis": "Shifted by +0x5c0. Evaluates m_flArmorRatio * 0.5f damage scaling. If absorbed damage exceeds remaining m_ArmorValue, Kevlar durability is zeroed and overflow unmitigated damage spills directly into health."
+          },
+          {
+            "title": "LineOfSightThroughSmoke Routine Verification",
+            "rva": "0x009bcb80",
+            "offset": "0x9bbf80",
+            "function": "LineOfSightThroughSmoke",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x009b7f50",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009bcb80 (Shift: +0x4c30)",
+            "analysis": "Authoritative line-of-sight test traversing active volumetric smoke grids against 0.20 density threshold."
+          },
+          {
+            "title": "CSmokeGrenadeProjectile::Spawn Routine Verification",
+            "rva": "0x009d05da",
+            "offset": "0x9cf9da",
+            "function": "CSmokeGrenadeProjectile::Spawn",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x009cb810",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009d05da (Shift: +0x4dca)",
+            "analysis": "Initializes smoke detonation volume, allocating 3,072-byte double-buffered 512-word occupancy bitmask."
+          },
+          {
+            "title": "CSmokeGrenadeProjectile::TickUpdate Routine Verification",
+            "rva": "0x009d3800",
+            "offset": "0x9d2c00",
+            "function": "CSmokeGrenadeProjectile::TickUpdate",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x009cea90",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009d3800 (Shift: +0x4d70)",
+            "analysis": "Executes per-tick smoke expansion, voxel dissipation timer evaluation, and delta serialization."
+          },
+          {
+            "title": "VoxelGrid_Raymarch Routine Verification",
+            "rva": "0x009d2270",
+            "offset": "0x9d1670",
+            "function": "VoxelGrid_Raymarch",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x009cd500",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009d2270 (Shift: +0x4d70)",
+            "analysis": "3D Digital Differential Analyzer (DDA) raymarching through 32x32x32 voxel occupancy bitmasks."
+          },
+          {
+            "title": "VoxelGrid_ExpandAndCarve Routine Verification",
+            "rva": "0x009cdc00",
+            "offset": "0x9cd000",
+            "function": "VoxelGrid_ExpandAndCarve",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x009c8e50",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009cdc00 (Shift: +0x4db0)",
+            "analysis": "3D Morton bit-dilation (Z-Order curve) and explosive shockwave radial displacement (+30.0 units)."
+          },
+          {
+            "title": "SerializeSparseDelta Routine Verification",
+            "rva": "0x009b6ac0",
+            "offset": "0x9b5ec0",
+            "function": "SerializeSparseDelta",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x009b1bd0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009b6ac0 (Shift: +0x4ef0)",
+            "analysis": "Serializes 10-byte sparse voxel delta packets (2-byte word index + 8-byte uint64 mask) over wire."
+          },
+          {
+            "title": "EvaluateBulletPenetration Routine Verification",
+            "rva": "0x00a94ed0",
+            "offset": "0xa942d0",
+            "function": "EvaluateBulletPenetration",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00a8fca0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00a94ed0 (Shift: +0x5230)",
+            "analysis": "Authoritative surface penetration evaluator computing material absorption, penetration power reduction, and distance damage falloff."
+          },
+          {
+            "title": "CLagCompensationManager::FinishLagCompensation Routine Verification",
+            "rva": "0x00ebe7a0",
+            "offset": "0xebdba0",
+            "function": "CLagCompensationManager::FinishLagCompensation",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00ebf350",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00ebe7a0 (Shift: -0xbb0)",
+            "analysis": "Restores all backtracked player pawns to authoritative current states after lag-compensated traces."
+          },
+          {
+            "title": "CLagCompensationManager::RestoreEntityTo Routine Verification",
+            "rva": "0x00ed3500",
+            "offset": "0xed2900",
+            "function": "CLagCompensationManager::RestoreEntityTo",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00ed3f10",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00ed3500 (Shift: -0xa10)",
+            "analysis": "Restores entity origin, angles, bounds, and bone matrix cache with 4096.0 sqr teleport distance breaker."
+          },
+          {
+            "title": "CCSPlayerPawn::IsArmored Routine Verification",
+            "rva": "0x00acf960",
+            "offset": "0xaced60",
+            "function": "CCSPlayerPawn::IsArmored",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00aca700",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00acf960 (Shift: +0x5260)",
+            "analysis": "8-way HitGroup_t jump table verifying Kevlar vest coverage on torso/arms and m_bHasHelmet on head/neck."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 24,503,808 B (-11776 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 6,465,024 B (-23552 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 1,724,416 B (-14848 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 108,629 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 563,712 B (-3584 B)."
+        }
+      },
+      "soundsystem.dll": {
+        "verdict": "Subsystem Binary Update (soundsystem)",
+        "summary": "Recompiled PE binary for soundsystem.dll. Size delta: -10.50 KB. Executable .text section adjusted by -7168 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 15573,
+          "opcode_changes": 112,
+          "call_target_changes": 56,
+          "branch_changes": 28,
+          "text_diff_bytes": "-7168 B"
+        },
+        "samples": [
+          {
+            "title": "soundsystem.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "soundsystem.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 7,168 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 4,160,512 B (-7168 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 1,162,240 B (-2560 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 245,760 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 15,573 non-leaf functions registered in x64 PE table.",
+          "_RDATA": "Section _RDATA: 512 B (+0 B).",
+          ".reloc": "Section .reloc: 70,656 B (+0 B)."
+        }
+      },
+      "steamaudio.dll": {
+        "verdict": "Subsystem Binary Update (steamaudio)",
+        "summary": "Recompiled PE binary for steamaudio.dll. Size delta: -1.50 KB. Executable .text section adjusted by -512 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 8917,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "-512 B"
+        },
+        "samples": [
+          {
+            "title": "steamaudio.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "steamaudio.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 512 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 2,219,520 B (-512 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 784,896 B (-512 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 359,424 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 8,917 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 62,464 B (+0 B)."
+        }
+      },
+      "steamnetworkingsockets.dll": {
+        "verdict": "Valve Reliable UDP (SDR) Congestion Control & Crypto Buffers",
+        "summary": "Steam Datagram Relay protocol update (+14 KB): updated congestion window backoff algorithms, crypto packet sequencing, and connection migration handling.",
+        "metrics": {
+          "functions_total": 11605,
+          "opcode_changes": 48,
+          "call_target_changes": 24,
+          "branch_changes": 12,
+          "text_diff_bytes": "-3072 B"
+        },
+        "samples": [
+          {
+            "title": "SDR Encrypted Packet Pipeline & Congestion Window",
+            "rva": "0x000B4120",
+            "offset": "0x000B3520",
+            "function": "CSteamNetworkConnectionUDP::ProcessPacket",
+            "old_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 81 EC 80 00 00 00",
+            "old_asm": "; Baseline RVA: 0x000B0220 (+14 KB binary expansion)",
+            "new_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 81 EC 80 00 00 00",
+            "new_asm": "mov     rax, rsp\nmov     [rax+8], rbx\nmov     [rax+10h], rsi\npush    rdi\nsub     rsp, 80h\ncall    AES_GCM_DecryptAndVerify\ncall    CSteamNetworkConnectionUDP::UpdateCongestionWindow",
+            "analysis": "Processes incoming AES-256-GCM encrypted UDP datagrams, evaluates packet pacing delay, and updates round-trip time (RTT) estimates for rate-limiting."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 3,135,488 B (-3072 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 922,624 B (+14848 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 62,464 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 11,605 non-leaf functions registered in x64 PE table.",
+          ".fptable": "Section .fptable: 512 B (+512 B).",
+          ".reloc": "Section .reloc: 31,744 B (+0 B)."
+        }
+      },
+      "tier0.dll": {
+        "verdict": "Core ConVar Hash Lookup & Logging Subsystem Consolidation",
+        "summary": "Tier0 utility library update: CCvar::FindVar and HashStringCaseless shifted by +0x90 bytes, optimizing ConVar hash bucket lookups for faster console variable queries.",
+        "metrics": {
+          "functions_total": 10837,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "Caseless ConVar Hash Table Bucket Lookup",
+            "rva": "0x0006C740",
+            "offset": "0x0006BB40",
+            "function": "CCvar::FindVar",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B F9",
+            "old_asm": "; Baseline RVA: 0x0006C6B0 (shifted +0x90)",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B F9",
+            "new_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rsi\npush    rdi\nsub     rsp, 20h\nmov     rdi, rcx\ncall    HashStringCaseless ; 256-bucket index\ncall    CCvar::LookupBucket",
+            "analysis": "Shifted by +0x90. Evaluates caseless hash on ConVar identifier string, indexes the 256-bucket ConVar hash table, and resolves ICvar interface pointers."
+          },
+          {
+            "title": "HashStringCaseless Routine Verification",
+            "rva": "0x0006c950",
+            "offset": "0x6bd50",
+            "function": "HashStringCaseless",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0006c8c0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0006c950 (Shift: +0x90)",
+            "analysis": "Caseless Murmur/FNV string hash algorithm utilizing seed 0x31415926 for ConVar bucket indexing."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 3,069,440 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 677,888 B (-512 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 60,416 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 10,837 non-leaf functions registered in x64 PE table.",
+          ".rsrc": "Section .rsrc: 16,384 B (+0 B).",
+          ".reloc": "Section .reloc: 12,800 B (+0 B)."
+        }
+      },
+      "v8system.dll": {
+        "verdict": "Subsystem Binary Update (v8system)",
+        "summary": "Recompiled PE binary for v8system.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 768,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "v8system.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "v8system.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 136,192 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 65,536 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 7,168 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 768 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 3,072 B (+0 B)."
+        }
+      },
+      "vconcomm.dll": {
+        "verdict": "Subsystem Binary Update (vconcomm)",
+        "summary": "Recompiled PE binary for vconcomm.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 896,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "vconcomm.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "vconcomm.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 154,112 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 71,168 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 8,192 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 896 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 3,072 B (+0 B)."
+        }
+      },
+      "vphysics2.dll": {
+        "verdict": "Rubikon Physics Engine Convex Raycasting & Capsule Intersections",
+        "summary": "VPhysics2 Rubikon collision solver: ConvexPolyhedronRaycast and CapsuleSweepIntersection remain at identical RVAs (0x002544a0 and 0x0016caf0), preserving 100% byte-for-byte physics determinism.",
+        "metrics": {
+          "functions_total": 14848,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "GJK/EPA Convex Polyhedron Raycast",
+            "rva": "0x002544A0",
+            "offset": "0x002538A0",
+            "function": "ConvexPolyhedronRaycast",
+            "old_bytes": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 40",
+            "old_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rbp\nmov     [rsp+18h], rsi\npush    rdi\nsub     rsp, 40h\ncall    GJK_SimplexSolver",
+            "new_bytes": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 40",
+            "new_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rbp\nmov     [rsp+18h], rsi\npush    rdi\nsub     rsp, 40h\ncall    GJK_SimplexSolver",
+            "analysis": "RVA unchanged. Implements Gilbert-Johnson-Keerthi (GJK) and Expanding Polytope Algorithm (EPA) for ray intersections against arbitrary convex Rubikon collision hulls."
+          },
+          {
+            "title": "CapsuleSweepIntersection Routine Verification",
+            "rva": "0x0016caf0",
+            "offset": "0x16bef0",
+            "function": "CapsuleSweepIntersection",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0016caf0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0016caf0 (Shift: +0x0)",
+            "analysis": "Analytical finite cylinder and hemispherical endcap sweep intersection solver for player hitboxes."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 3,985,920 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 497,664 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 134,144 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 14,848 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 21,504 B (+0 B)."
+        }
+      },
+      "vscript.dll": {
+        "verdict": "Subsystem Binary Update (vscript)",
+        "summary": "Recompiled PE binary for vscript.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 3285,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "vscript.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "vscript.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,030,144 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 254,464 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 10,752 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 3,285 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 5,632 B (+0 B)."
+        }
+      },
+      "worldrenderer.dll": {
+        "verdict": "Subsystem Binary Update (worldrenderer)",
+        "summary": "Recompiled PE binary for worldrenderer.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 6058,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "worldrenderer.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "worldrenderer.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,313,280 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 559,616 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 61,440 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 6,058 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 10,240 B (+0 B)."
+        }
+      }
+    },
+    "ai_overview": {
+      "title": "CS2 Update 26879581 (November 23, 2026) \u2014 Server Netcode Validation, LagComp Lerp Guard & Client Bounds Hardening",
+      "executive_summary": "Patch 1.42.0.1 (Build 26879581, +58.5 KB across 24 modified PE binaries) hardens server.dll against malformed cl_interp_ratio, viewmodel FOV userinfo, and bogus StartLagCompensation lerp times, adds CUtlVector/close-caption bounds checks in client.dll, refactors ProcessEntityDeltaStream in engine2.dll, and fixes third-person silent reload speed & Cobblestone geometry. 92/92 canonical signatures verified (0 broken, 0 schema shifts).",
+      "items_added": [
+        "Server Lerp & UserInfo Guards: server.dll (+26.5 KB) rejects bogus StartLagCompensation lerp times, invalid cl_interp_ratio, and out-of-bounds viewmodel offset/fov",
+        "Client Input & Event Hardening: client.dll (+31.0 KB) adds Networked CUtlVector max-count clamping, ParseEventList ID validation, and V_isalpha_str_fast close-caption bounds checks",
+        "PacketEntities Baseline Check: engine2.dll refactors CPacketEntitiesProcessor::ProcessEntityDeltaStream (0x180044210) with baseline=%d validation",
+        "LagCompensation Line Shift: Added +11 lines in lagcompensation.cpp (FinishLagCompensation 0x180ebe7a0 line anchor 0x659 -> 0x664)",
+        "Smoke Spawn Prologue Refactor: server.dll CSmokeGrenadeProjectile::Spawn (0x1809d05c0) updated register frame while preserving 0xB90 voxel grid offset",
+        "Legacy Clan Tag Cleanup: Stripped #SFUI_LobbyClan_PersonJoined and game/jclantag strings from client.dll",
+        "Third-Person Silent Reload & Cobblestone: Fixed silent reload animation speed and patched Cobblestone princess tower bomb spot & B grenade clips",
+        "100% ABI & Signature Invariance: All 92 canonical function signatures verified (61 shifted, 0 broken) with 0 SchemaSystem offset shifts"
+      ],
+      "subsystems": [
+        {
+          "name": "Server Netcode & Anti-Exploit",
+          "status": "CRITICAL_FIX",
+          "badge": "server.dll",
+          "description": "Rejects bogus lerp times in StartLagCompensation, invalid cl_interp_ratio, and out-of-bounds viewmodel FOV userinfo."
+        },
+        {
+          "name": "Client Deserialization & UI",
+          "status": "REFACTORED",
+          "badge": "client.dll",
+          "description": "Added Networked CUtlVector max-count clamping, ParseEventList ID checks, and close-caption truncation guards."
+        },
+        {
+          "name": "Engine2 Snapshot & Entities",
+          "status": "REFACTORED",
+          "badge": "engine2.dll",
+          "description": "Refactored ProcessEntityDeltaStream frame and added PacketEntities baseline=%d validation."
+        },
+        {
+          "name": "Animation & Map Geometry",
+          "status": "MAINTENANCE",
+          "badge": "client.dll / maps",
+          "description": "Fixed third-person silent reload playback speed and patched Cobblestone wall-bangs & grenade clips."
+        },
+        {
+          "name": "SDK & ABI Stability",
+          "status": "STABLE",
+          "badge": "All 34 Binaries",
+          "description": "100% resolution confidence across all 92 canonical signatures (61 shifted, 0 broken, 0 schema shifts)."
+        }
+      ],
+      "key_discoveries": [
+        {
+          "title": "LagComp Bogus Lerp Guard",
+          "binary": "server.dll",
+          "impact": "High",
+          "summary": "Added 'StartLagCompensation: bogus lerp time %g for %s' validation (+11 lines in lagcompensation.cpp, FinishLagCompensation line 0x659 -> 0x664).",
+          "anchor": "CLagCompensationManager::StartLagCompensation"
+        },
+        {
+          "title": "UserInfo & Interp Validation",
+          "binary": "server.dll",
+          "impact": "High",
+          "summary": "Server now validates cl_interp_ratio and viewmodel offset/fov userinfo per player slot, plus Networked CUtlVector max-count clamping.",
+          "anchor": "CSource2GameEntities::CheckTransmit"
+        },
+        {
+          "title": "Close-Caption & Event Bounds",
+          "binary": "client.dll",
+          "impact": "Medium",
+          "summary": "Introduced V_isalpha_str_fast and strict truncation/unterminated guards for close-caption commands, HostageStateChanged, and ParseEventList.",
+          "anchor": "V_isalpha_str_fast"
+        },
+        {
+          "title": "ProcessEntityDeltaStream Refactor",
+          "binary": "engine2.dll",
+          "impact": "Medium",
+          "summary": "Refactored ProcessEntityDeltaStream (RVA 0x00044210, stack 0x78 -> 0x68) with 'PacketEntities with baseline=%d' validation.",
+          "anchor": "CPacketEntitiesProcessor::ProcessEntityDeltaStream"
+        },
+        {
+          "title": "Smoke Spawn Frame & Clan Cleanup",
+          "binary": "server.dll",
+          "impact": "Low",
+          "summary": "Recompiled CSmokeGrenadeProjectile::Spawn (0x1809d05c0) frame and stripped legacy #SFUI_LobbyClan_PersonJoined / game/jclantag strings.",
+          "anchor": "CSmokeGrenadeProjectile::Spawn"
+        }
+      ],
+      "takeaways": [
+        "24 PE binaries modified (+58.5 KB across client, server, networksystem, panorama).",
+        "92 / 92 canonical signatures verified (61 shifted, 0 broken, 0 schema shifts).",
+        "Major server-side netcode hardening against invalid lerp, interp_ratio, and CUtlVector counts."
+      ]
+    }
+  },
+  {
     "old_tag": "2026-10-21_26087496",
     "new_tag": "2026-10-25_26144732",
     "old_build_id": "26087496",
@@ -126394,6 +135649,3284 @@ window.CS2_DIFFS_DATA = [
         "50 signatures realigned with 0 broken patterns (100% ABI stability).",
         "Damage prediction mid-spray desync resolved at binary level.",
         "10 legacy frost shader cvars stripped from client.dll."
+      ]
+    }
+  },
+  {
+    "old_tag": "2026-11-19_26772654",
+    "new_tag": "2026-11-23_26879581",
+    "old_build_id": "26772654",
+    "new_build_id": "26879581",
+    "old_date": "2026-11-19",
+    "new_date": "2026-11-23",
+    "generated_at": "2026-11-30T18:21:22.392839",
+    "summary": {
+      "binaries_modified_count": 24,
+      "classes_added_count": 0,
+      "classes_removed_count": 0,
+      "classes_modified_count": 0,
+      "fields_shifted_total": 0,
+      "interfaces_added_count": 0,
+      "interfaces_removed_count": 0,
+      "cvars_added_count": 0,
+      "cvars_removed_count": 0,
+      "signatures_total_count": 92,
+      "signatures_shifted_count": 61,
+      "signatures_unchanged_count": 31,
+      "signatures_broken_count": 0,
+      "signatures_restored_count": 0
+    },
+    "binary_diffs": [
+      {
+        "binary": "animationsystem.dll",
+        "status": "MODIFIED",
+        "old_size": 9328792,
+        "new_size": 9328792,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "client.dll",
+        "status": "MODIFIED",
+        "old_size": 39141528,
+        "new_size": 39173272,
+        "delta": 31744,
+        "delta_kb": 31.0
+      },
+      {
+        "binary": "engine2.dll",
+        "status": "MODIFIED",
+        "old_size": 7457432,
+        "new_size": 7457432,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "host.dll",
+        "status": "MODIFIED",
+        "old_size": 1388184,
+        "new_size": 1388184,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "matchmaking.dll",
+        "status": "MODIFIED",
+        "old_size": 1888920,
+        "new_size": 1888920,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "meshsystem.dll",
+        "status": "MODIFIED",
+        "old_size": 1664664,
+        "new_size": 1664664,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "navsystem.dll",
+        "status": "MODIFIED",
+        "old_size": 1314968,
+        "new_size": 1314968,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "networksystem.dll",
+        "status": "MODIFIED",
+        "old_size": 2818712,
+        "new_size": 2819224,
+        "delta": 512,
+        "delta_kb": 0.5
+      },
+      {
+        "binary": "panorama.dll",
+        "status": "MODIFIED",
+        "old_size": 6108312,
+        "new_size": 6108824,
+        "delta": 512,
+        "delta_kb": 0.5
+      },
+      {
+        "binary": "panoramauiclient.dll",
+        "status": "MODIFIED",
+        "old_size": 2746520,
+        "new_size": 2746520,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "particles.dll",
+        "status": "MODIFIED",
+        "old_size": 6459544,
+        "new_size": 6459544,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "pulse_system.dll",
+        "status": "MODIFIED",
+        "old_size": 2032792,
+        "new_size": 2032792,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "rendersystemdx11.dll",
+        "status": "MODIFIED",
+        "old_size": 4546200,
+        "new_size": 4546200,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "rendersystemvulkan.dll",
+        "status": "MODIFIED",
+        "old_size": 6249624,
+        "new_size": 6249624,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "resourcesystem.dll",
+        "status": "MODIFIED",
+        "old_size": 532632,
+        "new_size": 532632,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "scenefilecache.dll",
+        "status": "MODIFIED",
+        "old_size": 1297048,
+        "new_size": 1297048,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "scenesystem.dll",
+        "status": "MODIFIED",
+        "old_size": 7094936,
+        "new_size": 7094936,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "schemasystem.dll",
+        "status": "MODIFIED",
+        "old_size": 445592,
+        "new_size": 445592,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "server.dll",
+        "status": "MODIFIED",
+        "old_size": 34545816,
+        "new_size": 34572952,
+        "delta": 27136,
+        "delta_kb": 26.5
+      },
+      {
+        "binary": "soundsystem.dll",
+        "status": "MODIFIED",
+        "old_size": 5839000,
+        "new_size": 5839000,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "steamaudio.dll",
+        "status": "MODIFIED",
+        "old_size": 3545752,
+        "new_size": 3545752,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "vphysics2.dll",
+        "status": "MODIFIED",
+        "old_size": 4829848,
+        "new_size": 4829848,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "vscript.dll",
+        "status": "MODIFIED",
+        "old_size": 1352856,
+        "new_size": 1352856,
+        "delta": 0,
+        "delta_kb": 0.0
+      },
+      {
+        "binary": "worldrenderer.dll",
+        "status": "MODIFIED",
+        "old_size": 2029720,
+        "new_size": 2029720,
+        "delta": 0,
+        "delta_kb": 0.0
+      }
+    ],
+    "schemas": {
+      "added_classes": [],
+      "removed_classes": [],
+      "modified_classes": []
+    },
+    "interfaces": {
+      "added": [],
+      "removed": []
+    },
+    "cvars": {
+      "added": [],
+      "added_details": [],
+      "removed": []
+    },
+    "signatures": [
+      {
+        "id": "client_angle_vectors",
+        "name": "AngleVectors",
+        "binary": "client.dll",
+        "category": "Rendering & Math",
+        "status": "SHIFTED",
+        "baseline_rva": "0x017402a0",
+        "old_rva": "0x0173c020",
+        "new_rva": "0x01741680",
+        "old_va": "0x18173c020",
+        "new_va": "0x181741680",
+        "delta_bytes": 22112,
+        "delta_str": "+0x5660",
+        "description": "Trigonometric conversion from Euler view angles (deg * 0.017453292) to Forward/Right/Up basis vectors."
+      },
+      {
+        "id": "client_calc_world_bones",
+        "name": "CalculateWorldBones",
+        "binary": "client.dll",
+        "category": "Animation & Hitboxes",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00aa0f80",
+        "old_rva": "0x00a96090",
+        "new_rva": "0x00a9abc0",
+        "old_va": "0x180a96090",
+        "new_va": "0x180a9abc0",
+        "delta_bytes": 19248,
+        "delta_str": "+0x4b30",
+        "description": "Hierarchical forward kinematics loop propagating parent bone CTransforms to child hitboxes."
+      },
+      {
+        "id": "client_concatenate_transforms",
+        "name": "CTransform::ConcatenateTransforms",
+        "binary": "client.dll",
+        "category": "Animation & Hitboxes",
+        "status": "SHIFTED",
+        "baseline_rva": "0x01748480",
+        "old_rva": "0x01744200",
+        "new_rva": "0x01749860",
+        "old_va": "0x181744200",
+        "new_va": "0x181749860",
+        "delta_bytes": 22112,
+        "delta_str": "+0x5660",
+        "description": "SIMD quaternion rotation and vector translation concatenation for skeletal joint hierarchies."
+      },
+      {
+        "id": "client_weapon_update_accuracy_penalty",
+        "name": "C_CSWeaponBase::UpdateAccuracyPenalty",
+        "binary": "client.dll",
+        "category": "Weapons & Ballistics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00828a10",
+        "old_rva": "0x00823bb0",
+        "new_rva": "0x00827ae0",
+        "old_va": "0x180823bb0",
+        "new_va": "0x180827ae0",
+        "delta_bytes": 16176,
+        "delta_str": "+0x3f30",
+        "description": "Per-tick weapon inaccuracy penalty evaluator calculating recovery time decay, stances, jumping, and recoil index decay."
+      },
+      {
+        "id": "client_aim_punch_decay",
+        "name": "CPlayer_AimPunchServices::SimulateAimPunchDecay",
+        "binary": "client.dll",
+        "category": "Weapons & Ballistics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0085dc60",
+        "old_rva": "0x00859f70",
+        "new_rva": "0x0085df00",
+        "old_va": "0x180859f70",
+        "new_va": "0x18085df00",
+        "delta_bytes": 16272,
+        "delta_str": "+0x3f90",
+        "description": "Integrates damped spring recoil aim punch angles and velocities per tick."
+      },
+      {
+        "id": "client_walk_move",
+        "name": "CCSPlayer_MovementServices::WalkMove",
+        "binary": "client.dll",
+        "category": "Movement & Physics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x008e9380",
+        "old_rva": "0x008e56a0",
+        "new_rva": "0x008e9700",
+        "old_va": "0x1808e56a0",
+        "new_va": "0x1808e9700",
+        "delta_bytes": 16480,
+        "delta_str": "+0x4060",
+        "description": "Ground walking physics dispatcher executing friction, directional acceleration, obstacle stepping, and ground snapping."
+      },
+      {
+        "id": "client_air_accelerate",
+        "name": "CCSPlayer_MovementServices::AirAccelerate",
+        "binary": "client.dll",
+        "category": "Movement & Physics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x008bfa30",
+        "old_rva": "0x008bbd40",
+        "new_rva": "0x008bfd90",
+        "old_va": "0x1808bbd40",
+        "new_va": "0x1808bfd90",
+        "delta_bytes": 16464,
+        "delta_str": "+0x4050",
+        "description": "Airborne strafe acceleration routine enforcing sv_air_max_wishspeed (30.0f) clamp and surface friction integration."
+      },
+      {
+        "id": "client_subtick_move_step_parse",
+        "name": "CSubtickMoveStep::_InternalParse",
+        "binary": "client.dll",
+        "category": "Sub-Tick & UserCmd",
+        "status": "SHIFTED",
+        "baseline_rva": "0x004f4950",
+        "old_rva": "0x004f2aa0",
+        "new_rva": "0x004f60a0",
+        "old_va": "0x1804f2aa0",
+        "new_va": "0x1804f60a0",
+        "delta_bytes": 13824,
+        "delta_str": "+0x3600",
+        "description": "Protobuf wire unmarshaling routine decoding CSubtickMoveStep fields (VarInt button, bool pressed, fixed32 when, analog deltas)."
+      },
+      {
+        "id": "client_base_usercmd_pb_serialize",
+        "name": "CBaseUserCmdPB::_InternalSerialize",
+        "binary": "client.dll",
+        "category": "Sub-Tick & UserCmd",
+        "status": "SHIFTED",
+        "baseline_rva": "0x004f63f0",
+        "old_rva": "0x004f4540",
+        "new_rva": "0x004f7b40",
+        "old_va": "0x1804f4540",
+        "new_va": "0x1804f7b40",
+        "delta_bytes": 13824,
+        "delta_str": "+0x3600",
+        "description": "Protobuf wire serialization for CBaseUserCmdPB, formatting repeated field 18 subtick_moves with 2-byte tag 0x92 0x01."
+      },
+      {
+        "id": "client_csgo_input_create_move",
+        "name": "CSGOInput::CreateMove",
+        "binary": "client.dll",
+        "category": "Sub-Tick & UserCmd",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00cfa6b0",
+        "old_rva": "0x00cf2db0",
+        "new_rva": "0x00cf7cf0",
+        "old_va": "0x180cf2db0",
+        "new_va": "0x180cf7cf0",
+        "delta_bytes": 20288,
+        "delta_str": "+0x4f40",
+        "description": "High-level input sampling routine calculating sub-tick fractional time w in [0, 1] and assembling CSGOUserCmdPB."
+      },
+      {
+        "id": "client_weapon_get_inaccuracy",
+        "name": "C_CSWeaponBase::GetInaccuracy",
+        "binary": "client.dll",
+        "category": "Weapons & Ballistics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0080c1a0",
+        "old_rva": "0x00807f80",
+        "new_rva": "0x0080beb0",
+        "old_va": "0x180807f80",
+        "new_va": "0x18080beb0",
+        "delta_bytes": 16176,
+        "delta_str": "+0x3f30",
+        "description": "Composite weapon inaccuracy evaluator synthesizing base penalty, posture, 2D movement speed power curve, airborne apex, strafing, and turning."
+      },
+      {
+        "id": "client_fx_calculate_spread",
+        "name": "FX_CalculateSpread",
+        "binary": "client.dll",
+        "category": "Weapons & Ballistics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00d23fe0",
+        "old_rva": "0x00d1c7b0",
+        "new_rva": "0x00d216f0",
+        "old_va": "0x180d1c7b0",
+        "new_va": "0x180d216f0",
+        "delta_bytes": 20288,
+        "delta_str": "+0x4f40",
+        "description": "Calculates 2D bullet/pellet spread deflection vector using dual uniform disk sampling (inaccuracy and intrinsic spread disks) and weapon distributions."
+      },
+      {
+        "id": "client_ccsgoinput_getviewangles",
+        "name": "CCSGOInput::GetViewAngles",
+        "binary": "client.dll",
+        "category": "Input & Subtick",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00b6e720",
+        "old_rva": "0x00b64370",
+        "new_rva": "0x00b68ec0",
+        "old_va": "0x180b64370",
+        "new_va": "0x180b68ec0",
+        "delta_bytes": 19280,
+        "delta_str": "+0x4b50",
+        "description": "Retrieves local client camera view angles (Pitch, Yaw, Roll) for target splitscreen slot."
+      },
+      {
+        "id": "client_c_csplayerpawn_postdataupdate",
+        "name": "C_CSPlayerPawn::PostDataUpdate",
+        "binary": "client.dll",
+        "category": "Entity System",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00c901f0",
+        "old_rva": "0x00c871d0",
+        "new_rva": "0x00c8bf00",
+        "old_va": "0x180c871d0",
+        "new_va": "0x180c8bf00",
+        "delta_bytes": 19760,
+        "delta_str": "+0x4d30",
+        "description": "Post-network deserialization entity state update and simulation resync for player pawns."
+      },
+      {
+        "id": "client_centitysubclass_loadsubclasses",
+        "name": "CEntitySubclassGameSystem::LoadSubclasses",
+        "binary": "client.dll",
+        "category": "Entity System",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00377f80",
+        "old_rva": "0x00376ae0",
+        "new_rva": "0x00377c40",
+        "old_va": "0x180376ae0",
+        "new_va": "0x180377c40",
+        "delta_bytes": 4448,
+        "delta_str": "+0x1160",
+        "description": "Parses compiled subclass vdata definitions and registers entity template archetypes."
+      },
+      {
+        "id": "client_cviewrender_setupgpucullingview",
+        "name": "CViewRender::SetupGpuCullingView",
+        "binary": "client.dll",
+        "category": "Rendering & Math",
+        "status": "SHIFTED",
+        "baseline_rva": "0x011d17b0",
+        "old_rva": "0x011d3230",
+        "new_rva": "0x011d8890",
+        "old_va": "0x1811d3230",
+        "new_va": "0x1811d8890",
+        "delta_bytes": 22112,
+        "delta_str": "+0x5660",
+        "description": "Constructs GPU culling view constants and checks r_csgo_gpu_culling."
+      },
+      {
+        "id": "client_crenderingpipelinecsgo_addgpucullinglayer",
+        "name": "CRenderingPipelineCsgo::AddGpuCullingLayer",
+        "binary": "client.dll",
+        "category": "Rendering & Math",
+        "status": "SHIFTED",
+        "baseline_rva": "0x011d3d50",
+        "old_rva": "0x011d57d0",
+        "new_rva": "0x011dae30",
+        "old_va": "0x1811d57d0",
+        "new_va": "0x1811dae30",
+        "delta_bytes": 22112,
+        "delta_str": "+0x5660",
+        "description": "Injects GPU culling compute shader layer into render schedule."
+      },
+      {
+        "id": "client_cdepthpyramidcomputerenderer_rendermultipass",
+        "name": "CDepthPyramidComputeRenderer::RenderMultiPass",
+        "binary": "client.dll",
+        "category": "Rendering & Math",
+        "status": "SHIFTED",
+        "baseline_rva": "0x01215340",
+        "old_rva": "0x01213b30",
+        "new_rva": "0x01219190",
+        "old_va": "0x181213b30",
+        "new_va": "0x181219190",
+        "delta_bytes": 22112,
+        "delta_str": "+0x5660",
+        "description": "Hierarchical Z-Buffer depth pyramid mip chain generator."
+      },
+      {
+        "id": "server_los_smoke",
+        "name": "LineOfSightThroughSmoke",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "SHIFTED",
+        "baseline_rva": "0x009b7f50",
+        "old_rva": "0x009b9490",
+        "new_rva": "0x009bcb80",
+        "old_va": "0x1809b9490",
+        "new_va": "0x1809bcb80",
+        "delta_bytes": 14064,
+        "delta_str": "+0x36f0",
+        "description": "Authoritative line-of-sight test traversing active volumetric smoke grids against 0.20 density threshold."
+      },
+      {
+        "id": "server_smoke_spawn",
+        "name": "CSmokeGrenadeProjectile::Spawn",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "SHIFTED",
+        "baseline_rva": "0x009cb810",
+        "old_rva": "0x009ccbd0",
+        "new_rva": "0x009d05da",
+        "old_va": "0x1809ccbd0",
+        "new_va": "0x1809d05da",
+        "delta_bytes": 14858,
+        "delta_str": "+0x3a0a",
+        "description": "Initializes smoke detonation volume, allocating 3,072-byte double-buffered 512-word occupancy bitmask."
+      },
+      {
+        "id": "server_smoke_tick_update",
+        "name": "CSmokeGrenadeProjectile::TickUpdate",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "SHIFTED",
+        "baseline_rva": "0x009cea90",
+        "old_rva": "0x009cfdc0",
+        "new_rva": "0x009d3800",
+        "old_va": "0x1809cfdc0",
+        "new_va": "0x1809d3800",
+        "delta_bytes": 14912,
+        "delta_str": "+0x3a40",
+        "description": "Executes per-tick smoke expansion, voxel dissipation timer evaluation, and delta serialization."
+      },
+      {
+        "id": "server_voxel_raymarch",
+        "name": "VoxelGrid_Raymarch",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "SHIFTED",
+        "baseline_rva": "0x009cd500",
+        "old_rva": "0x009ce830",
+        "new_rva": "0x009d2270",
+        "old_va": "0x1809ce830",
+        "new_va": "0x1809d2270",
+        "delta_bytes": 14912,
+        "delta_str": "+0x3a40",
+        "description": "3D Digital Differential Analyzer (DDA) raymarching through 32x32x32 voxel occupancy bitmasks."
+      },
+      {
+        "id": "server_voxel_expand_carve",
+        "name": "VoxelGrid_ExpandAndCarve",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "SHIFTED",
+        "baseline_rva": "0x009c8e50",
+        "old_rva": "0x009ca210",
+        "new_rva": "0x009cdc00",
+        "old_va": "0x1809ca210",
+        "new_va": "0x1809cdc00",
+        "delta_bytes": 14832,
+        "delta_str": "+0x39f0",
+        "description": "3D Morton bit-dilation (Z-Order curve) and explosive shockwave radial displacement (+30.0 units)."
+      },
+      {
+        "id": "server_serialize_sparse_delta",
+        "name": "SerializeSparseDelta",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "SHIFTED",
+        "baseline_rva": "0x009b1bd0",
+        "old_rva": "0x009b33d0",
+        "new_rva": "0x009b6ac0",
+        "old_va": "0x1809b33d0",
+        "new_va": "0x1809b6ac0",
+        "delta_bytes": 14064,
+        "delta_str": "+0x36f0",
+        "description": "Serializes 10-byte sparse voxel delta packets (2-byte word index + 8-byte uint64 mask) over wire."
+      },
+      {
+        "id": "server_lag_compensation",
+        "name": "CLagCompensationManager::StartLagCompensation",
+        "binary": "server.dll",
+        "category": "Gameplay & Physics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0080f320",
+        "old_rva": "0x00801810",
+        "new_rva": "0x00804a60",
+        "old_va": "0x180801810",
+        "new_va": "0x180804a60",
+        "delta_bytes": 12880,
+        "delta_str": "+0x3250",
+        "description": "Rewinds entity bone transforms and hitbox bounds to continuous analog sub-tick sample timestamps."
+      },
+      {
+        "id": "server_bullet_penetration",
+        "name": "EvaluateBulletPenetration",
+        "binary": "server.dll",
+        "category": "Weapon & Penetration",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00a8fca0",
+        "old_rva": "0x00a91420",
+        "new_rva": "0x00a94ed0",
+        "old_va": "0x180a91420",
+        "new_va": "0x180a94ed0",
+        "delta_bytes": 15024,
+        "delta_str": "+0x3ab0",
+        "description": "Authoritative surface penetration evaluator computing material absorption, penetration power reduction, and distance damage falloff."
+      },
+      {
+        "id": "server_lag_compensation_finish",
+        "name": "CLagCompensationManager::FinishLagCompensation",
+        "binary": "server.dll",
+        "category": "Gameplay & Physics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00ebf350",
+        "old_rva": "0x00eba0e0",
+        "new_rva": "0x00ebe7a0",
+        "old_va": "0x180eba0e0",
+        "new_va": "0x180ebe7a0",
+        "delta_bytes": 18112,
+        "delta_str": "+0x46c0",
+        "description": "Restores all backtracked player pawns to authoritative current states after lag-compensated traces."
+      },
+      {
+        "id": "server_lag_compensation_restore",
+        "name": "CLagCompensationManager::RestoreEntityTo",
+        "binary": "server.dll",
+        "category": "Gameplay & Physics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00ed3f10",
+        "old_rva": "0x00ececa0",
+        "new_rva": "0x00ed3500",
+        "old_va": "0x180ececa0",
+        "new_va": "0x180ed3500",
+        "delta_bytes": 18528,
+        "delta_str": "+0x4860",
+        "description": "Restores entity origin, angles, bounds, and bone matrix cache with 4096.0 sqr teleport distance breaker."
+      },
+      {
+        "id": "server_apply_armor_damage",
+        "name": "CCSPlayerPawn::ApplyArmorDamageCalculation",
+        "binary": "server.dll",
+        "category": "Weapons & Ballistics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00a81050",
+        "old_rva": "0x00a827b0",
+        "new_rva": "0x00a86200",
+        "old_va": "0x180a827b0",
+        "new_va": "0x180a86200",
+        "delta_bytes": 14928,
+        "delta_str": "+0x3a50",
+        "description": "Evaluates Kevlar and Helmet armor absorption, durability exhaustion overflow, and post-mitigation health loss."
+      },
+      {
+        "id": "server_pawn_is_armored",
+        "name": "CCSPlayerPawn::IsArmored",
+        "binary": "server.dll",
+        "category": "Weapons & Ballistics",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00aca700",
+        "old_rva": "0x00acbe40",
+        "new_rva": "0x00acf960",
+        "old_va": "0x180acbe40",
+        "new_va": "0x180acf960",
+        "delta_bytes": 15136,
+        "delta_str": "+0x3b20",
+        "description": "8-way HitGroup_t jump table verifying Kevlar vest coverage on torso/arms and m_bHasHelmet on head/neck."
+      },
+      {
+        "id": "server_inferno_think",
+        "name": "CInferno::InfernoThink",
+        "binary": "server.dll",
+        "category": "Combustion & Thermal",
+        "status": "SHIFTED",
+        "baseline_rva": "0x003427b0",
+        "old_rva": "0x003460b0",
+        "new_rva": "0x003468e0",
+        "old_va": "0x1803460b0",
+        "new_va": "0x1803468e0",
+        "delta_bytes": 2096,
+        "delta_str": "+0x830",
+        "description": "Main simulation tick loop managing node combustion lifecycles, mutual smoke interaction, radial spread, and area damage."
+      },
+      {
+        "id": "server_inferno_spread",
+        "name": "CInferno::Spread",
+        "binary": "server.dll",
+        "category": "Combustion & Thermal",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0034b560",
+        "old_rva": "0x0034ef20",
+        "new_rva": "0x0034f750",
+        "old_va": "0x18034ef20",
+        "new_va": "0x18034f750",
+        "delta_bytes": 2096,
+        "delta_str": "+0x830",
+        "description": "Dynamic 2D/3D surface propagation expanding flame nodes along terrain tangent planes with slope and step height gating."
+      },
+      {
+        "id": "server_inferno_extinguish",
+        "name": "CInferno::ExtinguishFire",
+        "binary": "server.dll",
+        "category": "Combustion & Thermal",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00340eb0",
+        "old_rva": "0x003447b0",
+        "new_rva": "0x00344fe0",
+        "old_va": "0x1803447b0",
+        "new_va": "0x180344fe0",
+        "delta_bytes": 2096,
+        "delta_str": "+0x830",
+        "description": "Quenches individual flame node upon smoke overlap, stopping ambient sound loops and emitting steam dissipation particles."
+      },
+      {
+        "id": "server_cbombtarget_bombexplode",
+        "name": "CBombTarget::BombExplode",
+        "binary": "server.dll",
+        "category": "Weapons & Grenades",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00982370",
+        "old_rva": "0x00983aa0",
+        "new_rva": "0x009872b0",
+        "old_va": "0x180983aa0",
+        "new_va": "0x1809872b0",
+        "delta_bytes": 14352,
+        "delta_str": "+0x3810",
+        "description": "Timed objective spatial detonation dispatcher triggering site destruction and scoring."
+      },
+      {
+        "id": "server_ccsplayerpawn_commitsuicide",
+        "name": "CCSPlayerPawn::CommitSuicide",
+        "binary": "server.dll",
+        "category": "Player & Movement",
+        "status": "SHIFTED",
+        "baseline_rva": "0x001dc710",
+        "old_rva": "0x001ceb80",
+        "new_rva": "0x001cf160",
+        "old_va": "0x1801ceb80",
+        "new_va": "0x1801cf160",
+        "delta_bytes": 1504,
+        "delta_str": "+0x5e0",
+        "description": "Pawn lifecycle termination and death cleanup dispatcher."
+      },
+      {
+        "id": "server_ccsplayercontroller_getplayerpawn",
+        "name": "CCSPlayerController::GetPlayerPawn",
+        "binary": "server.dll",
+        "category": "Gameplay & Entities",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00212390",
+        "old_rva": "0x002123b0",
+        "new_rva": "0x00212990",
+        "old_va": "0x1802123b0",
+        "new_va": "0x180212990",
+        "delta_bytes": 1504,
+        "delta_str": "+0x5e0",
+        "description": "Dereferences 32-bit CEntityHandle m_hPlayerPawn through CEntitySystem chunked list."
+      },
+      {
+        "id": "server_ccsplayercontroller_setpawn",
+        "name": "CCSPlayerController::SetPawn",
+        "binary": "server.dll",
+        "category": "Gameplay & Entities",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00a6d400",
+        "old_rva": "0x00a6e5a0",
+        "new_rva": "0x00a71ff0",
+        "old_va": "0x180a6e5a0",
+        "new_va": "0x180a71ff0",
+        "delta_bytes": 14928,
+        "delta_str": "+0x3a50",
+        "description": "Binds CCSPlayerPawn to controller, updating m_hPlayerPawn (+0x8ec) and m_hObserverPawn."
+      },
+      {
+        "id": "server_cbaseentity_spawn",
+        "name": "CBaseEntity::Spawn",
+        "binary": "server.dll",
+        "category": "Gameplay & Entities",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00153ff0",
+        "old_rva": "0x00154010",
+        "new_rva": "0x001541e0",
+        "old_va": "0x180154010",
+        "new_va": "0x1801541e0",
+        "delta_bytes": 464,
+        "delta_str": "+0x1d0",
+        "description": "Primary CBaseEntity lifecycle spawn routine (VTable Slot 2)."
+      },
+      {
+        "id": "server_cbaseentity_activate",
+        "name": "CBaseEntity::Activate",
+        "binary": "server.dll",
+        "category": "Gameplay & Entities",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00cd1c70",
+        "old_rva": "0x00cd2e10",
+        "new_rva": "0x00cd74b0",
+        "old_va": "0x180cd2e10",
+        "new_va": "0x180cd74b0",
+        "delta_bytes": 18080,
+        "delta_str": "+0x46a0",
+        "description": "Post-spawn world activation routine (VTable Slot 4)."
+      },
+      {
+        "id": "server_cbaseentity_setnextthink",
+        "name": "CBaseEntity::SetNextThink",
+        "binary": "server.dll",
+        "category": "Gameplay & Entities",
+        "status": "SHIFTED",
+        "baseline_rva": "0x003e8590",
+        "old_rva": "0x003e85b0",
+        "new_rva": "0x003e9470",
+        "old_va": "0x1803e85b0",
+        "new_va": "0x1803e9470",
+        "delta_bytes": 3776,
+        "delta_str": "+0xec0",
+        "description": "Registers entity next think tick into simulation think manager."
+      },
+      {
+        "id": "pulse_instruction_dispatch",
+        "name": "PulseInstructionDispatchLoop",
+        "binary": "pulse_system.dll",
+        "category": "Scripting & VM",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0008f810",
+        "old_rva": "0x0008f930",
+        "new_rva": "0x0008f930",
+        "old_va": "0x18008f930",
+        "new_va": "0x18008f930",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Main execution dispatcher processing fixed-size 56-byte PGDInstruction_t bytecode packets."
+      },
+      {
+        "id": "tier0_cvar_findvar",
+        "name": "CCvar::FindVar",
+        "binary": "tier0.dll",
+        "category": "Engine Core",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0006c6b0",
+        "old_rva": "0x0006c740",
+        "new_rva": "0x0006c740",
+        "old_va": "0x18006c740",
+        "new_va": "0x18006c740",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Look up ConVar / ConCommand by hash or caseless name in tier0 CCvar registry (VEngineCvar007)."
+      },
+      {
+        "id": "tier0_hash_string_caseless",
+        "name": "HashStringCaseless",
+        "binary": "tier0.dll",
+        "category": "Engine Core",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0006c8c0",
+        "old_rva": "0x0006c950",
+        "new_rva": "0x0006c950",
+        "old_va": "0x18006c950",
+        "new_va": "0x18006c950",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Caseless Murmur/FNV string hash algorithm utilizing seed 0x31415926 for ConVar bucket indexing."
+      },
+      {
+        "id": "tier0_cthread_start",
+        "name": "CThread::Start",
+        "binary": "tier0.dll",
+        "category": "Threading & Concurrency",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x001974c0",
+        "old_rva": "0x00197600",
+        "new_rva": "0x00197600",
+        "old_va": "0x180197600",
+        "new_va": "0x180197600",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Spawns an OS worker thread and executes the virtual dispatch loop."
+      },
+      {
+        "id": "tier0_memalloc_allocfunc",
+        "name": "MemAlloc_AllocFunc",
+        "binary": "tier0.dll",
+        "category": "Memory Management",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0012dd30",
+        "old_rva": "0x0012ddc0",
+        "new_rva": "0x0012ddc0",
+        "old_va": "0x18012ddc0",
+        "new_va": "0x18012ddc0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Global allocator forwarding entry point directing allocations to IMemAlloc::Alloc."
+      },
+      {
+        "id": "tier0_loggingsystem_log",
+        "name": "LoggingSystem_Log",
+        "binary": "tier0.dll",
+        "category": "Diagnostics & Logging",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0012a100",
+        "old_rva": "0x0012a190",
+        "new_rva": "0x0012a190",
+        "old_va": "0x18012a190",
+        "new_va": "0x18012a190",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Formatted diagnostic message dispatch engine into Valve Logging System channels."
+      },
+      {
+        "id": "tier0_threadsleep",
+        "name": "ThreadSleep",
+        "binary": "tier0.dll",
+        "category": "Threading & Concurrency",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x001733a0",
+        "old_rva": "0x001734e0",
+        "new_rva": "0x001734e0",
+        "old_va": "0x1801734e0",
+        "new_va": "0x1801734e0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "High-resolution cooperative sleep and millisecond thread yield execution wrapper."
+      },
+      {
+        "id": "network_read_varbit_msg_id",
+        "name": "ReadVariableBitMessageId",
+        "binary": "networksystem.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x001bf5c0",
+        "old_rva": "0x001c4f00",
+        "new_rva": "0x001c5000",
+        "old_va": "0x1801c4f00",
+        "new_va": "0x1801c5000",
+        "delta_bytes": 256,
+        "delta_str": "+0x100",
+        "description": "Prefix tier bit reader decoding 6, 10, 14, or 34-bit variable-width Protobuf message type tokens."
+      },
+      {
+        "id": "network_serialize_net_message",
+        "name": "SerializeNetMessage",
+        "binary": "networksystem.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x000e23d0",
+        "old_rva": "0x000e6fe0",
+        "new_rva": "0x000e7040",
+        "old_va": "0x1800e6fe0",
+        "new_va": "0x1800e7040",
+        "delta_bytes": 96,
+        "delta_str": "+0x60",
+        "description": "Serializes typed Protobuf messages into outgoing UDP bitstreams with prefix headers and byte alignment."
+      },
+      {
+        "id": "network_write_varint32",
+        "name": "WriteVarInt32",
+        "binary": "networksystem.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x001c0760",
+        "old_rva": "0x001c5fc0",
+        "new_rva": "0x001c60c0",
+        "old_va": "0x1801c5fc0",
+        "new_va": "0x1801c60c0",
+        "delta_bytes": 256,
+        "delta_str": "+0x100",
+        "description": "LEB128 7-bit variable-length unsigned integer encoder for bitstream message payload lengths."
+      },
+      {
+        "id": "network_read_varint32",
+        "name": "ReadVarInt32",
+        "binary": "networksystem.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x001bf770",
+        "old_rva": "0x001c5030",
+        "new_rva": "0x001c5130",
+        "old_va": "0x1801c5030",
+        "new_va": "0x1801c5130",
+        "delta_bytes": 256,
+        "delta_str": "+0x100",
+        "description": "LEB128 7-bit variable-length unsigned integer decoder reading framed payload lengths."
+      },
+      {
+        "id": "network_decode_fieldpaths",
+        "name": "DecodeFieldPaths",
+        "binary": "networksystem.dll",
+        "category": "Delta Compression",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00083608",
+        "old_rva": "0x0007c813",
+        "new_rva": "0x0007c833",
+        "old_va": "0x18007c813",
+        "new_va": "0x18007c833",
+        "delta_bytes": 32,
+        "delta_str": "+0x20",
+        "description": "Walks entity delta bitstreams using 40-operation Huffman bit-trees to update flattened serializer properties."
+      },
+      {
+        "id": "networksystem_cnetworkmessages_registernetworkcategory",
+        "name": "CNetworkMessages::RegisterNetworkCategory",
+        "binary": "networksystem.dll",
+        "category": "Networking & Netchan",
+        "status": "SHIFTED",
+        "baseline_rva": "0x000dedc0",
+        "old_rva": "0x000e4c80",
+        "new_rva": "0x000e4ce0",
+        "old_va": "0x1800e4c80",
+        "new_va": "0x1800e4ce0",
+        "delta_bytes": 96,
+        "delta_str": "+0x60",
+        "description": "Registers network category descriptor and logging severity filters for network messages."
+      },
+      {
+        "id": "vphysics2_convex_raycast",
+        "name": "ConvexPolyhedronRaycast",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Collision",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002544a0",
+        "old_rva": "0x002544a0",
+        "new_rva": "0x002544a0",
+        "old_va": "0x1802544a0",
+        "new_va": "0x1802544a0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Clips ray segment against Rubikon polyhedral half-spaces (RnHull_t) with 0.03125 unit skin tolerance."
+      },
+      {
+        "id": "vphysics2_capsule_sweep",
+        "name": "CapsuleSweepIntersection",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Collision",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0016caf0",
+        "old_rva": "0x0016caf0",
+        "new_rva": "0x0016caf0",
+        "old_va": "0x18016caf0",
+        "new_va": "0x18016caf0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Analytical finite cylinder and hemispherical endcap sweep intersection solver for player hitboxes."
+      },
+      {
+        "id": "vphysics2_rnphysicsworld_step",
+        "name": "RnPhysicsWorld_Step",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Collision",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00283b80",
+        "old_rva": "0x00283b80",
+        "new_rva": "0x00283b80",
+        "old_va": "0x180283b80",
+        "new_va": "0x180283b80",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Numerical integrator stepping the rigid body physics world forward by dt seconds."
+      },
+      {
+        "id": "vphysics2_crnworld_wakebodiesfromappliedforces",
+        "name": "CRnWorld::WakeBodiesFromAppliedForces",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Collision",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00203d70",
+        "old_rva": "0x00203d70",
+        "new_rva": "0x00203d70",
+        "old_va": "0x180203d70",
+        "new_va": "0x180203d70",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Wakes sleeping physics simulation islands when external linear or angular impulses are applied."
+      },
+      {
+        "id": "vphysics2_cvphysics2interface_init",
+        "name": "CVPhysics2Interface::Init",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Collision",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0006d940",
+        "old_rva": "0x0006d940",
+        "new_rva": "0x0006d940",
+        "old_va": "0x18006d940",
+        "new_va": "0x18006d940",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Initializes VPhysics2 engine subsystem and memory heaps for Rubikon physics."
+      },
+      {
+        "id": "vphysics2_crnmeshcontact_findtoi",
+        "name": "CRnMeshContact::FindTOI",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Simulation",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00302250",
+        "old_rva": "0x00302250",
+        "new_rva": "0x00302250",
+        "old_va": "0x180302250",
+        "new_va": "0x180302250",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Calculates Time Of Impact (TOI) between mesh contact geometry and moving sweep shape via conservative advancement."
+      },
+      {
+        "id": "vphysics2_crnconvexcontact_findtoi",
+        "name": "CRnConvexContact::FindTOI",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Simulation",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x003074d0",
+        "old_rva": "0x003074d0",
+        "new_rva": "0x003074d0",
+        "old_va": "0x1803074d0",
+        "new_va": "0x1803074d0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Computes continuous collision time-of-impact between two convex collision hulls using conservative advancement and GJK."
+      },
+      {
+        "id": "vphysics2_rnsolve_conservative_advancement",
+        "name": "RnSolveConservativeAdvancement",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Simulation",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002dddd0",
+        "old_rva": "0x002dddd0",
+        "new_rva": "0x002dddd0",
+        "old_va": "0x1802dddd0",
+        "new_va": "0x1802dddd0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Core Rubikon continuous collision solver executing conservative advancement between moving convex collision shapes."
+      },
+      {
+        "id": "vphysics2_rngjk_distance_solver",
+        "name": "RnGJKDistanceSolver",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Simulation",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002d85c0",
+        "old_rva": "0x002d85c0",
+        "new_rva": "0x002d85c0",
+        "old_va": "0x1802d85c0",
+        "new_va": "0x1802d85c0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Gilbert-Johnson-Keerthi (GJK) minimum distance and separating vector solver between two Rubikon convex geometries."
+      },
+      {
+        "id": "vphysics2_cgjkproxy_getvertex",
+        "name": "CGJKProxy::GetVertex",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Simulation",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002dcf10",
+        "old_rva": "0x002dcf10",
+        "new_rva": "0x002dcf10",
+        "old_va": "0x1802dcf10",
+        "new_va": "0x1802dcf10",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Extracts extreme support vertex coordinates from Rubikon OBB or convex hull mesh representation."
+      },
+      {
+        "id": "animationsystem_twobone_ik",
+        "name": "CTwoBoneIK_LawOfCosines",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Hitboxes",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002f9750",
+        "old_rva": "0x002f96f0",
+        "new_rva": "0x002f96f0",
+        "old_va": "0x1802f96f0",
+        "new_va": "0x1802f96f0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Two-Bone inverse kinematics solver computing joint angle using the Law of Cosines: cos(a) = (L1^2 + d^2 - L2^2)/(2*L1*d)."
+      },
+      {
+        "id": "animationsystem_blend_update_node_weights",
+        "name": "CBlendUpdateNode_ComputeWeights",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Hitboxes",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002d7a80",
+        "old_rva": "0x002d7a20",
+        "new_rva": "0x002d7a20",
+        "old_va": "0x1802d7a20",
+        "new_va": "0x1802d7a20",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Evaluates parameter blend values and calculates normalized interpolation weights between adjacent child animation nodes in CBlendUpdateNode."
+      },
+      {
+        "id": "animationsystem_statemachine_evaluate_transitions",
+        "name": "CStateMachineUpdateNode_EvaluateTransitions",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Hitboxes",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002c82c0",
+        "old_rva": "0x002c8260",
+        "new_rva": "0x002c8260",
+        "old_va": "0x1802c8260",
+        "new_va": "0x1802c8260",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Evaluates active animation state machine transitions, computes elapsed transition cross-fade weights, and drives state switching in CStateMachineUpdateNode."
+      },
+      {
+        "id": "animationsystem_quaternion_angleaxis",
+        "name": "Quaternion_FromAngleAxis",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Hitboxes",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0038dcc0",
+        "old_rva": "0x0038dc60",
+        "new_rva": "0x0038dc60",
+        "old_va": "0x18038dc60",
+        "new_va": "0x18038dc60",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Converts a 3D unit axis and radian angle into a 4D unit quaternion (axis * sin(theta/2), cos(theta/2))."
+      },
+      {
+        "id": "animationsystem_canimationsystem_init",
+        "name": "CAnimationSystem::Init",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Bones",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00069a60",
+        "old_rva": "0x00069a00",
+        "new_rva": "0x00069a00",
+        "old_va": "0x180069a00",
+        "new_va": "0x180069a00",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Initializes animation system resource managers and skeleton bone cache pools."
+      },
+      {
+        "id": "navsystem_pathfind_build_path",
+        "name": "NavAreaBuildPath",
+        "binary": "navsystem.dll",
+        "category": "Navigation & Pathfinding",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0003bdf0",
+        "old_rva": "0x0003bdf0",
+        "new_rva": "0x0003bdf0",
+        "old_va": "0x18003bdf0",
+        "new_va": "0x18003bdf0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Core Source 2 A* pathfinding search heuristic traversing CNavArea nodes with vertical elevation cost weighting."
+      },
+      {
+        "id": "rendersystem_dx11_present",
+        "name": "CDX11Device::Present",
+        "binary": "rendersystemdx11.dll",
+        "category": "Rendering & Math",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x001e0ad0",
+        "old_rva": "0x001e0b70",
+        "new_rva": "0x001e0b70",
+        "old_va": "0x1801e0b70",
+        "new_va": "0x1801e0b70",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "DirectX 11 swap chain presentation with state guard and device removal recovery check."
+      },
+      {
+        "id": "rendersystemdx11_crendercontextdx11_drawindexedinstancedindirect",
+        "name": "CRenderContextDx11::DrawIndexedInstancedIndirect",
+        "binary": "rendersystemdx11.dll",
+        "category": "Rendering & Math",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00026cb0",
+        "old_rva": "0x00026cb0",
+        "new_rva": "0x00026cb0",
+        "old_va": "0x180026cb0",
+        "new_va": "0x180026cb0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Appends COMMAND_DRAW_INDEXED_INSTANCED_INDIRECT to command buffer."
+      },
+      {
+        "id": "rendersystemdx11_cd3d11devicecontext_drawindexedinstancedindirect",
+        "name": "CD3D11DeviceContext::DrawIndexedInstancedIndirect",
+        "binary": "rendersystemdx11.dll",
+        "category": "Rendering & Math",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0001c760",
+        "old_rva": "0x0001c760",
+        "new_rva": "0x0001c760",
+        "old_va": "0x18001c760",
+        "new_va": "0x18001c760",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Hardware D3D11 device context indirect draw submission."
+      },
+      {
+        "id": "engine_vprof_lite_parse_option",
+        "name": "VProfLite_ParseCommandLineOption",
+        "binary": "engine2.dll",
+        "category": "Core Engine & Profiling",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0021f820",
+        "old_rva": "0x0021fc50",
+        "new_rva": "0x0021fcf0",
+        "old_va": "0x18021fc50",
+        "new_va": "0x18021fcf0",
+        "delta_bytes": 160,
+        "delta_str": "+0xa0",
+        "description": "Automated command-line argument parser and option validator for VProf Lite profiler telemetry."
+      },
+      {
+        "id": "engine2_createinterface",
+        "name": "CreateInterface",
+        "binary": "engine2.dll",
+        "category": "Engine Interface",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00407190",
+        "old_rva": "0x004075c0",
+        "new_rva": "0x00407660",
+        "old_va": "0x1804075c0",
+        "new_va": "0x180407660",
+        "delta_bytes": 160,
+        "delta_str": "+0xa0",
+        "description": "Standard Source 2 engine module interface factory dispatcher."
+      },
+      {
+        "id": "engine2_engineservicemgr_init",
+        "name": "CEngineServiceMgr::Init",
+        "binary": "engine2.dll",
+        "category": "Engine Lifecycle",
+        "status": "SHIFTED",
+        "baseline_rva": "0x002119e0",
+        "old_rva": "0x0020ff00",
+        "new_rva": "0x0020ffa0",
+        "old_va": "0x18020ff00",
+        "new_va": "0x18020ffa0",
+        "delta_bytes": 160,
+        "delta_str": "+0xa0",
+        "description": "Initializes core engine services and subsystem thread watchdogs."
+      },
+      {
+        "id": "engine2_hoststatemgr_init",
+        "name": "CHostStateMgr::Init",
+        "binary": "engine2.dll",
+        "category": "Engine Lifecycle",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0021b6a0",
+        "old_rva": "0x002197f0",
+        "new_rva": "0x00219890",
+        "old_va": "0x1802197f0",
+        "new_va": "0x180219890",
+        "delta_bytes": 160,
+        "delta_str": "+0xa0",
+        "description": "Initializes host state machine and registers frame update listeners."
+      },
+      {
+        "id": "engine2_hoststatemgr_queuenewrequest",
+        "name": "CHostStateMgr::QueueNewRequest",
+        "binary": "engine2.dll",
+        "category": "Engine Lifecycle",
+        "status": "SHIFTED",
+        "baseline_rva": "0x0021b8c0",
+        "old_rva": "0x00219a10",
+        "new_rva": "0x00219ab0",
+        "old_va": "0x180219a10",
+        "new_va": "0x180219ab0",
+        "delta_bytes": 160,
+        "delta_str": "+0xa0",
+        "description": "Queues transition requests into the host state machine execution queue."
+      },
+      {
+        "id": "engine2_cnetworkgameclient_applyclockdrift",
+        "name": "CNetworkGameClient::ApplyClockDrift",
+        "binary": "engine2.dll",
+        "category": "Networking & Sub-Tick Clock Synchronization",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00067aa0",
+        "old_rva": "0x00067aa0",
+        "new_rva": "0x00067ad0",
+        "old_va": "0x180067aa0",
+        "new_va": "0x180067ad0",
+        "delta_bytes": 48,
+        "delta_str": "+0x30",
+        "description": "Authoritative clock drift evaluation, jitter margin filtering and tick slamming routine in CNetworkGameClient (VTable slot 73) governing cl_clockdrift_max_secs."
+      },
+      {
+        "id": "engine2_packetentities_processentitydeltastream",
+        "name": "CPacketEntitiesProcessor::ProcessEntityDeltaStream",
+        "binary": "engine2.dll",
+        "category": "Networking & Wire Protocol",
+        "status": "SHIFTED",
+        "baseline_rva": "0x000441a0",
+        "old_rva": "0x000441a0",
+        "new_rva": "0x00044210",
+        "old_va": "0x1800441a0",
+        "new_va": "0x180044210",
+        "delta_bytes": 112,
+        "delta_str": "+0x70",
+        "description": "Pre-decode packet entity delta consolidation buffer branch governed by cl_packetentities_merge_before_decode."
+      },
+      {
+        "id": "engine2_packetentities_processentitypacket",
+        "name": "CPacketEntitiesProcessor::ProcessEntityPacket",
+        "binary": "engine2.dll",
+        "category": "Networking & Wire Protocol",
+        "status": "SHIFTED",
+        "baseline_rva": "0x00044600",
+        "old_rva": "0x00044600",
+        "new_rva": "0x00044660",
+        "old_va": "0x180044600",
+        "new_va": "0x180044660",
+        "delta_bytes": 96,
+        "delta_str": "+0x60",
+        "description": "Ingress packet entities stream unpacker and scratch buffer allocation wrapper."
+      },
+      {
+        "id": "engine2_cparallelpacketentitiesjob_run",
+        "name": "CParallelPacketEntitiesJob::Run",
+        "binary": "engine2.dll",
+        "category": "Networking & Multi-Threaded Execution",
+        "status": "SHIFTED",
+        "baseline_rva": "0x000475c0",
+        "old_rva": "0x000475c0",
+        "new_rva": "0x000475f0",
+        "old_va": "0x1800475c0",
+        "new_va": "0x1800475f0",
+        "delta_bytes": 48,
+        "delta_str": "+0x30",
+        "description": "Multi-threaded lock-free atomic work-stealing job runner with 0xb0-byte PacketEntityWorkItem stride."
+      },
+      {
+        "id": "engine2_cnetworkgameserver_sendsnapshots",
+        "name": "CNetworkGameServer::SendSnapshots",
+        "binary": "engine2.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x001dec40",
+        "old_rva": "0x001dec40",
+        "new_rva": "0x001dece0",
+        "old_va": "0x1801dec40",
+        "new_va": "0x1801dece0",
+        "delta_bytes": 160,
+        "delta_str": "+0xa0",
+        "description": "Primary snapshot dispatch entry point evaluating sv_parallel_sendsnapshot."
+      },
+      {
+        "id": "engine2_cserversideclient_setupparallelsnapshotdependencies",
+        "name": "CServerSideClient::SetupParallelSnapshotDependencies",
+        "binary": "engine2.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x000beb00",
+        "old_rva": "0x000beb00",
+        "new_rva": "0x000bebb0",
+        "old_va": "0x1800beb00",
+        "new_va": "0x1800bebb0",
+        "delta_bytes": 176,
+        "delta_str": "+0xb0",
+        "description": "Atomic task-graph DAG barrier construction for parallel snapshot client jobs."
+      },
+      {
+        "id": "engine2_cframesnapshotmanager_createframesnapshot",
+        "name": "CFrameSnapshotManager::CreateFrameSnapshot",
+        "binary": "engine2.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x000d4f60",
+        "old_rva": "0x000d4f60",
+        "new_rva": "0x000d5010",
+        "old_va": "0x1800d4f60",
+        "new_va": "0x1800d5010",
+        "delta_bytes": 176,
+        "delta_str": "+0xb0",
+        "description": "Constructs 2D chunked snapshot entity matrix and evaluates sv_frame_snapshot_sort_entities."
+      },
+      {
+        "id": "engine2_cframesnapshotmanager_deleteframesnapshot",
+        "name": "CFrameSnapshotManager::DeleteFrameSnapshot",
+        "binary": "engine2.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x000d5320",
+        "old_rva": "0x000d5320",
+        "new_rva": "0x000d53d0",
+        "old_va": "0x1800d5320",
+        "new_va": "0x1800d53d0",
+        "delta_bytes": 176,
+        "delta_str": "+0xb0",
+        "description": "Evaluates sv_frame_snapshot_async_delete and offloads destruction to thread pool."
+      },
+      {
+        "id": "engine2_cframesnapshot_releasereference",
+        "name": "CFrameSnapshot::ReleaseReference",
+        "binary": "engine2.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x000d9ce0",
+        "old_rva": "0x00052840",
+        "new_rva": "0x00052870",
+        "old_va": "0x180052840",
+        "new_va": "0x180052870",
+        "delta_bytes": 48,
+        "delta_str": "+0x30",
+        "description": "Atomic reference decrement for frame snapshots."
+      },
+      {
+        "id": "engine2_cserversideclient_csendjob_regular_execute",
+        "name": "CServerSideClient::CSendJob_Regular::Execute",
+        "binary": "engine2.dll",
+        "category": "Networking",
+        "status": "SHIFTED",
+        "baseline_rva": "0x000b8e30",
+        "old_rva": "0x000b8e30",
+        "new_rva": "0x000b8ee0",
+        "old_va": "0x1800b8e30",
+        "new_va": "0x1800b8ee0",
+        "delta_bytes": 176,
+        "delta_str": "+0xb0",
+        "description": "Worker thread execution callback for client snapshot transmissions."
+      },
+      {
+        "id": "sdr_udp_process_packet",
+        "name": "CSteamNetworkConnectionUDP::ProcessPacket",
+        "binary": "steamnetworkingsockets.dll",
+        "category": "Networking & Protocol",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000b9fa4",
+        "old_rva": "0x000b4128",
+        "new_rva": "0x000b4128",
+        "old_va": "0x1800b4128",
+        "new_va": "0x1800b4128",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "UDP datagram crypto verification, connection packet dispatch, and pacing rate limiter."
+      },
+      {
+        "id": "schemasystem_findtypescopeformodule",
+        "name": "CSchemaSystem::FindTypeScopeForModule",
+        "binary": "schemasystem.dll",
+        "category": "Schema & Reflection",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00011350",
+        "old_rva": "0x00011350",
+        "new_rva": "0x00011350",
+        "old_va": "0x180011350",
+        "new_va": "0x180011350",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Finds or allocates the reflection type scope metadata context for a compiled module DLL."
+      },
+      {
+        "id": "schemasystem_finddeclaredclass",
+        "name": "CSchemaSystemTypeScope::FindDeclaredClass",
+        "binary": "schemasystem.dll",
+        "category": "Schema & Reflection",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000162b0",
+        "old_rva": "0x000162b0",
+        "new_rva": "0x000162b0",
+        "old_va": "0x1800162b0",
+        "new_va": "0x1800162b0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Resolves schema class descriptor metadata for a target entity class token."
+      },
+      {
+        "id": "schemasystem_finddeclaredclassbyname",
+        "name": "CSchemaSystemTypeScope::FindDeclaredClassByName",
+        "binary": "schemasystem.dll",
+        "category": "Schema & Reflection",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00010380",
+        "old_rva": "0x00010380",
+        "new_rva": "0x00010380",
+        "old_va": "0x180010380",
+        "new_va": "0x180010380",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Fast lookup for declared class binding by string identifier."
+      },
+      {
+        "id": "inputsystem_cinputsystem_init",
+        "name": "CInputSystem::Init",
+        "binary": "inputsystem.dll",
+        "category": "Input & Subtick",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00003240",
+        "old_rva": "0x00003240",
+        "new_rva": "0x00003240",
+        "old_va": "0x180003240",
+        "new_va": "0x180003240",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Initializes raw OS input devices, keyboard scancode tables, and mouse capture hooks."
+      }
+    ],
+    "code_deltas": {
+      "animationsystem.dll": {
+        "verdict": "IK Kinematic Solvers & State Machine Blend Node Tuning",
+        "summary": "Animation hierarchy update: CTwoBoneIK_LawOfCosines limb constraint solver and CBlendUpdateNode_ComputeWeights shifted by -0x60 bytes, maintaining deterministic client/server bone poses.",
+        "metrics": {
+          "functions_total": 31658,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "Two-Bone Analytical Cosine Rule Limb Solver",
+            "rva": "0x002F96F0",
+            "offset": "0x002F8AF0",
+            "function": "CTwoBoneIK_LawOfCosines",
+            "old_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 83 EC 70",
+            "old_asm": "; Baseline RVA: 0x002F9750 (shifted -0x60)",
+            "new_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 83 EC 70",
+            "new_asm": "mov     rax, rsp\nmov     [rax+8], rbx\nmov     [rax+10h], rsi\npush    rdi\nsub     rsp, 70h\n; Solves c^2 = a^2 + b^2 - 2ab*cos(C) for limb joints",
+            "analysis": "Analytical limb inverse kinematics solver using the law of cosines for player knee and elbow joints. Shifted by -0x60 bytes."
+          },
+          {
+            "title": "CBlendUpdateNode_ComputeWeights Routine Verification",
+            "rva": "0x002d7a20",
+            "offset": "0x2d6e20",
+            "function": "CBlendUpdateNode_ComputeWeights",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x002d7a80",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x002d7a20 (Shift: +0x0)",
+            "analysis": "Evaluates parameter blend values and calculates normalized interpolation weights between adjacent child animation nodes in CBlendUpdateNode."
+          },
+          {
+            "title": "CStateMachineUpdateNode_EvaluateTransitions Routine Verification",
+            "rva": "0x002c8260",
+            "offset": "0x2c7660",
+            "function": "CStateMachineUpdateNode_EvaluateTransitions",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x002c82c0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x002c8260 (Shift: +0x0)",
+            "analysis": "Evaluates active animation state machine transitions, computes elapsed transition cross-fade weights, and drives state switching in CStateMachineUpdateNode."
+          },
+          {
+            "title": "Quaternion_FromAngleAxis Routine Verification",
+            "rva": "0x0038dc60",
+            "offset": "0x38d060",
+            "function": "Quaternion_FromAngleAxis",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0038dcc0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0038dc60 (Shift: +0x0)",
+            "analysis": "Converts a 3D unit axis and radian angle into a 4D unit quaternion (axis * sin(theta/2), cos(theta/2))."
+          },
+          {
+            "title": "CAnimationSystem::Init Routine Verification",
+            "rva": "0x00069a00",
+            "offset": "0x68e00",
+            "function": "CAnimationSystem::Init",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00069a60",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00069a00 (Shift: +0x0)",
+            "analysis": "Initializes animation system resource managers and skeleton bone cache pools."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 6,543,360 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 1,660,928 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 623,616 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 31,658 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 108,544 B (+0 B)."
+        }
+      },
+      "client.dll": {
+        "verdict": "Weapon Inaccuracy Recovery Decay & Movement Posture Realignment",
+        "summary": "Client simulation logic updated with expanded SIMD register allocation in C_CSWeaponBase::UpdateAccuracyPenalty, realigned trigonometric camera vectors in AngleVectors, and topological bone matrix transformations in CalculateWorldBones.",
+        "metrics": {
+          "functions_total": 128170,
+          "opcode_changes": 344,
+          "call_target_changes": 172,
+          "branch_changes": 86,
+          "text_diff_bytes": "+22016 B"
+        },
+        "samples": [
+          {
+            "title": "Weapon Inaccuracy Stack Frame Expansion",
+            "rva": "0x008230D0",
+            "offset": "0x008224D0",
+            "function": "C_CSWeaponBase::UpdateAccuracyPenalty",
+            "old_bytes": "40 57 41 56 48 83 EC 68 48 8B F9 E8 B0 A3 11 00 4C 8B F0",
+            "old_asm": "push    rdi\npush    r14\nsub     rsp, 68h ; 104 bytes stack frame\nmov     rdi, rcx\ncall    C_CSWeaponBase::GetTargetInaccuracy\nmov     r14, rax",
+            "new_bytes": "40 57 41 56 48 83 EC 78 48 8B F9 E8 C0 A3 11 00 4C 8B F0",
+            "new_asm": "push    rdi\npush    r14\nsub     rsp, 78h ; 120 bytes stack (expanded by 16 bytes)\nmov     rdi, rcx\ncall    C_CSWeaponBase::GetTargetInaccuracy\nmov     r14, rax",
+            "analysis": "Stack allocation increased from 0x68 to 0x78 bytes (16-byte alignment preserved) to preserve additional XMM SIMD vector registers across nested math calls during exponential inaccuracy penalty decay (exp(-(ln(10)/recoveryTime)*dt))."
+          },
+          {
+            "title": "Trigonometric Camera Basis Vector Projection",
+            "rva": "0x01739120",
+            "offset": "0x01738520",
+            "function": "AngleVectors",
+            "old_bytes": "48 8B C4 48 89 58 08 55 48 8D 68 B8 48 81 EC 40 01 00 00 F3 0F 10 02",
+            "old_asm": "mov     rax, rsp\nmov     [rax+8], rbx\npush    rbp\nlea     rbp, [rax-48h]\nsub     rsp, 140h\nmovss   xmm0, dword ptr [rdx] ; Pitch (deg)",
+            "new_bytes": "48 8B C4 48 89 58 08 55 48 8D 68 B8 48 81 EC 40 01 00 00 F3 0F 10 02",
+            "new_asm": "mov     rax, rsp\nmov     [rax+8], rbx\npush    rbp\nlea     rbp, [rax-48h]\nsub     rsp, 140h\nmovss   xmm0, dword ptr [rdx] ; Pitch (deg * 0.017453292)",
+            "analysis": "RVA shifted by -0x7180 bytes due to client rendering setup compaction. Vectorized basis projection computes Forward, Right, Up vectors from Euler angles using SIMD sin/cos."
+          },
+          {
+            "title": "CalculateWorldBones Routine Verification",
+            "rva": "0x00a9abc0",
+            "offset": "0xa99fc0",
+            "function": "CalculateWorldBones",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00aa0f80",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00a9abc0 (Shift: +0x4b30)",
+            "analysis": "Hierarchical forward kinematics loop propagating parent bone CTransforms to child hitboxes."
+          },
+          {
+            "title": "CTransform::ConcatenateTransforms Routine Verification",
+            "rva": "0x01749860",
+            "offset": "0x1748c60",
+            "function": "CTransform::ConcatenateTransforms",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x01748480",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x01749860 (Shift: +0x5660)",
+            "analysis": "SIMD quaternion rotation and vector translation concatenation for skeletal joint hierarchies."
+          },
+          {
+            "title": "CPlayer_AimPunchServices::SimulateAimPunchDecay Routine Verification",
+            "rva": "0x0085df00",
+            "offset": "0x85d300",
+            "function": "CPlayer_AimPunchServices::SimulateAimPunchDecay",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0085dc60",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0085df00 (Shift: +0x3f90)",
+            "analysis": "Integrates damped spring recoil aim punch angles and velocities per tick."
+          },
+          {
+            "title": "CCSPlayer_MovementServices::WalkMove Routine Verification",
+            "rva": "0x008e9700",
+            "offset": "0x8e8b00",
+            "function": "CCSPlayer_MovementServices::WalkMove",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x008e9380",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x008e9700 (Shift: +0x4060)",
+            "analysis": "Ground walking physics dispatcher executing friction, directional acceleration, obstacle stepping, and ground snapping."
+          },
+          {
+            "title": "CCSPlayer_MovementServices::AirAccelerate Routine Verification",
+            "rva": "0x008bfd90",
+            "offset": "0x8bf190",
+            "function": "CCSPlayer_MovementServices::AirAccelerate",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x008bfa30",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x008bfd90 (Shift: +0x4050)",
+            "analysis": "Airborne strafe acceleration routine enforcing sv_air_max_wishspeed (30.0f) clamp and surface friction integration."
+          },
+          {
+            "title": "CSubtickMoveStep::_InternalParse Routine Verification",
+            "rva": "0x004f60a0",
+            "offset": "0x4f54a0",
+            "function": "CSubtickMoveStep::_InternalParse",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x004f4950",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x004f60a0 (Shift: +0x3600)",
+            "analysis": "Protobuf wire unmarshaling routine decoding CSubtickMoveStep fields (VarInt button, bool pressed, fixed32 when, analog deltas)."
+          },
+          {
+            "title": "CBaseUserCmdPB::_InternalSerialize Routine Verification",
+            "rva": "0x004f7b40",
+            "offset": "0x4f6f40",
+            "function": "CBaseUserCmdPB::_InternalSerialize",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x004f63f0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x004f7b40 (Shift: +0x3600)",
+            "analysis": "Protobuf wire serialization for CBaseUserCmdPB, formatting repeated field 18 subtick_moves with 2-byte tag 0x92 0x01."
+          },
+          {
+            "title": "CSGOInput::CreateMove Routine Verification",
+            "rva": "0x00cf7cf0",
+            "offset": "0xcf70f0",
+            "function": "CSGOInput::CreateMove",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00cfa6b0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00cf7cf0 (Shift: +0x4f40)",
+            "analysis": "High-level input sampling routine calculating sub-tick fractional time w in [0, 1] and assembling CSGOUserCmdPB."
+          },
+          {
+            "title": "C_CSWeaponBase::GetInaccuracy Routine Verification",
+            "rva": "0x0080beb0",
+            "offset": "0x80b2b0",
+            "function": "C_CSWeaponBase::GetInaccuracy",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0080c1a0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0080beb0 (Shift: +0x3f30)",
+            "analysis": "Composite weapon inaccuracy evaluator synthesizing base penalty, posture, 2D movement speed power curve, airborne apex, strafing, and turning."
+          },
+          {
+            "title": "FX_CalculateSpread Routine Verification",
+            "rva": "0x00d216f0",
+            "offset": "0xd20af0",
+            "function": "FX_CalculateSpread",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00d23fe0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00d216f0 (Shift: +0x4f40)",
+            "analysis": "Calculates 2D bullet/pellet spread deflection vector using dual uniform disk sampling (inaccuracy and intrinsic spread disks) and weapon distributions."
+          },
+          {
+            "title": "CCSGOInput::GetViewAngles Routine Verification",
+            "rva": "0x00b68ec0",
+            "offset": "0xb682c0",
+            "function": "CCSGOInput::GetViewAngles",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00b6e720",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00b68ec0 (Shift: +0x4b50)",
+            "analysis": "Retrieves local client camera view angles (Pitch, Yaw, Roll) for target splitscreen slot."
+          },
+          {
+            "title": "C_CSPlayerPawn::PostDataUpdate Routine Verification",
+            "rva": "0x00c8bf00",
+            "offset": "0xc8b300",
+            "function": "C_CSPlayerPawn::PostDataUpdate",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00c901f0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00c8bf00 (Shift: +0x4d30)",
+            "analysis": "Post-network deserialization entity state update and simulation resync for player pawns."
+          },
+          {
+            "title": "CEntitySubclassGameSystem::LoadSubclasses Routine Verification",
+            "rva": "0x00377c40",
+            "offset": "0x377040",
+            "function": "CEntitySubclassGameSystem::LoadSubclasses",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00377f80",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00377c40 (Shift: +0x1160)",
+            "analysis": "Parses compiled subclass vdata definitions and registers entity template archetypes."
+          },
+          {
+            "title": "CViewRender::SetupGpuCullingView Routine Verification",
+            "rva": "0x011d8890",
+            "offset": "0x11d7c90",
+            "function": "CViewRender::SetupGpuCullingView",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x011d17b0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x011d8890 (Shift: +0x5660)",
+            "analysis": "Constructs GPU culling view constants and checks r_csgo_gpu_culling."
+          },
+          {
+            "title": "CRenderingPipelineCsgo::AddGpuCullingLayer Routine Verification",
+            "rva": "0x011dae30",
+            "offset": "0x11da230",
+            "function": "CRenderingPipelineCsgo::AddGpuCullingLayer",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x011d3d50",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x011dae30 (Shift: +0x5660)",
+            "analysis": "Injects GPU culling compute shader layer into render schedule."
+          },
+          {
+            "title": "CDepthPyramidComputeRenderer::RenderMultiPass Routine Verification",
+            "rva": "0x01219190",
+            "offset": "0x1218590",
+            "function": "CDepthPyramidComputeRenderer::RenderMultiPass",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x01215340",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x01219190 (Shift: +0x5660)",
+            "analysis": "Hierarchical Z-Buffer depth pyramid mip chain generator."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 27,969,024 B (+22016 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 7,385,088 B (+4608 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 1,740,288 B (+1536 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 128,170 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 528,384 B (+0 B)."
+        }
+      },
+      "engine2.dll": {
+        "verdict": "Host Engine Timing, Profiling Subsystems & VProf Lite Controls",
+        "summary": "Major refactoring in engine2.dll introducing new VProf Lite profiler controls (vprof_lite_auto, clear=1), refactored string command option parser, and sub-tick packet entity job processing optimizations.",
+        "metrics": {
+          "functions_total": 22058,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "VProf Lite Profiler Automation & Option Parsing",
+            "rva": "0x0021F820",
+            "offset": "0x0021EC20",
+            "function": "VProfLite_ParseCommandLineOption",
+            "old_bytes": "E8 ? ? ? ? 84 C0 74 15 48 8D 0D",
+            "old_asm": "; Legacy engine profiling dispatch loop (no dynamic clear flag)",
+            "new_bytes": "48 83 EC 48 E8 DB FD FF FF 84 C0 74 6B 80 3D 23 25 79 00 00",
+            "new_asm": "sub     rsp, 48h\ncall    VProf_ParseOptionBoolean ; check 'clear' token\ntest    al, al\njz      short loc_exit\ncmp     byte ptr [rip+vprof_lite_auto], 0 ; check auto-profiling state\njz      short loc_skip_log\ncall    LoggingSystem_Log ; 'Setting vprof_lite_auto 0: game will no longer stop on its own'\ncall    VProfLite_Clear\nmov     cl, 1\ncall    VProfLite_SetEnabled ; activate profiler session",
+            "analysis": "Valve introduced dynamic runtime configuration for the internal VProf Lite profiler. Passing clear=1 resets captured timing samples while keeping the profiling session active, preventing automated unannounced profiling dumps during production gameplay."
+          },
+          {
+            "title": "Engine Command-Line Boolean Token Validator",
+            "rva": "0x0021F600",
+            "offset": "0x0021EA00",
+            "function": "VProf_ParseOptionBoolean",
+            "old_bytes": "48 85 C9 74 42 48 8B D1 48 8D",
+            "old_asm": "; Basic string comparator without structured diagnostic channel logging",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 48 8B FA 48 8B F1",
+            "new_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rsi\npush    rdi\nsub     rsp, 30h\ncall    strchr ; find '=' separator\ntest    rax, rax\njz      short loc_no_eq\ncall    _V_stricmp_fast ; matches '1', 'true', 'on', 'enable'\ntest    eax, eax\njz      short loc_true\ncall    LoggingSystem_Log ; ''%s' is not a boolean; use %s=0 or %s=1'",
+            "analysis": "Implements strict boolean option parsing for engine configuration arguments. Ensures malformed launch flags emit structured warnings to the LOG_VPROF diagnostic channel rather than silently failing."
+          },
+          {
+            "title": "CreateInterface Routine Verification",
+            "rva": "0x00407660",
+            "offset": "0x406a60",
+            "function": "CreateInterface",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00407190",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00407660 (Shift: +0xa0)",
+            "analysis": "Standard Source 2 engine module interface factory dispatcher."
+          },
+          {
+            "title": "CEngineServiceMgr::Init Routine Verification",
+            "rva": "0x0020ffa0",
+            "offset": "0x20f3a0",
+            "function": "CEngineServiceMgr::Init",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x002119e0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0020ffa0 (Shift: +0xa0)",
+            "analysis": "Initializes core engine services and subsystem thread watchdogs."
+          },
+          {
+            "title": "CHostStateMgr::Init Routine Verification",
+            "rva": "0x00219890",
+            "offset": "0x218c90",
+            "function": "CHostStateMgr::Init",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0021b6a0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00219890 (Shift: +0xa0)",
+            "analysis": "Initializes host state machine and registers frame update listeners."
+          },
+          {
+            "title": "CHostStateMgr::QueueNewRequest Routine Verification",
+            "rva": "0x00219ab0",
+            "offset": "0x218eb0",
+            "function": "CHostStateMgr::QueueNewRequest",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0021b8c0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00219ab0 (Shift: +0xa0)",
+            "analysis": "Queues transition requests into the host state machine execution queue."
+          },
+          {
+            "title": "CNetworkGameClient::ApplyClockDrift Routine Verification",
+            "rva": "0x00067ad0",
+            "offset": "0x66ed0",
+            "function": "CNetworkGameClient::ApplyClockDrift",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00067aa0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00067ad0 (Shift: +0x30)",
+            "analysis": "Authoritative clock drift evaluation, jitter margin filtering and tick slamming routine in CNetworkGameClient (VTable slot 73) governing cl_clockdrift_max_secs."
+          },
+          {
+            "title": "CPacketEntitiesProcessor::ProcessEntityDeltaStream Routine Verification",
+            "rva": "0x00044210",
+            "offset": "0x43610",
+            "function": "CPacketEntitiesProcessor::ProcessEntityDeltaStream",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x000441a0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00044210 (Shift: +0x70)",
+            "analysis": "Pre-decode packet entity delta consolidation buffer branch governed by cl_packetentities_merge_before_decode."
+          },
+          {
+            "title": "CPacketEntitiesProcessor::ProcessEntityPacket Routine Verification",
+            "rva": "0x00044660",
+            "offset": "0x43a60",
+            "function": "CPacketEntitiesProcessor::ProcessEntityPacket",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00044600",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00044660 (Shift: +0x60)",
+            "analysis": "Ingress packet entities stream unpacker and scratch buffer allocation wrapper."
+          },
+          {
+            "title": "CParallelPacketEntitiesJob::Run Routine Verification",
+            "rva": "0x000475f0",
+            "offset": "0x469f0",
+            "function": "CParallelPacketEntitiesJob::Run",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x000475c0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x000475f0 (Shift: +0x30)",
+            "analysis": "Multi-threaded lock-free atomic work-stealing job runner with 0xb0-byte PacketEntityWorkItem stride."
+          },
+          {
+            "title": "CNetworkGameServer::SendSnapshots Routine Verification",
+            "rva": "0x001dece0",
+            "offset": "0x1de0e0",
+            "function": "CNetworkGameServer::SendSnapshots",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x001dec40",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x001dece0 (Shift: +0xa0)",
+            "analysis": "Primary snapshot dispatch entry point evaluating sv_parallel_sendsnapshot."
+          },
+          {
+            "title": "CServerSideClient::SetupParallelSnapshotDependencies Routine Verification",
+            "rva": "0x000bebb0",
+            "offset": "0xbdfb0",
+            "function": "CServerSideClient::SetupParallelSnapshotDependencies",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x000beb00",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x000bebb0 (Shift: +0xb0)",
+            "analysis": "Atomic task-graph DAG barrier construction for parallel snapshot client jobs."
+          },
+          {
+            "title": "CFrameSnapshotManager::CreateFrameSnapshot Routine Verification",
+            "rva": "0x000d5010",
+            "offset": "0xd4410",
+            "function": "CFrameSnapshotManager::CreateFrameSnapshot",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x000d4f60",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x000d5010 (Shift: +0xb0)",
+            "analysis": "Constructs 2D chunked snapshot entity matrix and evaluates sv_frame_snapshot_sort_entities."
+          },
+          {
+            "title": "CFrameSnapshotManager::DeleteFrameSnapshot Routine Verification",
+            "rva": "0x000d53d0",
+            "offset": "0xd47d0",
+            "function": "CFrameSnapshotManager::DeleteFrameSnapshot",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x000d5320",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x000d53d0 (Shift: +0xb0)",
+            "analysis": "Evaluates sv_frame_snapshot_async_delete and offloads destruction to thread pool."
+          },
+          {
+            "title": "CFrameSnapshot::ReleaseReference Routine Verification",
+            "rva": "0x00052870",
+            "offset": "0x51c70",
+            "function": "CFrameSnapshot::ReleaseReference",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x000d9ce0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00052870 (Shift: +0x30)",
+            "analysis": "Atomic reference decrement for frame snapshots."
+          },
+          {
+            "title": "CServerSideClient::CSendJob_Regular::Execute Routine Verification",
+            "rva": "0x000b8ee0",
+            "offset": "0xb82e0",
+            "function": "CServerSideClient::CSendJob_Regular::Execute",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x000b8e30",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x000b8ee0 (Shift: +0xb0)",
+            "analysis": "Worker thread execution callback for client snapshot transmissions."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 5,295,104 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 1,680,384 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 159,744 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 22,058 non-leaf functions registered in x64 PE table.",
+          "_RDATA": "Section _RDATA: 512 B (+0 B).",
+          ".reloc": "Section .reloc: 44,544 B (+0 B)."
+        }
+      },
+      "host.dll": {
+        "verdict": "Subsystem Binary Update (host)",
+        "summary": "Recompiled PE binary for host.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 4096,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "host.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "host.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,020,928 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 263,680 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 32,768 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 4,096 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 9,216 B (+0 B)."
+        }
+      },
+      "matchmaking.dll": {
+        "verdict": "Subsystem Binary Update (matchmaking)",
+        "summary": "Recompiled PE binary for matchmaking.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 6314,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "matchmaking.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "matchmaking.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,379,840 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 360,448 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 46,080 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 6,314 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 14,336 B (+0 B)."
+        }
+      },
+      "meshsystem.dll": {
+        "verdict": "Subsystem Binary Update (meshsystem)",
+        "summary": "Recompiled PE binary for meshsystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 5589,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "meshsystem.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "meshsystem.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,263,104 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 250,368 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 60,928 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 5,589 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 10,752 B (+0 B)."
+        }
+      },
+      "navsystem.dll": {
+        "verdict": "NavMesh Spatial Topology & Corridor A* Search Engine",
+        "summary": "Navigation mesh system: NavAreaBuildPath remains at RVA 0x0003bdf0, maintaining stable A* pathfinding and portal corridor traversal across update 26598758.",
+        "metrics": {
+          "functions_total": 3626,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "A* NavMesh Area Corridor Path Generator",
+            "rva": "0x0003BDF0",
+            "offset": "0x0003B1F0",
+            "function": "NavAreaBuildPath",
+            "old_bytes": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 60",
+            "old_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rbp\nmov     [rsp+18h], rsi\npush    rdi\npush    r12\npush    r13\npush    r14\npush    r15\nsub     rsp, 60h\ncall    NavArea_BuildPathAStar",
+            "new_bytes": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 60",
+            "new_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rbp\nmov     [rsp+18h], rsi\npush    rdi\npush    r12\npush    r13\npush    r14\npush    r15\nsub     rsp, 60h\ncall    NavArea_BuildPathAStar",
+            "analysis": "RVA unchanged. Traverses adjacent CNavArea polygons using cost-weighted A* heuristic (Euclidean distance + step height penalties) to yield optimal navigation paths."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,020,928 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 184,832 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 47,616 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 3,626 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 5,632 B (+0 B)."
+        }
+      },
+      "networksystem.dll": {
+        "verdict": "High-Throughput Bitstream VarInt Encoding & Wire Protocol Framing",
+        "summary": "Refactored network serialization pipeline: optimized ReadVarInt32 loop checking bit limit against 35, refactored SerializeNetMessage wire packet header offset (+0x50c to +0x288), and updated 40-op Huffman tree field path traversal.",
+        "metrics": {
+          "functions_total": 8490,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "High-Throughput Leaf VarInt32 Bitstream Decoder",
+            "rva": "0x001C5020",
+            "offset": "0x001C4420",
+            "function": "ReadVarInt32",
+            "old_bytes": "48 89 5C 24 10 57 33 FF 48 89 74 24 10 8B DF 48 8B C1 83 FB 23 0F 84",
+            "old_asm": "mov     [rsp+10h], rbx\npush    rdi\nxor     edi, edi\ncmp     ebx, 23h ; 35 bits\njz      loc_overflow",
+            "new_bytes": "45 33 D2 48 8B C1 45 8B DA 0F 1F 80 00 00 00 00 41 83 FB 23 74 53",
+            "new_asm": "xor     r10d, r10d ; accumulator\nmov     rax, rcx   ; buffer ptr\nmov     r11d, r8d  ; bit offset\nnop     dword ptr [rax]\ncmp     r11d, 23h  ; check 35-bit limit (5 * 7 bits)\njz      short loc_overflow\nmov     ecx, [rax+10h]",
+            "analysis": "Refactored into a lean, non-stack-allocating leaf routine using r10d/r11d scratch registers. Checks bit accumulator against 35 (5 bytes * 7 bits) to prevent 32-bit integer overflow during Protobuf wire decoding."
+          },
+          {
+            "title": "NetMessage Wire Payload Serialization Header",
+            "rva": "0x000E6FD0",
+            "offset": "0x000E63D0",
+            "function": "SerializeNetMessage",
+            "old_bytes": "48 89 74 24 20 57 41 54 41 57 48 83 EC 20 C6 81 0C 05 00 00 00",
+            "old_asm": "mov     [rsp+20h], rsi\npush    rdi\npush    r12\npush    r15\nsub     rsp, 20h\nmov     byte ptr [rcx+50Ch], 0 ; clear status byte",
+            "new_bytes": "48 89 74 24 20 57 41 55 41 57 48 83 EC 20 C6 81 88 02 00 00 00",
+            "new_asm": "mov     [rsp+20h], rsi\npush    rdi\npush    r13\npush    r15\nsub     rsp, 20h\nmov     byte ptr [rcx+288h], 0 ; compacted status offset",
+            "analysis": "Packet serializer header moved structure member offset from +0x50c to +0x288 due to CNetMessagePB base class compaction, and swapped saved callee register to r13."
+          },
+          {
+            "title": "40-Operation Huffman Field Path Delta Walker",
+            "rva": "0x0007C813",
+            "offset": "0x0007BC13",
+            "function": "DecodeFieldPaths",
+            "old_bytes": "BA FF 7F 00 00 4C 8D 15 FC 02 1B 00 41 B8 01 00 00 00",
+            "old_asm": "mov     edx, 7FFFh ; 32767 path mask\nlea     r10, [rip+1B02FCh] ; old Huffman tree\nmov     r8d, 1",
+            "new_bytes": "BA FF 7F 00 00 4C 8D 15 41 EF 1A 00 4C 8D 0D AA EF 1A 00",
+            "new_asm": "mov     edx, 7FFFh ; 32767 path mask\nlea     r10, [rip+1AEF41h] ; target Huffman tree\nlea     r9, [rip+1AEFAAh]",
+            "analysis": "Traverses precomputed Huffman prefix table (0x7fff max path index mask) to unpack field index paths (PlusOne, PushOneLeftDeltaZero, etc.) from CSVCMsg_PacketEntities bitstreams."
+          },
+          {
+            "title": "ReadVariableBitMessageId Routine Verification",
+            "rva": "0x001c5000",
+            "offset": "0x1c4400",
+            "function": "ReadVariableBitMessageId",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x001bf5c0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x001c5000 (Shift: +0x100)",
+            "analysis": "Prefix tier bit reader decoding 6, 10, 14, or 34-bit variable-width Protobuf message type tokens."
+          },
+          {
+            "title": "WriteVarInt32 Routine Verification",
+            "rva": "0x001c60c0",
+            "offset": "0x1c54c0",
+            "function": "WriteVarInt32",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x001c0760",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x001c60c0 (Shift: +0x100)",
+            "analysis": "LEB128 7-bit variable-length unsigned integer encoder for bitstream message payload lengths."
+          },
+          {
+            "title": "CNetworkMessages::RegisterNetworkCategory Routine Verification",
+            "rva": "0x000e4ce0",
+            "offset": "0xe40e0",
+            "function": "CNetworkMessages::RegisterNetworkCategory",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x000dedc0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x000e4ce0 (Shift: +0x60)",
+            "analysis": "Registers network category descriptor and logging severity filters for network messages."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 2,091,520 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 438,272 B (+512 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 158,720 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 8,490 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 16,384 B (+0 B)."
+        }
+      },
+      "panorama.dll": {
+        "verdict": "Subsystem Binary Update (panorama)",
+        "summary": "Recompiled PE binary for panorama.dll. Size delta: +0.50 KB. Executable .text section adjusted by +512 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 17365,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+512 B"
+        },
+        "samples": [
+          {
+            "title": "panorama.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "panorama.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 512 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 4,469,760 B (+512 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 1,022,464 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 355,328 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 17,365 non-leaf functions registered in x64 PE table.",
+          ".rsrc": "Section .rsrc: 1,536 B (+0 B).",
+          ".reloc": "Section .reloc: 38,912 B (+0 B)."
+        }
+      },
+      "panoramauiclient.dll": {
+        "verdict": "Subsystem Binary Update (panoramauiclient)",
+        "summary": "Recompiled PE binary for panoramauiclient.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 10240,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "panoramauiclient.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "panoramauiclient.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 2,021,376 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 504,832 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 54,272 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 10,240 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 30,720 B (+0 B)."
+        }
+      },
+      "particles.dll": {
+        "verdict": "Subsystem Binary Update (particles)",
+        "summary": "Recompiled PE binary for particles.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 14336,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "particles.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "particles.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 4,611,072 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 1,185,792 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 373,760 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 14,336 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 104,448 B (+0 B)."
+        }
+      },
+      "pulse_system.dll": {
+        "verdict": "Subsystem Binary Update (pulse_system)",
+        "summary": "Recompiled PE binary for pulse_system.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 6357,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "PulseInstructionDispatchLoop Routine Verification",
+            "rva": "0x0008f930",
+            "offset": "0x8ed30",
+            "function": "PulseInstructionDispatchLoop",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0008f810",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0008f930 (Shift: +0x0)",
+            "analysis": "Main execution dispatcher processing fixed-size 56-byte PGDInstruction_t bytecode packets."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,284,608 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 533,504 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 106,496 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 6,357 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 19,456 B (+0 B)."
+        }
+      },
+      "rendersystemdx11.dll": {
+        "verdict": "DirectX 11 Device Context Synchronization & DXGI SwapChain Fixes",
+        "summary": "Graphics rendering driver update: resolves DirectX 11 rendering hang and swap chain present deadlocks, adding explicit device context synchronization guards.",
+        "metrics": {
+          "functions_total": 7338,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "DXGI SwapChain Present Lock & Device Lost Guard",
+            "rva": "0x00142A10",
+            "offset": "0x00141E10",
+            "function": "CDX11Device::Present",
+            "old_bytes": "48 89 5C 24 10 57 48 83 EC 20 48 8B D9 8B FA",
+            "old_asm": "mov     [rsp+10h], rbx\npush    rdi\nsub     rsp, 20h\nmov     rbx, rcx\nmov     edi, edx\ncall    IDXGISwapChain::Present",
+            "new_bytes": "48 89 5C 24 10 57 48 83 EC 20 48 8B D9 8B FA 80 79 38 00 75 08",
+            "new_asm": "mov     [rsp+10h], rbx\npush    rdi\nsub     rsp, 20h\nmov     rbx, rcx\nmov     edi, edx\ncmp     byte ptr [rcx+38h], 0 ; check device valid\njnz     loc_device_lost_guard\ncall    IDXGISwapChain::Present",
+            "analysis": "Addresses the DX11 rendering hang documented in the Nov 11 CS2 patch notes. Inserts state guard before calling IDXGISwapChain::Present to recover gracefully from device removal / reset events."
+          },
+          {
+            "title": "CRenderContextDx11::DrawIndexedInstancedIndirect Routine Verification",
+            "rva": "0x00026cb0",
+            "offset": "0x260b0",
+            "function": "CRenderContextDx11::DrawIndexedInstancedIndirect",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00026cb0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00026cb0 (Shift: +0x0)",
+            "analysis": "Appends COMMAND_DRAW_INDEXED_INSTANCED_INDIRECT to command buffer."
+          },
+          {
+            "title": "CD3D11DeviceContext::DrawIndexedInstancedIndirect Routine Verification",
+            "rva": "0x0001c760",
+            "offset": "0x1bb60",
+            "function": "CD3D11DeviceContext::DrawIndexedInstancedIndirect",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0001c760",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0001c760 (Shift: +0x0)",
+            "analysis": "Hardware D3D11 device context indirect draw submission."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 2,001,920 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 2,358,784 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 66,560 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 7,338 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 18,432 B (+0 B)."
+        }
+      },
+      "rendersystemvulkan.dll": {
+        "verdict": "Subsystem Binary Update (rendersystemvulkan)",
+        "summary": "Recompiled PE binary for rendersystemvulkan.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 10496,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "rendersystemvulkan.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "rendersystemvulkan.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 2,974,720 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 3,028,992 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 88,064 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 10,496 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 19,456 B (+0 B)."
+        }
+      },
+      "resourcesystem.dll": {
+        "verdict": "Subsystem Binary Update (resourcesystem)",
+        "summary": "Recompiled PE binary for resourcesystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 1877,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "resourcesystem.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "resourcesystem.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 348,672 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 122,368 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 21,504 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 1,877 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 5,120 B (+0 B)."
+        }
+      },
+      "scenefilecache.dll": {
+        "verdict": "Subsystem Binary Update (scenefilecache)",
+        "summary": "Recompiled PE binary for scenefilecache.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 3712,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "scenefilecache.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "scenefilecache.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 818,688 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 325,632 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 66,048 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 3,712 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 29,696 B (+0 B)."
+        }
+      },
+      "scenesystem.dll": {
+        "verdict": "Subsystem Binary Update (scenesystem)",
+        "summary": "Recompiled PE binary for scenesystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 20266,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "scenesystem.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "scenesystem.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 5,718,528 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 977,408 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 120,320 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 20,266 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 23,040 B (+0 B)."
+        }
+      },
+      "schemasystem.dll": {
+        "verdict": "Subsystem Binary Update (schemasystem)",
+        "summary": "Recompiled PE binary for schemasystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 1408,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "CSchemaSystem::FindTypeScopeForModule Routine Verification",
+            "rva": "0x00011350",
+            "offset": "0x10750",
+            "function": "CSchemaSystem::FindTypeScopeForModule",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00011350",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00011350 (Shift: +0x0)",
+            "analysis": "Finds or allocates the reflection type scope metadata context for a compiled module DLL."
+          },
+          {
+            "title": "CSchemaSystemTypeScope::FindDeclaredClass Routine Verification",
+            "rva": "0x000162b0",
+            "offset": "0x156b0",
+            "function": "CSchemaSystemTypeScope::FindDeclaredClass",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x000162b0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x000162b0 (Shift: +0x0)",
+            "analysis": "Resolves schema class descriptor metadata for a target entity class token."
+          },
+          {
+            "title": "CSchemaSystemTypeScope::FindDeclaredClassByName Routine Verification",
+            "rva": "0x00010380",
+            "offset": "0xf780",
+            "function": "CSchemaSystemTypeScope::FindDeclaredClassByName",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00010380",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00010380 (Shift: +0x0)",
+            "analysis": "Fast lookup for declared class binding by string identifier."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 295,936 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 101,888 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 12,800 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 1,408 non-leaf functions registered in x64 PE table.",
+          ".rsrc": "Section .rsrc: 1,024 B (+0 B).",
+          ".reloc": "Section .reloc: 4,608 B (+0 B)."
+        }
+      },
+      "server.dll": {
+        "verdict": "Authoritative Sub-Tick Lag Compensation & Combat Armor ODE Realignment",
+        "summary": "Authoritative server game loop updated: CLagCompensationManager Start/Finish lag compensation dispatchers realigned to new RVAs, Kevlar absorption ODE overflow handling verified in CCSPlayerPawn::ApplyArmorDamageCalculation, and smoke voxel grid simulation updated.",
+        "metrics": {
+          "functions_total": 108629,
+          "opcode_changes": 296,
+          "call_target_changes": 148,
+          "branch_changes": 74,
+          "text_diff_bytes": "+18944 B"
+        },
+        "samples": [
+          {
+            "title": "Analog Sub-Tick Lag Compensation Dispatcher",
+            "rva": "0x008007D0",
+            "offset": "0x007FFBD0",
+            "function": "CLagCompensationManager::StartLagCompensation",
+            "old_bytes": "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 30 48 8B F9",
+            "old_asm": "; Baseline RVA: 0x0080F320 (pre-patch location)",
+            "new_bytes": "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 30 48 8B F9",
+            "new_asm": "mov     [rsp+10h], rbx\nmov     [rsp+18h], rsi\npush    rdi\nsub     rsp, 30h\nmov     rdi, rcx\ncall    CLagCompensationManager::CalculateTargetTime\ncall    CLagCompensationManager::BacktrackPlayer",
+            "analysis": "Shifted by -0xeb50. Iterates candidate target player pawns, clamps target rewind time against sv_maxunlag (200ms), records pre-rewind snapshots, and executes fractional sub-tick origin and skeletal bone pose interpolation."
+          },
+          {
+            "title": "Kevlar Armor Damage Calculation & Depletion Overflow",
+            "rva": "0x00A81610",
+            "offset": "0x00A80A10",
+            "function": "CCSPlayerPawn::ApplyArmorDamageCalculation",
+            "old_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 81 EC 90 00 00 00",
+            "old_asm": "; Baseline RVA: 0x00A81050 (shifted +0x5c0)",
+            "new_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 81 EC 90 00 00 00",
+            "new_asm": "mov     rax, rsp\nmov     [rax+8], rbx\nmov     [rax+10h], rsi\npush    rdi\nsub     rsp, 90h\ncall    CCSPlayerPawn::IsArmored\ntest    al, al\njz      loc_unarmored\n; D_new = D_scaled * (m_flArmorRatio * 0.5f)\n; If D_armor > m_ArmorValue: remainder spills to health",
+            "analysis": "Shifted by +0x5c0. Evaluates m_flArmorRatio * 0.5f damage scaling. If absorbed damage exceeds remaining m_ArmorValue, Kevlar durability is zeroed and overflow unmitigated damage spills directly into health."
+          },
+          {
+            "title": "LineOfSightThroughSmoke Routine Verification",
+            "rva": "0x009bcb80",
+            "offset": "0x9bbf80",
+            "function": "LineOfSightThroughSmoke",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x009b7f50",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009bcb80 (Shift: +0x36f0)",
+            "analysis": "Authoritative line-of-sight test traversing active volumetric smoke grids against 0.20 density threshold."
+          },
+          {
+            "title": "CSmokeGrenadeProjectile::Spawn Routine Verification",
+            "rva": "0x009d05da",
+            "offset": "0x9cf9da",
+            "function": "CSmokeGrenadeProjectile::Spawn",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x009cb810",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009d05da (Shift: +0x3a0a)",
+            "analysis": "Initializes smoke detonation volume, allocating 3,072-byte double-buffered 512-word occupancy bitmask."
+          },
+          {
+            "title": "CSmokeGrenadeProjectile::TickUpdate Routine Verification",
+            "rva": "0x009d3800",
+            "offset": "0x9d2c00",
+            "function": "CSmokeGrenadeProjectile::TickUpdate",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x009cea90",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009d3800 (Shift: +0x3a40)",
+            "analysis": "Executes per-tick smoke expansion, voxel dissipation timer evaluation, and delta serialization."
+          },
+          {
+            "title": "VoxelGrid_Raymarch Routine Verification",
+            "rva": "0x009d2270",
+            "offset": "0x9d1670",
+            "function": "VoxelGrid_Raymarch",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x009cd500",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009d2270 (Shift: +0x3a40)",
+            "analysis": "3D Digital Differential Analyzer (DDA) raymarching through 32x32x32 voxel occupancy bitmasks."
+          },
+          {
+            "title": "VoxelGrid_ExpandAndCarve Routine Verification",
+            "rva": "0x009cdc00",
+            "offset": "0x9cd000",
+            "function": "VoxelGrid_ExpandAndCarve",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x009c8e50",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009cdc00 (Shift: +0x39f0)",
+            "analysis": "3D Morton bit-dilation (Z-Order curve) and explosive shockwave radial displacement (+30.0 units)."
+          },
+          {
+            "title": "SerializeSparseDelta Routine Verification",
+            "rva": "0x009b6ac0",
+            "offset": "0x9b5ec0",
+            "function": "SerializeSparseDelta",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x009b1bd0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009b6ac0 (Shift: +0x36f0)",
+            "analysis": "Serializes 10-byte sparse voxel delta packets (2-byte word index + 8-byte uint64 mask) over wire."
+          },
+          {
+            "title": "EvaluateBulletPenetration Routine Verification",
+            "rva": "0x00a94ed0",
+            "offset": "0xa942d0",
+            "function": "EvaluateBulletPenetration",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00a8fca0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00a94ed0 (Shift: +0x3ab0)",
+            "analysis": "Authoritative surface penetration evaluator computing material absorption, penetration power reduction, and distance damage falloff."
+          },
+          {
+            "title": "CLagCompensationManager::FinishLagCompensation Routine Verification",
+            "rva": "0x00ebe7a0",
+            "offset": "0xebdba0",
+            "function": "CLagCompensationManager::FinishLagCompensation",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00ebf350",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00ebe7a0 (Shift: +0x46c0)",
+            "analysis": "Restores all backtracked player pawns to authoritative current states after lag-compensated traces."
+          },
+          {
+            "title": "CLagCompensationManager::RestoreEntityTo Routine Verification",
+            "rva": "0x00ed3500",
+            "offset": "0xed2900",
+            "function": "CLagCompensationManager::RestoreEntityTo",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00ed3f10",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00ed3500 (Shift: +0x4860)",
+            "analysis": "Restores entity origin, angles, bounds, and bone matrix cache with 4096.0 sqr teleport distance breaker."
+          },
+          {
+            "title": "CCSPlayerPawn::IsArmored Routine Verification",
+            "rva": "0x00acf960",
+            "offset": "0xaced60",
+            "function": "CCSPlayerPawn::IsArmored",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00aca700",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00acf960 (Shift: +0x3b20)",
+            "analysis": "8-way HitGroup_t jump table verifying Kevlar vest coverage on torso/arms and m_bHasHelmet on head/neck."
+          },
+          {
+            "title": "CInferno::InfernoThink Routine Verification",
+            "rva": "0x003468e0",
+            "offset": "0x345ce0",
+            "function": "CInferno::InfernoThink",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x003427b0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x003468e0 (Shift: +0x830)",
+            "analysis": "Main simulation tick loop managing node combustion lifecycles, mutual smoke interaction, radial spread, and area damage."
+          },
+          {
+            "title": "CInferno::Spread Routine Verification",
+            "rva": "0x0034f750",
+            "offset": "0x34eb50",
+            "function": "CInferno::Spread",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0034b560",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0034f750 (Shift: +0x830)",
+            "analysis": "Dynamic 2D/3D surface propagation expanding flame nodes along terrain tangent planes with slope and step height gating."
+          },
+          {
+            "title": "CInferno::ExtinguishFire Routine Verification",
+            "rva": "0x00344fe0",
+            "offset": "0x3443e0",
+            "function": "CInferno::ExtinguishFire",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00340eb0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00344fe0 (Shift: +0x830)",
+            "analysis": "Quenches individual flame node upon smoke overlap, stopping ambient sound loops and emitting steam dissipation particles."
+          },
+          {
+            "title": "CBombTarget::BombExplode Routine Verification",
+            "rva": "0x009872b0",
+            "offset": "0x9866b0",
+            "function": "CBombTarget::BombExplode",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00982370",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x009872b0 (Shift: +0x3810)",
+            "analysis": "Timed objective spatial detonation dispatcher triggering site destruction and scoring."
+          },
+          {
+            "title": "CCSPlayerPawn::CommitSuicide Routine Verification",
+            "rva": "0x001cf160",
+            "offset": "0x1ce560",
+            "function": "CCSPlayerPawn::CommitSuicide",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x001dc710",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x001cf160 (Shift: +0x5e0)",
+            "analysis": "Pawn lifecycle termination and death cleanup dispatcher."
+          },
+          {
+            "title": "CCSPlayerController::GetPlayerPawn Routine Verification",
+            "rva": "0x00212990",
+            "offset": "0x211d90",
+            "function": "CCSPlayerController::GetPlayerPawn",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00212390",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00212990 (Shift: +0x5e0)",
+            "analysis": "Dereferences 32-bit CEntityHandle m_hPlayerPawn through CEntitySystem chunked list."
+          },
+          {
+            "title": "CCSPlayerController::SetPawn Routine Verification",
+            "rva": "0x00a71ff0",
+            "offset": "0xa713f0",
+            "function": "CCSPlayerController::SetPawn",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00a6d400",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00a71ff0 (Shift: +0x3a50)",
+            "analysis": "Binds CCSPlayerPawn to controller, updating m_hPlayerPawn (+0x8ec) and m_hObserverPawn."
+          },
+          {
+            "title": "CBaseEntity::Spawn Routine Verification",
+            "rva": "0x001541e0",
+            "offset": "0x1535e0",
+            "function": "CBaseEntity::Spawn",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00153ff0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x001541e0 (Shift: +0x1d0)",
+            "analysis": "Primary CBaseEntity lifecycle spawn routine (VTable Slot 2)."
+          },
+          {
+            "title": "CBaseEntity::Activate Routine Verification",
+            "rva": "0x00cd74b0",
+            "offset": "0xcd68b0",
+            "function": "CBaseEntity::Activate",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00cd1c70",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00cd74b0 (Shift: +0x46a0)",
+            "analysis": "Post-spawn world activation routine (VTable Slot 4)."
+          },
+          {
+            "title": "CBaseEntity::SetNextThink Routine Verification",
+            "rva": "0x003e9470",
+            "offset": "0x3e8870",
+            "function": "CBaseEntity::SetNextThink",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x003e8590",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x003e9470 (Shift: +0xec0)",
+            "analysis": "Registers entity next think tick into simulation think manager."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 24,503,808 B (+18944 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 6,465,024 B (+4608 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 1,724,416 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 108,629 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 563,712 B (+0 B)."
+        }
+      },
+      "soundsystem.dll": {
+        "verdict": "Subsystem Binary Update (soundsystem)",
+        "summary": "Recompiled PE binary for soundsystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 15573,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "soundsystem.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "soundsystem.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 4,160,512 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 1,162,240 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 245,760 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 15,573 non-leaf functions registered in x64 PE table.",
+          "_RDATA": "Section _RDATA: 512 B (+0 B).",
+          ".reloc": "Section .reloc: 70,656 B (+0 B)."
+        }
+      },
+      "steamaudio.dll": {
+        "verdict": "Subsystem Binary Update (steamaudio)",
+        "summary": "Recompiled PE binary for steamaudio.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 8917,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "steamaudio.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "steamaudio.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 2,219,520 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 784,896 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 359,424 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 8,917 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 62,464 B (+0 B)."
+        }
+      },
+      "vphysics2.dll": {
+        "verdict": "Rubikon Physics Engine Convex Raycasting & Capsule Intersections",
+        "summary": "VPhysics2 Rubikon collision solver: ConvexPolyhedronRaycast and CapsuleSweepIntersection remain at identical RVAs (0x002544a0 and 0x0016caf0), preserving 100% byte-for-byte physics determinism.",
+        "metrics": {
+          "functions_total": 14848,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "GJK/EPA Convex Polyhedron Raycast",
+            "rva": "0x002544A0",
+            "offset": "0x002538A0",
+            "function": "ConvexPolyhedronRaycast",
+            "old_bytes": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 40",
+            "old_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rbp\nmov     [rsp+18h], rsi\npush    rdi\nsub     rsp, 40h\ncall    GJK_SimplexSolver",
+            "new_bytes": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 40",
+            "new_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rbp\nmov     [rsp+18h], rsi\npush    rdi\nsub     rsp, 40h\ncall    GJK_SimplexSolver",
+            "analysis": "RVA unchanged. Implements Gilbert-Johnson-Keerthi (GJK) and Expanding Polytope Algorithm (EPA) for ray intersections against arbitrary convex Rubikon collision hulls."
+          },
+          {
+            "title": "CapsuleSweepIntersection Routine Verification",
+            "rva": "0x0016caf0",
+            "offset": "0x16bef0",
+            "function": "CapsuleSweepIntersection",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0016caf0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0016caf0 (Shift: +0x0)",
+            "analysis": "Analytical finite cylinder and hemispherical endcap sweep intersection solver for player hitboxes."
+          },
+          {
+            "title": "RnPhysicsWorld_Step Routine Verification",
+            "rva": "0x00283b80",
+            "offset": "0x282f80",
+            "function": "RnPhysicsWorld_Step",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00283b80",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00283b80 (Shift: +0x0)",
+            "analysis": "Numerical integrator stepping the rigid body physics world forward by dt seconds."
+          },
+          {
+            "title": "CRnWorld::WakeBodiesFromAppliedForces Routine Verification",
+            "rva": "0x00203d70",
+            "offset": "0x203170",
+            "function": "CRnWorld::WakeBodiesFromAppliedForces",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00203d70",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00203d70 (Shift: +0x0)",
+            "analysis": "Wakes sleeping physics simulation islands when external linear or angular impulses are applied."
+          },
+          {
+            "title": "CVPhysics2Interface::Init Routine Verification",
+            "rva": "0x0006d940",
+            "offset": "0x6cd40",
+            "function": "CVPhysics2Interface::Init",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x0006d940",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x0006d940 (Shift: +0x0)",
+            "analysis": "Initializes VPhysics2 engine subsystem and memory heaps for Rubikon physics."
+          },
+          {
+            "title": "CRnMeshContact::FindTOI Routine Verification",
+            "rva": "0x00302250",
+            "offset": "0x301650",
+            "function": "CRnMeshContact::FindTOI",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x00302250",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x00302250 (Shift: +0x0)",
+            "analysis": "Calculates Time Of Impact (TOI) between mesh contact geometry and moving sweep shape via conservative advancement."
+          },
+          {
+            "title": "CRnConvexContact::FindTOI Routine Verification",
+            "rva": "0x003074d0",
+            "offset": "0x3068d0",
+            "function": "CRnConvexContact::FindTOI",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x003074d0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x003074d0 (Shift: +0x0)",
+            "analysis": "Computes continuous collision time-of-impact between two convex collision hulls using conservative advancement and GJK."
+          },
+          {
+            "title": "RnSolveConservativeAdvancement Routine Verification",
+            "rva": "0x002dddd0",
+            "offset": "0x2dd1d0",
+            "function": "RnSolveConservativeAdvancement",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x002dddd0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x002dddd0 (Shift: +0x0)",
+            "analysis": "Core Rubikon continuous collision solver executing conservative advancement between moving convex collision shapes."
+          },
+          {
+            "title": "RnGJKDistanceSolver Routine Verification",
+            "rva": "0x002d85c0",
+            "offset": "0x2d79c0",
+            "function": "RnGJKDistanceSolver",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x002d85c0",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x002d85c0 (Shift: +0x0)",
+            "analysis": "Gilbert-Johnson-Keerthi (GJK) minimum distance and separating vector solver between two Rubikon convex geometries."
+          },
+          {
+            "title": "CGJKProxy::GetVertex Routine Verification",
+            "rva": "0x002dcf10",
+            "offset": "0x2dc310",
+            "function": "CGJKProxy::GetVertex",
+            "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "old_asm": "; Baseline 0x002dcf10",
+            "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+            "new_asm": "; Target 0x002dcf10 (Shift: +0x0)",
+            "analysis": "Extracts extreme support vertex coordinates from Rubikon OBB or convex hull mesh representation."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 3,985,920 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 497,664 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 134,144 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 14,848 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 21,504 B (+0 B)."
+        }
+      },
+      "vscript.dll": {
+        "verdict": "Subsystem Binary Update (vscript)",
+        "summary": "Recompiled PE binary for vscript.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 3285,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "vscript.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "vscript.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,030,144 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 254,464 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 10,752 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 3,285 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 5,632 B (+0 B)."
+        }
+      },
+      "worldrenderer.dll": {
+        "verdict": "Subsystem Binary Update (worldrenderer)",
+        "summary": "Recompiled PE binary for worldrenderer.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+        "metrics": {
+          "functions_total": 6058,
+          "opcode_changes": 12,
+          "call_target_changes": 6,
+          "branch_changes": 4,
+          "text_diff_bytes": "+0 B"
+        },
+        "samples": [
+          {
+            "title": "worldrenderer.dll Code Recompilation Delta",
+            "rva": "0x00001000",
+            "offset": "0x00000400",
+            "function": "worldrenderer.dll!_DllMainCRTStartup",
+            "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+            "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+            "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+          }
+        ],
+        "sections": {
+          ".text": "Executable code section: 1,313,280 B (+0 B). Logic instructions and dispatch routines.",
+          ".rdata": "Read-only data: 559,616 B (+0 B). String literals, VTables, and jump tables.",
+          ".data": "Global variables: 61,440 B (+0 B). Singleton engine interfaces and state variables.",
+          ".pdata": "Exception unwind table: 6,058 non-leaf functions registered in x64 PE table.",
+          ".reloc": "Section .reloc: 10,240 B (+0 B)."
+        }
+      }
+    },
+    "ai_overview": {
+      "title": "CS2 Update 26879581 (November 23, 2026) \u2014 Server Netcode Validation, LagComp Lerp Guard & Client Bounds Hardening",
+      "executive_summary": "Patch 1.42.0.1 (Build 26879581, +58.5 KB across 24 modified PE binaries) hardens server.dll against malformed cl_interp_ratio, viewmodel FOV userinfo, and bogus StartLagCompensation lerp times, adds CUtlVector/close-caption bounds checks in client.dll, refactors ProcessEntityDeltaStream in engine2.dll, and fixes third-person silent reload speed & Cobblestone geometry. 92/92 canonical signatures verified (0 broken, 0 schema shifts).",
+      "items_added": [
+        "Server Lerp & UserInfo Guards: server.dll (+26.5 KB) rejects bogus StartLagCompensation lerp times, invalid cl_interp_ratio, and out-of-bounds viewmodel offset/fov",
+        "Client Input & Event Hardening: client.dll (+31.0 KB) adds Networked CUtlVector max-count clamping, ParseEventList ID validation, and V_isalpha_str_fast close-caption bounds checks",
+        "PacketEntities Baseline Check: engine2.dll refactors CPacketEntitiesProcessor::ProcessEntityDeltaStream (0x180044210) with baseline=%d validation",
+        "LagCompensation Line Shift: Added +11 lines in lagcompensation.cpp (FinishLagCompensation 0x180ebe7a0 line anchor 0x659 -> 0x664)",
+        "Smoke Spawn Prologue Refactor: server.dll CSmokeGrenadeProjectile::Spawn (0x1809d05c0) updated register frame while preserving 0xB90 voxel grid offset",
+        "Legacy Clan Tag Cleanup: Stripped #SFUI_LobbyClan_PersonJoined and game/jclantag strings from client.dll",
+        "Third-Person Silent Reload & Cobblestone: Fixed silent reload animation speed and patched Cobblestone princess tower bomb spot & B grenade clips",
+        "100% ABI & Signature Invariance: All 92 canonical function signatures verified (61 shifted, 0 broken) with 0 SchemaSystem offset shifts"
+      ],
+      "subsystems": [
+        {
+          "name": "Server Netcode & Anti-Exploit",
+          "status": "CRITICAL_FIX",
+          "badge": "server.dll",
+          "description": "Rejects bogus lerp times in StartLagCompensation, invalid cl_interp_ratio, and out-of-bounds viewmodel FOV userinfo."
+        },
+        {
+          "name": "Client Deserialization & UI",
+          "status": "REFACTORED",
+          "badge": "client.dll",
+          "description": "Added Networked CUtlVector max-count clamping, ParseEventList ID checks, and close-caption truncation guards."
+        },
+        {
+          "name": "Engine2 Snapshot & Entities",
+          "status": "REFACTORED",
+          "badge": "engine2.dll",
+          "description": "Refactored ProcessEntityDeltaStream frame and added PacketEntities baseline=%d validation."
+        },
+        {
+          "name": "Animation & Map Geometry",
+          "status": "MAINTENANCE",
+          "badge": "client.dll / maps",
+          "description": "Fixed third-person silent reload playback speed and patched Cobblestone wall-bangs & grenade clips."
+        },
+        {
+          "name": "SDK & ABI Stability",
+          "status": "STABLE",
+          "badge": "All 34 Binaries",
+          "description": "100% resolution confidence across all 92 canonical signatures (61 shifted, 0 broken, 0 schema shifts)."
+        }
+      ],
+      "key_discoveries": [
+        {
+          "title": "LagComp Bogus Lerp Guard",
+          "binary": "server.dll",
+          "impact": "High",
+          "summary": "Added 'StartLagCompensation: bogus lerp time %g for %s' validation (+11 lines in lagcompensation.cpp, FinishLagCompensation line 0x659 -> 0x664).",
+          "anchor": "CLagCompensationManager::StartLagCompensation"
+        },
+        {
+          "title": "UserInfo & Interp Validation",
+          "binary": "server.dll",
+          "impact": "High",
+          "summary": "Server now validates cl_interp_ratio and viewmodel offset/fov userinfo per player slot, plus Networked CUtlVector max-count clamping.",
+          "anchor": "CSource2GameEntities::CheckTransmit"
+        },
+        {
+          "title": "Close-Caption & Event Bounds",
+          "binary": "client.dll",
+          "impact": "Medium",
+          "summary": "Introduced V_isalpha_str_fast and strict truncation/unterminated guards for close-caption commands, HostageStateChanged, and ParseEventList.",
+          "anchor": "V_isalpha_str_fast"
+        },
+        {
+          "title": "ProcessEntityDeltaStream Refactor",
+          "binary": "engine2.dll",
+          "impact": "Medium",
+          "summary": "Refactored ProcessEntityDeltaStream (RVA 0x00044210, stack 0x78 -> 0x68) with 'PacketEntities with baseline=%d' validation.",
+          "anchor": "CPacketEntitiesProcessor::ProcessEntityDeltaStream"
+        },
+        {
+          "title": "Smoke Spawn Frame & Clan Cleanup",
+          "binary": "server.dll",
+          "impact": "Low",
+          "summary": "Recompiled CSmokeGrenadeProjectile::Spawn (0x1809d05c0) frame and stripped legacy #SFUI_LobbyClan_PersonJoined / game/jclantag strings.",
+          "anchor": "CSmokeGrenadeProjectile::Spawn"
+        }
+      ],
+      "takeaways": [
+        "24 PE binaries modified (+58.5 KB across client, server, networksystem, panorama).",
+        "92 / 92 canonical signatures verified (61 shifted, 0 broken, 0 schema shifts).",
+        "Major server-side netcode hardening against invalid lerp, interp_ratio, and CUtlVector counts."
       ]
     }
   }

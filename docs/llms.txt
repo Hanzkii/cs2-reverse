@@ -1,6 +1,6 @@
 # CS2 (Source 2) Reverse Engineering & Modding Reference
 
-> Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 26772654).
+> Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 26879581).
 
 ## Quick AI & Modding Context Links
 - [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 92 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 40 architecture docs.
@@ -92,55 +92,55 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **tier0.dll** (`game/tier0/`): `memalloc.cpp`, `memalloc.h`, `utl_string_token.h`, `utl_vector.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/tier0)
 - **vphysics2.dll** (`game/vphysics2/`): `rubikon_collision.cpp`, `rubikon_collision.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vphysics2)
 
-## Verified Function Signatures Summary (Latest Build 26772654)
+## Verified Function Signatures Summary (Latest Build 26879581)
 | Binary | Symbol / Routine | Current RVA | Current VA | Category |
 | :--- | :--- | :--- | :--- | :--- |
-| `client.dll` | `AngleVectors` | `0x0173c020` | `0x18173c020` | Rendering & Math |
-| `client.dll` | `CalculateWorldBones` | `0x00a96090` | `0x180a96090` | Animation & Hitboxes |
-| `client.dll` | `CTransform::ConcatenateTransforms` | `0x01744200` | `0x181744200` | Animation & Hitboxes |
-| `server.dll` | `LineOfSightThroughSmoke` | `0x009b9490` | `0x1809b9490` | Volumetric & Smoke |
-| `server.dll` | `CSmokeGrenadeProjectile::Spawn` | `0x009ccbd0` | `0x1809ccbd0` | Volumetric & Smoke |
-| `server.dll` | `CSmokeGrenadeProjectile::TickUpdate` | `0x009cfdc0` | `0x1809cfdc0` | Volumetric & Smoke |
-| `server.dll` | `VoxelGrid_Raymarch` | `0x009ce830` | `0x1809ce830` | Volumetric & Smoke |
-| `server.dll` | `VoxelGrid_ExpandAndCarve` | `0x009ca210` | `0x1809ca210` | Volumetric & Smoke |
-| `server.dll` | `SerializeSparseDelta` | `0x009b33d0` | `0x1809b33d0` | Volumetric & Smoke |
-| `server.dll` | `CLagCompensationManager::StartLagCompensation` | `0x00801810` | `0x180801810` | Gameplay & Physics |
+| `client.dll` | `AngleVectors` | `0x01741680` | `0x181741680` | Rendering & Math |
+| `client.dll` | `CalculateWorldBones` | `0x00a9abc0` | `0x180a9abc0` | Animation & Hitboxes |
+| `client.dll` | `CTransform::ConcatenateTransforms` | `0x01749860` | `0x181749860` | Animation & Hitboxes |
+| `server.dll` | `LineOfSightThroughSmoke` | `0x009bcb80` | `0x1809bcb80` | Volumetric & Smoke |
+| `server.dll` | `CSmokeGrenadeProjectile::Spawn` | `0x009d05da` | `0x1809d05da` | Volumetric & Smoke |
+| `server.dll` | `CSmokeGrenadeProjectile::TickUpdate` | `0x009d3800` | `0x1809d3800` | Volumetric & Smoke |
+| `server.dll` | `VoxelGrid_Raymarch` | `0x009d2270` | `0x1809d2270` | Volumetric & Smoke |
+| `server.dll` | `VoxelGrid_ExpandAndCarve` | `0x009cdc00` | `0x1809cdc00` | Volumetric & Smoke |
+| `server.dll` | `SerializeSparseDelta` | `0x009b6ac0` | `0x1809b6ac0` | Volumetric & Smoke |
+| `server.dll` | `CLagCompensationManager::StartLagCompensation` | `0x00804a60` | `0x180804a60` | Gameplay & Physics |
 | `pulse_system.dll` | `PulseInstructionDispatchLoop` | `0x0008f930` | `0x18008f930` | Scripting & VM |
 | `tier0.dll` | `CCvar::FindVar` | `0x0006c740` | `0x18006c740` | Engine Core |
 | `tier0.dll` | `HashStringCaseless` | `0x0006c950` | `0x18006c950` | Engine Core |
-| `networksystem.dll` | `ReadVariableBitMessageId` | `0x001c4f00` | `0x1801c4f00` | Networking |
-| `networksystem.dll` | `SerializeNetMessage` | `0x000e6fe0` | `0x1800e6fe0` | Networking |
-| `networksystem.dll` | `WriteVarInt32` | `0x001c5fc0` | `0x1801c5fc0` | Networking |
-| `networksystem.dll` | `ReadVarInt32` | `0x001c5030` | `0x1801c5030` | Networking |
-| `networksystem.dll` | `DecodeFieldPaths` | `0x0007c813` | `0x18007c813` | Delta Compression |
+| `networksystem.dll` | `ReadVariableBitMessageId` | `0x001c5000` | `0x1801c5000` | Networking |
+| `networksystem.dll` | `SerializeNetMessage` | `0x000e7040` | `0x1800e7040` | Networking |
+| `networksystem.dll` | `WriteVarInt32` | `0x001c60c0` | `0x1801c60c0` | Networking |
+| `networksystem.dll` | `ReadVarInt32` | `0x001c5130` | `0x1801c5130` | Networking |
+| `networksystem.dll` | `DecodeFieldPaths` | `0x0007c833` | `0x18007c833` | Delta Compression |
 | `vphysics2.dll` | `ConvexPolyhedronRaycast` | `0x002544a0` | `0x1802544a0` | Physics & Collision |
 | `vphysics2.dll` | `CapsuleSweepIntersection` | `0x0016caf0` | `0x18016caf0` | Physics & Collision |
 | `animationsystem.dll` | `CTwoBoneIK_LawOfCosines` | `0x002f96f0` | `0x1802f96f0` | Animation & Hitboxes |
-| `server.dll` | `EvaluateBulletPenetration` | `0x00a91420` | `0x180a91420` | Weapon & Penetration |
+| `server.dll` | `EvaluateBulletPenetration` | `0x00a94ed0` | `0x180a94ed0` | Weapon & Penetration |
 | `navsystem.dll` | `NavAreaBuildPath` | `0x0003bdf0` | `0x18003bdf0` | Navigation & Pathfinding |
-| `client.dll` | `C_CSWeaponBase::UpdateAccuracyPenalty` | `0x00823bb0` | `0x180823bb0` | Weapons & Ballistics |
-| `client.dll` | `CPlayer_AimPunchServices::SimulateAimPunchDecay` | `0x00859f70` | `0x180859f70` | Weapons & Ballistics |
-| `client.dll` | `CCSPlayer_MovementServices::WalkMove` | `0x008e56a0` | `0x1808e56a0` | Movement & Physics |
-| `client.dll` | `CCSPlayer_MovementServices::AirAccelerate` | `0x008bbd40` | `0x1808bbd40` | Movement & Physics |
-| `client.dll` | `CSubtickMoveStep::_InternalParse` | `0x004f2aa0` | `0x1804f2aa0` | Sub-Tick & UserCmd |
-| `client.dll` | `CBaseUserCmdPB::_InternalSerialize` | `0x004f4540` | `0x1804f4540` | Sub-Tick & UserCmd |
-| `client.dll` | `CSGOInput::CreateMove` | `0x00cf2db0` | `0x180cf2db0` | Sub-Tick & UserCmd |
-| `client.dll` | `C_CSWeaponBase::GetInaccuracy` | `0x00807f80` | `0x180807f80` | Weapons & Ballistics |
-| `client.dll` | `FX_CalculateSpread` | `0x00d1c7b0` | `0x180d1c7b0` | Weapons & Ballistics |
-| `server.dll` | `CLagCompensationManager::FinishLagCompensation` | `0x00eba0e0` | `0x180eba0e0` | Gameplay & Physics |
-| `server.dll` | `CLagCompensationManager::RestoreEntityTo` | `0x00ececa0` | `0x180ececa0` | Gameplay & Physics |
-| `server.dll` | `CCSPlayerPawn::ApplyArmorDamageCalculation` | `0x00a827b0` | `0x180a827b0` | Weapons & Ballistics |
-| `server.dll` | `CCSPlayerPawn::IsArmored` | `0x00acbe40` | `0x180acbe40` | Weapons & Ballistics |
+| `client.dll` | `C_CSWeaponBase::UpdateAccuracyPenalty` | `0x00827ae0` | `0x180827ae0` | Weapons & Ballistics |
+| `client.dll` | `CPlayer_AimPunchServices::SimulateAimPunchDecay` | `0x0085df00` | `0x18085df00` | Weapons & Ballistics |
+| `client.dll` | `CCSPlayer_MovementServices::WalkMove` | `0x008e9700` | `0x1808e9700` | Movement & Physics |
+| `client.dll` | `CCSPlayer_MovementServices::AirAccelerate` | `0x008bfd90` | `0x1808bfd90` | Movement & Physics |
+| `client.dll` | `CSubtickMoveStep::_InternalParse` | `0x004f60a0` | `0x1804f60a0` | Sub-Tick & UserCmd |
+| `client.dll` | `CBaseUserCmdPB::_InternalSerialize` | `0x004f7b40` | `0x1804f7b40` | Sub-Tick & UserCmd |
+| `client.dll` | `CSGOInput::CreateMove` | `0x00cf7cf0` | `0x180cf7cf0` | Sub-Tick & UserCmd |
+| `client.dll` | `C_CSWeaponBase::GetInaccuracy` | `0x0080beb0` | `0x18080beb0` | Weapons & Ballistics |
+| `client.dll` | `FX_CalculateSpread` | `0x00d216f0` | `0x180d216f0` | Weapons & Ballistics |
+| `server.dll` | `CLagCompensationManager::FinishLagCompensation` | `0x00ebe7a0` | `0x180ebe7a0` | Gameplay & Physics |
+| `server.dll` | `CLagCompensationManager::RestoreEntityTo` | `0x00ed3500` | `0x180ed3500` | Gameplay & Physics |
+| `server.dll` | `CCSPlayerPawn::ApplyArmorDamageCalculation` | `0x00a86200` | `0x180a86200` | Weapons & Ballistics |
+| `server.dll` | `CCSPlayerPawn::IsArmored` | `0x00acf960` | `0x180acf960` | Weapons & Ballistics |
 | `animationsystem.dll` | `CBlendUpdateNode_ComputeWeights` | `0x002d7a20` | `0x1802d7a20` | Animation & Hitboxes |
 | `animationsystem.dll` | `CStateMachineUpdateNode_EvaluateTransitions` | `0x002c8260` | `0x1802c8260` | Animation & Hitboxes |
 | `animationsystem.dll` | `Quaternion_FromAngleAxis` | `0x0038dc60` | `0x18038dc60` | Animation & Hitboxes |
 | `rendersystemdx11.dll` | `CDX11Device::Present` | `0x001e0b70` | `0x1801e0b70` | Rendering & Math |
-| `engine2.dll` | `VProfLite_ParseCommandLineOption` | `0x0021fc50` | `0x18021fc50` | Core Engine & Profiling |
+| `engine2.dll` | `VProfLite_ParseCommandLineOption` | `0x0021fcf0` | `0x18021fcf0` | Core Engine & Profiling |
 | `steamnetworkingsockets.dll` | `CSteamNetworkConnectionUDP::ProcessPacket` | `0x000b4128` | `0x1800b4128` | Networking & Protocol |
-| `engine2.dll` | `CreateInterface` | `0x004075c0` | `0x1804075c0` | Engine Interface |
-| `server.dll` | `CInferno::InfernoThink` | `0x003460b0` | `0x1803460b0` | Combustion & Thermal |
-| `server.dll` | `CInferno::Spread` | `0x0034ef20` | `0x18034ef20` | Combustion & Thermal |
-| `server.dll` | `CInferno::ExtinguishFire` | `0x003447b0` | `0x1803447b0` | Combustion & Thermal |
+| `engine2.dll` | `CreateInterface` | `0x00407660` | `0x180407660` | Engine Interface |
+| `server.dll` | `CInferno::InfernoThink` | `0x003468e0` | `0x1803468e0` | Combustion & Thermal |
+| `server.dll` | `CInferno::Spread` | `0x0034f750` | `0x18034f750` | Combustion & Thermal |
+| `server.dll` | `CInferno::ExtinguishFire` | `0x00344fe0` | `0x180344fe0` | Combustion & Thermal |
 | `tier0.dll` | `CThread::Start` | `0x00197600` | `0x180197600` | Threading & Concurrency |
 | `tier0.dll` | `MemAlloc_AllocFunc` | `0x0012ddc0` | `0x18012ddc0` | Memory Management |
 | `tier0.dll` | `LoggingSystem_Log` | `0x0012a190` | `0x18012a190` | Diagnostics & Logging |
@@ -148,18 +148,18 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `schemasystem.dll` | `CSchemaSystem::FindTypeScopeForModule` | `0x00011350` | `0x180011350` | Schema & Reflection |
 | `schemasystem.dll` | `CSchemaSystemTypeScope::FindDeclaredClass` | `0x000162b0` | `0x1800162b0` | Schema & Reflection |
 | `schemasystem.dll` | `CSchemaSystemTypeScope::FindDeclaredClassByName` | `0x00010380` | `0x180010380` | Schema & Reflection |
-| `engine2.dll` | `CEngineServiceMgr::Init` | `0x0020ff00` | `0x18020ff00` | Engine Lifecycle |
-| `engine2.dll` | `CHostStateMgr::Init` | `0x002197f0` | `0x1802197f0` | Engine Lifecycle |
-| `engine2.dll` | `CHostStateMgr::QueueNewRequest` | `0x00219a10` | `0x180219a10` | Engine Lifecycle |
-| `client.dll` | `CCSGOInput::GetViewAngles` | `0x00b64370` | `0x180b64370` | Input & Subtick |
-| `client.dll` | `C_CSPlayerPawn::PostDataUpdate` | `0x00c871d0` | `0x180c871d0` | Entity System |
-| `client.dll` | `CEntitySubclassGameSystem::LoadSubclasses` | `0x00376ae0` | `0x180376ae0` | Entity System |
-| `server.dll` | `CBombTarget::BombExplode` | `0x00983aa0` | `0x180983aa0` | Weapons & Grenades |
-| `server.dll` | `CCSPlayerPawn::CommitSuicide` | `0x001ceb80` | `0x1801ceb80` | Player & Movement |
+| `engine2.dll` | `CEngineServiceMgr::Init` | `0x0020ffa0` | `0x18020ffa0` | Engine Lifecycle |
+| `engine2.dll` | `CHostStateMgr::Init` | `0x00219890` | `0x180219890` | Engine Lifecycle |
+| `engine2.dll` | `CHostStateMgr::QueueNewRequest` | `0x00219ab0` | `0x180219ab0` | Engine Lifecycle |
+| `client.dll` | `CCSGOInput::GetViewAngles` | `0x00b68ec0` | `0x180b68ec0` | Input & Subtick |
+| `client.dll` | `C_CSPlayerPawn::PostDataUpdate` | `0x00c8bf00` | `0x180c8bf00` | Entity System |
+| `client.dll` | `CEntitySubclassGameSystem::LoadSubclasses` | `0x00377c40` | `0x180377c40` | Entity System |
+| `server.dll` | `CBombTarget::BombExplode` | `0x009872b0` | `0x1809872b0` | Weapons & Grenades |
+| `server.dll` | `CCSPlayerPawn::CommitSuicide` | `0x001cf160` | `0x1801cf160` | Player & Movement |
 | `vphysics2.dll` | `RnPhysicsWorld_Step` | `0x00283b80` | `0x180283b80` | Physics & Collision |
 | `vphysics2.dll` | `CRnWorld::WakeBodiesFromAppliedForces` | `0x00203d70` | `0x180203d70` | Physics & Collision |
 | `vphysics2.dll` | `CVPhysics2Interface::Init` | `0x0006d940` | `0x18006d940` | Physics & Collision |
-| `networksystem.dll` | `CNetworkMessages::RegisterNetworkCategory` | `0x000e4c80` | `0x1800e4c80` | Networking & Netchan |
+| `networksystem.dll` | `CNetworkMessages::RegisterNetworkCategory` | `0x000e4ce0` | `0x1800e4ce0` | Networking & Netchan |
 | `animationsystem.dll` | `CAnimationSystem::Init` | `0x00069a00` | `0x180069a00` | Animation & Bones |
 | `inputsystem.dll` | `CInputSystem::Init` | `0x00003240` | `0x180003240` | Input & Subtick |
 | `vphysics2.dll` | `CRnMeshContact::FindTOI` | `0x00302250` | `0x180302250` | Physics & Simulation |
@@ -167,26 +167,26 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `vphysics2.dll` | `RnSolveConservativeAdvancement` | `0x002dddd0` | `0x1802dddd0` | Physics & Simulation |
 | `vphysics2.dll` | `RnGJKDistanceSolver` | `0x002d85c0` | `0x1802d85c0` | Physics & Simulation |
 | `vphysics2.dll` | `CGJKProxy::GetVertex` | `0x002dcf10` | `0x1802dcf10` | Physics & Simulation |
-| `engine2.dll` | `CNetworkGameClient::ApplyClockDrift` | `0x00067aa0` | `0x180067aa0` | Networking & Sub-Tick Clock Synchronization |
-| `engine2.dll` | `CPacketEntitiesProcessor::ProcessEntityDeltaStream` | `0x000441a0` | `0x1800441a0` | Networking & Wire Protocol |
-| `engine2.dll` | `CPacketEntitiesProcessor::ProcessEntityPacket` | `0x00044600` | `0x180044600` | Networking & Wire Protocol |
-| `engine2.dll` | `CParallelPacketEntitiesJob::Run` | `0x000475c0` | `0x1800475c0` | Networking & Multi-Threaded Execution |
-| `engine2.dll` | `CNetworkGameServer::SendSnapshots` | `0x001dec40` | `0x1801dec40` | Networking |
-| `engine2.dll` | `CServerSideClient::SetupParallelSnapshotDependencies` | `0x000beb00` | `0x1800beb00` | Networking |
-| `engine2.dll` | `CFrameSnapshotManager::CreateFrameSnapshot` | `0x000d4f60` | `0x1800d4f60` | Networking |
-| `engine2.dll` | `CFrameSnapshotManager::DeleteFrameSnapshot` | `0x000d5320` | `0x1800d5320` | Networking |
-| `engine2.dll` | `CFrameSnapshot::ReleaseReference` | `0x00052840` | `0x180052840` | Networking |
-| `engine2.dll` | `CServerSideClient::CSendJob_Regular::Execute` | `0x000b8e30` | `0x1800b8e30` | Networking |
-| `client.dll` | `CViewRender::SetupGpuCullingView` | `0x011d3230` | `0x1811d3230` | Rendering & Math |
-| `client.dll` | `CRenderingPipelineCsgo::AddGpuCullingLayer` | `0x011d57d0` | `0x1811d57d0` | Rendering & Math |
-| `client.dll` | `CDepthPyramidComputeRenderer::RenderMultiPass` | `0x01213b30` | `0x181213b30` | Rendering & Math |
+| `engine2.dll` | `CNetworkGameClient::ApplyClockDrift` | `0x00067ad0` | `0x180067ad0` | Networking & Sub-Tick Clock Synchronization |
+| `engine2.dll` | `CPacketEntitiesProcessor::ProcessEntityDeltaStream` | `0x00044210` | `0x180044210` | Networking & Wire Protocol |
+| `engine2.dll` | `CPacketEntitiesProcessor::ProcessEntityPacket` | `0x00044660` | `0x180044660` | Networking & Wire Protocol |
+| `engine2.dll` | `CParallelPacketEntitiesJob::Run` | `0x000475f0` | `0x1800475f0` | Networking & Multi-Threaded Execution |
+| `engine2.dll` | `CNetworkGameServer::SendSnapshots` | `0x001dece0` | `0x1801dece0` | Networking |
+| `engine2.dll` | `CServerSideClient::SetupParallelSnapshotDependencies` | `0x000bebb0` | `0x1800bebb0` | Networking |
+| `engine2.dll` | `CFrameSnapshotManager::CreateFrameSnapshot` | `0x000d5010` | `0x1800d5010` | Networking |
+| `engine2.dll` | `CFrameSnapshotManager::DeleteFrameSnapshot` | `0x000d53d0` | `0x1800d53d0` | Networking |
+| `engine2.dll` | `CFrameSnapshot::ReleaseReference` | `0x00052870` | `0x180052870` | Networking |
+| `engine2.dll` | `CServerSideClient::CSendJob_Regular::Execute` | `0x000b8ee0` | `0x1800b8ee0` | Networking |
+| `client.dll` | `CViewRender::SetupGpuCullingView` | `0x011d8890` | `0x1811d8890` | Rendering & Math |
+| `client.dll` | `CRenderingPipelineCsgo::AddGpuCullingLayer` | `0x011dae30` | `0x1811dae30` | Rendering & Math |
+| `client.dll` | `CDepthPyramidComputeRenderer::RenderMultiPass` | `0x01219190` | `0x181219190` | Rendering & Math |
 | `rendersystemdx11.dll` | `CRenderContextDx11::DrawIndexedInstancedIndirect` | `0x00026cb0` | `0x180026cb0` | Rendering & Math |
 | `rendersystemdx11.dll` | `CD3D11DeviceContext::DrawIndexedInstancedIndirect` | `0x0001c760` | `0x18001c760` | Rendering & Math |
-| `server.dll` | `CCSPlayerController::GetPlayerPawn` | `0x002123b0` | `0x1802123b0` | Gameplay & Entities |
-| `server.dll` | `CCSPlayerController::SetPawn` | `0x00a6e5a0` | `0x180a6e5a0` | Gameplay & Entities |
-| `server.dll` | `CBaseEntity::Spawn` | `0x00154010` | `0x180154010` | Gameplay & Entities |
-| `server.dll` | `CBaseEntity::Activate` | `0x00cd2e10` | `0x180cd2e10` | Gameplay & Entities |
-| `server.dll` | `CBaseEntity::SetNextThink` | `0x003e85b0` | `0x1803e85b0` | Gameplay & Entities |
+| `server.dll` | `CCSPlayerController::GetPlayerPawn` | `0x00212990` | `0x180212990` | Gameplay & Entities |
+| `server.dll` | `CCSPlayerController::SetPawn` | `0x00a71ff0` | `0x180a71ff0` | Gameplay & Entities |
+| `server.dll` | `CBaseEntity::Spawn` | `0x001541e0` | `0x1801541e0` | Gameplay & Entities |
+| `server.dll` | `CBaseEntity::Activate` | `0x00cd74b0` | `0x180cd74b0` | Gameplay & Entities |
+| `server.dll` | `CBaseEntity::SetNextThink` | `0x003e9470` | `0x1803e9470` | Gameplay & Entities |
 
 ## Architecture Documentation Reports (40 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)

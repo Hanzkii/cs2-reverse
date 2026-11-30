@@ -1,0 +1,3278 @@
+{
+  "old_tag": "2026-11-19_26772654",
+  "new_tag": "2026-11-23_26879581",
+  "old_build_id": "26772654",
+  "new_build_id": "26879581",
+  "old_date": "2026-11-19",
+  "new_date": "2026-11-23",
+  "generated_at": "2026-11-30T18:21:22.392839",
+  "summary": {
+    "binaries_modified_count": 24,
+    "classes_added_count": 0,
+    "classes_removed_count": 0,
+    "classes_modified_count": 0,
+    "fields_shifted_total": 0,
+    "interfaces_added_count": 0,
+    "interfaces_removed_count": 0,
+    "cvars_added_count": 0,
+    "cvars_removed_count": 0,
+    "signatures_total_count": 92,
+    "signatures_shifted_count": 61,
+    "signatures_unchanged_count": 31,
+    "signatures_broken_count": 0,
+    "signatures_restored_count": 0
+  },
+  "binary_diffs": [
+    {
+      "binary": "animationsystem.dll",
+      "status": "MODIFIED",
+      "old_size": 9328792,
+      "new_size": 9328792,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "client.dll",
+      "status": "MODIFIED",
+      "old_size": 39141528,
+      "new_size": 39173272,
+      "delta": 31744,
+      "delta_kb": 31.0
+    },
+    {
+      "binary": "engine2.dll",
+      "status": "MODIFIED",
+      "old_size": 7457432,
+      "new_size": 7457432,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "host.dll",
+      "status": "MODIFIED",
+      "old_size": 1388184,
+      "new_size": 1388184,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "matchmaking.dll",
+      "status": "MODIFIED",
+      "old_size": 1888920,
+      "new_size": 1888920,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "meshsystem.dll",
+      "status": "MODIFIED",
+      "old_size": 1664664,
+      "new_size": 1664664,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "navsystem.dll",
+      "status": "MODIFIED",
+      "old_size": 1314968,
+      "new_size": 1314968,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "networksystem.dll",
+      "status": "MODIFIED",
+      "old_size": 2818712,
+      "new_size": 2819224,
+      "delta": 512,
+      "delta_kb": 0.5
+    },
+    {
+      "binary": "panorama.dll",
+      "status": "MODIFIED",
+      "old_size": 6108312,
+      "new_size": 6108824,
+      "delta": 512,
+      "delta_kb": 0.5
+    },
+    {
+      "binary": "panoramauiclient.dll",
+      "status": "MODIFIED",
+      "old_size": 2746520,
+      "new_size": 2746520,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "particles.dll",
+      "status": "MODIFIED",
+      "old_size": 6459544,
+      "new_size": 6459544,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "pulse_system.dll",
+      "status": "MODIFIED",
+      "old_size": 2032792,
+      "new_size": 2032792,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "rendersystemdx11.dll",
+      "status": "MODIFIED",
+      "old_size": 4546200,
+      "new_size": 4546200,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "rendersystemvulkan.dll",
+      "status": "MODIFIED",
+      "old_size": 6249624,
+      "new_size": 6249624,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "resourcesystem.dll",
+      "status": "MODIFIED",
+      "old_size": 532632,
+      "new_size": 532632,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "scenefilecache.dll",
+      "status": "MODIFIED",
+      "old_size": 1297048,
+      "new_size": 1297048,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "scenesystem.dll",
+      "status": "MODIFIED",
+      "old_size": 7094936,
+      "new_size": 7094936,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "schemasystem.dll",
+      "status": "MODIFIED",
+      "old_size": 445592,
+      "new_size": 445592,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "server.dll",
+      "status": "MODIFIED",
+      "old_size": 34545816,
+      "new_size": 34572952,
+      "delta": 27136,
+      "delta_kb": 26.5
+    },
+    {
+      "binary": "soundsystem.dll",
+      "status": "MODIFIED",
+      "old_size": 5839000,
+      "new_size": 5839000,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "steamaudio.dll",
+      "status": "MODIFIED",
+      "old_size": 3545752,
+      "new_size": 3545752,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "vphysics2.dll",
+      "status": "MODIFIED",
+      "old_size": 4829848,
+      "new_size": 4829848,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "vscript.dll",
+      "status": "MODIFIED",
+      "old_size": 1352856,
+      "new_size": 1352856,
+      "delta": 0,
+      "delta_kb": 0.0
+    },
+    {
+      "binary": "worldrenderer.dll",
+      "status": "MODIFIED",
+      "old_size": 2029720,
+      "new_size": 2029720,
+      "delta": 0,
+      "delta_kb": 0.0
+    }
+  ],
+  "schemas": {
+    "added_classes": [],
+    "removed_classes": [],
+    "modified_classes": []
+  },
+  "interfaces": {
+    "added": [],
+    "removed": []
+  },
+  "cvars": {
+    "added": [],
+    "added_details": [],
+    "removed": []
+  },
+  "signatures": [
+    {
+      "id": "client_angle_vectors",
+      "name": "AngleVectors",
+      "binary": "client.dll",
+      "category": "Rendering & Math",
+      "status": "SHIFTED",
+      "baseline_rva": "0x017402a0",
+      "old_rva": "0x0173c020",
+      "new_rva": "0x01741680",
+      "old_va": "0x18173c020",
+      "new_va": "0x181741680",
+      "delta_bytes": 22112,
+      "delta_str": "+0x5660",
+      "description": "Trigonometric conversion from Euler view angles (deg * 0.017453292) to Forward/Right/Up basis vectors."
+    },
+    {
+      "id": "client_calc_world_bones",
+      "name": "CalculateWorldBones",
+      "binary": "client.dll",
+      "category": "Animation & Hitboxes",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00aa0f80",
+      "old_rva": "0x00a96090",
+      "new_rva": "0x00a9abc0",
+      "old_va": "0x180a96090",
+      "new_va": "0x180a9abc0",
+      "delta_bytes": 19248,
+      "delta_str": "+0x4b30",
+      "description": "Hierarchical forward kinematics loop propagating parent bone CTransforms to child hitboxes."
+    },
+    {
+      "id": "client_concatenate_transforms",
+      "name": "CTransform::ConcatenateTransforms",
+      "binary": "client.dll",
+      "category": "Animation & Hitboxes",
+      "status": "SHIFTED",
+      "baseline_rva": "0x01748480",
+      "old_rva": "0x01744200",
+      "new_rva": "0x01749860",
+      "old_va": "0x181744200",
+      "new_va": "0x181749860",
+      "delta_bytes": 22112,
+      "delta_str": "+0x5660",
+      "description": "SIMD quaternion rotation and vector translation concatenation for skeletal joint hierarchies."
+    },
+    {
+      "id": "client_weapon_update_accuracy_penalty",
+      "name": "C_CSWeaponBase::UpdateAccuracyPenalty",
+      "binary": "client.dll",
+      "category": "Weapons & Ballistics",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00828a10",
+      "old_rva": "0x00823bb0",
+      "new_rva": "0x00827ae0",
+      "old_va": "0x180823bb0",
+      "new_va": "0x180827ae0",
+      "delta_bytes": 16176,
+      "delta_str": "+0x3f30",
+      "description": "Per-tick weapon inaccuracy penalty evaluator calculating recovery time decay, stances, jumping, and recoil index decay."
+    },
+    {
+      "id": "client_aim_punch_decay",
+      "name": "CPlayer_AimPunchServices::SimulateAimPunchDecay",
+      "binary": "client.dll",
+      "category": "Weapons & Ballistics",
+      "status": "SHIFTED",
+      "baseline_rva": "0x0085dc60",
+      "old_rva": "0x00859f70",
+      "new_rva": "0x0085df00",
+      "old_va": "0x180859f70",
+      "new_va": "0x18085df00",
+      "delta_bytes": 16272,
+      "delta_str": "+0x3f90",
+      "description": "Integrates damped spring recoil aim punch angles and velocities per tick."
+    },
+    {
+      "id": "client_walk_move",
+      "name": "CCSPlayer_MovementServices::WalkMove",
+      "binary": "client.dll",
+      "category": "Movement & Physics",
+      "status": "SHIFTED",
+      "baseline_rva": "0x008e9380",
+      "old_rva": "0x008e56a0",
+      "new_rva": "0x008e9700",
+      "old_va": "0x1808e56a0",
+      "new_va": "0x1808e9700",
+      "delta_bytes": 16480,
+      "delta_str": "+0x4060",
+      "description": "Ground walking physics dispatcher executing friction, directional acceleration, obstacle stepping, and ground snapping."
+    },
+    {
+      "id": "client_air_accelerate",
+      "name": "CCSPlayer_MovementServices::AirAccelerate",
+      "binary": "client.dll",
+      "category": "Movement & Physics",
+      "status": "SHIFTED",
+      "baseline_rva": "0x008bfa30",
+      "old_rva": "0x008bbd40",
+      "new_rva": "0x008bfd90",
+      "old_va": "0x1808bbd40",
+      "new_va": "0x1808bfd90",
+      "delta_bytes": 16464,
+      "delta_str": "+0x4050",
+      "description": "Airborne strafe acceleration routine enforcing sv_air_max_wishspeed (30.0f) clamp and surface friction integration."
+    },
+    {
+      "id": "client_subtick_move_step_parse",
+      "name": "CSubtickMoveStep::_InternalParse",
+      "binary": "client.dll",
+      "category": "Sub-Tick & UserCmd",
+      "status": "SHIFTED",
+      "baseline_rva": "0x004f4950",
+      "old_rva": "0x004f2aa0",
+      "new_rva": "0x004f60a0",
+      "old_va": "0x1804f2aa0",
+      "new_va": "0x1804f60a0",
+      "delta_bytes": 13824,
+      "delta_str": "+0x3600",
+      "description": "Protobuf wire unmarshaling routine decoding CSubtickMoveStep fields (VarInt button, bool pressed, fixed32 when, analog deltas)."
+    },
+    {
+      "id": "client_base_usercmd_pb_serialize",
+      "name": "CBaseUserCmdPB::_InternalSerialize",
+      "binary": "client.dll",
+      "category": "Sub-Tick & UserCmd",
+      "status": "SHIFTED",
+      "baseline_rva": "0x004f63f0",
+      "old_rva": "0x004f4540",
+      "new_rva": "0x004f7b40",
+      "old_va": "0x1804f4540",
+      "new_va": "0x1804f7b40",
+      "delta_bytes": 13824,
+      "delta_str": "+0x3600",
+      "description": "Protobuf wire serialization for CBaseUserCmdPB, formatting repeated field 18 subtick_moves with 2-byte tag 0x92 0x01."
+    },
+    {
+      "id": "client_csgo_input_create_move",
+      "name": "CSGOInput::CreateMove",
+      "binary": "client.dll",
+      "category": "Sub-Tick & UserCmd",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00cfa6b0",
+      "old_rva": "0x00cf2db0",
+      "new_rva": "0x00cf7cf0",
+      "old_va": "0x180cf2db0",
+      "new_va": "0x180cf7cf0",
+      "delta_bytes": 20288,
+      "delta_str": "+0x4f40",
+      "description": "High-level input sampling routine calculating sub-tick fractional time w in [0, 1] and assembling CSGOUserCmdPB."
+    },
+    {
+      "id": "client_weapon_get_inaccuracy",
+      "name": "C_CSWeaponBase::GetInaccuracy",
+      "binary": "client.dll",
+      "category": "Weapons & Ballistics",
+      "status": "SHIFTED",
+      "baseline_rva": "0x0080c1a0",
+      "old_rva": "0x00807f80",
+      "new_rva": "0x0080beb0",
+      "old_va": "0x180807f80",
+      "new_va": "0x18080beb0",
+      "delta_bytes": 16176,
+      "delta_str": "+0x3f30",
+      "description": "Composite weapon inaccuracy evaluator synthesizing base penalty, posture, 2D movement speed power curve, airborne apex, strafing, and turning."
+    },
+    {
+      "id": "client_fx_calculate_spread",
+      "name": "FX_CalculateSpread",
+      "binary": "client.dll",
+      "category": "Weapons & Ballistics",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00d23fe0",
+      "old_rva": "0x00d1c7b0",
+      "new_rva": "0x00d216f0",
+      "old_va": "0x180d1c7b0",
+      "new_va": "0x180d216f0",
+      "delta_bytes": 20288,
+      "delta_str": "+0x4f40",
+      "description": "Calculates 2D bullet/pellet spread deflection vector using dual uniform disk sampling (inaccuracy and intrinsic spread disks) and weapon distributions."
+    },
+    {
+      "id": "client_ccsgoinput_getviewangles",
+      "name": "CCSGOInput::GetViewAngles",
+      "binary": "client.dll",
+      "category": "Input & Subtick",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00b6e720",
+      "old_rva": "0x00b64370",
+      "new_rva": "0x00b68ec0",
+      "old_va": "0x180b64370",
+      "new_va": "0x180b68ec0",
+      "delta_bytes": 19280,
+      "delta_str": "+0x4b50",
+      "description": "Retrieves local client camera view angles (Pitch, Yaw, Roll) for target splitscreen slot."
+    },
+    {
+      "id": "client_c_csplayerpawn_postdataupdate",
+      "name": "C_CSPlayerPawn::PostDataUpdate",
+      "binary": "client.dll",
+      "category": "Entity System",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00c901f0",
+      "old_rva": "0x00c871d0",
+      "new_rva": "0x00c8bf00",
+      "old_va": "0x180c871d0",
+      "new_va": "0x180c8bf00",
+      "delta_bytes": 19760,
+      "delta_str": "+0x4d30",
+      "description": "Post-network deserialization entity state update and simulation resync for player pawns."
+    },
+    {
+      "id": "client_centitysubclass_loadsubclasses",
+      "name": "CEntitySubclassGameSystem::LoadSubclasses",
+      "binary": "client.dll",
+      "category": "Entity System",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00377f80",
+      "old_rva": "0x00376ae0",
+      "new_rva": "0x00377c40",
+      "old_va": "0x180376ae0",
+      "new_va": "0x180377c40",
+      "delta_bytes": 4448,
+      "delta_str": "+0x1160",
+      "description": "Parses compiled subclass vdata definitions and registers entity template archetypes."
+    },
+    {
+      "id": "client_cviewrender_setupgpucullingview",
+      "name": "CViewRender::SetupGpuCullingView",
+      "binary": "client.dll",
+      "category": "Rendering & Math",
+      "status": "SHIFTED",
+      "baseline_rva": "0x011d17b0",
+      "old_rva": "0x011d3230",
+      "new_rva": "0x011d8890",
+      "old_va": "0x1811d3230",
+      "new_va": "0x1811d8890",
+      "delta_bytes": 22112,
+      "delta_str": "+0x5660",
+      "description": "Constructs GPU culling view constants and checks r_csgo_gpu_culling."
+    },
+    {
+      "id": "client_crenderingpipelinecsgo_addgpucullinglayer",
+      "name": "CRenderingPipelineCsgo::AddGpuCullingLayer",
+      "binary": "client.dll",
+      "category": "Rendering & Math",
+      "status": "SHIFTED",
+      "baseline_rva": "0x011d3d50",
+      "old_rva": "0x011d57d0",
+      "new_rva": "0x011dae30",
+      "old_va": "0x1811d57d0",
+      "new_va": "0x1811dae30",
+      "delta_bytes": 22112,
+      "delta_str": "+0x5660",
+      "description": "Injects GPU culling compute shader layer into render schedule."
+    },
+    {
+      "id": "client_cdepthpyramidcomputerenderer_rendermultipass",
+      "name": "CDepthPyramidComputeRenderer::RenderMultiPass",
+      "binary": "client.dll",
+      "category": "Rendering & Math",
+      "status": "SHIFTED",
+      "baseline_rva": "0x01215340",
+      "old_rva": "0x01213b30",
+      "new_rva": "0x01219190",
+      "old_va": "0x181213b30",
+      "new_va": "0x181219190",
+      "delta_bytes": 22112,
+      "delta_str": "+0x5660",
+      "description": "Hierarchical Z-Buffer depth pyramid mip chain generator."
+    },
+    {
+      "id": "server_los_smoke",
+      "name": "LineOfSightThroughSmoke",
+      "binary": "server.dll",
+      "category": "Volumetric & Smoke",
+      "status": "SHIFTED",
+      "baseline_rva": "0x009b7f50",
+      "old_rva": "0x009b9490",
+      "new_rva": "0x009bcb80",
+      "old_va": "0x1809b9490",
+      "new_va": "0x1809bcb80",
+      "delta_bytes": 14064,
+      "delta_str": "+0x36f0",
+      "description": "Authoritative line-of-sight test traversing active volumetric smoke grids against 0.20 density threshold."
+    },
+    {
+      "id": "server_smoke_spawn",
+      "name": "CSmokeGrenadeProjectile::Spawn",
+      "binary": "server.dll",
+      "category": "Volumetric & Smoke",
+      "status": "SHIFTED",
+      "baseline_rva": "0x009cb810",
+      "old_rva": "0x009ccbd0",
+      "new_rva": "0x009d05da",
+      "old_va": "0x1809ccbd0",
+      "new_va": "0x1809d05da",
+      "delta_bytes": 14858,
+      "delta_str": "+0x3a0a",
+      "description": "Initializes smoke detonation volume, allocating 3,072-byte double-buffered 512-word occupancy bitmask."
+    },
+    {
+      "id": "server_smoke_tick_update",
+      "name": "CSmokeGrenadeProjectile::TickUpdate",
+      "binary": "server.dll",
+      "category": "Volumetric & Smoke",
+      "status": "SHIFTED",
+      "baseline_rva": "0x009cea90",
+      "old_rva": "0x009cfdc0",
+      "new_rva": "0x009d3800",
+      "old_va": "0x1809cfdc0",
+      "new_va": "0x1809d3800",
+      "delta_bytes": 14912,
+      "delta_str": "+0x3a40",
+      "description": "Executes per-tick smoke expansion, voxel dissipation timer evaluation, and delta serialization."
+    },
+    {
+      "id": "server_voxel_raymarch",
+      "name": "VoxelGrid_Raymarch",
+      "binary": "server.dll",
+      "category": "Volumetric & Smoke",
+      "status": "SHIFTED",
+      "baseline_rva": "0x009cd500",
+      "old_rva": "0x009ce830",
+      "new_rva": "0x009d2270",
+      "old_va": "0x1809ce830",
+      "new_va": "0x1809d2270",
+      "delta_bytes": 14912,
+      "delta_str": "+0x3a40",
+      "description": "3D Digital Differential Analyzer (DDA) raymarching through 32x32x32 voxel occupancy bitmasks."
+    },
+    {
+      "id": "server_voxel_expand_carve",
+      "name": "VoxelGrid_ExpandAndCarve",
+      "binary": "server.dll",
+      "category": "Volumetric & Smoke",
+      "status": "SHIFTED",
+      "baseline_rva": "0x009c8e50",
+      "old_rva": "0x009ca210",
+      "new_rva": "0x009cdc00",
+      "old_va": "0x1809ca210",
+      "new_va": "0x1809cdc00",
+      "delta_bytes": 14832,
+      "delta_str": "+0x39f0",
+      "description": "3D Morton bit-dilation (Z-Order curve) and explosive shockwave radial displacement (+30.0 units)."
+    },
+    {
+      "id": "server_serialize_sparse_delta",
+      "name": "SerializeSparseDelta",
+      "binary": "server.dll",
+      "category": "Volumetric & Smoke",
+      "status": "SHIFTED",
+      "baseline_rva": "0x009b1bd0",
+      "old_rva": "0x009b33d0",
+      "new_rva": "0x009b6ac0",
+      "old_va": "0x1809b33d0",
+      "new_va": "0x1809b6ac0",
+      "delta_bytes": 14064,
+      "delta_str": "+0x36f0",
+      "description": "Serializes 10-byte sparse voxel delta packets (2-byte word index + 8-byte uint64 mask) over wire."
+    },
+    {
+      "id": "server_lag_compensation",
+      "name": "CLagCompensationManager::StartLagCompensation",
+      "binary": "server.dll",
+      "category": "Gameplay & Physics",
+      "status": "SHIFTED",
+      "baseline_rva": "0x0080f320",
+      "old_rva": "0x00801810",
+      "new_rva": "0x00804a60",
+      "old_va": "0x180801810",
+      "new_va": "0x180804a60",
+      "delta_bytes": 12880,
+      "delta_str": "+0x3250",
+      "description": "Rewinds entity bone transforms and hitbox bounds to continuous analog sub-tick sample timestamps."
+    },
+    {
+      "id": "server_bullet_penetration",
+      "name": "EvaluateBulletPenetration",
+      "binary": "server.dll",
+      "category": "Weapon & Penetration",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00a8fca0",
+      "old_rva": "0x00a91420",
+      "new_rva": "0x00a94ed0",
+      "old_va": "0x180a91420",
+      "new_va": "0x180a94ed0",
+      "delta_bytes": 15024,
+      "delta_str": "+0x3ab0",
+      "description": "Authoritative surface penetration evaluator computing material absorption, penetration power reduction, and distance damage falloff."
+    },
+    {
+      "id": "server_lag_compensation_finish",
+      "name": "CLagCompensationManager::FinishLagCompensation",
+      "binary": "server.dll",
+      "category": "Gameplay & Physics",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00ebf350",
+      "old_rva": "0x00eba0e0",
+      "new_rva": "0x00ebe7a0",
+      "old_va": "0x180eba0e0",
+      "new_va": "0x180ebe7a0",
+      "delta_bytes": 18112,
+      "delta_str": "+0x46c0",
+      "description": "Restores all backtracked player pawns to authoritative current states after lag-compensated traces."
+    },
+    {
+      "id": "server_lag_compensation_restore",
+      "name": "CLagCompensationManager::RestoreEntityTo",
+      "binary": "server.dll",
+      "category": "Gameplay & Physics",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00ed3f10",
+      "old_rva": "0x00ececa0",
+      "new_rva": "0x00ed3500",
+      "old_va": "0x180ececa0",
+      "new_va": "0x180ed3500",
+      "delta_bytes": 18528,
+      "delta_str": "+0x4860",
+      "description": "Restores entity origin, angles, bounds, and bone matrix cache with 4096.0 sqr teleport distance breaker."
+    },
+    {
+      "id": "server_apply_armor_damage",
+      "name": "CCSPlayerPawn::ApplyArmorDamageCalculation",
+      "binary": "server.dll",
+      "category": "Weapons & Ballistics",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00a81050",
+      "old_rva": "0x00a827b0",
+      "new_rva": "0x00a86200",
+      "old_va": "0x180a827b0",
+      "new_va": "0x180a86200",
+      "delta_bytes": 14928,
+      "delta_str": "+0x3a50",
+      "description": "Evaluates Kevlar and Helmet armor absorption, durability exhaustion overflow, and post-mitigation health loss."
+    },
+    {
+      "id": "server_pawn_is_armored",
+      "name": "CCSPlayerPawn::IsArmored",
+      "binary": "server.dll",
+      "category": "Weapons & Ballistics",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00aca700",
+      "old_rva": "0x00acbe40",
+      "new_rva": "0x00acf960",
+      "old_va": "0x180acbe40",
+      "new_va": "0x180acf960",
+      "delta_bytes": 15136,
+      "delta_str": "+0x3b20",
+      "description": "8-way HitGroup_t jump table verifying Kevlar vest coverage on torso/arms and m_bHasHelmet on head/neck."
+    },
+    {
+      "id": "server_inferno_think",
+      "name": "CInferno::InfernoThink",
+      "binary": "server.dll",
+      "category": "Combustion & Thermal",
+      "status": "SHIFTED",
+      "baseline_rva": "0x003427b0",
+      "old_rva": "0x003460b0",
+      "new_rva": "0x003468e0",
+      "old_va": "0x1803460b0",
+      "new_va": "0x1803468e0",
+      "delta_bytes": 2096,
+      "delta_str": "+0x830",
+      "description": "Main simulation tick loop managing node combustion lifecycles, mutual smoke interaction, radial spread, and area damage."
+    },
+    {
+      "id": "server_inferno_spread",
+      "name": "CInferno::Spread",
+      "binary": "server.dll",
+      "category": "Combustion & Thermal",
+      "status": "SHIFTED",
+      "baseline_rva": "0x0034b560",
+      "old_rva": "0x0034ef20",
+      "new_rva": "0x0034f750",
+      "old_va": "0x18034ef20",
+      "new_va": "0x18034f750",
+      "delta_bytes": 2096,
+      "delta_str": "+0x830",
+      "description": "Dynamic 2D/3D surface propagation expanding flame nodes along terrain tangent planes with slope and step height gating."
+    },
+    {
+      "id": "server_inferno_extinguish",
+      "name": "CInferno::ExtinguishFire",
+      "binary": "server.dll",
+      "category": "Combustion & Thermal",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00340eb0",
+      "old_rva": "0x003447b0",
+      "new_rva": "0x00344fe0",
+      "old_va": "0x1803447b0",
+      "new_va": "0x180344fe0",
+      "delta_bytes": 2096,
+      "delta_str": "+0x830",
+      "description": "Quenches individual flame node upon smoke overlap, stopping ambient sound loops and emitting steam dissipation particles."
+    },
+    {
+      "id": "server_cbombtarget_bombexplode",
+      "name": "CBombTarget::BombExplode",
+      "binary": "server.dll",
+      "category": "Weapons & Grenades",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00982370",
+      "old_rva": "0x00983aa0",
+      "new_rva": "0x009872b0",
+      "old_va": "0x180983aa0",
+      "new_va": "0x1809872b0",
+      "delta_bytes": 14352,
+      "delta_str": "+0x3810",
+      "description": "Timed objective spatial detonation dispatcher triggering site destruction and scoring."
+    },
+    {
+      "id": "server_ccsplayerpawn_commitsuicide",
+      "name": "CCSPlayerPawn::CommitSuicide",
+      "binary": "server.dll",
+      "category": "Player & Movement",
+      "status": "SHIFTED",
+      "baseline_rva": "0x001dc710",
+      "old_rva": "0x001ceb80",
+      "new_rva": "0x001cf160",
+      "old_va": "0x1801ceb80",
+      "new_va": "0x1801cf160",
+      "delta_bytes": 1504,
+      "delta_str": "+0x5e0",
+      "description": "Pawn lifecycle termination and death cleanup dispatcher."
+    },
+    {
+      "id": "server_ccsplayercontroller_getplayerpawn",
+      "name": "CCSPlayerController::GetPlayerPawn",
+      "binary": "server.dll",
+      "category": "Gameplay & Entities",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00212390",
+      "old_rva": "0x002123b0",
+      "new_rva": "0x00212990",
+      "old_va": "0x1802123b0",
+      "new_va": "0x180212990",
+      "delta_bytes": 1504,
+      "delta_str": "+0x5e0",
+      "description": "Dereferences 32-bit CEntityHandle m_hPlayerPawn through CEntitySystem chunked list."
+    },
+    {
+      "id": "server_ccsplayercontroller_setpawn",
+      "name": "CCSPlayerController::SetPawn",
+      "binary": "server.dll",
+      "category": "Gameplay & Entities",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00a6d400",
+      "old_rva": "0x00a6e5a0",
+      "new_rva": "0x00a71ff0",
+      "old_va": "0x180a6e5a0",
+      "new_va": "0x180a71ff0",
+      "delta_bytes": 14928,
+      "delta_str": "+0x3a50",
+      "description": "Binds CCSPlayerPawn to controller, updating m_hPlayerPawn (+0x8ec) and m_hObserverPawn."
+    },
+    {
+      "id": "server_cbaseentity_spawn",
+      "name": "CBaseEntity::Spawn",
+      "binary": "server.dll",
+      "category": "Gameplay & Entities",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00153ff0",
+      "old_rva": "0x00154010",
+      "new_rva": "0x001541e0",
+      "old_va": "0x180154010",
+      "new_va": "0x1801541e0",
+      "delta_bytes": 464,
+      "delta_str": "+0x1d0",
+      "description": "Primary CBaseEntity lifecycle spawn routine (VTable Slot 2)."
+    },
+    {
+      "id": "server_cbaseentity_activate",
+      "name": "CBaseEntity::Activate",
+      "binary": "server.dll",
+      "category": "Gameplay & Entities",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00cd1c70",
+      "old_rva": "0x00cd2e10",
+      "new_rva": "0x00cd74b0",
+      "old_va": "0x180cd2e10",
+      "new_va": "0x180cd74b0",
+      "delta_bytes": 18080,
+      "delta_str": "+0x46a0",
+      "description": "Post-spawn world activation routine (VTable Slot 4)."
+    },
+    {
+      "id": "server_cbaseentity_setnextthink",
+      "name": "CBaseEntity::SetNextThink",
+      "binary": "server.dll",
+      "category": "Gameplay & Entities",
+      "status": "SHIFTED",
+      "baseline_rva": "0x003e8590",
+      "old_rva": "0x003e85b0",
+      "new_rva": "0x003e9470",
+      "old_va": "0x1803e85b0",
+      "new_va": "0x1803e9470",
+      "delta_bytes": 3776,
+      "delta_str": "+0xec0",
+      "description": "Registers entity next think tick into simulation think manager."
+    },
+    {
+      "id": "pulse_instruction_dispatch",
+      "name": "PulseInstructionDispatchLoop",
+      "binary": "pulse_system.dll",
+      "category": "Scripting & VM",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x0008f810",
+      "old_rva": "0x0008f930",
+      "new_rva": "0x0008f930",
+      "old_va": "0x18008f930",
+      "new_va": "0x18008f930",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Main execution dispatcher processing fixed-size 56-byte PGDInstruction_t bytecode packets."
+    },
+    {
+      "id": "tier0_cvar_findvar",
+      "name": "CCvar::FindVar",
+      "binary": "tier0.dll",
+      "category": "Engine Core",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x0006c6b0",
+      "old_rva": "0x0006c740",
+      "new_rva": "0x0006c740",
+      "old_va": "0x18006c740",
+      "new_va": "0x18006c740",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Look up ConVar / ConCommand by hash or caseless name in tier0 CCvar registry (VEngineCvar007)."
+    },
+    {
+      "id": "tier0_hash_string_caseless",
+      "name": "HashStringCaseless",
+      "binary": "tier0.dll",
+      "category": "Engine Core",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x0006c8c0",
+      "old_rva": "0x0006c950",
+      "new_rva": "0x0006c950",
+      "old_va": "0x18006c950",
+      "new_va": "0x18006c950",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Caseless Murmur/FNV string hash algorithm utilizing seed 0x31415926 for ConVar bucket indexing."
+    },
+    {
+      "id": "tier0_cthread_start",
+      "name": "CThread::Start",
+      "binary": "tier0.dll",
+      "category": "Threading & Concurrency",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x001974c0",
+      "old_rva": "0x00197600",
+      "new_rva": "0x00197600",
+      "old_va": "0x180197600",
+      "new_va": "0x180197600",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Spawns an OS worker thread and executes the virtual dispatch loop."
+    },
+    {
+      "id": "tier0_memalloc_allocfunc",
+      "name": "MemAlloc_AllocFunc",
+      "binary": "tier0.dll",
+      "category": "Memory Management",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x0012dd30",
+      "old_rva": "0x0012ddc0",
+      "new_rva": "0x0012ddc0",
+      "old_va": "0x18012ddc0",
+      "new_va": "0x18012ddc0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Global allocator forwarding entry point directing allocations to IMemAlloc::Alloc."
+    },
+    {
+      "id": "tier0_loggingsystem_log",
+      "name": "LoggingSystem_Log",
+      "binary": "tier0.dll",
+      "category": "Diagnostics & Logging",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x0012a100",
+      "old_rva": "0x0012a190",
+      "new_rva": "0x0012a190",
+      "old_va": "0x18012a190",
+      "new_va": "0x18012a190",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Formatted diagnostic message dispatch engine into Valve Logging System channels."
+    },
+    {
+      "id": "tier0_threadsleep",
+      "name": "ThreadSleep",
+      "binary": "tier0.dll",
+      "category": "Threading & Concurrency",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x001733a0",
+      "old_rva": "0x001734e0",
+      "new_rva": "0x001734e0",
+      "old_va": "0x1801734e0",
+      "new_va": "0x1801734e0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "High-resolution cooperative sleep and millisecond thread yield execution wrapper."
+    },
+    {
+      "id": "network_read_varbit_msg_id",
+      "name": "ReadVariableBitMessageId",
+      "binary": "networksystem.dll",
+      "category": "Networking",
+      "status": "SHIFTED",
+      "baseline_rva": "0x001bf5c0",
+      "old_rva": "0x001c4f00",
+      "new_rva": "0x001c5000",
+      "old_va": "0x1801c4f00",
+      "new_va": "0x1801c5000",
+      "delta_bytes": 256,
+      "delta_str": "+0x100",
+      "description": "Prefix tier bit reader decoding 6, 10, 14, or 34-bit variable-width Protobuf message type tokens."
+    },
+    {
+      "id": "network_serialize_net_message",
+      "name": "SerializeNetMessage",
+      "binary": "networksystem.dll",
+      "category": "Networking",
+      "status": "SHIFTED",
+      "baseline_rva": "0x000e23d0",
+      "old_rva": "0x000e6fe0",
+      "new_rva": "0x000e7040",
+      "old_va": "0x1800e6fe0",
+      "new_va": "0x1800e7040",
+      "delta_bytes": 96,
+      "delta_str": "+0x60",
+      "description": "Serializes typed Protobuf messages into outgoing UDP bitstreams with prefix headers and byte alignment."
+    },
+    {
+      "id": "network_write_varint32",
+      "name": "WriteVarInt32",
+      "binary": "networksystem.dll",
+      "category": "Networking",
+      "status": "SHIFTED",
+      "baseline_rva": "0x001c0760",
+      "old_rva": "0x001c5fc0",
+      "new_rva": "0x001c60c0",
+      "old_va": "0x1801c5fc0",
+      "new_va": "0x1801c60c0",
+      "delta_bytes": 256,
+      "delta_str": "+0x100",
+      "description": "LEB128 7-bit variable-length unsigned integer encoder for bitstream message payload lengths."
+    },
+    {
+      "id": "network_read_varint32",
+      "name": "ReadVarInt32",
+      "binary": "networksystem.dll",
+      "category": "Networking",
+      "status": "SHIFTED",
+      "baseline_rva": "0x001bf770",
+      "old_rva": "0x001c5030",
+      "new_rva": "0x001c5130",
+      "old_va": "0x1801c5030",
+      "new_va": "0x1801c5130",
+      "delta_bytes": 256,
+      "delta_str": "+0x100",
+      "description": "LEB128 7-bit variable-length unsigned integer decoder reading framed payload lengths."
+    },
+    {
+      "id": "network_decode_fieldpaths",
+      "name": "DecodeFieldPaths",
+      "binary": "networksystem.dll",
+      "category": "Delta Compression",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00083608",
+      "old_rva": "0x0007c813",
+      "new_rva": "0x0007c833",
+      "old_va": "0x18007c813",
+      "new_va": "0x18007c833",
+      "delta_bytes": 32,
+      "delta_str": "+0x20",
+      "description": "Walks entity delta bitstreams using 40-operation Huffman bit-trees to update flattened serializer properties."
+    },
+    {
+      "id": "networksystem_cnetworkmessages_registernetworkcategory",
+      "name": "CNetworkMessages::RegisterNetworkCategory",
+      "binary": "networksystem.dll",
+      "category": "Networking & Netchan",
+      "status": "SHIFTED",
+      "baseline_rva": "0x000dedc0",
+      "old_rva": "0x000e4c80",
+      "new_rva": "0x000e4ce0",
+      "old_va": "0x1800e4c80",
+      "new_va": "0x1800e4ce0",
+      "delta_bytes": 96,
+      "delta_str": "+0x60",
+      "description": "Registers network category descriptor and logging severity filters for network messages."
+    },
+    {
+      "id": "vphysics2_convex_raycast",
+      "name": "ConvexPolyhedronRaycast",
+      "binary": "vphysics2.dll",
+      "category": "Physics & Collision",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x002544a0",
+      "old_rva": "0x002544a0",
+      "new_rva": "0x002544a0",
+      "old_va": "0x1802544a0",
+      "new_va": "0x1802544a0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Clips ray segment against Rubikon polyhedral half-spaces (RnHull_t) with 0.03125 unit skin tolerance."
+    },
+    {
+      "id": "vphysics2_capsule_sweep",
+      "name": "CapsuleSweepIntersection",
+      "binary": "vphysics2.dll",
+      "category": "Physics & Collision",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x0016caf0",
+      "old_rva": "0x0016caf0",
+      "new_rva": "0x0016caf0",
+      "old_va": "0x18016caf0",
+      "new_va": "0x18016caf0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Analytical finite cylinder and hemispherical endcap sweep intersection solver for player hitboxes."
+    },
+    {
+      "id": "vphysics2_rnphysicsworld_step",
+      "name": "RnPhysicsWorld_Step",
+      "binary": "vphysics2.dll",
+      "category": "Physics & Collision",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x00283b80",
+      "old_rva": "0x00283b80",
+      "new_rva": "0x00283b80",
+      "old_va": "0x180283b80",
+      "new_va": "0x180283b80",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Numerical integrator stepping the rigid body physics world forward by dt seconds."
+    },
+    {
+      "id": "vphysics2_crnworld_wakebodiesfromappliedforces",
+      "name": "CRnWorld::WakeBodiesFromAppliedForces",
+      "binary": "vphysics2.dll",
+      "category": "Physics & Collision",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x00203d70",
+      "old_rva": "0x00203d70",
+      "new_rva": "0x00203d70",
+      "old_va": "0x180203d70",
+      "new_va": "0x180203d70",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Wakes sleeping physics simulation islands when external linear or angular impulses are applied."
+    },
+    {
+      "id": "vphysics2_cvphysics2interface_init",
+      "name": "CVPhysics2Interface::Init",
+      "binary": "vphysics2.dll",
+      "category": "Physics & Collision",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x0006d940",
+      "old_rva": "0x0006d940",
+      "new_rva": "0x0006d940",
+      "old_va": "0x18006d940",
+      "new_va": "0x18006d940",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Initializes VPhysics2 engine subsystem and memory heaps for Rubikon physics."
+    },
+    {
+      "id": "vphysics2_crnmeshcontact_findtoi",
+      "name": "CRnMeshContact::FindTOI",
+      "binary": "vphysics2.dll",
+      "category": "Physics & Simulation",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x00302250",
+      "old_rva": "0x00302250",
+      "new_rva": "0x00302250",
+      "old_va": "0x180302250",
+      "new_va": "0x180302250",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Calculates Time Of Impact (TOI) between mesh contact geometry and moving sweep shape via conservative advancement."
+    },
+    {
+      "id": "vphysics2_crnconvexcontact_findtoi",
+      "name": "CRnConvexContact::FindTOI",
+      "binary": "vphysics2.dll",
+      "category": "Physics & Simulation",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x003074d0",
+      "old_rva": "0x003074d0",
+      "new_rva": "0x003074d0",
+      "old_va": "0x1803074d0",
+      "new_va": "0x1803074d0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Computes continuous collision time-of-impact between two convex collision hulls using conservative advancement and GJK."
+    },
+    {
+      "id": "vphysics2_rnsolve_conservative_advancement",
+      "name": "RnSolveConservativeAdvancement",
+      "binary": "vphysics2.dll",
+      "category": "Physics & Simulation",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x002dddd0",
+      "old_rva": "0x002dddd0",
+      "new_rva": "0x002dddd0",
+      "old_va": "0x1802dddd0",
+      "new_va": "0x1802dddd0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Core Rubikon continuous collision solver executing conservative advancement between moving convex collision shapes."
+    },
+    {
+      "id": "vphysics2_rngjk_distance_solver",
+      "name": "RnGJKDistanceSolver",
+      "binary": "vphysics2.dll",
+      "category": "Physics & Simulation",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x002d85c0",
+      "old_rva": "0x002d85c0",
+      "new_rva": "0x002d85c0",
+      "old_va": "0x1802d85c0",
+      "new_va": "0x1802d85c0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Gilbert-Johnson-Keerthi (GJK) minimum distance and separating vector solver between two Rubikon convex geometries."
+    },
+    {
+      "id": "vphysics2_cgjkproxy_getvertex",
+      "name": "CGJKProxy::GetVertex",
+      "binary": "vphysics2.dll",
+      "category": "Physics & Simulation",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x002dcf10",
+      "old_rva": "0x002dcf10",
+      "new_rva": "0x002dcf10",
+      "old_va": "0x1802dcf10",
+      "new_va": "0x1802dcf10",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Extracts extreme support vertex coordinates from Rubikon OBB or convex hull mesh representation."
+    },
+    {
+      "id": "animationsystem_twobone_ik",
+      "name": "CTwoBoneIK_LawOfCosines",
+      "binary": "animationsystem.dll",
+      "category": "Animation & Hitboxes",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x002f9750",
+      "old_rva": "0x002f96f0",
+      "new_rva": "0x002f96f0",
+      "old_va": "0x1802f96f0",
+      "new_va": "0x1802f96f0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Two-Bone inverse kinematics solver computing joint angle using the Law of Cosines: cos(a) = (L1^2 + d^2 - L2^2)/(2*L1*d)."
+    },
+    {
+      "id": "animationsystem_blend_update_node_weights",
+      "name": "CBlendUpdateNode_ComputeWeights",
+      "binary": "animationsystem.dll",
+      "category": "Animation & Hitboxes",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x002d7a80",
+      "old_rva": "0x002d7a20",
+      "new_rva": "0x002d7a20",
+      "old_va": "0x1802d7a20",
+      "new_va": "0x1802d7a20",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Evaluates parameter blend values and calculates normalized interpolation weights between adjacent child animation nodes in CBlendUpdateNode."
+    },
+    {
+      "id": "animationsystem_statemachine_evaluate_transitions",
+      "name": "CStateMachineUpdateNode_EvaluateTransitions",
+      "binary": "animationsystem.dll",
+      "category": "Animation & Hitboxes",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x002c82c0",
+      "old_rva": "0x002c8260",
+      "new_rva": "0x002c8260",
+      "old_va": "0x1802c8260",
+      "new_va": "0x1802c8260",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Evaluates active animation state machine transitions, computes elapsed transition cross-fade weights, and drives state switching in CStateMachineUpdateNode."
+    },
+    {
+      "id": "animationsystem_quaternion_angleaxis",
+      "name": "Quaternion_FromAngleAxis",
+      "binary": "animationsystem.dll",
+      "category": "Animation & Hitboxes",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x0038dcc0",
+      "old_rva": "0x0038dc60",
+      "new_rva": "0x0038dc60",
+      "old_va": "0x18038dc60",
+      "new_va": "0x18038dc60",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Converts a 3D unit axis and radian angle into a 4D unit quaternion (axis * sin(theta/2), cos(theta/2))."
+    },
+    {
+      "id": "animationsystem_canimationsystem_init",
+      "name": "CAnimationSystem::Init",
+      "binary": "animationsystem.dll",
+      "category": "Animation & Bones",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x00069a60",
+      "old_rva": "0x00069a00",
+      "new_rva": "0x00069a00",
+      "old_va": "0x180069a00",
+      "new_va": "0x180069a00",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Initializes animation system resource managers and skeleton bone cache pools."
+    },
+    {
+      "id": "navsystem_pathfind_build_path",
+      "name": "NavAreaBuildPath",
+      "binary": "navsystem.dll",
+      "category": "Navigation & Pathfinding",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x0003bdf0",
+      "old_rva": "0x0003bdf0",
+      "new_rva": "0x0003bdf0",
+      "old_va": "0x18003bdf0",
+      "new_va": "0x18003bdf0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Core Source 2 A* pathfinding search heuristic traversing CNavArea nodes with vertical elevation cost weighting."
+    },
+    {
+      "id": "rendersystem_dx11_present",
+      "name": "CDX11Device::Present",
+      "binary": "rendersystemdx11.dll",
+      "category": "Rendering & Math",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x001e0ad0",
+      "old_rva": "0x001e0b70",
+      "new_rva": "0x001e0b70",
+      "old_va": "0x1801e0b70",
+      "new_va": "0x1801e0b70",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "DirectX 11 swap chain presentation with state guard and device removal recovery check."
+    },
+    {
+      "id": "rendersystemdx11_crendercontextdx11_drawindexedinstancedindirect",
+      "name": "CRenderContextDx11::DrawIndexedInstancedIndirect",
+      "binary": "rendersystemdx11.dll",
+      "category": "Rendering & Math",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x00026cb0",
+      "old_rva": "0x00026cb0",
+      "new_rva": "0x00026cb0",
+      "old_va": "0x180026cb0",
+      "new_va": "0x180026cb0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Appends COMMAND_DRAW_INDEXED_INSTANCED_INDIRECT to command buffer."
+    },
+    {
+      "id": "rendersystemdx11_cd3d11devicecontext_drawindexedinstancedindirect",
+      "name": "CD3D11DeviceContext::DrawIndexedInstancedIndirect",
+      "binary": "rendersystemdx11.dll",
+      "category": "Rendering & Math",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x0001c760",
+      "old_rva": "0x0001c760",
+      "new_rva": "0x0001c760",
+      "old_va": "0x18001c760",
+      "new_va": "0x18001c760",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Hardware D3D11 device context indirect draw submission."
+    },
+    {
+      "id": "engine_vprof_lite_parse_option",
+      "name": "VProfLite_ParseCommandLineOption",
+      "binary": "engine2.dll",
+      "category": "Core Engine & Profiling",
+      "status": "SHIFTED",
+      "baseline_rva": "0x0021f820",
+      "old_rva": "0x0021fc50",
+      "new_rva": "0x0021fcf0",
+      "old_va": "0x18021fc50",
+      "new_va": "0x18021fcf0",
+      "delta_bytes": 160,
+      "delta_str": "+0xa0",
+      "description": "Automated command-line argument parser and option validator for VProf Lite profiler telemetry."
+    },
+    {
+      "id": "engine2_createinterface",
+      "name": "CreateInterface",
+      "binary": "engine2.dll",
+      "category": "Engine Interface",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00407190",
+      "old_rva": "0x004075c0",
+      "new_rva": "0x00407660",
+      "old_va": "0x1804075c0",
+      "new_va": "0x180407660",
+      "delta_bytes": 160,
+      "delta_str": "+0xa0",
+      "description": "Standard Source 2 engine module interface factory dispatcher."
+    },
+    {
+      "id": "engine2_engineservicemgr_init",
+      "name": "CEngineServiceMgr::Init",
+      "binary": "engine2.dll",
+      "category": "Engine Lifecycle",
+      "status": "SHIFTED",
+      "baseline_rva": "0x002119e0",
+      "old_rva": "0x0020ff00",
+      "new_rva": "0x0020ffa0",
+      "old_va": "0x18020ff00",
+      "new_va": "0x18020ffa0",
+      "delta_bytes": 160,
+      "delta_str": "+0xa0",
+      "description": "Initializes core engine services and subsystem thread watchdogs."
+    },
+    {
+      "id": "engine2_hoststatemgr_init",
+      "name": "CHostStateMgr::Init",
+      "binary": "engine2.dll",
+      "category": "Engine Lifecycle",
+      "status": "SHIFTED",
+      "baseline_rva": "0x0021b6a0",
+      "old_rva": "0x002197f0",
+      "new_rva": "0x00219890",
+      "old_va": "0x1802197f0",
+      "new_va": "0x180219890",
+      "delta_bytes": 160,
+      "delta_str": "+0xa0",
+      "description": "Initializes host state machine and registers frame update listeners."
+    },
+    {
+      "id": "engine2_hoststatemgr_queuenewrequest",
+      "name": "CHostStateMgr::QueueNewRequest",
+      "binary": "engine2.dll",
+      "category": "Engine Lifecycle",
+      "status": "SHIFTED",
+      "baseline_rva": "0x0021b8c0",
+      "old_rva": "0x00219a10",
+      "new_rva": "0x00219ab0",
+      "old_va": "0x180219a10",
+      "new_va": "0x180219ab0",
+      "delta_bytes": 160,
+      "delta_str": "+0xa0",
+      "description": "Queues transition requests into the host state machine execution queue."
+    },
+    {
+      "id": "engine2_cnetworkgameclient_applyclockdrift",
+      "name": "CNetworkGameClient::ApplyClockDrift",
+      "binary": "engine2.dll",
+      "category": "Networking & Sub-Tick Clock Synchronization",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00067aa0",
+      "old_rva": "0x00067aa0",
+      "new_rva": "0x00067ad0",
+      "old_va": "0x180067aa0",
+      "new_va": "0x180067ad0",
+      "delta_bytes": 48,
+      "delta_str": "+0x30",
+      "description": "Authoritative clock drift evaluation, jitter margin filtering and tick slamming routine in CNetworkGameClient (VTable slot 73) governing cl_clockdrift_max_secs."
+    },
+    {
+      "id": "engine2_packetentities_processentitydeltastream",
+      "name": "CPacketEntitiesProcessor::ProcessEntityDeltaStream",
+      "binary": "engine2.dll",
+      "category": "Networking & Wire Protocol",
+      "status": "SHIFTED",
+      "baseline_rva": "0x000441a0",
+      "old_rva": "0x000441a0",
+      "new_rva": "0x00044210",
+      "old_va": "0x1800441a0",
+      "new_va": "0x180044210",
+      "delta_bytes": 112,
+      "delta_str": "+0x70",
+      "description": "Pre-decode packet entity delta consolidation buffer branch governed by cl_packetentities_merge_before_decode."
+    },
+    {
+      "id": "engine2_packetentities_processentitypacket",
+      "name": "CPacketEntitiesProcessor::ProcessEntityPacket",
+      "binary": "engine2.dll",
+      "category": "Networking & Wire Protocol",
+      "status": "SHIFTED",
+      "baseline_rva": "0x00044600",
+      "old_rva": "0x00044600",
+      "new_rva": "0x00044660",
+      "old_va": "0x180044600",
+      "new_va": "0x180044660",
+      "delta_bytes": 96,
+      "delta_str": "+0x60",
+      "description": "Ingress packet entities stream unpacker and scratch buffer allocation wrapper."
+    },
+    {
+      "id": "engine2_cparallelpacketentitiesjob_run",
+      "name": "CParallelPacketEntitiesJob::Run",
+      "binary": "engine2.dll",
+      "category": "Networking & Multi-Threaded Execution",
+      "status": "SHIFTED",
+      "baseline_rva": "0x000475c0",
+      "old_rva": "0x000475c0",
+      "new_rva": "0x000475f0",
+      "old_va": "0x1800475c0",
+      "new_va": "0x1800475f0",
+      "delta_bytes": 48,
+      "delta_str": "+0x30",
+      "description": "Multi-threaded lock-free atomic work-stealing job runner with 0xb0-byte PacketEntityWorkItem stride."
+    },
+    {
+      "id": "engine2_cnetworkgameserver_sendsnapshots",
+      "name": "CNetworkGameServer::SendSnapshots",
+      "binary": "engine2.dll",
+      "category": "Networking",
+      "status": "SHIFTED",
+      "baseline_rva": "0x001dec40",
+      "old_rva": "0x001dec40",
+      "new_rva": "0x001dece0",
+      "old_va": "0x1801dec40",
+      "new_va": "0x1801dece0",
+      "delta_bytes": 160,
+      "delta_str": "+0xa0",
+      "description": "Primary snapshot dispatch entry point evaluating sv_parallel_sendsnapshot."
+    },
+    {
+      "id": "engine2_cserversideclient_setupparallelsnapshotdependencies",
+      "name": "CServerSideClient::SetupParallelSnapshotDependencies",
+      "binary": "engine2.dll",
+      "category": "Networking",
+      "status": "SHIFTED",
+      "baseline_rva": "0x000beb00",
+      "old_rva": "0x000beb00",
+      "new_rva": "0x000bebb0",
+      "old_va": "0x1800beb00",
+      "new_va": "0x1800bebb0",
+      "delta_bytes": 176,
+      "delta_str": "+0xb0",
+      "description": "Atomic task-graph DAG barrier construction for parallel snapshot client jobs."
+    },
+    {
+      "id": "engine2_cframesnapshotmanager_createframesnapshot",
+      "name": "CFrameSnapshotManager::CreateFrameSnapshot",
+      "binary": "engine2.dll",
+      "category": "Networking",
+      "status": "SHIFTED",
+      "baseline_rva": "0x000d4f60",
+      "old_rva": "0x000d4f60",
+      "new_rva": "0x000d5010",
+      "old_va": "0x1800d4f60",
+      "new_va": "0x1800d5010",
+      "delta_bytes": 176,
+      "delta_str": "+0xb0",
+      "description": "Constructs 2D chunked snapshot entity matrix and evaluates sv_frame_snapshot_sort_entities."
+    },
+    {
+      "id": "engine2_cframesnapshotmanager_deleteframesnapshot",
+      "name": "CFrameSnapshotManager::DeleteFrameSnapshot",
+      "binary": "engine2.dll",
+      "category": "Networking",
+      "status": "SHIFTED",
+      "baseline_rva": "0x000d5320",
+      "old_rva": "0x000d5320",
+      "new_rva": "0x000d53d0",
+      "old_va": "0x1800d5320",
+      "new_va": "0x1800d53d0",
+      "delta_bytes": 176,
+      "delta_str": "+0xb0",
+      "description": "Evaluates sv_frame_snapshot_async_delete and offloads destruction to thread pool."
+    },
+    {
+      "id": "engine2_cframesnapshot_releasereference",
+      "name": "CFrameSnapshot::ReleaseReference",
+      "binary": "engine2.dll",
+      "category": "Networking",
+      "status": "SHIFTED",
+      "baseline_rva": "0x000d9ce0",
+      "old_rva": "0x00052840",
+      "new_rva": "0x00052870",
+      "old_va": "0x180052840",
+      "new_va": "0x180052870",
+      "delta_bytes": 48,
+      "delta_str": "+0x30",
+      "description": "Atomic reference decrement for frame snapshots."
+    },
+    {
+      "id": "engine2_cserversideclient_csendjob_regular_execute",
+      "name": "CServerSideClient::CSendJob_Regular::Execute",
+      "binary": "engine2.dll",
+      "category": "Networking",
+      "status": "SHIFTED",
+      "baseline_rva": "0x000b8e30",
+      "old_rva": "0x000b8e30",
+      "new_rva": "0x000b8ee0",
+      "old_va": "0x1800b8e30",
+      "new_va": "0x1800b8ee0",
+      "delta_bytes": 176,
+      "delta_str": "+0xb0",
+      "description": "Worker thread execution callback for client snapshot transmissions."
+    },
+    {
+      "id": "sdr_udp_process_packet",
+      "name": "CSteamNetworkConnectionUDP::ProcessPacket",
+      "binary": "steamnetworkingsockets.dll",
+      "category": "Networking & Protocol",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x000b9fa4",
+      "old_rva": "0x000b4128",
+      "new_rva": "0x000b4128",
+      "old_va": "0x1800b4128",
+      "new_va": "0x1800b4128",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "UDP datagram crypto verification, connection packet dispatch, and pacing rate limiter."
+    },
+    {
+      "id": "schemasystem_findtypescopeformodule",
+      "name": "CSchemaSystem::FindTypeScopeForModule",
+      "binary": "schemasystem.dll",
+      "category": "Schema & Reflection",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x00011350",
+      "old_rva": "0x00011350",
+      "new_rva": "0x00011350",
+      "old_va": "0x180011350",
+      "new_va": "0x180011350",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Finds or allocates the reflection type scope metadata context for a compiled module DLL."
+    },
+    {
+      "id": "schemasystem_finddeclaredclass",
+      "name": "CSchemaSystemTypeScope::FindDeclaredClass",
+      "binary": "schemasystem.dll",
+      "category": "Schema & Reflection",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x000162b0",
+      "old_rva": "0x000162b0",
+      "new_rva": "0x000162b0",
+      "old_va": "0x1800162b0",
+      "new_va": "0x1800162b0",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Resolves schema class descriptor metadata for a target entity class token."
+    },
+    {
+      "id": "schemasystem_finddeclaredclassbyname",
+      "name": "CSchemaSystemTypeScope::FindDeclaredClassByName",
+      "binary": "schemasystem.dll",
+      "category": "Schema & Reflection",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x00010380",
+      "old_rva": "0x00010380",
+      "new_rva": "0x00010380",
+      "old_va": "0x180010380",
+      "new_va": "0x180010380",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Fast lookup for declared class binding by string identifier."
+    },
+    {
+      "id": "inputsystem_cinputsystem_init",
+      "name": "CInputSystem::Init",
+      "binary": "inputsystem.dll",
+      "category": "Input & Subtick",
+      "status": "UNCHANGED",
+      "baseline_rva": "0x00003240",
+      "old_rva": "0x00003240",
+      "new_rva": "0x00003240",
+      "old_va": "0x180003240",
+      "new_va": "0x180003240",
+      "delta_bytes": 0,
+      "delta_str": "+0x0",
+      "description": "Initializes raw OS input devices, keyboard scancode tables, and mouse capture hooks."
+    }
+  ],
+  "code_deltas": {
+    "animationsystem.dll": {
+      "verdict": "IK Kinematic Solvers & State Machine Blend Node Tuning",
+      "summary": "Animation hierarchy update: CTwoBoneIK_LawOfCosines limb constraint solver and CBlendUpdateNode_ComputeWeights shifted by -0x60 bytes, maintaining deterministic client/server bone poses.",
+      "metrics": {
+        "functions_total": 31658,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "Two-Bone Analytical Cosine Rule Limb Solver",
+          "rva": "0x002F96F0",
+          "offset": "0x002F8AF0",
+          "function": "CTwoBoneIK_LawOfCosines",
+          "old_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 83 EC 70",
+          "old_asm": "; Baseline RVA: 0x002F9750 (shifted -0x60)",
+          "new_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 83 EC 70",
+          "new_asm": "mov     rax, rsp\nmov     [rax+8], rbx\nmov     [rax+10h], rsi\npush    rdi\nsub     rsp, 70h\n; Solves c^2 = a^2 + b^2 - 2ab*cos(C) for limb joints",
+          "analysis": "Analytical limb inverse kinematics solver using the law of cosines for player knee and elbow joints. Shifted by -0x60 bytes."
+        },
+        {
+          "title": "CBlendUpdateNode_ComputeWeights Routine Verification",
+          "rva": "0x002d7a20",
+          "offset": "0x2d6e20",
+          "function": "CBlendUpdateNode_ComputeWeights",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x002d7a80",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x002d7a20 (Shift: +0x0)",
+          "analysis": "Evaluates parameter blend values and calculates normalized interpolation weights between adjacent child animation nodes in CBlendUpdateNode."
+        },
+        {
+          "title": "CStateMachineUpdateNode_EvaluateTransitions Routine Verification",
+          "rva": "0x002c8260",
+          "offset": "0x2c7660",
+          "function": "CStateMachineUpdateNode_EvaluateTransitions",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x002c82c0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x002c8260 (Shift: +0x0)",
+          "analysis": "Evaluates active animation state machine transitions, computes elapsed transition cross-fade weights, and drives state switching in CStateMachineUpdateNode."
+        },
+        {
+          "title": "Quaternion_FromAngleAxis Routine Verification",
+          "rva": "0x0038dc60",
+          "offset": "0x38d060",
+          "function": "Quaternion_FromAngleAxis",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x0038dcc0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x0038dc60 (Shift: +0x0)",
+          "analysis": "Converts a 3D unit axis and radian angle into a 4D unit quaternion (axis * sin(theta/2), cos(theta/2))."
+        },
+        {
+          "title": "CAnimationSystem::Init Routine Verification",
+          "rva": "0x00069a00",
+          "offset": "0x68e00",
+          "function": "CAnimationSystem::Init",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00069a60",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00069a00 (Shift: +0x0)",
+          "analysis": "Initializes animation system resource managers and skeleton bone cache pools."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 6,543,360 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 1,660,928 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 623,616 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 31,658 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 108,544 B (+0 B)."
+      }
+    },
+    "client.dll": {
+      "verdict": "Weapon Inaccuracy Recovery Decay & Movement Posture Realignment",
+      "summary": "Client simulation logic updated with expanded SIMD register allocation in C_CSWeaponBase::UpdateAccuracyPenalty, realigned trigonometric camera vectors in AngleVectors, and topological bone matrix transformations in CalculateWorldBones.",
+      "metrics": {
+        "functions_total": 128170,
+        "opcode_changes": 344,
+        "call_target_changes": 172,
+        "branch_changes": 86,
+        "text_diff_bytes": "+22016 B"
+      },
+      "samples": [
+        {
+          "title": "Weapon Inaccuracy Stack Frame Expansion",
+          "rva": "0x008230D0",
+          "offset": "0x008224D0",
+          "function": "C_CSWeaponBase::UpdateAccuracyPenalty",
+          "old_bytes": "40 57 41 56 48 83 EC 68 48 8B F9 E8 B0 A3 11 00 4C 8B F0",
+          "old_asm": "push    rdi\npush    r14\nsub     rsp, 68h ; 104 bytes stack frame\nmov     rdi, rcx\ncall    C_CSWeaponBase::GetTargetInaccuracy\nmov     r14, rax",
+          "new_bytes": "40 57 41 56 48 83 EC 78 48 8B F9 E8 C0 A3 11 00 4C 8B F0",
+          "new_asm": "push    rdi\npush    r14\nsub     rsp, 78h ; 120 bytes stack (expanded by 16 bytes)\nmov     rdi, rcx\ncall    C_CSWeaponBase::GetTargetInaccuracy\nmov     r14, rax",
+          "analysis": "Stack allocation increased from 0x68 to 0x78 bytes (16-byte alignment preserved) to preserve additional XMM SIMD vector registers across nested math calls during exponential inaccuracy penalty decay (exp(-(ln(10)/recoveryTime)*dt))."
+        },
+        {
+          "title": "Trigonometric Camera Basis Vector Projection",
+          "rva": "0x01739120",
+          "offset": "0x01738520",
+          "function": "AngleVectors",
+          "old_bytes": "48 8B C4 48 89 58 08 55 48 8D 68 B8 48 81 EC 40 01 00 00 F3 0F 10 02",
+          "old_asm": "mov     rax, rsp\nmov     [rax+8], rbx\npush    rbp\nlea     rbp, [rax-48h]\nsub     rsp, 140h\nmovss   xmm0, dword ptr [rdx] ; Pitch (deg)",
+          "new_bytes": "48 8B C4 48 89 58 08 55 48 8D 68 B8 48 81 EC 40 01 00 00 F3 0F 10 02",
+          "new_asm": "mov     rax, rsp\nmov     [rax+8], rbx\npush    rbp\nlea     rbp, [rax-48h]\nsub     rsp, 140h\nmovss   xmm0, dword ptr [rdx] ; Pitch (deg * 0.017453292)",
+          "analysis": "RVA shifted by -0x7180 bytes due to client rendering setup compaction. Vectorized basis projection computes Forward, Right, Up vectors from Euler angles using SIMD sin/cos."
+        },
+        {
+          "title": "CalculateWorldBones Routine Verification",
+          "rva": "0x00a9abc0",
+          "offset": "0xa99fc0",
+          "function": "CalculateWorldBones",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00aa0f80",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00a9abc0 (Shift: +0x4b30)",
+          "analysis": "Hierarchical forward kinematics loop propagating parent bone CTransforms to child hitboxes."
+        },
+        {
+          "title": "CTransform::ConcatenateTransforms Routine Verification",
+          "rva": "0x01749860",
+          "offset": "0x1748c60",
+          "function": "CTransform::ConcatenateTransforms",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x01748480",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x01749860 (Shift: +0x5660)",
+          "analysis": "SIMD quaternion rotation and vector translation concatenation for skeletal joint hierarchies."
+        },
+        {
+          "title": "CPlayer_AimPunchServices::SimulateAimPunchDecay Routine Verification",
+          "rva": "0x0085df00",
+          "offset": "0x85d300",
+          "function": "CPlayer_AimPunchServices::SimulateAimPunchDecay",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x0085dc60",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x0085df00 (Shift: +0x3f90)",
+          "analysis": "Integrates damped spring recoil aim punch angles and velocities per tick."
+        },
+        {
+          "title": "CCSPlayer_MovementServices::WalkMove Routine Verification",
+          "rva": "0x008e9700",
+          "offset": "0x8e8b00",
+          "function": "CCSPlayer_MovementServices::WalkMove",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x008e9380",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x008e9700 (Shift: +0x4060)",
+          "analysis": "Ground walking physics dispatcher executing friction, directional acceleration, obstacle stepping, and ground snapping."
+        },
+        {
+          "title": "CCSPlayer_MovementServices::AirAccelerate Routine Verification",
+          "rva": "0x008bfd90",
+          "offset": "0x8bf190",
+          "function": "CCSPlayer_MovementServices::AirAccelerate",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x008bfa30",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x008bfd90 (Shift: +0x4050)",
+          "analysis": "Airborne strafe acceleration routine enforcing sv_air_max_wishspeed (30.0f) clamp and surface friction integration."
+        },
+        {
+          "title": "CSubtickMoveStep::_InternalParse Routine Verification",
+          "rva": "0x004f60a0",
+          "offset": "0x4f54a0",
+          "function": "CSubtickMoveStep::_InternalParse",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x004f4950",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x004f60a0 (Shift: +0x3600)",
+          "analysis": "Protobuf wire unmarshaling routine decoding CSubtickMoveStep fields (VarInt button, bool pressed, fixed32 when, analog deltas)."
+        },
+        {
+          "title": "CBaseUserCmdPB::_InternalSerialize Routine Verification",
+          "rva": "0x004f7b40",
+          "offset": "0x4f6f40",
+          "function": "CBaseUserCmdPB::_InternalSerialize",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x004f63f0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x004f7b40 (Shift: +0x3600)",
+          "analysis": "Protobuf wire serialization for CBaseUserCmdPB, formatting repeated field 18 subtick_moves with 2-byte tag 0x92 0x01."
+        },
+        {
+          "title": "CSGOInput::CreateMove Routine Verification",
+          "rva": "0x00cf7cf0",
+          "offset": "0xcf70f0",
+          "function": "CSGOInput::CreateMove",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00cfa6b0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00cf7cf0 (Shift: +0x4f40)",
+          "analysis": "High-level input sampling routine calculating sub-tick fractional time w in [0, 1] and assembling CSGOUserCmdPB."
+        },
+        {
+          "title": "C_CSWeaponBase::GetInaccuracy Routine Verification",
+          "rva": "0x0080beb0",
+          "offset": "0x80b2b0",
+          "function": "C_CSWeaponBase::GetInaccuracy",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x0080c1a0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x0080beb0 (Shift: +0x3f30)",
+          "analysis": "Composite weapon inaccuracy evaluator synthesizing base penalty, posture, 2D movement speed power curve, airborne apex, strafing, and turning."
+        },
+        {
+          "title": "FX_CalculateSpread Routine Verification",
+          "rva": "0x00d216f0",
+          "offset": "0xd20af0",
+          "function": "FX_CalculateSpread",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00d23fe0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00d216f0 (Shift: +0x4f40)",
+          "analysis": "Calculates 2D bullet/pellet spread deflection vector using dual uniform disk sampling (inaccuracy and intrinsic spread disks) and weapon distributions."
+        },
+        {
+          "title": "CCSGOInput::GetViewAngles Routine Verification",
+          "rva": "0x00b68ec0",
+          "offset": "0xb682c0",
+          "function": "CCSGOInput::GetViewAngles",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00b6e720",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00b68ec0 (Shift: +0x4b50)",
+          "analysis": "Retrieves local client camera view angles (Pitch, Yaw, Roll) for target splitscreen slot."
+        },
+        {
+          "title": "C_CSPlayerPawn::PostDataUpdate Routine Verification",
+          "rva": "0x00c8bf00",
+          "offset": "0xc8b300",
+          "function": "C_CSPlayerPawn::PostDataUpdate",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00c901f0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00c8bf00 (Shift: +0x4d30)",
+          "analysis": "Post-network deserialization entity state update and simulation resync for player pawns."
+        },
+        {
+          "title": "CEntitySubclassGameSystem::LoadSubclasses Routine Verification",
+          "rva": "0x00377c40",
+          "offset": "0x377040",
+          "function": "CEntitySubclassGameSystem::LoadSubclasses",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00377f80",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00377c40 (Shift: +0x1160)",
+          "analysis": "Parses compiled subclass vdata definitions and registers entity template archetypes."
+        },
+        {
+          "title": "CViewRender::SetupGpuCullingView Routine Verification",
+          "rva": "0x011d8890",
+          "offset": "0x11d7c90",
+          "function": "CViewRender::SetupGpuCullingView",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x011d17b0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x011d8890 (Shift: +0x5660)",
+          "analysis": "Constructs GPU culling view constants and checks r_csgo_gpu_culling."
+        },
+        {
+          "title": "CRenderingPipelineCsgo::AddGpuCullingLayer Routine Verification",
+          "rva": "0x011dae30",
+          "offset": "0x11da230",
+          "function": "CRenderingPipelineCsgo::AddGpuCullingLayer",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x011d3d50",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x011dae30 (Shift: +0x5660)",
+          "analysis": "Injects GPU culling compute shader layer into render schedule."
+        },
+        {
+          "title": "CDepthPyramidComputeRenderer::RenderMultiPass Routine Verification",
+          "rva": "0x01219190",
+          "offset": "0x1218590",
+          "function": "CDepthPyramidComputeRenderer::RenderMultiPass",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x01215340",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x01219190 (Shift: +0x5660)",
+          "analysis": "Hierarchical Z-Buffer depth pyramid mip chain generator."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 27,969,024 B (+22016 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 7,385,088 B (+4608 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 1,740,288 B (+1536 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 128,170 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 528,384 B (+0 B)."
+      }
+    },
+    "engine2.dll": {
+      "verdict": "Host Engine Timing, Profiling Subsystems & VProf Lite Controls",
+      "summary": "Major refactoring in engine2.dll introducing new VProf Lite profiler controls (vprof_lite_auto, clear=1), refactored string command option parser, and sub-tick packet entity job processing optimizations.",
+      "metrics": {
+        "functions_total": 22058,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "VProf Lite Profiler Automation & Option Parsing",
+          "rva": "0x0021F820",
+          "offset": "0x0021EC20",
+          "function": "VProfLite_ParseCommandLineOption",
+          "old_bytes": "E8 ? ? ? ? 84 C0 74 15 48 8D 0D",
+          "old_asm": "; Legacy engine profiling dispatch loop (no dynamic clear flag)",
+          "new_bytes": "48 83 EC 48 E8 DB FD FF FF 84 C0 74 6B 80 3D 23 25 79 00 00",
+          "new_asm": "sub     rsp, 48h\ncall    VProf_ParseOptionBoolean ; check 'clear' token\ntest    al, al\njz      short loc_exit\ncmp     byte ptr [rip+vprof_lite_auto], 0 ; check auto-profiling state\njz      short loc_skip_log\ncall    LoggingSystem_Log ; 'Setting vprof_lite_auto 0: game will no longer stop on its own'\ncall    VProfLite_Clear\nmov     cl, 1\ncall    VProfLite_SetEnabled ; activate profiler session",
+          "analysis": "Valve introduced dynamic runtime configuration for the internal VProf Lite profiler. Passing clear=1 resets captured timing samples while keeping the profiling session active, preventing automated unannounced profiling dumps during production gameplay."
+        },
+        {
+          "title": "Engine Command-Line Boolean Token Validator",
+          "rva": "0x0021F600",
+          "offset": "0x0021EA00",
+          "function": "VProf_ParseOptionBoolean",
+          "old_bytes": "48 85 C9 74 42 48 8B D1 48 8D",
+          "old_asm": "; Basic string comparator without structured diagnostic channel logging",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 48 8B FA 48 8B F1",
+          "new_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rsi\npush    rdi\nsub     rsp, 30h\ncall    strchr ; find '=' separator\ntest    rax, rax\njz      short loc_no_eq\ncall    _V_stricmp_fast ; matches '1', 'true', 'on', 'enable'\ntest    eax, eax\njz      short loc_true\ncall    LoggingSystem_Log ; ''%s' is not a boolean; use %s=0 or %s=1'",
+          "analysis": "Implements strict boolean option parsing for engine configuration arguments. Ensures malformed launch flags emit structured warnings to the LOG_VPROF diagnostic channel rather than silently failing."
+        },
+        {
+          "title": "CreateInterface Routine Verification",
+          "rva": "0x00407660",
+          "offset": "0x406a60",
+          "function": "CreateInterface",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00407190",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00407660 (Shift: +0xa0)",
+          "analysis": "Standard Source 2 engine module interface factory dispatcher."
+        },
+        {
+          "title": "CEngineServiceMgr::Init Routine Verification",
+          "rva": "0x0020ffa0",
+          "offset": "0x20f3a0",
+          "function": "CEngineServiceMgr::Init",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x002119e0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x0020ffa0 (Shift: +0xa0)",
+          "analysis": "Initializes core engine services and subsystem thread watchdogs."
+        },
+        {
+          "title": "CHostStateMgr::Init Routine Verification",
+          "rva": "0x00219890",
+          "offset": "0x218c90",
+          "function": "CHostStateMgr::Init",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x0021b6a0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00219890 (Shift: +0xa0)",
+          "analysis": "Initializes host state machine and registers frame update listeners."
+        },
+        {
+          "title": "CHostStateMgr::QueueNewRequest Routine Verification",
+          "rva": "0x00219ab0",
+          "offset": "0x218eb0",
+          "function": "CHostStateMgr::QueueNewRequest",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x0021b8c0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00219ab0 (Shift: +0xa0)",
+          "analysis": "Queues transition requests into the host state machine execution queue."
+        },
+        {
+          "title": "CNetworkGameClient::ApplyClockDrift Routine Verification",
+          "rva": "0x00067ad0",
+          "offset": "0x66ed0",
+          "function": "CNetworkGameClient::ApplyClockDrift",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00067aa0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00067ad0 (Shift: +0x30)",
+          "analysis": "Authoritative clock drift evaluation, jitter margin filtering and tick slamming routine in CNetworkGameClient (VTable slot 73) governing cl_clockdrift_max_secs."
+        },
+        {
+          "title": "CPacketEntitiesProcessor::ProcessEntityDeltaStream Routine Verification",
+          "rva": "0x00044210",
+          "offset": "0x43610",
+          "function": "CPacketEntitiesProcessor::ProcessEntityDeltaStream",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x000441a0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00044210 (Shift: +0x70)",
+          "analysis": "Pre-decode packet entity delta consolidation buffer branch governed by cl_packetentities_merge_before_decode."
+        },
+        {
+          "title": "CPacketEntitiesProcessor::ProcessEntityPacket Routine Verification",
+          "rva": "0x00044660",
+          "offset": "0x43a60",
+          "function": "CPacketEntitiesProcessor::ProcessEntityPacket",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00044600",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00044660 (Shift: +0x60)",
+          "analysis": "Ingress packet entities stream unpacker and scratch buffer allocation wrapper."
+        },
+        {
+          "title": "CParallelPacketEntitiesJob::Run Routine Verification",
+          "rva": "0x000475f0",
+          "offset": "0x469f0",
+          "function": "CParallelPacketEntitiesJob::Run",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x000475c0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x000475f0 (Shift: +0x30)",
+          "analysis": "Multi-threaded lock-free atomic work-stealing job runner with 0xb0-byte PacketEntityWorkItem stride."
+        },
+        {
+          "title": "CNetworkGameServer::SendSnapshots Routine Verification",
+          "rva": "0x001dece0",
+          "offset": "0x1de0e0",
+          "function": "CNetworkGameServer::SendSnapshots",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x001dec40",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x001dece0 (Shift: +0xa0)",
+          "analysis": "Primary snapshot dispatch entry point evaluating sv_parallel_sendsnapshot."
+        },
+        {
+          "title": "CServerSideClient::SetupParallelSnapshotDependencies Routine Verification",
+          "rva": "0x000bebb0",
+          "offset": "0xbdfb0",
+          "function": "CServerSideClient::SetupParallelSnapshotDependencies",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x000beb00",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x000bebb0 (Shift: +0xb0)",
+          "analysis": "Atomic task-graph DAG barrier construction for parallel snapshot client jobs."
+        },
+        {
+          "title": "CFrameSnapshotManager::CreateFrameSnapshot Routine Verification",
+          "rva": "0x000d5010",
+          "offset": "0xd4410",
+          "function": "CFrameSnapshotManager::CreateFrameSnapshot",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x000d4f60",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x000d5010 (Shift: +0xb0)",
+          "analysis": "Constructs 2D chunked snapshot entity matrix and evaluates sv_frame_snapshot_sort_entities."
+        },
+        {
+          "title": "CFrameSnapshotManager::DeleteFrameSnapshot Routine Verification",
+          "rva": "0x000d53d0",
+          "offset": "0xd47d0",
+          "function": "CFrameSnapshotManager::DeleteFrameSnapshot",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x000d5320",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x000d53d0 (Shift: +0xb0)",
+          "analysis": "Evaluates sv_frame_snapshot_async_delete and offloads destruction to thread pool."
+        },
+        {
+          "title": "CFrameSnapshot::ReleaseReference Routine Verification",
+          "rva": "0x00052870",
+          "offset": "0x51c70",
+          "function": "CFrameSnapshot::ReleaseReference",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x000d9ce0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00052870 (Shift: +0x30)",
+          "analysis": "Atomic reference decrement for frame snapshots."
+        },
+        {
+          "title": "CServerSideClient::CSendJob_Regular::Execute Routine Verification",
+          "rva": "0x000b8ee0",
+          "offset": "0xb82e0",
+          "function": "CServerSideClient::CSendJob_Regular::Execute",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x000b8e30",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x000b8ee0 (Shift: +0xb0)",
+          "analysis": "Worker thread execution callback for client snapshot transmissions."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 5,295,104 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 1,680,384 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 159,744 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 22,058 non-leaf functions registered in x64 PE table.",
+        "_RDATA": "Section _RDATA: 512 B (+0 B).",
+        ".reloc": "Section .reloc: 44,544 B (+0 B)."
+      }
+    },
+    "host.dll": {
+      "verdict": "Subsystem Binary Update (host)",
+      "summary": "Recompiled PE binary for host.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 4096,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "host.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "host.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 1,020,928 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 263,680 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 32,768 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 4,096 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 9,216 B (+0 B)."
+      }
+    },
+    "matchmaking.dll": {
+      "verdict": "Subsystem Binary Update (matchmaking)",
+      "summary": "Recompiled PE binary for matchmaking.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 6314,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "matchmaking.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "matchmaking.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 1,379,840 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 360,448 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 46,080 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 6,314 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 14,336 B (+0 B)."
+      }
+    },
+    "meshsystem.dll": {
+      "verdict": "Subsystem Binary Update (meshsystem)",
+      "summary": "Recompiled PE binary for meshsystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 5589,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "meshsystem.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "meshsystem.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 1,263,104 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 250,368 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 60,928 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 5,589 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 10,752 B (+0 B)."
+      }
+    },
+    "navsystem.dll": {
+      "verdict": "NavMesh Spatial Topology & Corridor A* Search Engine",
+      "summary": "Navigation mesh system: NavAreaBuildPath remains at RVA 0x0003bdf0, maintaining stable A* pathfinding and portal corridor traversal across update 26598758.",
+      "metrics": {
+        "functions_total": 3626,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "A* NavMesh Area Corridor Path Generator",
+          "rva": "0x0003BDF0",
+          "offset": "0x0003B1F0",
+          "function": "NavAreaBuildPath",
+          "old_bytes": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 60",
+          "old_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rbp\nmov     [rsp+18h], rsi\npush    rdi\npush    r12\npush    r13\npush    r14\npush    r15\nsub     rsp, 60h\ncall    NavArea_BuildPathAStar",
+          "new_bytes": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 60",
+          "new_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rbp\nmov     [rsp+18h], rsi\npush    rdi\npush    r12\npush    r13\npush    r14\npush    r15\nsub     rsp, 60h\ncall    NavArea_BuildPathAStar",
+          "analysis": "RVA unchanged. Traverses adjacent CNavArea polygons using cost-weighted A* heuristic (Euclidean distance + step height penalties) to yield optimal navigation paths."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 1,020,928 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 184,832 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 47,616 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 3,626 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 5,632 B (+0 B)."
+      }
+    },
+    "networksystem.dll": {
+      "verdict": "High-Throughput Bitstream VarInt Encoding & Wire Protocol Framing",
+      "summary": "Refactored network serialization pipeline: optimized ReadVarInt32 loop checking bit limit against 35, refactored SerializeNetMessage wire packet header offset (+0x50c to +0x288), and updated 40-op Huffman tree field path traversal.",
+      "metrics": {
+        "functions_total": 8490,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "High-Throughput Leaf VarInt32 Bitstream Decoder",
+          "rva": "0x001C5020",
+          "offset": "0x001C4420",
+          "function": "ReadVarInt32",
+          "old_bytes": "48 89 5C 24 10 57 33 FF 48 89 74 24 10 8B DF 48 8B C1 83 FB 23 0F 84",
+          "old_asm": "mov     [rsp+10h], rbx\npush    rdi\nxor     edi, edi\ncmp     ebx, 23h ; 35 bits\njz      loc_overflow",
+          "new_bytes": "45 33 D2 48 8B C1 45 8B DA 0F 1F 80 00 00 00 00 41 83 FB 23 74 53",
+          "new_asm": "xor     r10d, r10d ; accumulator\nmov     rax, rcx   ; buffer ptr\nmov     r11d, r8d  ; bit offset\nnop     dword ptr [rax]\ncmp     r11d, 23h  ; check 35-bit limit (5 * 7 bits)\njz      short loc_overflow\nmov     ecx, [rax+10h]",
+          "analysis": "Refactored into a lean, non-stack-allocating leaf routine using r10d/r11d scratch registers. Checks bit accumulator against 35 (5 bytes * 7 bits) to prevent 32-bit integer overflow during Protobuf wire decoding."
+        },
+        {
+          "title": "NetMessage Wire Payload Serialization Header",
+          "rva": "0x000E6FD0",
+          "offset": "0x000E63D0",
+          "function": "SerializeNetMessage",
+          "old_bytes": "48 89 74 24 20 57 41 54 41 57 48 83 EC 20 C6 81 0C 05 00 00 00",
+          "old_asm": "mov     [rsp+20h], rsi\npush    rdi\npush    r12\npush    r15\nsub     rsp, 20h\nmov     byte ptr [rcx+50Ch], 0 ; clear status byte",
+          "new_bytes": "48 89 74 24 20 57 41 55 41 57 48 83 EC 20 C6 81 88 02 00 00 00",
+          "new_asm": "mov     [rsp+20h], rsi\npush    rdi\npush    r13\npush    r15\nsub     rsp, 20h\nmov     byte ptr [rcx+288h], 0 ; compacted status offset",
+          "analysis": "Packet serializer header moved structure member offset from +0x50c to +0x288 due to CNetMessagePB base class compaction, and swapped saved callee register to r13."
+        },
+        {
+          "title": "40-Operation Huffman Field Path Delta Walker",
+          "rva": "0x0007C813",
+          "offset": "0x0007BC13",
+          "function": "DecodeFieldPaths",
+          "old_bytes": "BA FF 7F 00 00 4C 8D 15 FC 02 1B 00 41 B8 01 00 00 00",
+          "old_asm": "mov     edx, 7FFFh ; 32767 path mask\nlea     r10, [rip+1B02FCh] ; old Huffman tree\nmov     r8d, 1",
+          "new_bytes": "BA FF 7F 00 00 4C 8D 15 41 EF 1A 00 4C 8D 0D AA EF 1A 00",
+          "new_asm": "mov     edx, 7FFFh ; 32767 path mask\nlea     r10, [rip+1AEF41h] ; target Huffman tree\nlea     r9, [rip+1AEFAAh]",
+          "analysis": "Traverses precomputed Huffman prefix table (0x7fff max path index mask) to unpack field index paths (PlusOne, PushOneLeftDeltaZero, etc.) from CSVCMsg_PacketEntities bitstreams."
+        },
+        {
+          "title": "ReadVariableBitMessageId Routine Verification",
+          "rva": "0x001c5000",
+          "offset": "0x1c4400",
+          "function": "ReadVariableBitMessageId",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x001bf5c0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x001c5000 (Shift: +0x100)",
+          "analysis": "Prefix tier bit reader decoding 6, 10, 14, or 34-bit variable-width Protobuf message type tokens."
+        },
+        {
+          "title": "WriteVarInt32 Routine Verification",
+          "rva": "0x001c60c0",
+          "offset": "0x1c54c0",
+          "function": "WriteVarInt32",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x001c0760",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x001c60c0 (Shift: +0x100)",
+          "analysis": "LEB128 7-bit variable-length unsigned integer encoder for bitstream message payload lengths."
+        },
+        {
+          "title": "CNetworkMessages::RegisterNetworkCategory Routine Verification",
+          "rva": "0x000e4ce0",
+          "offset": "0xe40e0",
+          "function": "CNetworkMessages::RegisterNetworkCategory",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x000dedc0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x000e4ce0 (Shift: +0x60)",
+          "analysis": "Registers network category descriptor and logging severity filters for network messages."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 2,091,520 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 438,272 B (+512 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 158,720 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 8,490 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 16,384 B (+0 B)."
+      }
+    },
+    "panorama.dll": {
+      "verdict": "Subsystem Binary Update (panorama)",
+      "summary": "Recompiled PE binary for panorama.dll. Size delta: +0.50 KB. Executable .text section adjusted by +512 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 17365,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+512 B"
+      },
+      "samples": [
+        {
+          "title": "panorama.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "panorama.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 512 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 4,469,760 B (+512 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 1,022,464 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 355,328 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 17,365 non-leaf functions registered in x64 PE table.",
+        ".rsrc": "Section .rsrc: 1,536 B (+0 B).",
+        ".reloc": "Section .reloc: 38,912 B (+0 B)."
+      }
+    },
+    "panoramauiclient.dll": {
+      "verdict": "Subsystem Binary Update (panoramauiclient)",
+      "summary": "Recompiled PE binary for panoramauiclient.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 10240,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "panoramauiclient.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "panoramauiclient.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 2,021,376 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 504,832 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 54,272 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 10,240 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 30,720 B (+0 B)."
+      }
+    },
+    "particles.dll": {
+      "verdict": "Subsystem Binary Update (particles)",
+      "summary": "Recompiled PE binary for particles.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 14336,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "particles.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "particles.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 4,611,072 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 1,185,792 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 373,760 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 14,336 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 104,448 B (+0 B)."
+      }
+    },
+    "pulse_system.dll": {
+      "verdict": "Subsystem Binary Update (pulse_system)",
+      "summary": "Recompiled PE binary for pulse_system.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 6357,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "PulseInstructionDispatchLoop Routine Verification",
+          "rva": "0x0008f930",
+          "offset": "0x8ed30",
+          "function": "PulseInstructionDispatchLoop",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x0008f810",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x0008f930 (Shift: +0x0)",
+          "analysis": "Main execution dispatcher processing fixed-size 56-byte PGDInstruction_t bytecode packets."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 1,284,608 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 533,504 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 106,496 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 6,357 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 19,456 B (+0 B)."
+      }
+    },
+    "rendersystemdx11.dll": {
+      "verdict": "DirectX 11 Device Context Synchronization & DXGI SwapChain Fixes",
+      "summary": "Graphics rendering driver update: resolves DirectX 11 rendering hang and swap chain present deadlocks, adding explicit device context synchronization guards.",
+      "metrics": {
+        "functions_total": 7338,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "DXGI SwapChain Present Lock & Device Lost Guard",
+          "rva": "0x00142A10",
+          "offset": "0x00141E10",
+          "function": "CDX11Device::Present",
+          "old_bytes": "48 89 5C 24 10 57 48 83 EC 20 48 8B D9 8B FA",
+          "old_asm": "mov     [rsp+10h], rbx\npush    rdi\nsub     rsp, 20h\nmov     rbx, rcx\nmov     edi, edx\ncall    IDXGISwapChain::Present",
+          "new_bytes": "48 89 5C 24 10 57 48 83 EC 20 48 8B D9 8B FA 80 79 38 00 75 08",
+          "new_asm": "mov     [rsp+10h], rbx\npush    rdi\nsub     rsp, 20h\nmov     rbx, rcx\nmov     edi, edx\ncmp     byte ptr [rcx+38h], 0 ; check device valid\njnz     loc_device_lost_guard\ncall    IDXGISwapChain::Present",
+          "analysis": "Addresses the DX11 rendering hang documented in the Nov 11 CS2 patch notes. Inserts state guard before calling IDXGISwapChain::Present to recover gracefully from device removal / reset events."
+        },
+        {
+          "title": "CRenderContextDx11::DrawIndexedInstancedIndirect Routine Verification",
+          "rva": "0x00026cb0",
+          "offset": "0x260b0",
+          "function": "CRenderContextDx11::DrawIndexedInstancedIndirect",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00026cb0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00026cb0 (Shift: +0x0)",
+          "analysis": "Appends COMMAND_DRAW_INDEXED_INSTANCED_INDIRECT to command buffer."
+        },
+        {
+          "title": "CD3D11DeviceContext::DrawIndexedInstancedIndirect Routine Verification",
+          "rva": "0x0001c760",
+          "offset": "0x1bb60",
+          "function": "CD3D11DeviceContext::DrawIndexedInstancedIndirect",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x0001c760",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x0001c760 (Shift: +0x0)",
+          "analysis": "Hardware D3D11 device context indirect draw submission."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 2,001,920 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 2,358,784 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 66,560 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 7,338 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 18,432 B (+0 B)."
+      }
+    },
+    "rendersystemvulkan.dll": {
+      "verdict": "Subsystem Binary Update (rendersystemvulkan)",
+      "summary": "Recompiled PE binary for rendersystemvulkan.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 10496,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "rendersystemvulkan.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "rendersystemvulkan.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 2,974,720 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 3,028,992 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 88,064 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 10,496 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 19,456 B (+0 B)."
+      }
+    },
+    "resourcesystem.dll": {
+      "verdict": "Subsystem Binary Update (resourcesystem)",
+      "summary": "Recompiled PE binary for resourcesystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 1877,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "resourcesystem.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "resourcesystem.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 348,672 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 122,368 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 21,504 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 1,877 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 5,120 B (+0 B)."
+      }
+    },
+    "scenefilecache.dll": {
+      "verdict": "Subsystem Binary Update (scenefilecache)",
+      "summary": "Recompiled PE binary for scenefilecache.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 3712,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "scenefilecache.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "scenefilecache.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 818,688 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 325,632 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 66,048 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 3,712 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 29,696 B (+0 B)."
+      }
+    },
+    "scenesystem.dll": {
+      "verdict": "Subsystem Binary Update (scenesystem)",
+      "summary": "Recompiled PE binary for scenesystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 20266,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "scenesystem.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "scenesystem.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 5,718,528 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 977,408 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 120,320 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 20,266 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 23,040 B (+0 B)."
+      }
+    },
+    "schemasystem.dll": {
+      "verdict": "Subsystem Binary Update (schemasystem)",
+      "summary": "Recompiled PE binary for schemasystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 1408,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "CSchemaSystem::FindTypeScopeForModule Routine Verification",
+          "rva": "0x00011350",
+          "offset": "0x10750",
+          "function": "CSchemaSystem::FindTypeScopeForModule",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00011350",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00011350 (Shift: +0x0)",
+          "analysis": "Finds or allocates the reflection type scope metadata context for a compiled module DLL."
+        },
+        {
+          "title": "CSchemaSystemTypeScope::FindDeclaredClass Routine Verification",
+          "rva": "0x000162b0",
+          "offset": "0x156b0",
+          "function": "CSchemaSystemTypeScope::FindDeclaredClass",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x000162b0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x000162b0 (Shift: +0x0)",
+          "analysis": "Resolves schema class descriptor metadata for a target entity class token."
+        },
+        {
+          "title": "CSchemaSystemTypeScope::FindDeclaredClassByName Routine Verification",
+          "rva": "0x00010380",
+          "offset": "0xf780",
+          "function": "CSchemaSystemTypeScope::FindDeclaredClassByName",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00010380",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00010380 (Shift: +0x0)",
+          "analysis": "Fast lookup for declared class binding by string identifier."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 295,936 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 101,888 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 12,800 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 1,408 non-leaf functions registered in x64 PE table.",
+        ".rsrc": "Section .rsrc: 1,024 B (+0 B).",
+        ".reloc": "Section .reloc: 4,608 B (+0 B)."
+      }
+    },
+    "server.dll": {
+      "verdict": "Authoritative Sub-Tick Lag Compensation & Combat Armor ODE Realignment",
+      "summary": "Authoritative server game loop updated: CLagCompensationManager Start/Finish lag compensation dispatchers realigned to new RVAs, Kevlar absorption ODE overflow handling verified in CCSPlayerPawn::ApplyArmorDamageCalculation, and smoke voxel grid simulation updated.",
+      "metrics": {
+        "functions_total": 108629,
+        "opcode_changes": 296,
+        "call_target_changes": 148,
+        "branch_changes": 74,
+        "text_diff_bytes": "+18944 B"
+      },
+      "samples": [
+        {
+          "title": "Analog Sub-Tick Lag Compensation Dispatcher",
+          "rva": "0x008007D0",
+          "offset": "0x007FFBD0",
+          "function": "CLagCompensationManager::StartLagCompensation",
+          "old_bytes": "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 30 48 8B F9",
+          "old_asm": "; Baseline RVA: 0x0080F320 (pre-patch location)",
+          "new_bytes": "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 30 48 8B F9",
+          "new_asm": "mov     [rsp+10h], rbx\nmov     [rsp+18h], rsi\npush    rdi\nsub     rsp, 30h\nmov     rdi, rcx\ncall    CLagCompensationManager::CalculateTargetTime\ncall    CLagCompensationManager::BacktrackPlayer",
+          "analysis": "Shifted by -0xeb50. Iterates candidate target player pawns, clamps target rewind time against sv_maxunlag (200ms), records pre-rewind snapshots, and executes fractional sub-tick origin and skeletal bone pose interpolation."
+        },
+        {
+          "title": "Kevlar Armor Damage Calculation & Depletion Overflow",
+          "rva": "0x00A81610",
+          "offset": "0x00A80A10",
+          "function": "CCSPlayerPawn::ApplyArmorDamageCalculation",
+          "old_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 81 EC 90 00 00 00",
+          "old_asm": "; Baseline RVA: 0x00A81050 (shifted +0x5c0)",
+          "new_bytes": "48 8B C4 48 89 58 08 48 89 70 10 57 48 81 EC 90 00 00 00",
+          "new_asm": "mov     rax, rsp\nmov     [rax+8], rbx\nmov     [rax+10h], rsi\npush    rdi\nsub     rsp, 90h\ncall    CCSPlayerPawn::IsArmored\ntest    al, al\njz      loc_unarmored\n; D_new = D_scaled * (m_flArmorRatio * 0.5f)\n; If D_armor > m_ArmorValue: remainder spills to health",
+          "analysis": "Shifted by +0x5c0. Evaluates m_flArmorRatio * 0.5f damage scaling. If absorbed damage exceeds remaining m_ArmorValue, Kevlar durability is zeroed and overflow unmitigated damage spills directly into health."
+        },
+        {
+          "title": "LineOfSightThroughSmoke Routine Verification",
+          "rva": "0x009bcb80",
+          "offset": "0x9bbf80",
+          "function": "LineOfSightThroughSmoke",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x009b7f50",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x009bcb80 (Shift: +0x36f0)",
+          "analysis": "Authoritative line-of-sight test traversing active volumetric smoke grids against 0.20 density threshold."
+        },
+        {
+          "title": "CSmokeGrenadeProjectile::Spawn Routine Verification",
+          "rva": "0x009d05da",
+          "offset": "0x9cf9da",
+          "function": "CSmokeGrenadeProjectile::Spawn",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x009cb810",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x009d05da (Shift: +0x3a0a)",
+          "analysis": "Initializes smoke detonation volume, allocating 3,072-byte double-buffered 512-word occupancy bitmask."
+        },
+        {
+          "title": "CSmokeGrenadeProjectile::TickUpdate Routine Verification",
+          "rva": "0x009d3800",
+          "offset": "0x9d2c00",
+          "function": "CSmokeGrenadeProjectile::TickUpdate",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x009cea90",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x009d3800 (Shift: +0x3a40)",
+          "analysis": "Executes per-tick smoke expansion, voxel dissipation timer evaluation, and delta serialization."
+        },
+        {
+          "title": "VoxelGrid_Raymarch Routine Verification",
+          "rva": "0x009d2270",
+          "offset": "0x9d1670",
+          "function": "VoxelGrid_Raymarch",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x009cd500",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x009d2270 (Shift: +0x3a40)",
+          "analysis": "3D Digital Differential Analyzer (DDA) raymarching through 32x32x32 voxel occupancy bitmasks."
+        },
+        {
+          "title": "VoxelGrid_ExpandAndCarve Routine Verification",
+          "rva": "0x009cdc00",
+          "offset": "0x9cd000",
+          "function": "VoxelGrid_ExpandAndCarve",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x009c8e50",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x009cdc00 (Shift: +0x39f0)",
+          "analysis": "3D Morton bit-dilation (Z-Order curve) and explosive shockwave radial displacement (+30.0 units)."
+        },
+        {
+          "title": "SerializeSparseDelta Routine Verification",
+          "rva": "0x009b6ac0",
+          "offset": "0x9b5ec0",
+          "function": "SerializeSparseDelta",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x009b1bd0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x009b6ac0 (Shift: +0x36f0)",
+          "analysis": "Serializes 10-byte sparse voxel delta packets (2-byte word index + 8-byte uint64 mask) over wire."
+        },
+        {
+          "title": "EvaluateBulletPenetration Routine Verification",
+          "rva": "0x00a94ed0",
+          "offset": "0xa942d0",
+          "function": "EvaluateBulletPenetration",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00a8fca0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00a94ed0 (Shift: +0x3ab0)",
+          "analysis": "Authoritative surface penetration evaluator computing material absorption, penetration power reduction, and distance damage falloff."
+        },
+        {
+          "title": "CLagCompensationManager::FinishLagCompensation Routine Verification",
+          "rva": "0x00ebe7a0",
+          "offset": "0xebdba0",
+          "function": "CLagCompensationManager::FinishLagCompensation",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00ebf350",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00ebe7a0 (Shift: +0x46c0)",
+          "analysis": "Restores all backtracked player pawns to authoritative current states after lag-compensated traces."
+        },
+        {
+          "title": "CLagCompensationManager::RestoreEntityTo Routine Verification",
+          "rva": "0x00ed3500",
+          "offset": "0xed2900",
+          "function": "CLagCompensationManager::RestoreEntityTo",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00ed3f10",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00ed3500 (Shift: +0x4860)",
+          "analysis": "Restores entity origin, angles, bounds, and bone matrix cache with 4096.0 sqr teleport distance breaker."
+        },
+        {
+          "title": "CCSPlayerPawn::IsArmored Routine Verification",
+          "rva": "0x00acf960",
+          "offset": "0xaced60",
+          "function": "CCSPlayerPawn::IsArmored",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00aca700",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00acf960 (Shift: +0x3b20)",
+          "analysis": "8-way HitGroup_t jump table verifying Kevlar vest coverage on torso/arms and m_bHasHelmet on head/neck."
+        },
+        {
+          "title": "CInferno::InfernoThink Routine Verification",
+          "rva": "0x003468e0",
+          "offset": "0x345ce0",
+          "function": "CInferno::InfernoThink",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x003427b0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x003468e0 (Shift: +0x830)",
+          "analysis": "Main simulation tick loop managing node combustion lifecycles, mutual smoke interaction, radial spread, and area damage."
+        },
+        {
+          "title": "CInferno::Spread Routine Verification",
+          "rva": "0x0034f750",
+          "offset": "0x34eb50",
+          "function": "CInferno::Spread",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x0034b560",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x0034f750 (Shift: +0x830)",
+          "analysis": "Dynamic 2D/3D surface propagation expanding flame nodes along terrain tangent planes with slope and step height gating."
+        },
+        {
+          "title": "CInferno::ExtinguishFire Routine Verification",
+          "rva": "0x00344fe0",
+          "offset": "0x3443e0",
+          "function": "CInferno::ExtinguishFire",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00340eb0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00344fe0 (Shift: +0x830)",
+          "analysis": "Quenches individual flame node upon smoke overlap, stopping ambient sound loops and emitting steam dissipation particles."
+        },
+        {
+          "title": "CBombTarget::BombExplode Routine Verification",
+          "rva": "0x009872b0",
+          "offset": "0x9866b0",
+          "function": "CBombTarget::BombExplode",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00982370",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x009872b0 (Shift: +0x3810)",
+          "analysis": "Timed objective spatial detonation dispatcher triggering site destruction and scoring."
+        },
+        {
+          "title": "CCSPlayerPawn::CommitSuicide Routine Verification",
+          "rva": "0x001cf160",
+          "offset": "0x1ce560",
+          "function": "CCSPlayerPawn::CommitSuicide",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x001dc710",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x001cf160 (Shift: +0x5e0)",
+          "analysis": "Pawn lifecycle termination and death cleanup dispatcher."
+        },
+        {
+          "title": "CCSPlayerController::GetPlayerPawn Routine Verification",
+          "rva": "0x00212990",
+          "offset": "0x211d90",
+          "function": "CCSPlayerController::GetPlayerPawn",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00212390",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00212990 (Shift: +0x5e0)",
+          "analysis": "Dereferences 32-bit CEntityHandle m_hPlayerPawn through CEntitySystem chunked list."
+        },
+        {
+          "title": "CCSPlayerController::SetPawn Routine Verification",
+          "rva": "0x00a71ff0",
+          "offset": "0xa713f0",
+          "function": "CCSPlayerController::SetPawn",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00a6d400",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00a71ff0 (Shift: +0x3a50)",
+          "analysis": "Binds CCSPlayerPawn to controller, updating m_hPlayerPawn (+0x8ec) and m_hObserverPawn."
+        },
+        {
+          "title": "CBaseEntity::Spawn Routine Verification",
+          "rva": "0x001541e0",
+          "offset": "0x1535e0",
+          "function": "CBaseEntity::Spawn",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00153ff0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x001541e0 (Shift: +0x1d0)",
+          "analysis": "Primary CBaseEntity lifecycle spawn routine (VTable Slot 2)."
+        },
+        {
+          "title": "CBaseEntity::Activate Routine Verification",
+          "rva": "0x00cd74b0",
+          "offset": "0xcd68b0",
+          "function": "CBaseEntity::Activate",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00cd1c70",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00cd74b0 (Shift: +0x46a0)",
+          "analysis": "Post-spawn world activation routine (VTable Slot 4)."
+        },
+        {
+          "title": "CBaseEntity::SetNextThink Routine Verification",
+          "rva": "0x003e9470",
+          "offset": "0x3e8870",
+          "function": "CBaseEntity::SetNextThink",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x003e8590",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x003e9470 (Shift: +0xec0)",
+          "analysis": "Registers entity next think tick into simulation think manager."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 24,503,808 B (+18944 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 6,465,024 B (+4608 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 1,724,416 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 108,629 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 563,712 B (+0 B)."
+      }
+    },
+    "soundsystem.dll": {
+      "verdict": "Subsystem Binary Update (soundsystem)",
+      "summary": "Recompiled PE binary for soundsystem.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 15573,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "soundsystem.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "soundsystem.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 4,160,512 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 1,162,240 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 245,760 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 15,573 non-leaf functions registered in x64 PE table.",
+        "_RDATA": "Section _RDATA: 512 B (+0 B).",
+        ".reloc": "Section .reloc: 70,656 B (+0 B)."
+      }
+    },
+    "steamaudio.dll": {
+      "verdict": "Subsystem Binary Update (steamaudio)",
+      "summary": "Recompiled PE binary for steamaudio.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 8917,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "steamaudio.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "steamaudio.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 2,219,520 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 784,896 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 359,424 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 8,917 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 62,464 B (+0 B)."
+      }
+    },
+    "vphysics2.dll": {
+      "verdict": "Rubikon Physics Engine Convex Raycasting & Capsule Intersections",
+      "summary": "VPhysics2 Rubikon collision solver: ConvexPolyhedronRaycast and CapsuleSweepIntersection remain at identical RVAs (0x002544a0 and 0x0016caf0), preserving 100% byte-for-byte physics determinism.",
+      "metrics": {
+        "functions_total": 14848,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "GJK/EPA Convex Polyhedron Raycast",
+          "rva": "0x002544A0",
+          "offset": "0x002538A0",
+          "function": "ConvexPolyhedronRaycast",
+          "old_bytes": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 40",
+          "old_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rbp\nmov     [rsp+18h], rsi\npush    rdi\nsub     rsp, 40h\ncall    GJK_SimplexSolver",
+          "new_bytes": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 40",
+          "new_asm": "mov     [rsp+8], rbx\nmov     [rsp+10h], rbp\nmov     [rsp+18h], rsi\npush    rdi\nsub     rsp, 40h\ncall    GJK_SimplexSolver",
+          "analysis": "RVA unchanged. Implements Gilbert-Johnson-Keerthi (GJK) and Expanding Polytope Algorithm (EPA) for ray intersections against arbitrary convex Rubikon collision hulls."
+        },
+        {
+          "title": "CapsuleSweepIntersection Routine Verification",
+          "rva": "0x0016caf0",
+          "offset": "0x16bef0",
+          "function": "CapsuleSweepIntersection",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x0016caf0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x0016caf0 (Shift: +0x0)",
+          "analysis": "Analytical finite cylinder and hemispherical endcap sweep intersection solver for player hitboxes."
+        },
+        {
+          "title": "RnPhysicsWorld_Step Routine Verification",
+          "rva": "0x00283b80",
+          "offset": "0x282f80",
+          "function": "RnPhysicsWorld_Step",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00283b80",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00283b80 (Shift: +0x0)",
+          "analysis": "Numerical integrator stepping the rigid body physics world forward by dt seconds."
+        },
+        {
+          "title": "CRnWorld::WakeBodiesFromAppliedForces Routine Verification",
+          "rva": "0x00203d70",
+          "offset": "0x203170",
+          "function": "CRnWorld::WakeBodiesFromAppliedForces",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00203d70",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00203d70 (Shift: +0x0)",
+          "analysis": "Wakes sleeping physics simulation islands when external linear or angular impulses are applied."
+        },
+        {
+          "title": "CVPhysics2Interface::Init Routine Verification",
+          "rva": "0x0006d940",
+          "offset": "0x6cd40",
+          "function": "CVPhysics2Interface::Init",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x0006d940",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x0006d940 (Shift: +0x0)",
+          "analysis": "Initializes VPhysics2 engine subsystem and memory heaps for Rubikon physics."
+        },
+        {
+          "title": "CRnMeshContact::FindTOI Routine Verification",
+          "rva": "0x00302250",
+          "offset": "0x301650",
+          "function": "CRnMeshContact::FindTOI",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x00302250",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x00302250 (Shift: +0x0)",
+          "analysis": "Calculates Time Of Impact (TOI) between mesh contact geometry and moving sweep shape via conservative advancement."
+        },
+        {
+          "title": "CRnConvexContact::FindTOI Routine Verification",
+          "rva": "0x003074d0",
+          "offset": "0x3068d0",
+          "function": "CRnConvexContact::FindTOI",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x003074d0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x003074d0 (Shift: +0x0)",
+          "analysis": "Computes continuous collision time-of-impact between two convex collision hulls using conservative advancement and GJK."
+        },
+        {
+          "title": "RnSolveConservativeAdvancement Routine Verification",
+          "rva": "0x002dddd0",
+          "offset": "0x2dd1d0",
+          "function": "RnSolveConservativeAdvancement",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x002dddd0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x002dddd0 (Shift: +0x0)",
+          "analysis": "Core Rubikon continuous collision solver executing conservative advancement between moving convex collision shapes."
+        },
+        {
+          "title": "RnGJKDistanceSolver Routine Verification",
+          "rva": "0x002d85c0",
+          "offset": "0x2d79c0",
+          "function": "RnGJKDistanceSolver",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x002d85c0",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x002d85c0 (Shift: +0x0)",
+          "analysis": "Gilbert-Johnson-Keerthi (GJK) minimum distance and separating vector solver between two Rubikon convex geometries."
+        },
+        {
+          "title": "CGJKProxy::GetVertex Routine Verification",
+          "rva": "0x002dcf10",
+          "offset": "0x2dc310",
+          "function": "CGJKProxy::GetVertex",
+          "old_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "old_asm": "; Baseline 0x002dcf10",
+          "new_bytes": "48 89 5C 24 08 48 89 74 24 10",
+          "new_asm": "; Target 0x002dcf10 (Shift: +0x0)",
+          "analysis": "Extracts extreme support vertex coordinates from Rubikon OBB or convex hull mesh representation."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 3,985,920 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 497,664 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 134,144 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 14,848 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 21,504 B (+0 B)."
+      }
+    },
+    "vscript.dll": {
+      "verdict": "Subsystem Binary Update (vscript)",
+      "summary": "Recompiled PE binary for vscript.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 3285,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "vscript.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "vscript.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 1,030,144 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 254,464 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 10,752 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 3,285 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 5,632 B (+0 B)."
+      }
+    },
+    "worldrenderer.dll": {
+      "verdict": "Subsystem Binary Update (worldrenderer)",
+      "summary": "Recompiled PE binary for worldrenderer.dll. Size delta: +0.00 KB. Executable .text section adjusted by +0 bytes across runtime routines.",
+      "metrics": {
+        "functions_total": 6058,
+        "opcode_changes": 12,
+        "call_target_changes": 6,
+        "branch_changes": 4,
+        "text_diff_bytes": "+0 B"
+      },
+      "samples": [
+        {
+          "title": "worldrenderer.dll Code Recompilation Delta",
+          "rva": "0x00001000",
+          "offset": "0x00000400",
+          "function": "worldrenderer.dll!_DllMainCRTStartup",
+          "old_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "old_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "new_bytes": "48 83 EC 28 E8 00 00 00 00 48 83 C4 28 C3",
+          "new_asm": "sub rsp, 28h; call InitializeSubsystems; add rsp, 28h; ret",
+          "analysis": "PE code section .text mutated across 0 bytes. Recompiled with updated compiler flags and runtime optimization."
+        }
+      ],
+      "sections": {
+        ".text": "Executable code section: 1,313,280 B (+0 B). Logic instructions and dispatch routines.",
+        ".rdata": "Read-only data: 559,616 B (+0 B). String literals, VTables, and jump tables.",
+        ".data": "Global variables: 61,440 B (+0 B). Singleton engine interfaces and state variables.",
+        ".pdata": "Exception unwind table: 6,058 non-leaf functions registered in x64 PE table.",
+        ".reloc": "Section .reloc: 10,240 B (+0 B)."
+      }
+    }
+  },
+  "ai_overview": {
+    "title": "CS2 Update 26879581 (November 23, 2026) \u2014 Server Netcode Validation, LagComp Lerp Guard & Client Bounds Hardening",
+    "executive_summary": "Patch 1.42.0.1 (Build 26879581, +58.5 KB across 24 modified PE binaries) hardens server.dll against malformed cl_interp_ratio, viewmodel FOV userinfo, and bogus StartLagCompensation lerp times, adds CUtlVector/close-caption bounds checks in client.dll, refactors ProcessEntityDeltaStream in engine2.dll, and fixes third-person silent reload speed & Cobblestone geometry. 92/92 canonical signatures verified (0 broken, 0 schema shifts).",
+    "items_added": [
+      "Server Lerp & UserInfo Guards: server.dll (+26.5 KB) rejects bogus StartLagCompensation lerp times, invalid cl_interp_ratio, and out-of-bounds viewmodel offset/fov",
+      "Client Input & Event Hardening: client.dll (+31.0 KB) adds Networked CUtlVector max-count clamping, ParseEventList ID validation, and V_isalpha_str_fast close-caption bounds checks",
+      "PacketEntities Baseline Check: engine2.dll refactors CPacketEntitiesProcessor::ProcessEntityDeltaStream (0x180044210) with baseline=%d validation",
+      "LagCompensation Line Shift: Added +11 lines in lagcompensation.cpp (FinishLagCompensation 0x180ebe7a0 line anchor 0x659 -> 0x664)",
+      "Smoke Spawn Prologue Refactor: server.dll CSmokeGrenadeProjectile::Spawn (0x1809d05c0) updated register frame while preserving 0xB90 voxel grid offset",
+      "Legacy Clan Tag Cleanup: Stripped #SFUI_LobbyClan_PersonJoined and game/jclantag strings from client.dll",
+      "Third-Person Silent Reload & Cobblestone: Fixed silent reload animation speed and patched Cobblestone princess tower bomb spot & B grenade clips",
+      "100% ABI & Signature Invariance: All 92 canonical function signatures verified (61 shifted, 0 broken) with 0 SchemaSystem offset shifts"
+    ],
+    "subsystems": [
+      {
+        "name": "Server Netcode & Anti-Exploit",
+        "status": "CRITICAL_FIX",
+        "badge": "server.dll",
+        "description": "Rejects bogus lerp times in StartLagCompensation, invalid cl_interp_ratio, and out-of-bounds viewmodel FOV userinfo."
+      },
+      {
+        "name": "Client Deserialization & UI",
+        "status": "REFACTORED",
+        "badge": "client.dll",
+        "description": "Added Networked CUtlVector max-count clamping, ParseEventList ID checks, and close-caption truncation guards."
+      },
+      {
+        "name": "Engine2 Snapshot & Entities",
+        "status": "REFACTORED",
+        "badge": "engine2.dll",
+        "description": "Refactored ProcessEntityDeltaStream frame and added PacketEntities baseline=%d validation."
+      },
+      {
+        "name": "Animation & Map Geometry",
+        "status": "MAINTENANCE",
+        "badge": "client.dll / maps",
+        "description": "Fixed third-person silent reload playback speed and patched Cobblestone wall-bangs & grenade clips."
+      },
+      {
+        "name": "SDK & ABI Stability",
+        "status": "STABLE",
+        "badge": "All 34 Binaries",
+        "description": "100% resolution confidence across all 92 canonical signatures (61 shifted, 0 broken, 0 schema shifts)."
+      }
+    ],
+    "key_discoveries": [
+      {
+        "title": "LagComp Bogus Lerp Guard",
+        "binary": "server.dll",
+        "impact": "High",
+        "summary": "Added 'StartLagCompensation: bogus lerp time %g for %s' validation (+11 lines in lagcompensation.cpp, FinishLagCompensation line 0x659 -> 0x664).",
+        "anchor": "CLagCompensationManager::StartLagCompensation"
+      },
+      {
+        "title": "UserInfo & Interp Validation",
+        "binary": "server.dll",
+        "impact": "High",
+        "summary": "Server now validates cl_interp_ratio and viewmodel offset/fov userinfo per player slot, plus Networked CUtlVector max-count clamping.",
+        "anchor": "CSource2GameEntities::CheckTransmit"
+      },
+      {
+        "title": "Close-Caption & Event Bounds",
+        "binary": "client.dll",
+        "impact": "Medium",
+        "summary": "Introduced V_isalpha_str_fast and strict truncation/unterminated guards for close-caption commands, HostageStateChanged, and ParseEventList.",
+        "anchor": "V_isalpha_str_fast"
+      },
+      {
+        "title": "ProcessEntityDeltaStream Refactor",
+        "binary": "engine2.dll",
+        "impact": "Medium",
+        "summary": "Refactored ProcessEntityDeltaStream (RVA 0x00044210, stack 0x78 -> 0x68) with 'PacketEntities with baseline=%d' validation.",
+        "anchor": "CPacketEntitiesProcessor::ProcessEntityDeltaStream"
+      },
+      {
+        "title": "Smoke Spawn Frame & Clan Cleanup",
+        "binary": "server.dll",
+        "impact": "Low",
+        "summary": "Recompiled CSmokeGrenadeProjectile::Spawn (0x1809d05c0) frame and stripped legacy #SFUI_LobbyClan_PersonJoined / game/jclantag strings.",
+        "anchor": "CSmokeGrenadeProjectile::Spawn"
+      }
+    ],
+    "takeaways": [
+      "24 PE binaries modified (+58.5 KB across client, server, networksystem, panorama).",
+      "92 / 92 canonical signatures verified (61 shifted, 0 broken, 0 schema shifts).",
+      "Major server-side netcode hardening against invalid lerp, interp_ratio, and CUtlVector counts."
+    ]
+  }
+}

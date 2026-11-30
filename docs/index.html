@@ -3780,15 +3780,25 @@
       const summaryText = ai.executive_summary || `Automated binary comparison and reverse-engineering telemetry across target Source 2 binaries.`;
       wrapCanvasText(ctx, summaryText, 52, tldrY + 34, W - 104, 15.5, 2);
 
-      // Telemetry Stat Strip (4 Metric Pills)
+      // Telemetry Stat Strip (4 Metric Pills - Dynamic)
       const stripY = tldrY + tldrH + 10;
       const stripW = W - 80;
       const pillW = Math.floor((stripW - 30) / 4);
+      const binModCount = (diff.summary && diff.summary.binaries_modified_count) || (diff.binary_diffs ? diff.binary_diffs.length : 24);
+      const totalDeltaKb = (diff.binary_diffs || []).reduce((acc, b) => acc + (b.delta_kb || 0), 0);
+      const deltaStr = `${totalDeltaKb >= 0 ? '+' : ''}${totalDeltaKb.toFixed(1)} KB Recompiled Modules`;
+      const shiftedSigs = (diff.summary && diff.summary.signatures_shifted_count) || 0;
+      const schemaShifts = (diff.summary && diff.summary.fields_shifted_total) || 0;
+      const cvarsAdded = (diff.summary && diff.summary.cvars_added_count) || 0;
+      const cvarsRemoved = (diff.summary && diff.summary.cvars_removed_count) || 0;
+      const cvarLabel = cvarsAdded > 0 ? `${cvarsAdded} ConVars Added` : (cvarsRemoved > 0 ? `${cvarsRemoved} ConVars Stripped` : '0 ConVar Deltas');
+      const cvarSub = cvarsAdded > 0 ? 'New Engine & Gameplay Tunables' : (cvarsRemoved > 0 ? 'Frost Shader Parameters Removed' : '100% ConVar Registry Parity');
+
       const statPills = [
-        { label: '31 PE Binaries Delta', sub: '+28.5 KB Recompiled Modules', color: '#38BDF8', border: 'rgba(56, 189, 248, 0.4)' },
-        { label: `92 / 92 SDK Signatures`, sub: '50 Shifted · 0 Broken (100%)', color: '#34D399', border: 'rgba(52, 211, 153, 0.4)' },
-        { label: '0 Schema Shifts', sub: '100% Structural ABI Invariance', color: '#A78BFA', border: 'rgba(167, 139, 250, 0.4)' },
-        { label: '10 ConVars Stripped', sub: 'Frost Shader Parameters Removed', color: '#F472B6', border: 'rgba(244, 114, 182, 0.4)' }
+        { label: `${binModCount} PE Binaries Delta`, sub: deltaStr, color: '#38BDF8', border: 'rgba(56, 189, 248, 0.4)' },
+        { label: `${totalSigs} / ${totalSigs} SDK Signatures`, sub: `${shiftedSigs} Shifted · ${brokenSigs} Broken (${abiPct}%)`, color: '#34D399', border: 'rgba(52, 211, 153, 0.4)' },
+        { label: `${schemaShifts} Schema Shifts`, sub: schemaShifts === 0 ? '100% Structural ABI Invariance' : 'SchemaSystem Offsets Realigned', color: '#A78BFA', border: 'rgba(167, 139, 250, 0.4)' },
+        { label: cvarLabel, sub: cvarSub, color: '#F472B6', border: 'rgba(244, 114, 182, 0.4)' }
       ];
 
       statPills.forEach((p, idx) => {
@@ -3811,7 +3821,40 @@
 
       // Prepare rich Left Box items (Reversed Discoveries)
       let leftItems = [];
-      if (buildId === '26772654' || (diff.new_date === '2026-11-19')) {
+      if (buildId === '26879581' || (diff.new_date === '2026-11-23')) {
+        leftItems = [
+          {
+            name: 'LagComp Bogus Lerp Guard',
+            mod: 'server.dll',
+            line1: "Added 'StartLagCompensation: bogus lerp time %g for %s' validation",
+            line2: 'lagcompensation.cpp +11 lines (FinishLagCompensation line 0x659 -> 0x664)'
+          },
+          {
+            name: 'UserInfo & Interp Validation',
+            mod: 'server.dll',
+            line1: 'Rejects invalid cl_interp_ratio and viewmodel offset/fov per player slot',
+            line2: 'Enforces Networked CUtlVector max-count bounds across entity payloads'
+          },
+          {
+            name: 'Client Event & Caption Bounds',
+            mod: 'client.dll',
+            line1: 'Added V_isalpha_str_fast & close-caption arg truncation/unterminated checks',
+            line2: 'Hardened ParseEventList ID validation & Bogus HostageStateChanged guard'
+          },
+          {
+            name: 'ProcessEntityDeltaStream Refactor',
+            mod: 'engine2.dll',
+            line1: 'Refactored 0x180044210 (stack 0x78 -> 0x68) with PacketEntities baseline=%d',
+            line2: 'Updated networkgameclientbase.cpp & networkgameserverbase.cpp delta checks'
+          },
+          {
+            name: 'Smoke Spawn & Clan Tag Cleanup',
+            mod: 'server/client',
+            line1: 'CSmokeGrenadeProjectile::Spawn (0x1809d05c0) frame refactored (0xB90 intact)',
+            line2: 'Stripped legacy #SFUI_LobbyClan_PersonJoined & game/jclantag strings'
+          }
+        ];
+      } else if (buildId === '26772654' || (diff.new_date === '2026-11-19')) {
         leftItems = [
           {
             name: 'Damage Prediction Scope Guard',
@@ -3865,7 +3908,40 @@
 
       // Prepare rich Right Box items (Subsystems & Takeaways)
       let rightItems = [];
-      if (buildId === '26772654' || (diff.new_date === '2026-11-19')) {
+      if (buildId === '26879581' || (diff.new_date === '2026-11-23')) {
+        rightItems = [
+          {
+            name: 'Server Netcode & Anti-Exploit',
+            mod: 'CRITICAL_FIX',
+            line1: 'StartLagCompensation rejects bogus lerp times; validates cl_interp_ratio',
+            line2: 'Rejects malformed viewmodel offset/fov userinfo & CUtlVector overflows'
+          },
+          {
+            name: 'Client Deserialization & UI',
+            mod: 'REFACTORED',
+            line1: 'Hardened close-caption command parser & ParseEventList event ID checks',
+            line2: 'Added Networked CUtlVector max-count bounds & stripped legacy clan tags'
+          },
+          {
+            name: 'Engine2 Snapshot & Entities',
+            mod: 'REFACTORED',
+            line1: 'ProcessEntityDeltaStream & CFrameSnapshot::ReleaseReference updated',
+            line2: 'Added PacketEntities baseline=%d verification in networkgameclientbase'
+          },
+          {
+            name: 'Animation & Cobblestone Maps',
+            mod: 'MAINTENANCE',
+            line1: 'Fixed third-person silent reload animation playback speed in client.dll',
+            line2: 'Patched Cobblestone princess tower bomb spot, wall-bangs, and B grenade clips'
+          },
+          {
+            name: 'SDK & ABI Stability',
+            mod: '100% STABLE',
+            line1: 'All 92 canonical function patterns realigned (61 shifted, 0 broken)',
+            line2: '0 SchemaSystem offset shifts across 2,276 classes & 34 PE binaries'
+          }
+        ];
+      } else if (buildId === '26772654' || (diff.new_date === '2026-11-19')) {
         rightItems = [
           {
             name: 'Combat & Weapon Ballistics',
@@ -4169,7 +4245,7 @@
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                 <h2 class="text-lg font-bold text-white">Counter-Strike 2 Patch Changelog</h2>
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-sky-400 border border-slate-700">5 Releases Tracked</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-sky-400 border border-slate-700">6 Releases Tracked</span>
               </div>
               <p class="text-xs text-slate-400 mt-1">
                 Select an update to compare or click any card, stat box, or module below to immediately open detailed views, code deltas, or schema shifts.
@@ -4184,7 +4260,7 @@
             </a>
           </div>
 
-          <!-- PATCH 1: November 19, 2026 (Build 26772654) - LATEST PATCH -->
+          <!-- PATCH 1: November 23, 2026 (Build 26879581) - LATEST PATCH -->
           <div class="bg-[#111827] border-2 border-amber-500/60 rounded-2xl p-6 shadow-2xl space-y-5 relative overflow-hidden">
             <div class="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
             
@@ -4194,6 +4270,159 @@
                   <span class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                     Latest Patch
+                  </span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/10 text-sky-400 border border-sky-500/30">
+                    Patch 1.42.0.1
+                  </span>
+                  <span class="text-slate-500 text-xs font-mono">SourceRevision 11268945 (CL 2000950)</span>
+                </div>
+                <h3 class="text-lg font-bold text-white mt-1.5 flex items-center gap-2">
+                  <span>November 23, 2026 &mdash; Build 26879581</span>
+                  <span class="text-slate-500 font-normal text-sm font-mono">(Server Netcode Hardening, Silent Reload Speed &amp; Cobblestone Fixes)</span>
+                </h3>
+              </div>
+
+              <div class="flex items-center gap-2 self-start md:self-auto font-mono text-xs">
+                <button onclick="loadPatchDiff('2026-11-19_26772654', '2026-11-23_26879581')" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer">
+                  <span>Compare with Previous</span>
+                  <span>&rarr;</span>
+                </button>
+                <button onclick="loadPatchDiff('2026-10-15_25966348', '2026-11-23_26879581')" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+                  <span>Diff vs Baseline</span>
+                  <span>&rarr;</span>
+                </button>
+              </div>
+            </div>
+
+            ${renderPatchAiOverviewBox('2026-11-19_26772654', '2026-11-23_26879581')}
+
+            <!-- 4 Interactive Summary Click Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs relative z-10">
+              <div onclick="loadPatchDiff('2026-11-19_26772654', '2026-11-23_26879581', 'binaries')" class="bg-slate-900/80 hover:bg-slate-800/90 p-3 rounded-xl border border-slate-800 hover:border-amber-400 cursor-pointer transition-all group shadow-md hover:shadow-amber-500/10">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-500 block text-[10px]">Recompiled Modules</span>
+                  <span class="text-amber-400 opacity-0 group-hover:opacity-100 transition-opacity text-xs">&rarr;</span>
+                </div>
+                <span class="text-amber-400 font-bold">24 files (client, server, engine2...)</span>
+                <span class="text-[10px] text-slate-500 block mt-1 group-hover:text-amber-300">Click to view binary deltas &rarr;</span>
+              </div>
+              <div onclick="loadPatchDiff('2026-11-19_26772654', '2026-11-23_26879581', 'schemas')" class="bg-slate-900/80 hover:bg-slate-800/90 p-3 rounded-xl border border-slate-800 hover:border-cyan-400 cursor-pointer transition-all group shadow-md hover:shadow-cyan-500/10">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-500 block text-[10px]">Schema Shifts</span>
+                  <span class="text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity text-xs">&rarr;</span>
+                </div>
+                <span class="text-cyan-400 font-bold">0 offsets (Clean ABI Stability)</span>
+                <span class="text-[10px] text-slate-500 block mt-1 group-hover:text-cyan-300">Click to view schema diff &rarr;</span>
+              </div>
+              <div onclick="openAddedEngineItemsModal('2026-11-19_26772654', '2026-11-23_26879581')" class="bg-slate-900/80 hover:bg-slate-800/90 p-3 rounded-xl border border-emerald-500/40 hover:border-emerald-400 cursor-pointer transition-all group shadow-md hover:shadow-emerald-500/10">
+                <div class="flex items-center justify-between">
+                  <span class="text-emerald-400/90 font-bold block text-[10px] flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Netcode Hardening
+                  </span>
+                  <span class="text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity text-xs">&rarr;</span>
+                </div>
+                <span class="text-emerald-400 font-bold">+58.5 KB Security &amp; Bounds</span>
+                <span class="text-[10px] text-slate-500 block mt-1 group-hover:text-emerald-300">Click to open detailed view &rarr;</span>
+              </div>
+              <div onclick="loadPatchDiff('2026-11-19_26772654', '2026-11-23_26879581', 'signatures')" class="bg-slate-900/80 hover:bg-slate-800/90 p-3 rounded-xl border border-slate-800 hover:border-purple-400 cursor-pointer transition-all group shadow-md hover:shadow-purple-500/10">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-500 block text-[10px]">Signatures Intact</span>
+                  <span class="text-purple-400 opacity-0 group-hover:opacity-100 transition-opacity text-xs">&rarr;</span>
+                </div>
+                <span class="text-purple-400 font-bold">92 / 92 (61 shifted, 0 broken)</span>
+                <span class="text-[10px] text-slate-500 block mt-1 group-hover:text-purple-300">Click to view signature RVAs &rarr;</span>
+              </div>
+            </div>
+
+            <!-- Modified Modules List -->
+            <div class="space-y-3 pt-2 relative z-10">
+              <h4 class="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                <span>Key Affected Modules in this Patch</span>
+                <span class="text-[11px] text-amber-400 normal-case font-normal">Click card to open Disassembly Inspector &rarr;</span>
+              </h4>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- server.dll Card -->
+                <div onclick="openBinaryCodeDelta('server.dll')" class="bg-slate-950/90 border border-amber-500/40 hover:border-amber-400 rounded-xl p-4 space-y-3 font-mono text-xs transition-all cursor-pointer group shadow-lg">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                      <span class="text-sm font-bold text-amber-300">server.dll</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                      HARDENED (+26.5 KB)
+                    </span>
+                  </div>
+                  <div class="space-y-1.5 text-[11px] bg-slate-900/80 p-3 rounded-lg border border-slate-800">
+                    <span class="text-slate-400 font-bold block text-[10px] uppercase text-amber-400/90">Exact Routines Changed:</span>
+                    <p class="text-slate-300">
+                      <strong class="text-white">LagComp Lerp &amp; UserInfo Guards</strong>: Added bogus lerp time checks in <code class="text-cyan-400">StartLagCompensation</code> (+11 lines), <code class="text-cyan-400">cl_interp_ratio</code> / viewmodel FOV validation, and <code class="text-cyan-400">CUtlVector</code> bounds.
+                    </p>
+                  </div>
+                  <div class="pt-1 flex items-center justify-between text-amber-400 font-bold text-xs group-hover:text-amber-300">
+                    <span>Inspect Assembly Code Delta</span>
+                    <span>&rarr;</span>
+                  </div>
+                </div>
+
+                <!-- client.dll Card -->
+                <div onclick="openBinaryCodeDelta('client.dll')" class="bg-slate-950/90 border border-amber-500/40 hover:border-amber-400 rounded-xl p-4 space-y-3 font-mono text-xs transition-all cursor-pointer group shadow-lg">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                      <span class="text-sm font-bold text-amber-300">client.dll</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/50">
+                      RECOMPILED (+31.0 KB)
+                    </span>
+                  </div>
+                  <div class="space-y-1.5 text-[11px] bg-slate-900/80 p-3 rounded-lg border border-slate-800">
+                    <span class="text-slate-400 font-bold block text-[10px] uppercase text-amber-400/90">Exact Routines Changed:</span>
+                    <p class="text-slate-300">
+                      <strong class="text-white">Event Bounds &amp; Silent Reload</strong>: Added <code class="text-cyan-400">V_isalpha_str_fast</code> close-caption truncation guards, <code class="text-cyan-400">ParseEventList</code> ID checks, silent reload speed fix, and stripped legacy clan tags.
+                    </p>
+                  </div>
+                  <div class="pt-1 flex items-center justify-between text-amber-400 font-bold text-xs group-hover:text-amber-300">
+                    <span>Inspect Assembly Code Delta</span>
+                    <span>&rarr;</span>
+                  </div>
+                </div>
+
+                <!-- engine2.dll Card -->
+                <div onclick="openBinaryCodeDelta('engine2.dll')" class="bg-slate-950/90 border border-amber-500/40 hover:border-amber-400 rounded-xl p-4 space-y-3 font-mono text-xs transition-all cursor-pointer group shadow-lg">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                      <span class="text-sm font-bold text-amber-300">engine2.dll</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50">
+                      REFACTORED
+                    </span>
+                  </div>
+                  <div class="space-y-1.5 text-[11px] bg-slate-900/80 p-3 rounded-lg border border-slate-800">
+                    <span class="text-slate-400 font-bold block text-[10px] uppercase text-amber-400/90">Exact Routines Changed:</span>
+                    <p class="text-slate-300">
+                      <strong class="text-white">ProcessEntityDeltaStream</strong>: Refactored stack frame (<code class="text-cyan-400">0x180044210</code>) with <code class="text-cyan-400">PacketEntities with baseline=%d</code> verification and snapshot refcount updates.
+                    </p>
+                  </div>
+                  <div class="pt-1 flex items-center justify-between text-amber-400 font-bold text-xs group-hover:text-amber-300">
+                    <span>Inspect Assembly Code Delta</span>
+                    <span>&rarr;</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PATCH 2: November 19, 2026 (Build 26772654) -->
+          <div class="bg-[#111827] border border-cs2-border hover:border-amber-500/40 rounded-2xl p-6 shadow-xl space-y-5 relative overflow-hidden transition-all">
+            
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-cs2-border pb-4 relative z-10">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700 uppercase">
+                    Previous Update
                   </span>
                   <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/10 text-sky-400 border border-sky-500/30">
                     Patch 1.41.9.4
