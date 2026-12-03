@@ -2,11 +2,11 @@
   "overall_engine_percent": 87,
   "competitive_core_percent": 87,
   "reflection_abi_percent": 100,
-  "research_scope_percent": 76,
+  "research_scope_percent": 77,
   "full_binary_codebase_percent": 3.2,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
-  "total_signatures": 106,
+  "total_signatures": 109,
   "total_simulators": 31,
   "total_simulator_lines": 13628,
   "total_convars": 4802,
@@ -43,25 +43,25 @@
     {
       "id": 3,
       "name": "Networking, Sub-Tick Protocol & Entity Lifecycle",
-      "percent": 75,
-      "status": "~75% MAPPED",
+      "percent": 76,
+      "status": "~76% MAPPED",
       "color": "sky",
-      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (35 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
+      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (36 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
       "metrics": {
         "simulators_count": 8,
-        "signatures_count": 35
+        "signatures_count": 36
       }
     },
     {
       "id": 4,
       "name": "Rendering, Audio & Panorama UI Pipelines",
-      "percent": 55,
-      "status": "~55% MAPPED",
+      "percent": 60,
+      "status": "~60% MAPPED",
       "color": "purple",
-      "summary": "4x4 ViewMatrix camera projection, procedural Web Audio (SOS math) spatialization, Source 2 debug draw wireframes, and KeyValues3 binary decompiler (11 render/audio signatures, 4 simulators).",
+      "summary": "4x4 ViewMatrix camera projection, procedural Web Audio (SOS math) spatialization, Source 2 debug draw wireframes, and KeyValues3 binary decompiler (13 render/audio signatures, 4 simulators).",
       "metrics": {
         "simulators_count": 4,
-        "signatures_count": 11
+        "signatures_count": 13
       }
     },
     {

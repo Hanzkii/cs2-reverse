@@ -26,12 +26,12 @@
 +-------------------------------------------------------------------------------+
 | 1. Engine Reflection & Interface Mapping     | [████████████████████] 100%    |
 | 2. Competitive Mechanics & Math Foundations  | [██████████████████░░]  ~88%   |
-| 3. Networking, Sub-Tick & Entity Topology   | [███████████████░░░░░]  ~75%   |
-| 4. Rendering, Audio & Panorama UI Pipelines  | [███████████░░░░░░░░░]  ~55%   |
+| 3. Networking, Sub-Tick & Entity Topology   | [███████████████░░░░░]  ~76%   |
+| 4. Rendering, Audio & Panorama UI Pipelines  | [████████████░░░░░░░░]  ~60%   |
 | 5. Auxiliary Subsystems (Pulse, Nav, V8)     | [███████████░░░░░░░░░]  ~55%   |
 +-------------------------------------------------------------------------------+
 | TOURNAMENT COMPETITIVE CORE & SIMULATOR SUITE| [█████████████████░░░]  ~87%   |
-| RESEARCH & METADATA TELEMETRY SCOPE          | [███████████████░░░░░]  ~76%   |
+| RESEARCH & METADATA TELEMETRY SCOPE          | [███████████████░░░░░]  ~77%   |
 | FULL ENGINE BYTE-FOR-BYTE CODEBASE (120 MB)  | [█░░░░░░░░░░░░░░░░░░░]   ~3%    |
 +-------------------------------------------------------------------------------+
 ```
@@ -42,8 +42,8 @@
 | :--- | :---: | :--- |
 | **Tournament Competitive Core** | `~87%` | 31 C++20 simulators: sub-tick UserCmds, edgebug/jumpbug physics, bullet penetration ODEs, 64-tick lag compensation rewind |
 | **Engine Reflection & Interfaces** | `100%` | 2,276 Schema classes, 15,409 field offsets, 4,802 ConVars, 4,059 `CreateInterface` tokens across 34 DLLs, 13,365 VTables |
-| **Networking & Sub-Tick Protocol** | `~75%` | Protobuf UserCmd wire codec, packet entities merge (`cl_packetentities_merge_before_decode`), tick pacing |
-| **Rendering, Audio & Panorama UI** | `~55%` | $4 \times 4$ ViewMatrix projection, SOS spatial audio math, Source 2 debug draw, KV3 binary resource decompiler |
+| **Networking & Sub-Tick Protocol** | `~76%` | Protobuf UserCmd wire codec, packet entities merge (`cl_packetentities_merge_before_decode`), tick pacing |
+| **Rendering, Audio & Panorama UI** | `~60%` | $4 \times 4$ ViewMatrix projection, SOS spatial audio math, Source 2 debug draw, KV3 binary resource decompiler |
 | **Auxiliary Subsystems (Pulse, Nav, V8)** | `~55%` | Pulse visual scripting chunk interpreter, NavMesh polygon geometry, VScript reflection |
 | **Full Byte-for-Byte Binary Codebase** | `~3%` | Realistic instruction-level decompilation of ~120 MB x64 machine code across 34 match execution DLLs |
 <!-- PROGRESS_MATRIX_END -->

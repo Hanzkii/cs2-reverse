@@ -3,13 +3,13 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 106 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 43 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 109 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 43 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~87% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 106 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 109 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
-- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 27 modules.
+- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 28 modules.
 - [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,276 classes.
 - [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 31 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 106 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 109 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 106 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 109 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -71,6 +71,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **sdk::panorama** (`sdk/include/panorama/`): `cuiengine.hpp`, `cuipanel.hpp`, `event_pipeline.hpp`, `js_bridge.hpp`, `panorama.hpp`, `ui_components.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/panorama)
 - **sdk::physics** (`sdk/include/physics/`): `rubikon_ccd.hpp`, `rubikon_gjk.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/physics)
 - **sdk::server** (`sdk/include/server/`): `baseentity.hpp`, `player_controller.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/server)
+- **sdk::soundsystem** (`sdk/include/soundsystem/`): `steamaudio_occlusion.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/soundsystem)
 - **animationsystem.dll** (`game/animationsystem/`): `animgraph_blender.cpp`, `animgraph_blender.h`, `two_bone_ik.cpp`, `two_bone_ik.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/animationsystem)
 - **client.dll** (`game/client/`): `bone_setup.cpp`, `bone_setup.h`, `damage_prediction.cpp`, `damage_prediction.h`, `entity_system.cpp`, `entity_system.h`, `fire_environment.cpp`, `fire_environment.h`, `gpu_culling.h`, `inventory_schema.cpp`, `inventory_schema.h`, `movement.cpp`, `movement.h`, `subtick_prediction.cpp`, `subtick_prediction.h`, `usercmd_wire.cpp`, `usercmd_wire.h`, `viewmatrix.cpp`, `viewmatrix.h`, `weapon_accuracy.cpp`, `weapon_accuracy.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/client)
 - **engine.dll** (`game/engine/`): `clock_drift.cpp`, `clock_drift.h`, `parallel_snapshot.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine)
@@ -88,7 +89,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **schemasystem.dll** (`game/schemasystem/`): `schemasystem.cpp`, `schemasystem.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/schemasystem)
 - **server.dll** (`game/server/`): `baseentity.h`, `bullet_penetration.cpp`, `bullet_penetration.h`, `controller_pawn.cpp`, `controller_pawn.h`, `hit_registration_damage.cpp`, `hit_registration_damage.h`, `lagcompensation.cpp`, `lagcompensation.h`, `player_controller.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/server)
 - **shared** (`game/shared/`): `entity_handle.h`, `hitbox.h`, `math_types.h`, `ray_trace.h`, `schema_classes/CBaseAnimGraph.h`, `schema_classes/CBaseEntity.h`, `schema_classes/CBaseModelEntity.h`, `schema_classes/CBasePlayerController.h`, `schema_classes/CCSPlayerController.h`, `schema_classes/CEntityInstance.h`, `schema_classes/CGameSceneNode.h`, `schema_classes/C_BaseCSGrenadeProjectile.h`, `schema_classes/C_BaseCombatCharacter.h`, `schema_classes/C_BaseEntity.h`, `schema_classes/C_BaseGrenade.h`, `schema_classes/C_BaseModelEntity.h`, `schema_classes/C_BasePlayerPawn.h`, `schema_classes/C_BasePlayerWeapon.h`, `schema_classes/C_CSPlayerPawn.h`, `schema_classes/C_CSPlayerPawnBase.h`, `schema_classes/C_CSWeaponBase.h`, `schema_classes/C_EconEntity.h`, `schema_classes/C_PlantedC4.h`, `schema_classes/C_SmokeGrenadeProjectile.h`, `schema_classes/schema_classes.h`, `schema_classes/schema_types.h`, `skeleton.h`, `usercmd.h`, `weapon_vdata.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/shared)
-- **soundsystem.dll** (`game/soundsystem/`): `sound_ops.cpp`, `sound_ops.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/soundsystem)
+- **soundsystem.dll** (`game/soundsystem/`): `sound_ops.cpp`, `sound_ops.h`, `steamaudio_occlusion.cpp`, `steamaudio_occlusion.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/soundsystem)
 - **tier0.dll** (`game/tier0/`): `memalloc.cpp`, `memalloc.h`, `utl_string_token.h`, `utl_vector.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/tier0)
 - **vphysics2.dll** (`game/vphysics2/`): `rubikon_collision.cpp`, `rubikon_collision.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vphysics2)
 
@@ -201,6 +202,9 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `client.dll` | `BindFireConstantBufferCsgo` | `0x011fafd0` | `0x1811fafd0` | Rendering & Math |
 | `client.dll` | `CFireEnvironment::PopulateFireConstantBuffer` | `0x00d42ff0` | `0x180d42ff0` | Rendering & Math |
 | `client.dll` | `CFireEnvironment::ComputeClusterBoundsAndCull` | `0x00d51310` | `0x180d51310` | Rendering & Math |
+| `steamaudio.dll` | `CSteamAudioBakedOcclusionData::SpatialFilter` | `0x00078530` | `0x180078530` | Rendering & Math |
+| `steamaudio.dll` | `CSteamAudioBakedOcclusionData::FilterProbePair` | `0x00078ac0` | `0x180078ac0` | Rendering & Math |
+| `soundsystem.dll` | `CSoundOpSystem::QueryInterface` | `0x001d2370` | `0x1801d2370` | Engine Interface |
 
 ## Architecture Documentation Reports (43 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)
@@ -248,7 +252,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [weapon_spread_recoil_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/weapon_spread_recoil_physics.md)
 
 ================================================================================
-# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (106 ROUTINES)
+# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (109 ROUTINES)
 ================================================================================
 
 ### AngleVectors (client.dll)
@@ -993,6 +997,27 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **IDA / Ghidra Pattern**: `48 8B C4 53 41 55 41 57 48 81 EC 80 00 00 00 4C`
 - **Description**: Computes the centroid and bounding sphere (maxDist + 135.0f) of a fire cluster's nodes and tests the view-relative AABB against the camera frustum.
 
+### CSteamAudioBakedOcclusionData::SpatialFilter (steamaudio.dll)
+- **ID**: `steamaudio_baked_occlusion_spatial_filter`
+- **Current RVA**: `0x00078530` (Baseline: `0x00078530`, Delta: `+0x0`)
+- **Current VA**: `0x180078530`
+- **IDA / Ghidra Pattern**: `48 89 4C 24 08 55 53 56 57 41 55 48 8D AC 24 30`
+- **Description**: Spatially filters baked Steam Audio probe-to-probe occlusion matrices using CVertexKDTree sphere queries.
+
+### CSteamAudioBakedOcclusionData::FilterProbePair (steamaudio.dll)
+- **ID**: `steamaudio_baked_occlusion_filter_pair`
+- **Current RVA**: `0x00078ac0` (Baseline: `0x00078ac0`, Delta: `+0x0`)
+- **Current VA**: `0x180078ac0`
+- **IDA / Ghidra Pattern**: `41 54 41 55 41 56 48 83 EC 10 44 3B CA 44 8B DA`
+- **Description**: Averages pairwise occlusion across visible KD-tree neighbors in the strictly lower-triangular probe matrix.
+
+### CSoundOpSystem::QueryInterface (soundsystem.dll)
+- **ID**: `soundsystem_soundopsystem_queryinterface`
+- **Current RVA**: `0x001d2370` (Baseline: `0x001d2370`, Delta: `+0x0`)
+- **Current VA**: `0x1801d2370`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B C2 48 8B D9 48 8B C8 48`
+- **Description**: Resolves the SoundOpSystem001 interface token via V_stricmp_fast.
+
 ================================================================================
 # SECTION 2: CANONICAL VIRTUAL METHOD TABLES / VTABLES (8 TABLES)
 ================================================================================
@@ -1071,7 +1096,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | 12 | `MergeBitStreams()` | `0x00044300` | Overlays delta bitstream over baseline bits directly in arena memory |
 
 ================================================================================
-# SECTION 3: CLEAN-ROOM C++20 SDK HEADERS (27 MODULES ACROSS `sdk/` & `game/`)
+# SECTION 3: CLEAN-ROOM C++20 SDK HEADERS (28 MODULES ACROSS `sdk/` & `game/`)
 ================================================================================
 
 ### File: `sdk/client_classes.hpp` (cs2_sdk)
@@ -9051,6 +9076,13 @@ namespace cs2::sdk::server {
     using CCSPlayerPawnBase = cs2::server::CCSPlayerPawnBase;
     using CCSPlayerPawn = cs2::server::CCSPlayerPawn;
 } // namespace cs2::sdk::server
+```
+
+### File: `sdk/include/soundsystem/steamaudio_occlusion.hpp` (sdk::soundsystem)
+```cpp
+#pragma once
+// Clean-room SDK facade for steamaudio.dll CSteamAudioBakedOcclusionData
+#include "../../../game/soundsystem/steamaudio_occlusion.h"
 ```
 
 ### File: `game/animationsystem/animgraph_blender.h` (animationsystem.dll)
@@ -20724,6 +20756,61 @@ private:
 } // namespace cs2::soundsystem
 
 #endif // CS2_SOUNDSYSTEM_SOUND_OPS_H
+```
+
+### File: `game/soundsystem/steamaudio_occlusion.h` (soundsystem.dll)
+```cpp
+//===========================================================================//
+// Valve Source 2 Engine - Clean-Room SDK
+// Subsystem: Steam Audio Baked Occlusion & Spatial Probe Filtering
+// Target Binary: steamaudio.dll (CS2 Build 2026-11-23_26879581 / 2026-12-03_27045800)
+//===========================================================================//
+
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+namespace cs2::soundsystem {
+
+inline constexpr float kSteamAudioMinProbeRadius = 0.01f; // 0x3c23d70a
+
+struct ProbeVec3_t {
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+};
+
+// Strictly lower-triangular symmetric matrix index used by steamaudio.dll (0x180078ac0)
+constexpr std::size_t BakedOcclusionPairIndex(int i, int j) noexcept {
+    const int hi = (i > j) ? i : j;
+    const int lo = (i < j) ? i : j;
+    return static_cast<std::size_t>(lo + ((hi - 1) * hi) / 2);
+}
+
+class CSteamAudioBakedOcclusionData {
+public:
+    void FilterProbePair(
+        int i,
+        const std::vector<int>& visI,
+        int j,
+        const std::vector<int>& visJ,
+        int filterMode,
+        std::vector<float>& outOcclusion) const noexcept;
+
+    void SpatialFilter(
+        int filterMode,
+        float filterScale,
+        float gridSpacing);
+
+    std::vector<ProbeVec3_t> m_ProbePositions;
+    std::vector<float>       m_VisibilityMatrix;   // +0x330 (<= 0.0f means clear LOS)
+    std::vector<float>       m_RawOcclusion;       // +0x348
+    std::vector<float>       m_FilteredOcclusion;  // +0x3a8
+};
+
+} // namespace cs2::soundsystem
 ```
 
 ### File: `game/tier0/memalloc.h` (tier0.dll)
