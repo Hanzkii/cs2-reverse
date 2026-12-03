@@ -5826,7 +5826,8 @@
     function renderSimNavPills(activeId = '') {
       const pillsContainer = document.getElementById('simNavPills');
       if (!pillsContainer) return;
-      pillsContainer.innerHTML = SIMULATORS_DATA.map(s => {
+      const visualSims = SIMULATORS_DATA.filter(s => s.hasVisualizer !== false);
+      pillsContainer.innerHTML = visualSims.map(s => {
         const isPaused = s.id === '15';
         const isActive = s.id === activeId;
         if (isPaused) {
@@ -5847,13 +5848,14 @@
       if (!grid) return;
       grid.innerHTML = '';
 
+      const visualSims = SIMULATORS_DATA.filter(s => s.hasVisualizer !== false);
       const countBadge = document.getElementById('simulatorsCountBadge');
       if (countBadge) {
-        countBadge.innerText = `${SIMULATORS_DATA.length} Live Visualizers`;
+        countBadge.innerText = `${visualSims.length} Live Visualizers`;
       }
       renderSimNavPills(currentSimId);
 
-      SIMULATORS_DATA.forEach(s => {
+      visualSims.forEach(s => {
         const isPaused = s.id === '15';
         const card = document.createElement('div');
         card.className = isPaused

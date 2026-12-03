@@ -2317,8 +2317,18 @@ def main():
     # Simulator metadata + auto-discovery of any new .cpp files in docs/simulators/
     simulators_list = []
     known_sim_files = set()
+    max_known_id = 0
     for meta in SIMULATORS_METADATA:
         item = dict(meta)
+        try:
+            max_known_id = max(max_known_id, int(item.get("id", 0)))
+        except ValueError:
+            pass
+        # Only IDs 03..22 have dedicated interactive visualizers in docs/index.html
+        item["hasVisualizer"] = item.get("id", "") in {
+            "03", "04", "05", "07", "08", "09", "10", "11", "12",
+            "14", "15", "16", "17", "18", "19", "20", "21", "22"
+        }
         fname = item.get("name", "")
         known_sim_files.add(fname)
         cpp_path = os.path.join(sim_dir, fname)
@@ -2330,7 +2340,7 @@ def main():
         simulators_list.append(item)
 
     if os.path.exists(sim_dir):
-        next_auto_id = 20
+        next_auto_id = max_known_id + 1
         for fname in sorted(os.listdir(sim_dir)):
             if fname.endswith("_sim.cpp") and fname not in known_sim_files:
                 cpp_path = os.path.join(sim_dir, fname)
@@ -2338,22 +2348,17 @@ def main():
                     code_str = f_sim.read()
                 lines = code_str.splitlines()
                 title_guess = fname.replace("cs2_", "").replace("_sim.cpp", "").replace("_", " ").title()
-                for ln in lines[:25]:
-                    if "Simulation" in ln or "Simulator" in ln or "Source 2" in ln:
-                        cleaned = ln.lstrip("/ ").strip()
-                        if len(cleaned) > 10 and not cleaned.startswith("==="):
-                            title_guess = cleaned
-                            break
                 simulators_list.append({
                     "id": str(next_auto_id),
                     "name": fname,
                     "title": title_guess,
                     "target": "client.dll & server.dll",
                     "runner": fname.replace("cs2_", "build_").replace(".cpp", ".bat"),
-                    "category": "Engine Simulation",
+                    "category": "C++20 Verification",
                     "badge": title_guess[:24],
-                    "checks": f"Reconstructed C++20 simulation runner ({len(lines)} lines) verifying Source 2 internal algorithms.",
-                    "description": f"Interactive engine visualizer and clean-room C++20 reference simulation for {title_guess}.",
+                    "hasVisualizer": False,
+                    "checks": f"Reconstructed C++20 verification suite ({len(lines)} lines) validating Source 2 internal algorithms.",
+                    "description": f"Standalone C++20 reference verification runner for {title_guess}.",
                     "addresses": [],
                     "code": code_str,
                     "lineCount": len(lines)
