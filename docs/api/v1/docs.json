@@ -1,5 +1,5 @@
 {
-  "count": 43,
+  "count": 44,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -203,6 +203,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/25_entity_and_pawn_architecture.md",
       "size_bytes": 5656,
       "lines": 99
+    },
+    {
+      "filename": "26_shadow_atlas_and_light_binner.md",
+      "title": "26. Shadow Atlas & GPU Light Binner (`scenesystem.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/26_shadow_atlas_and_light_binner.md",
+      "size_bytes": 2206,
+      "lines": 37
     },
     {
       "filename": "ballistic_penetration_physics.md",

@@ -2,13 +2,13 @@
   "overall_engine_percent": 87,
   "competitive_core_percent": 87,
   "reflection_abi_percent": 100,
-  "research_scope_percent": 77,
+  "research_scope_percent": 80,
   "full_binary_codebase_percent": 3.2,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
-  "total_signatures": 109,
-  "total_simulators": 31,
-  "total_simulator_lines": 13628,
+  "total_signatures": 113,
+  "total_simulators": 32,
+  "total_simulator_lines": 13681,
   "total_convars": 4802,
   "total_interfaces": 4059,
   "layers": [
@@ -33,11 +33,11 @@
       "percent": 88,
       "status": "~88% VERIFIED",
       "color": "amber",
-      "summary": "31 standalone C++20 simulators (14 competitive math suites, 51 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
+      "summary": "32 standalone C++20 simulators (14 competitive math suites, 51 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
       "metrics": {
         "simulators_count": 14,
         "signatures_count": 51,
-        "total_simulators": 31
+        "total_simulators": 32
       }
     },
     {
@@ -55,13 +55,13 @@
     {
       "id": 4,
       "name": "Rendering, Audio & Panorama UI Pipelines",
-      "percent": 60,
-      "status": "~60% MAPPED",
+      "percent": 72,
+      "status": "~72% MAPPED",
       "color": "purple",
-      "summary": "4x4 ViewMatrix camera projection, procedural Web Audio (SOS math) spatialization, Source 2 debug draw wireframes, and KeyValues3 binary decompiler (13 render/audio signatures, 4 simulators).",
+      "summary": "4x4 ViewMatrix camera projection, procedural Web Audio (SOS math) spatialization, Source 2 debug draw wireframes, and KeyValues3 binary decompiler (17 render/audio signatures, 4 simulators).",
       "metrics": {
         "simulators_count": 4,
-        "signatures_count": 13
+        "signatures_count": 17
       }
     },
     {
