@@ -6004,8 +6004,9 @@
       const wrapper = new THREE.Group();
       wrapper.add(group);
       wrapper.scale.set(scale, scale, scale);
-      wrapper.rotation.x = Math.PI * 0.5;
-      wrapper.position.set(0, 0, 8);
+      // Source 2 GLB has thickness on X, height on Y, length on Z -> lay flat on XY grid
+      wrapper.rotation.set(0, Math.PI * 0.5, 0);
+      wrapper.position.set(10, 0, 5);
       return wrapper;
     }
 
@@ -6015,6 +6016,12 @@
         this.textureCanvas.width = 1024;
         this.textureCanvas.height = 1024;
         this.textureCtx = this.textureCanvas.getContext('2d');
+      }
+      if (!this.canvasTexture) {
+        this.canvasTexture = new THREE.CanvasTexture(this.textureCanvas);
+        this.canvasTexture.wrapS = THREE.RepeatWrapping;
+        this.canvasTexture.wrapT = THREE.RepeatWrapping;
+        this.canvasTexture.flipY = false;
       }
       const ctx = this.textureCtx;
       const w = 1024, h = 1024;
@@ -6097,6 +6104,73 @@
         ctx.lineWidth = 6;
         ctx.strokeRect(w * 0.75, 250, 100, 100);
         ctx.strokeRect(w * 0.15, 450, 140, 40);
+      } else if (skin === 'doppler_ruby') {
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0.0, '#4c0519');
+        grad.addColorStop(0.4, '#be123c');
+        grad.addColorStop(0.7, '#f43f5e');
+        grad.addColorStop(1.0, '#881337');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 28; i++) {
+          const px = ((seed * (i + 7) * 53) % w);
+          const py = ((seed * (i + 19) * 89) % h);
+          const r = 60 + ((i * 23) % 110);
+          const g = ctx.createRadialGradient(px, py, 4, px, py, r);
+          g.addColorStop(0, 'rgba(251, 113, 133, 0.55)');
+          g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (skin === 'blaze') {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, h);
+        const flame = ctx.createLinearGradient(0, 0, w * 0.85, 0);
+        flame.addColorStop(0.0, '#fef08a');
+        flame.addColorStop(0.35, '#f97316');
+        flame.addColorStop(0.7, '#dc2626');
+        flame.addColorStop(1.0, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = flame;
+        ctx.fillRect(0, 0, w, h);
+      } else if (skin === 'printstream') {
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(0, 0, w, h);
+        const pearl = ctx.createLinearGradient(0, 0, w, h);
+        pearl.addColorStop(0.0, 'rgba(244, 114, 182, 0.28)');
+        pearl.addColorStop(0.5, 'rgba(56, 189, 248, 0.25)');
+        pearl.addColorStop(1.0, 'rgba(167, 139, 250, 0.28)');
+        ctx.fillStyle = pearl;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, h * 0.55, w, h * 0.45);
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(w * 0.2, h * 0.2); ctx.lineTo(w * 0.35, h * 0.35); ctx.moveTo(w * 0.35, h * 0.2); ctx.lineTo(w * 0.2, h * 0.35); ctx.stroke();
+      } else if (skin === 'vulcan') {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, h * 0.25, w, h * 0.35);
+        ctx.fillStyle = '#0284c7';
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * 180, 0); ctx.lineTo(i * 180 + 90, 0); ctx.lineTo(i * 180 + 210, h); ctx.lineTo(i * 180 + 120, h);
+          ctx.fill();
+        }
+      } else if (skin === 'tiger_tooth') {
+        const gold = ctx.createLinearGradient(0, 0, w, h);
+        gold.addColorStop(0.0, '#facc15');
+        gold.addColorStop(0.5, '#eab308');
+        gold.addColorStop(1.0, '#ca8a04');
+        ctx.fillStyle = gold;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(120, 53, 15, 0.65)';
+        for (let i = 0; i < 16; i++) {
+          const y = i * 68;
+          ctx.beginPath();
+          ctx.moveTo(0, y); ctx.lineTo(w, y + 40); ctx.lineTo(w, y + 62); ctx.lineTo(0, y + 22);
+          ctx.fill();
+        }
       }
 
       // Runge-Kutta 4th Order Wear Degradation ODE Overlay
@@ -6278,13 +6352,13 @@
 
       this._buildParamsUI();
 
-      // Camera view framed on weapon
+      // Camera view framed from above/front looking down at weapon laying on XY grid
       const camera = this.viewport.getCamera();
       if (camera) {
-        camera.position.set(0, -78, 22);
+        camera.position.set(0, -48, 42);
         const controls = this.viewport.getControls();
         if (controls) {
-          controls.target.set(0, 0, 8);
+          controls.target.set(0, 0, 5);
           controls.update();
         }
       }
@@ -6293,13 +6367,17 @@
     }
 
     update(tick, subTickFrac, dt) {
-      // Gentle floating inspect rotation
+      // Gentle floating inspect sway on XY grid
       if (this.knifeMesh) {
-        this.knifeMesh.rotation.y = Math.sin((tick + subTickFrac) * 0.03) * 0.35;
+        this.knifeMesh.rotation.z = Math.sin((tick + subTickFrac) * 0.03) * 0.25;
       }
 
       this._generateSkinTexture(this.activeSkin, this.seed, this.wearValue);
       if (this.bladeMat) {
+        if (this.canvasTexture && this.bladeMat.map !== this.canvasTexture) {
+          this.bladeMat.map = this.canvasTexture;
+          this.bladeMat.needsUpdate = true;
+        }
         this.bladeMat.roughness = 0.18 + (this.wearValue * 0.45);
       }
 
@@ -6368,6 +6446,11 @@
               <select id="skinSelect" class="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 cursor-pointer">
                 <option value="case_hardened" ${this.activeSkin === 'case_hardened' ? 'selected' : ''}>Case Hardened (#661 Blue Gem Patina)</option>
                 <option value="fade" ${this.activeSkin === 'fade' ? 'selected' : ''}>Fade (100% Full Spectrum Anodized)</option>
+                <option value="doppler_ruby" ${this.activeSkin === 'doppler_ruby' ? 'selected' : ''}>Doppler Ruby (Anodized Metallic)</option>
+                <option value="tiger_tooth" ${this.activeSkin === 'tiger_tooth' ? 'selected' : ''}>Tiger Tooth (Anodized Gold Stripes)</option>
+                <option value="blaze" ${this.activeSkin === 'blaze' ? 'selected' : ''}>Blaze (Deagle Amber Flame)</option>
+                <option value="printstream" ${this.activeSkin === 'printstream' ? 'selected' : ''}>Printstream (Pearlescent White/Black)</option>
+                <option value="vulcan" ${this.activeSkin === 'vulcan' ? 'selected' : ''}>Vulcan (AK-47 Cyber Blue/White)</option>
                 <option value="asiimov" ${this.activeSkin === 'asiimov' ? 'selected' : ''}>Asiimov (Sci-Fi High Contrast)</option>
               </select>
             </div>
@@ -6402,8 +6485,15 @@
       `;
 
       const weaponSel = this.paramsContainer.querySelector('#weaponSelect');
+      const skinSel = this.paramsContainer.querySelector('#skinSelect');
       if (weaponSel) weaponSel.onchange = (e) => {
         this.activeWeapon = e.target.value;
+        // Auto-select signature finish matching each authentic weapon
+        const defaultSkins = { karambit: 'case_hardened', deagle: 'blaze', ak47: 'vulcan' };
+        if (defaultSkins[this.activeWeapon]) {
+          this.activeSkin = defaultSkins[this.activeWeapon];
+          if (skinSel) skinSel.value = this.activeSkin;
+        }
         if (this.sceneGroup && this.knifeMesh) {
           this.sceneGroup.remove(this.knifeMesh);
         }
@@ -6419,7 +6509,6 @@
         this.update(0, 0, 0);
       };
 
-      const skinSel = this.paramsContainer.querySelector('#skinSelect');
       if (skinSel) skinSel.onchange = (e) => {
         this.activeSkin = e.target.value;
         this.update(0, 0, 0);
