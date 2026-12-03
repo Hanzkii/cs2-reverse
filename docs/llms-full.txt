@@ -65,14 +65,14 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ## Reconstructed C++20 Modding SDK (`sdk/` & `game/`)
 - **cs2_sdk** (`sdk/`): `client_classes.hpp`, `cs2_sdk.hpp`, `entity_system.hpp`, `game_bridge.hpp`, `input_usercmd.hpp`, `interfaces_registry.hpp`, `item_schema.hpp`, `navmesh.hpp`, `netmessages.hpp`, `panorama.hpp`, `render_scene_material.hpp`, `schema_system.hpp`, `trace_events_aux.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk)
-- **sdk::client** (`sdk/include/client/`): `gpu_culling.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/client)
+- **sdk::client** (`sdk/include/client/`): `damage_prediction.hpp`, `fire_environment.hpp`, `gpu_culling.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/client)
 - **sdk::engine** (`sdk/include/engine/`): `clock_drift.hpp`, `parallel_snapshot.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/engine)
 - **sdk::network** (`sdk/include/network/`): `packet_entities_coalescer.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/network)
 - **sdk::panorama** (`sdk/include/panorama/`): `cuiengine.hpp`, `cuipanel.hpp`, `event_pipeline.hpp`, `js_bridge.hpp`, `panorama.hpp`, `ui_components.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/panorama)
 - **sdk::physics** (`sdk/include/physics/`): `rubikon_ccd.hpp`, `rubikon_gjk.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/physics)
 - **sdk::server** (`sdk/include/server/`): `baseentity.hpp`, `player_controller.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/server)
 - **animationsystem.dll** (`game/animationsystem/`): `animgraph_blender.cpp`, `animgraph_blender.h`, `two_bone_ik.cpp`, `two_bone_ik.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/animationsystem)
-- **client.dll** (`game/client/`): `bone_setup.cpp`, `bone_setup.h`, `entity_system.cpp`, `entity_system.h`, `gpu_culling.h`, `inventory_schema.cpp`, `inventory_schema.h`, `movement.cpp`, `movement.h`, `subtick_prediction.cpp`, `subtick_prediction.h`, `usercmd_wire.cpp`, `usercmd_wire.h`, `viewmatrix.cpp`, `viewmatrix.h`, `weapon_accuracy.cpp`, `weapon_accuracy.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/client)
+- **client.dll** (`game/client/`): `bone_setup.cpp`, `bone_setup.h`, `damage_prediction.cpp`, `damage_prediction.h`, `entity_system.cpp`, `entity_system.h`, `fire_environment.cpp`, `fire_environment.h`, `gpu_culling.h`, `inventory_schema.cpp`, `inventory_schema.h`, `movement.cpp`, `movement.h`, `subtick_prediction.cpp`, `subtick_prediction.h`, `usercmd_wire.cpp`, `usercmd_wire.h`, `viewmatrix.cpp`, `viewmatrix.h`, `weapon_accuracy.cpp`, `weapon_accuracy.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/client)
 - **engine.dll** (`game/engine/`): `clock_drift.cpp`, `clock_drift.h`, `parallel_snapshot.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine)
 - **engine2.dll** (`game/engine2/`): `cvar_engine.cpp`, `cvar_engine.h`, `game_events.cpp`, `game_events.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine2)
 - **interfaces** (`game/interfaces/`): `cvar.h`, `engine_client.h`, `file_system.h`, `game_event_manager.h`, `input_system.h`, `interfaces.h`, `memalloc.h`, `network_client_service.h`, `network_server_service.h`, `schema_interface.h`, `sound_system.h`, `source2_client.h`, `source2_server.h`, `trace_manager.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/interfaces)
@@ -6500,6 +6500,20 @@ static_assert(offsetof(CCSWeaponBaseVData, m_flRangeModifier) == 0x834, "m_flRan
 } // namespace cs2::sdk
 ```
 
+### File: `sdk/include/client/damage_prediction.hpp` (sdk::client)
+```cpp
+#pragma once
+// Clean-room SDK facade for client.dll C_CSPlayerPawn::IsDamagePredictionAllowed & FX_EvaluateDamagePredictionFlags
+#include "../../../game/client/damage_prediction.h"
+```
+
+### File: `sdk/include/client/fire_environment.hpp` (sdk::client)
+```cpp
+#pragma once
+// Clean-room SDK facade for client.dll CFireEnvironment & BindFireConstantBufferCsgo
+#include "../../../game/client/fire_environment.h"
+```
+
 ### File: `sdk/include/client/gpu_culling.hpp` (sdk::client)
 ```cpp
 #pragma once
@@ -9527,6 +9541,60 @@ private:
 #endif // CS2_CLIENT_BONE_SETUP_H
 ```
 
+### File: `game/client/damage_prediction.h` (client.dll)
+```cpp
+//===========================================================================//
+// Valve Source 2 Engine - Clean-Room SDK
+// Subsystem: Client-Side Damage Prediction Scope Guard
+// Target Binary: client.dll (CS2 Build 2026-11-23_26879581 / 2026-12-03_27045800)
+//===========================================================================//
+
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+
+namespace cs2::client {
+
+enum DamagePredictionFlags_t : uint32_t {
+    DMG_PREDICT_NONE          = 0x00,
+    DMG_PREDICT_BODY_SHOT_FX  = 0x04,
+    DMG_PREDICT_HEAD_SHOT_FX  = 0x08,
+    DMG_PREDICT_KILL_RAGDOLLS = 0x10,
+};
+
+struct DamagePredictionConVars_t {
+    bool sv_damage_prediction_allowed = false;
+    bool cl_predict_body_shot_fx      = false;
+    bool cl_predict_head_shot_fx      = false;
+    bool cl_predict_kill_ragdolls     = false;
+};
+
+struct PredictedShotRecord_t {
+    uint8_t  m_Pad00[0x20];
+    uint32_t m_nPredictionFlags = 0; // +0x20 (0x04 / 0x08 / 0x10)
+    uint8_t  m_Pad24[0x25];
+    bool     m_bBodyShotFx      = false; // +0x49
+    bool     m_bHeadShotFx      = false; // +0x4a
+    bool     m_bKillRagdoll     = false; // +0x4b
+};
+static_assert(offsetof(PredictedShotRecord_t, m_nPredictionFlags) == 0x20);
+static_assert(offsetof(PredictedShotRecord_t, m_bBodyShotFx) == 0x49);
+static_assert(offsetof(PredictedShotRecord_t, m_bHeadShotFx) == 0x4a);
+static_assert(offsetof(PredictedShotRecord_t, m_bKillRagdoll) == 0x4b);
+
+bool IsDamagePredictionAllowed(
+    bool pawnAllowsPrediction,
+    const DamagePredictionConVars_t& cvars) noexcept;
+
+void FX_EvaluateDamagePredictionFlags(
+    bool pawnAllowsPrediction,
+    const DamagePredictionConVars_t& cvars,
+    PredictedShotRecord_t& outShot) noexcept;
+
+} // namespace cs2::client
+```
+
 ### File: `game/client/entity_system.h` (client.dll)
 ```cpp
 #ifndef CS2_CLIENT_ENTITY_SYSTEM_H
@@ -9605,6 +9673,91 @@ public:
 } // namespace cs2::client
 
 #endif // CS2_CLIENT_ENTITY_SYSTEM_H
+```
+
+### File: `game/client/fire_environment.h` (client.dll)
+```cpp
+//===========================================================================//
+// Valve Source 2 Engine - Clean-Room SDK
+// Subsystem: Volumetric Fire Environment & Dynamic GPU Constant Buffer
+// Target Binary: client.dll (CS2 Build 2026-11-23_26879581 / 2026-12-03_27045800)
+//===========================================================================//
+
+#pragma once
+
+#include <array>
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+
+namespace cs2::client {
+
+inline constexpr std::size_t kMaxFireClusters      = 20;
+inline constexpr std::size_t kMaxFireClusterNodes  = 16;
+inline constexpr float       kFireBoundsMargin     = 135.0f;
+inline constexpr uint32_t    kFireCbShaderToken    = 0xb2d2b412u;
+inline constexpr int32_t     kFireCbFormatVersion  = 2;
+
+struct FireFloat4_t {
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    float w = 0.0f;
+};
+static_assert(sizeof(FireFloat4_t) == 0x10);
+
+// Per-cluster state inside CFireEnvironment (stride 0x11c = 284 bytes, 4-byte aligned)
+struct FireClusterEntry_t {
+    uint8_t      m_Pad00[0x08];        // +0x00
+    float        m_flTime;             // +0x08 (matched against curtime)
+    uint32_t     m_nMetaLo;            // +0x0c (packed into m_ClusterMeta[i])
+    uint32_t     m_nMetaHi;            // +0x10 (packed into m_ClusterMeta[i])
+    uint32_t     m_Pad14;              // +0x14
+    int32_t      m_nNodeCount;         // +0x18 (0..16)
+    FireFloat4_t m_Nodes[kMaxFireClusterNodes]; // +0x1c .. +0x11c
+};
+static_assert(sizeof(FireClusterEntry_t) == 0x11c);
+static_assert(offsetof(FireClusterEntry_t, m_Nodes) == 0x1c);
+
+// GPU constant buffer uploaded by BindFireConstantBufferCsgo (0x1690 = 5,776 bytes)
+struct alignas(16) FireConstantBuffer_t {
+    FireFloat4_t m_ClusterBounds[kMaxFireClusters];                         // 0x0000 .. 0x0140
+    FireFloat4_t m_ClusterMeta[kMaxFireClusters];                           // 0x0140 .. 0x0280
+    FireFloat4_t m_ClusterNodes[kMaxFireClusters][kMaxFireClusterNodes];    // 0x0280 .. 0x1680
+    int32_t      m_nActiveFireCount;                                        // 0x1680 .. 0x1684
+    int32_t      m_nVersion;                                                // 0x1684 .. 0x1688 (= 2)
+    uint8_t      m_Pad[8];                                                  // 0x1688 .. 0x1690
+};
+static_assert(sizeof(FireConstantBuffer_t) == 0x1690);
+static_assert(offsetof(FireConstantBuffer_t, m_ClusterMeta) == 0x140);
+static_assert(offsetof(FireConstantBuffer_t, m_ClusterNodes) == 0x280);
+static_assert(offsetof(FireConstantBuffer_t, m_nActiveFireCount) == 0x1680);
+static_assert(offsetof(FireConstantBuffer_t, m_nVersion) == 0x1684);
+
+struct FireViewFrustum_t {
+    float origin[3] = {0.0f, 0.0f, 0.0f};
+    // Simplified AABB view-frustum test callback for clean-room simulation
+    bool (*fnTestAabb)(const void* frustumCtx, const float aabbMin[3], const float aabbMax[3]) = nullptr;
+    const void* frustumCtx = nullptr;
+};
+
+class CFireEnvironment {
+public:
+    bool ComputeClusterBoundsAndCull(
+        const FireClusterEntry_t& entry,
+        float curTime,
+        const FireViewFrustum_t& view,
+        FireFloat4_t& outBounds) const noexcept;
+
+    int32_t PopulateFireConstantBuffer(
+        FireConstantBuffer_t& outBuffer,
+        float curTime,
+        const FireViewFrustum_t* view) const noexcept;
+
+    std::array<FireClusterEntry_t, kMaxFireClusters> m_Clusters{};
+};
+
+} // namespace cs2::client
 ```
 
 ### File: `game/client/gpu_culling.h` (client.dll)
