@@ -2256,6 +2256,103 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
         }
     ]
 
+    # Per-DLL Progress Breakdown (Human C++20 Code + Offsets/Reflection/Signatures)
+    from collections import Counter
+    sigs_by_dll = Counter(s.get("binary", "") for s in signatures_data)
+    cvars_by_dll = Counter(c.get("binary", "") for c in convars_data)
+    ifaces_by_dll = Counter(i.get("binary", "") for i in interfaces_data)
+
+    # Map DLL name -> game/ & sdk/include/ subdirectories
+    dll_to_dirs = {
+        "client.dll": ["client", "shared", "interfaces"],
+        "server.dll": ["server", "shared", "interfaces"],
+        "engine2.dll": ["engine2", "engine", "interfaces"],
+        "tier0.dll": ["tier0"],
+        "schemasystem.dll": ["schemasystem", "interfaces"],
+        "networksystem.dll": ["networksystem", "network", "interfaces"],
+        "vphysics2.dll": ["vphysics2", "physics", "interfaces"],
+        "animationsystem.dll": ["animationsystem"],
+        "particles.dll": ["particles"],
+        "pulse_system.dll": ["pulse_system"],
+        "navsystem.dll": ["navsystem"],
+        "soundsystem.dll": ["soundsystem", "interfaces"],
+        "steamaudio.dll": ["soundsystem"],
+        "scenesystem.dll": ["scenesystem"],
+        "materialsystem2.dll": ["materialsystem2"],
+        "resourcesystem.dll": ["resourcesystem"],
+        "panorama.dll": ["panorama"],
+        "panoramauiclient.dll": ["panorama"],
+    }
+
+    per_dll = []
+    for b in BINARIES_DETAIL:
+        bname = b.get("name", "")
+        mod_stem = bname.replace(".dll", "").replace(".exe", "")
+        dirs = dll_to_dirs.get(bname, [mod_stem])
+        seen_files = set()
+        code_lines = 0
+        for d in dirs:
+            for base_sub in [os.path.join(root, "game", d), os.path.join(root, "sdk", "include", d)]:
+                if os.path.isdir(base_sub):
+                    for r_dir, _, fnames in os.walk(base_sub):
+                        for fn in fnames:
+                            if fn.endswith((".h", ".hpp", ".cpp")):
+                                fp = os.path.join(r_dir, fn)
+                                if fp not in seen_files:
+                                    seen_files.add(fp)
+                                    try:
+                                        with open(fp, "r", encoding="utf-8", errors="ignore") as cf:
+                                            code_lines += sum(1 for _ in cf)
+                                    except Exception:
+                                        pass
+        # Also include curated MODULE_RECONSTRUCTED_DATA files if any
+        for rf in MODULE_RECONSTRUCTED_DATA.get(bname, {}).get("reconstructedFiles", []):
+            rf_path = os.path.join(root, rf.get("path", ""))
+            if os.path.isfile(rf_path) and rf_path not in seen_files:
+                seen_files.add(rf_path)
+                try:
+                    with open(rf_path, "r", encoding="utf-8", errors="ignore") as cf:
+                        code_lines += sum(1 for _ in cf)
+                except Exception:
+                    pass
+
+        sig_cnt = sigs_by_dll.get(bname, 0)
+        cvar_cnt = cvars_by_dll.get(bname, 0)
+        iface_cnt = ifaces_by_dll.get(bname, 0)
+        schema_file = os.path.join(schema_dir, f"{bname}.json")
+        sch_cnt = 0
+        if os.path.isfile(schema_file):
+            try:
+                with open(schema_file, "r", encoding="utf-8") as sf:
+                    sch_cnt = len(json.load(sf))
+            except Exception:
+                pass
+
+        # Offsets & Reflection %: 50% from reflection tables (schemas/ifaces/convars) + 50% from canonical sigs
+        has_refl = (sch_cnt + iface_cnt + cvar_cnt) > 0
+        sig_target = 25.0 if bname in ("client.dll", "server.dll") else (15.0 if bname == "engine2.dll" else 4.0)
+        offsets_pct = min(100, round((0.60 if has_refl else 0.0) * 100 + min(1.0, sig_cnt / sig_target) * 40))
+
+        # Human C++20 Code %: weighted by reconstructed file count + lines
+        file_target = 14.0 if bname in ("client.dll", "server.dll") else (8.0 if bname == "engine2.dll" else 3.0)
+        line_target = 2500.0 if bname in ("client.dll", "server.dll") else (1000.0 if bname == "engine2.dll" else 350.0)
+        human_code_pct = min(100, round((min(1.0, len(seen_files) / file_target) * 0.5 + min(1.0, code_lines / line_target) * 0.5) * 100))
+
+        per_dll.append({
+            "name": bname,
+            "cluster": b.get("cluster", ""),
+            "human_code_files": len(seen_files),
+            "human_code_lines": code_lines,
+            "human_code_pct": human_code_pct,
+            "signatures_count": sig_cnt,
+            "schemas_count": sch_cnt,
+            "interfaces_count": iface_cnt,
+            "convars_count": cvar_cnt,
+            "offsets_pct": offsets_pct
+        })
+
+    per_dll.sort(key=lambda x: (-x["human_code_pct"], -x["offsets_pct"], -x["signatures_count"], x["name"]))
+
     return {
         "overall_engine_percent": comp_core,  # Primary metric is now Competitive Core (~82%)
         "competitive_core_percent": comp_core,
@@ -2269,7 +2366,8 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
         "total_simulator_lines": total_sim_lines,
         "total_convars": len(convars_data),
         "total_interfaces": len(interfaces_data),
-        "layers": layers
+        "layers": layers,
+        "per_dll": per_dll
     }
 
 
