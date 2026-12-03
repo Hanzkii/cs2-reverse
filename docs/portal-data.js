@@ -24807,7 +24807,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x181741680",
     "delta_bytes": 5088,
     "delta_str": "+0x13e0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -24827,7 +24827,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180a9abc0",
     "delta_bytes": -25536,
     "delta_str": "-0x63c0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -24847,7 +24847,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x181749860",
     "delta_bytes": 5088,
     "delta_str": "+0x13e0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -24867,7 +24867,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1809bcb80",
     "delta_bytes": 19504,
     "delta_str": "+0x4c30",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -24887,7 +24887,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1809d05da",
     "delta_bytes": 19914,
     "delta_str": "+0x4dca",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -24907,7 +24907,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1809d3800",
     "delta_bytes": 19824,
     "delta_str": "+0x4d70",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -24927,7 +24927,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1809d2270",
     "delta_bytes": 19824,
     "delta_str": "+0x4d70",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -24947,7 +24947,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1809cdc00",
     "delta_bytes": 19888,
     "delta_str": "+0x4db0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -24967,7 +24967,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1809b6ac0",
     "delta_bytes": 20208,
     "delta_str": "+0x4ef0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -24987,7 +24987,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180804a60",
     "delta_bytes": -43200,
     "delta_str": "-0xa8c0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25007,7 +25007,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18008f930",
     "delta_bytes": 288,
     "delta_str": "+0x120",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25027,7 +25027,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18006c740",
     "delta_bytes": 144,
     "delta_str": "+0x90",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25047,7 +25047,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18006c950",
     "delta_bytes": 144,
     "delta_str": "+0x90",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25067,7 +25067,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1801c5000",
     "delta_bytes": 23104,
     "delta_str": "+0x5a40",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25087,7 +25087,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800e7040",
     "delta_bytes": 19568,
     "delta_str": "+0x4c70",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25107,7 +25107,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1801c60c0",
     "delta_bytes": 22880,
     "delta_str": "+0x5960",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25127,7 +25127,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1801c5130",
     "delta_bytes": 22976,
     "delta_str": "+0x59c0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25147,7 +25147,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18007c833",
     "delta_bytes": -28117,
     "delta_str": "-0x6dd5",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25167,7 +25167,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802544a0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -25187,7 +25187,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18016caf0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -25207,7 +25207,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802f96f0",
     "delta_bytes": -96,
     "delta_str": "-0x60",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25227,7 +25227,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180a94ed0",
     "delta_bytes": 21040,
     "delta_str": "+0x5230",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25247,7 +25247,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18003bdf0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -25267,7 +25267,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180827ae0",
     "delta_bytes": -3888,
     "delta_str": "-0xf30",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25287,7 +25287,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18085df00",
     "delta_bytes": 672,
     "delta_str": "+0x2a0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25307,7 +25307,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1808e9700",
     "delta_bytes": 896,
     "delta_str": "+0x380",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25327,7 +25327,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1808bfd90",
     "delta_bytes": 864,
     "delta_str": "+0x360",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25347,7 +25347,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1804f60a0",
     "delta_bytes": 5968,
     "delta_str": "+0x1750",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25367,7 +25367,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1804f7b40",
     "delta_bytes": 5968,
     "delta_str": "+0x1750",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25387,7 +25387,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180cf7cf0",
     "delta_bytes": -10688,
     "delta_str": "-0x29c0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25407,7 +25407,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18080beb0",
     "delta_bytes": -752,
     "delta_str": "-0x2f0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25427,7 +25427,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180d216f0",
     "delta_bytes": -10480,
     "delta_str": "-0x28f0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25447,7 +25447,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180ebe7a0",
     "delta_bytes": -2992,
     "delta_str": "-0xbb0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25467,7 +25467,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180ed3500",
     "delta_bytes": -2576,
     "delta_str": "-0xa10",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25487,7 +25487,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180a86200",
     "delta_bytes": 20912,
     "delta_str": "+0x51b0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25507,7 +25507,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180acf960",
     "delta_bytes": 21088,
     "delta_str": "+0x5260",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25527,7 +25527,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802d7a20",
     "delta_bytes": -96,
     "delta_str": "-0x60",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25547,7 +25547,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802c8260",
     "delta_bytes": -96,
     "delta_str": "-0x60",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25567,7 +25567,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18038dc60",
     "delta_bytes": -96,
     "delta_str": "-0x60",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25587,7 +25587,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1801e0b70",
     "delta_bytes": 160,
     "delta_str": "+0xa0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25607,7 +25607,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18021fcf0",
     "delta_bytes": 1232,
     "delta_str": "+0x4d0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25627,7 +25627,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800b4128",
     "delta_bytes": -24188,
     "delta_str": "-0x5e7c",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25647,7 +25647,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180407660",
     "delta_bytes": 1232,
     "delta_str": "+0x4d0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25667,7 +25667,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1803468e0",
     "delta_bytes": 16688,
     "delta_str": "+0x4130",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25687,7 +25687,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18034f750",
     "delta_bytes": 16880,
     "delta_str": "+0x41f0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25707,7 +25707,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180344fe0",
     "delta_bytes": 16688,
     "delta_str": "+0x4130",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25727,7 +25727,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180197600",
     "delta_bytes": 320,
     "delta_str": "+0x140",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25747,7 +25747,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18012ddc0",
     "delta_bytes": 144,
     "delta_str": "+0x90",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25767,7 +25767,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18012a190",
     "delta_bytes": 144,
     "delta_str": "+0x90",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25787,7 +25787,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1801734e0",
     "delta_bytes": 320,
     "delta_str": "+0x140",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25807,7 +25807,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180011350",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -25827,7 +25827,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800162b0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -25847,7 +25847,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180010380",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -25867,7 +25867,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18020ffa0",
     "delta_bytes": -6720,
     "delta_str": "-0x1a40",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25887,7 +25887,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180219890",
     "delta_bytes": -7696,
     "delta_str": "-0x1e10",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25907,7 +25907,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180219ab0",
     "delta_bytes": -7696,
     "delta_str": "-0x1e10",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25927,7 +25927,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180b68ec0",
     "delta_bytes": -22624,
     "delta_str": "-0x5860",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25947,7 +25947,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180c8bf00",
     "delta_bytes": -17136,
     "delta_str": "-0x42f0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25967,7 +25967,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180377c40",
     "delta_bytes": -832,
     "delta_str": "-0x340",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -25987,7 +25987,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1809872b0",
     "delta_bytes": 20288,
     "delta_str": "+0x4f40",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26007,7 +26007,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1801cf160",
     "delta_bytes": -54704,
     "delta_str": "-0xd5b0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26027,7 +26027,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180283b80",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26047,7 +26047,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180203d70",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26067,7 +26067,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18006d940",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26087,7 +26087,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800e4ce0",
     "delta_bytes": 24352,
     "delta_str": "+0x5f20",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26107,7 +26107,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180069a00",
     "delta_bytes": -96,
     "delta_str": "-0x60",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26127,7 +26127,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180003240",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26147,7 +26147,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180302250",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26167,7 +26167,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1803074d0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26187,7 +26187,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802dddd0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26207,7 +26207,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802d85c0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26227,7 +26227,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1802dcf10",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26247,7 +26247,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180067ad0",
     "delta_bytes": 48,
     "delta_str": "+0x30",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26267,7 +26267,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180044210",
     "delta_bytes": 112,
     "delta_str": "+0x70",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26287,7 +26287,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180044660",
     "delta_bytes": 96,
     "delta_str": "+0x60",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26307,7 +26307,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800475f0",
     "delta_bytes": 48,
     "delta_str": "+0x30",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26327,7 +26327,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1801dece0",
     "delta_bytes": 160,
     "delta_str": "+0xa0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26347,7 +26347,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800bebb0",
     "delta_bytes": 176,
     "delta_str": "+0xb0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26367,7 +26367,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800d5010",
     "delta_bytes": 176,
     "delta_str": "+0xb0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26387,7 +26387,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800d53d0",
     "delta_bytes": 176,
     "delta_str": "+0xb0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26407,7 +26407,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180052870",
     "delta_bytes": -554096,
     "delta_str": "-0x87470",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26427,7 +26427,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800b8ee0",
     "delta_bytes": 176,
     "delta_str": "+0xb0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26447,7 +26447,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1811d8890",
     "delta_bytes": 28896,
     "delta_str": "+0x70e0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26467,7 +26467,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1811dae30",
     "delta_bytes": 28896,
     "delta_str": "+0x70e0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26487,7 +26487,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x181219190",
     "delta_bytes": 15952,
     "delta_str": "+0x3e50",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26507,7 +26507,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180026cb0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26527,7 +26527,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18001c760",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26547,7 +26547,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180212990",
     "delta_bytes": 1536,
     "delta_str": "+0x600",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26567,7 +26567,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180a71ff0",
     "delta_bytes": 19440,
     "delta_str": "+0x4bf0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26587,7 +26587,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1801541e0",
     "delta_bytes": 496,
     "delta_str": "+0x1f0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26607,7 +26607,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180cd74b0",
     "delta_bytes": 22592,
     "delta_str": "+0x5840",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26627,7 +26627,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1803e9470",
     "delta_bytes": 3808,
     "delta_str": "+0xee0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26647,7 +26647,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18003ed50",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26667,7 +26667,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800332e0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26687,7 +26687,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180033990",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26707,7 +26707,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x18003bc90",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26727,7 +26727,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1809f4100",
     "delta_bytes": 20080,
     "delta_str": "+0x4e70",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26747,7 +26747,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1809f4e40",
     "delta_bytes": 20192,
     "delta_str": "+0x4ee0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26767,7 +26767,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1809fbf50",
     "delta_bytes": 20464,
     "delta_str": "+0x4ff0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26787,7 +26787,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180a3de10",
     "delta_bytes": 20656,
     "delta_str": "+0x50b0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "SHIFTED"
   },
   {
@@ -26807,7 +26807,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180882fa0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26827,7 +26827,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180d00020",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26847,7 +26847,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1800f6e10",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26867,7 +26867,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x1811fafd0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26887,7 +26887,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180d42ff0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   },
   {
@@ -26907,7 +26907,7 @@ window.CS2_SIGNATURES_DATA = [
     "current_va": "0x180d51310",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "26879581",
+    "last_verified_build": "27045800",
     "status": "UNCHANGED"
   }
 ];
@@ -87225,6 +87225,435 @@ window.CS2_VERSIONS_DATA = [
     "schema_classes_count": 2276,
     "cvars_count": 5221,
     "interfaces_count": 4107
+  },
+  {
+    "tag": "2026-12-03_27045800",
+    "build_id": "27045800",
+    "date": "2026-12-03",
+    "created_at": "2026-12-04T00:48:15.193967",
+    "binaries": {
+      "animationsystem.dll": {
+        "size": 9328792,
+        "sha256": "e666be2327856e04e81a666c4dd1d9c0274f367317edb15a93a4ab93da3ea8fd",
+        "timestamp": 1795467331,
+        "sections": {
+          ".text": 6543136,
+          ".rdata": 1660578,
+          ".data": 3790976,
+          ".pdata": 379524,
+          ".reloc": 108040
+        }
+      },
+      "client.dll": {
+        "size": 39173272,
+        "sha256": "afe9cf1ffd9770831bedb0e6fc51e3f217b77358b8b537539ba1a1cd38502493",
+        "timestamp": 1795471427,
+        "sections": {
+          ".text": 27968832,
+          ".rdata": 7384880,
+          ".data": 6174380,
+          ".pdata": 1537884,
+          ".reloc": 528120
+        }
+      },
+      "cs2.exe": {
+        "size": 2968216,
+        "sha256": "3020e5ee5d625bebb971e7a853acf9bc3c70f77ade540ffc2a04ee2669280ba2",
+        "timestamp": 1794417598,
+        "sections": {
+          ".text": 169509,
+          ".rdata": 73522,
+          ".data": 1953440,
+          ".pdata": 8568,
+          ".rsrc": 2176592,
+          ".reloc": 1736
+        }
+      },
+      "engine2.dll": {
+        "size": 7457432,
+        "sha256": "c525a3f56b3eb6be6de5efaeb4fed753c11689cc60cf7eb3bfa6e38730611c74",
+        "timestamp": 1795467485,
+        "sections": {
+          ".text": 5294778,
+          ".rdata": 1680252,
+          ".data": 3225444,
+          ".pdata": 264624,
+          "_RDATA": 48,
+          ".reloc": 44448
+        }
+      },
+      "filesystem_stdio.dll": {
+        "size": 2260120,
+        "sha256": "11e90baea962399a08f0c84a67144228f75db965b5a3462a435c22f8f8a42199",
+        "timestamp": 1794965029,
+        "sections": {
+          ".text": 1392062,
+          ".rdata": 476072,
+          ".data": 305324,
+          ".pdata": 67920,
+          ".reloc": 23044
+        }
+      },
+      "host.dll": {
+        "size": 1388184,
+        "sha256": "adf6140f06ad4102e107989bfa6e796fe3d005664e983ac7eba25616037b6c6a",
+        "timestamp": 1795467332,
+        "sections": {
+          ".text": 1020752,
+          ".rdata": 263646,
+          ".data": 82036,
+          ".pdata": 48924,
+          ".reloc": 9164
+        }
+      },
+      "inputsystem.dll": {
+        "size": 302232,
+        "sha256": "bcfc9c7289579aab70a33bc12f3e20545d5880e52f98dc65d80e25d89df653f5",
+        "timestamp": 1794964925,
+        "sections": {
+          ".text": 182766,
+          ".rdata": 82312,
+          ".data": 44196,
+          ".pdata": 10188,
+          ".reloc": 4620
+        }
+      },
+      "localize.dll": {
+        "size": 382104,
+        "sha256": "34d0a5b594687f335bc82b66651021943bc5a502431d64727f9d12bfcef938d0",
+        "timestamp": 1794964922,
+        "sections": {
+          ".text": 253790,
+          ".rdata": 90766,
+          ".data": 13884,
+          ".pdata": 14004,
+          ".reloc": 3340
+        }
+      },
+      "matchmaking.dll": {
+        "size": 1888920,
+        "sha256": "f79a28d62d13bebecdf44f89b7a189c322ac74347c48e1b8e72e39b2e5e55069",
+        "timestamp": 1795467295,
+        "sections": {
+          ".text": 1379835,
+          ".rdata": 360432,
+          ".data": 223664,
+          ".pdata": 75564,
+          ".reloc": 13836
+        }
+      },
+      "materialsystem2.dll": {
+        "size": 1429144,
+        "sha256": "2cd59750aec326ecfc49e93bd8064071e00b718b45600689c848f30090f47ae6",
+        "timestamp": 1794964952,
+        "sections": {
+          ".text": 1000300,
+          ".rdata": 329346,
+          ".data": 192668,
+          ".pdata": 49464,
+          ".reloc": 6100
+        }
+      },
+      "meshsystem.dll": {
+        "size": 1664664,
+        "sha256": "512cdd932f90e9b629821f32a4ba5e41d02e6a709f238e7e2e0e112b0dfd8e3d",
+        "timestamp": 1795467289,
+        "sections": {
+          ".text": 1262720,
+          ".rdata": 249932,
+          ".data": 604968,
+          ".pdata": 66996,
+          ".reloc": 10464
+        }
+      },
+      "navsystem.dll": {
+        "size": 1314968,
+        "sha256": "7d9b616afce494379206fe3c4bad6ce994952e4795fd854961b2fdf5ebca6d77",
+        "timestamp": 1795467335,
+        "sections": {
+          ".text": 1020656,
+          ".rdata": 184812,
+          ".data": 108208,
+          ".pdata": 43128,
+          ".reloc": 5448
+        }
+      },
+      "networksystem.dll": {
+        "size": 2819224,
+        "sha256": "1359574ff1edcfc038ddff423f8d21e5c2f58dd3b762bc16a7334334d2c84dc6",
+        "timestamp": 1795467336,
+        "sections": {
+          ".text": 2091516,
+          ".rdata": 437804,
+          ".data": 221880,
+          ".pdata": 101544,
+          ".reloc": 16228
+        }
+      },
+      "panorama.dll": {
+        "size": 6108824,
+        "sha256": "5b88e7873c1d860b6bfe06e949557142ac40b0a3c4ffdf990d591d7daa50bef6",
+        "timestamp": 1795467306,
+        "sections": {
+          ".text": 4469692,
+          ".rdata": 1022194,
+          ".data": 729996,
+          ".pdata": 208200,
+          ".rsrc": 1032,
+          ".reloc": 38712
+        }
+      },
+      "panorama_text_pango.dll": {
+        "size": 2997912,
+        "sha256": "c3438c55f34d3409a9deb8c6db1a5dd42c0dc39b0c378e8971b3813f766d82e1",
+        "timestamp": 1794964922,
+        "sections": {
+          ".text": 1993172,
+          ".rdata": 577048,
+          ".data": 314460,
+          ".pdata": 93060,
+          ".reloc": 25472
+        }
+      },
+      "panoramauiclient.dll": {
+        "size": 2746520,
+        "sha256": "badf0e15c498fde11e4483ffa8ac135bd4efaee9ce7e2e66467a6106c98b6c04",
+        "timestamp": 1795467277,
+        "sections": {
+          ".text": 2021248,
+          ".rdata": 504440,
+          ".data": 154472,
+          ".pdata": 122796,
+          ".reloc": 30320
+        }
+      },
+      "particles.dll": {
+        "size": 6459544,
+        "sha256": "efa26a202302f1b0714be5a235dcc97ffccaed0562db8c38dfb91c66cac4d4fd",
+        "timestamp": 1795467423,
+        "sections": {
+          ".text": 4610784,
+          ".rdata": 1185508,
+          ".data": 2807180,
+          ".pdata": 171840,
+          ".reloc": 104336
+        }
+      },
+      "pulse_system.dll": {
+        "size": 2032792,
+        "sha256": "00acf51792586ced9b7dc83bda778c7809e3726751ec8a033ad5068e9a6035a5",
+        "timestamp": 1795467284,
+        "sections": {
+          ".text": 1284378,
+          ".rdata": 533082,
+          ".data": 659980,
+          ".pdata": 76248,
+          ".reloc": 19388
+        }
+      },
+      "rendersystemdx11.dll": {
+        "size": 4546200,
+        "sha256": "758b56debf2b4e74b2bfc4136fe0e138c3375a720414bb54c9ebfb8a927cc82b",
+        "timestamp": 1795467291,
+        "sections": {
+          ".text": 2001824,
+          ".rdata": 2358340,
+          ".data": 453260,
+          ".pdata": 87948,
+          ".reloc": 17980
+        }
+      },
+      "rendersystemvulkan.dll": {
+        "size": 6249624,
+        "sha256": "9040802041ff9d09fcbfc6d41b5bbee742654382530fa84883a055a02fa90787",
+        "timestamp": 1795467349,
+        "sections": {
+          ".text": 2974256,
+          ".rdata": 3028784,
+          ".data": 477868,
+          ".pdata": 125460,
+          ".reloc": 19296
+        }
+      },
+      "resourcesystem.dll": {
+        "size": 532632,
+        "sha256": "f43974355fcc99c097dda5c2ab83257f090039d7e855e4f43b5c19e158902483",
+        "timestamp": 1795467287,
+        "sections": {
+          ".text": 348506,
+          ".rdata": 122216,
+          ".data": 99796,
+          ".pdata": 22368,
+          ".reloc": 5072
+        }
+      },
+      "scenefilecache.dll": {
+        "size": 1297048,
+        "sha256": "6444c605626253a75c80cd3feb4bdd10d2ddf2399fb96cdd9e9209e50c1e1215",
+        "timestamp": 1795467292,
+        "sections": {
+          ".text": 818304,
+          ".rdata": 325212,
+          ".data": 207180,
+          ".pdata": 44304,
+          ".reloc": 29540
+        }
+      },
+      "scenesystem.dll": {
+        "size": 7094936,
+        "sha256": "3d73e223e09da84d507f661316fd2d01c24f85d6403f3d8850dc4ab868103352",
+        "timestamp": 1795467480,
+        "sections": {
+          ".text": 5718192,
+          ".rdata": 977048,
+          ".data": 2950804,
+          ".pdata": 242784,
+          ".reloc": 22872
+        }
+      },
+      "schemasystem.dll": {
+        "size": 445592,
+        "sha256": "d7869c7e7a4214f14b199e5c4f154c8ac15e8aaea57942a5e5eda1a859409e21",
+        "timestamp": 1795467285,
+        "sections": {
+          ".text": 295658,
+          ".rdata": 101558,
+          ".data": 81920,
+          ".pdata": 16764,
+          ".rsrc": 968,
+          ".reloc": 4176
+        }
+      },
+      "server.dll": {
+        "size": 34572952,
+        "sha256": "45fdde774c52dd04a1a65d669bd47d909fb993996c31577a60eeee07f8601c28",
+        "timestamp": 1795467470,
+        "sections": {
+          ".text": 24503648,
+          ".rdata": 6464846,
+          ".data": 6357236,
+          ".pdata": 1303368,
+          ".reloc": 563696
+        }
+      },
+      "soundsystem.dll": {
+        "size": 5839000,
+        "sha256": "8be73491a13ebe1147245ffc31a001944c53e3e56e6664e122390d5b2abf8c74",
+        "timestamp": 1795467347,
+        "sections": {
+          ".text": 4160196,
+          ".rdata": 1162198,
+          ".data": 1457180,
+          ".pdata": 186780,
+          "_RDATA": 48,
+          ".reloc": 70272
+        }
+      },
+      "steamaudio.dll": {
+        "size": 3545752,
+        "sha256": "6a6f416c95a71fad9f208d644a9b0fb7e1c6d2f520189f15854d4575ea03f387",
+        "timestamp": 1795467333,
+        "sections": {
+          ".text": 2219018,
+          ".rdata": 784874,
+          ".data": 595588,
+          ".pdata": 107004,
+          ".reloc": 62396
+        }
+      },
+      "steamnetworkingsockets.dll": {
+        "size": 4304536,
+        "sha256": "4e3b672036cf3a158ba9d27fb41281a2c7945b1ac9b3c20a6271f60e3593fe46",
+        "timestamp": 1790643009,
+        "sections": {
+          ".text": 3135108,
+          ".rdata": 922512,
+          ".data": 91476,
+          ".pdata": 138768,
+          ".fptable": 256,
+          ".reloc": 31320
+        }
+      },
+      "tier0.dll": {
+        "size": 3979416,
+        "sha256": "0bcd160dfa72d9f97fbf85095d59baad18fca61f20d840e83a5bd9f7635d5c32",
+        "timestamp": 1794417636,
+        "sections": {
+          ".text": 3069396,
+          ".rdata": 677872,
+          ".data": 277916,
+          ".pdata": 129696,
+          ".rsrc": 16296,
+          ".reloc": 12668
+        }
+      },
+      "v8system.dll": {
+        "size": 233624,
+        "sha256": "91e9323630cb29cad203c61957a9aeaecb0448804510e38a4c1c6ca1be0fe620",
+        "timestamp": 1794964921,
+        "sections": {
+          ".text": 135934,
+          ".rdata": 65394,
+          ".data": 13604,
+          ".pdata": 8844,
+          ".reloc": 2980
+        }
+      },
+      "vconcomm.dll": {
+        "size": 259736,
+        "sha256": "1d00c43b9bd661ca88d7f50db961e4bf1c7a92431dc39cd5d51d357b572db6a9",
+        "timestamp": 1794964919,
+        "sections": {
+          ".text": 154062,
+          ".rdata": 70830,
+          ".data": 15716,
+          ".pdata": 10752,
+          ".reloc": 2864
+        }
+      },
+      "vphysics2.dll": {
+        "size": 4829848,
+        "sha256": "a1dfd1b8534e620cb6094a60d67f1e0b6eaf54d1a9559d1a01e542ba759cbe52",
+        "timestamp": 1795467311,
+        "sections": {
+          ".text": 3985792,
+          ".rdata": 497408,
+          ".data": 1156788,
+          ".pdata": 177768,
+          ".reloc": 21408
+        }
+      },
+      "vscript.dll": {
+        "size": 1352856,
+        "sha256": "1638b08775482e3a4d01e2093f1b7575ca746d36705a0fbd49b317f6292f968a",
+        "timestamp": 1795467316,
+        "sections": {
+          ".text": 1029758,
+          ".rdata": 254242,
+          ".data": 44100,
+          ".pdata": 39396,
+          ".reloc": 5196
+        }
+      },
+      "worldrenderer.dll": {
+        "size": 2029720,
+        "sha256": "6fb802d58cb40411c10e3d1c85c8502078f5111a11b720809479d180e052343c",
+        "timestamp": 1795467310,
+        "sections": {
+          ".text": 1313098,
+          ".rdata": 559224,
+          ".data": 569092,
+          ".pdata": 72396,
+          ".reloc": 9984
+        }
+      }
+    },
+    "total_size_bytes": 173836336,
+    "total_size_mb": 165.8,
+    "binary_count": 34,
+    "schema_classes_count": 2276,
+    "cvars_count": 5221,
+    "interfaces_count": 4107
   }
 ];
 
@@ -139249,6 +139678,1598 @@ window.CS2_DIFFS_DATA = [
         "24 PE binaries modified (+58.5 KB across client, server, networksystem, panorama).",
         "92 / 92 canonical signatures verified (61 shifted, 0 broken, 0 schema shifts).",
         "Major server-side netcode hardening against invalid lerp, interp_ratio, and CUtlVector counts."
+      ]
+    }
+  },
+  {
+    "old_tag": "2026-11-23_26879581",
+    "new_tag": "2026-12-03_27045800",
+    "old_build_id": "26879581",
+    "new_build_id": "27045800",
+    "old_date": "2026-11-23",
+    "new_date": "2026-12-03",
+    "generated_at": "2026-12-04T00:48:43.486328",
+    "summary": {
+      "binaries_modified_count": 0,
+      "classes_added_count": 0,
+      "classes_removed_count": 0,
+      "classes_modified_count": 0,
+      "fields_shifted_total": 0,
+      "interfaces_added_count": 0,
+      "interfaces_removed_count": 0,
+      "cvars_added_count": 0,
+      "cvars_removed_count": 0,
+      "signatures_total_count": 102,
+      "signatures_shifted_count": 0,
+      "signatures_unchanged_count": 102,
+      "signatures_broken_count": 0,
+      "signatures_restored_count": 0
+    },
+    "binary_diffs": [],
+    "schemas": {
+      "added_classes": [],
+      "removed_classes": [],
+      "modified_classes": []
+    },
+    "interfaces": {
+      "added": [],
+      "removed": []
+    },
+    "cvars": {
+      "added": [],
+      "added_details": [],
+      "removed": []
+    },
+    "signatures": [
+      {
+        "id": "client_angle_vectors",
+        "name": "AngleVectors",
+        "binary": "client.dll",
+        "category": "Rendering & Math",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x017402a0",
+        "old_rva": "0x01741680",
+        "new_rva": "0x01741680",
+        "old_va": "0x181741680",
+        "new_va": "0x181741680",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Trigonometric conversion from Euler view angles (deg * 0.017453292) to Forward/Right/Up basis vectors."
+      },
+      {
+        "id": "client_calc_world_bones",
+        "name": "CalculateWorldBones",
+        "binary": "client.dll",
+        "category": "Animation & Hitboxes",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00aa0f80",
+        "old_rva": "0x00a9abc0",
+        "new_rva": "0x00a9abc0",
+        "old_va": "0x180a9abc0",
+        "new_va": "0x180a9abc0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Hierarchical forward kinematics loop propagating parent bone CTransforms to child hitboxes."
+      },
+      {
+        "id": "client_concatenate_transforms",
+        "name": "CTransform::ConcatenateTransforms",
+        "binary": "client.dll",
+        "category": "Animation & Hitboxes",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x01748480",
+        "old_rva": "0x01749860",
+        "new_rva": "0x01749860",
+        "old_va": "0x181749860",
+        "new_va": "0x181749860",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "SIMD quaternion rotation and vector translation concatenation for skeletal joint hierarchies."
+      },
+      {
+        "id": "client_weapon_update_accuracy_penalty",
+        "name": "C_CSWeaponBase::UpdateAccuracyPenalty",
+        "binary": "client.dll",
+        "category": "Weapons & Ballistics",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00828a10",
+        "old_rva": "0x00827ae0",
+        "new_rva": "0x00827ae0",
+        "old_va": "0x180827ae0",
+        "new_va": "0x180827ae0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Per-tick weapon inaccuracy penalty evaluator calculating recovery time decay, stances, jumping, and recoil index decay."
+      },
+      {
+        "id": "client_aim_punch_decay",
+        "name": "CPlayer_AimPunchServices::SimulateAimPunchDecay",
+        "binary": "client.dll",
+        "category": "Weapons & Ballistics",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0085dc60",
+        "old_rva": "0x0085df00",
+        "new_rva": "0x0085df00",
+        "old_va": "0x18085df00",
+        "new_va": "0x18085df00",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Integrates damped spring recoil aim punch angles and velocities per tick."
+      },
+      {
+        "id": "client_walk_move",
+        "name": "CCSPlayer_MovementServices::WalkMove",
+        "binary": "client.dll",
+        "category": "Movement & Physics",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x008e9380",
+        "old_rva": "0x008e9700",
+        "new_rva": "0x008e9700",
+        "old_va": "0x1808e9700",
+        "new_va": "0x1808e9700",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Ground walking physics dispatcher executing friction, directional acceleration, obstacle stepping, and ground snapping."
+      },
+      {
+        "id": "client_air_accelerate",
+        "name": "CCSPlayer_MovementServices::AirAccelerate",
+        "binary": "client.dll",
+        "category": "Movement & Physics",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x008bfa30",
+        "old_rva": "0x008bfd90",
+        "new_rva": "0x008bfd90",
+        "old_va": "0x1808bfd90",
+        "new_va": "0x1808bfd90",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Airborne strafe acceleration routine enforcing sv_air_max_wishspeed (30.0f) clamp and surface friction integration."
+      },
+      {
+        "id": "client_subtick_move_step_parse",
+        "name": "CSubtickMoveStep::_InternalParse",
+        "binary": "client.dll",
+        "category": "Sub-Tick & UserCmd",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x004f4950",
+        "old_rva": "0x004f60a0",
+        "new_rva": "0x004f60a0",
+        "old_va": "0x1804f60a0",
+        "new_va": "0x1804f60a0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Protobuf wire unmarshaling routine decoding CSubtickMoveStep fields (VarInt button, bool pressed, fixed32 when, analog deltas)."
+      },
+      {
+        "id": "client_base_usercmd_pb_serialize",
+        "name": "CBaseUserCmdPB::_InternalSerialize",
+        "binary": "client.dll",
+        "category": "Sub-Tick & UserCmd",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x004f63f0",
+        "old_rva": "0x004f7b40",
+        "new_rva": "0x004f7b40",
+        "old_va": "0x1804f7b40",
+        "new_va": "0x1804f7b40",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Protobuf wire serialization for CBaseUserCmdPB, formatting repeated field 18 subtick_moves with 2-byte tag 0x92 0x01."
+      },
+      {
+        "id": "client_csgo_input_create_move",
+        "name": "CSGOInput::CreateMove",
+        "binary": "client.dll",
+        "category": "Sub-Tick & UserCmd",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00cfa6b0",
+        "old_rva": "0x00cf7cf0",
+        "new_rva": "0x00cf7cf0",
+        "old_va": "0x180cf7cf0",
+        "new_va": "0x180cf7cf0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "High-level input sampling routine calculating sub-tick fractional time w in [0, 1] and assembling CSGOUserCmdPB."
+      },
+      {
+        "id": "client_weapon_get_inaccuracy",
+        "name": "C_CSWeaponBase::GetInaccuracy",
+        "binary": "client.dll",
+        "category": "Weapons & Ballistics",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0080c1a0",
+        "old_rva": "0x0080beb0",
+        "new_rva": "0x0080beb0",
+        "old_va": "0x18080beb0",
+        "new_va": "0x18080beb0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Composite weapon inaccuracy evaluator synthesizing base penalty, posture, 2D movement speed power curve, airborne apex, strafing, and turning."
+      },
+      {
+        "id": "client_fx_calculate_spread",
+        "name": "FX_CalculateSpread",
+        "binary": "client.dll",
+        "category": "Weapons & Ballistics",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00d23fe0",
+        "old_rva": "0x00d216f0",
+        "new_rva": "0x00d216f0",
+        "old_va": "0x180d216f0",
+        "new_va": "0x180d216f0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Calculates 2D bullet/pellet spread deflection vector using dual uniform disk sampling (inaccuracy and intrinsic spread disks) and weapon distributions."
+      },
+      {
+        "id": "client_ccsgoinput_getviewangles",
+        "name": "CCSGOInput::GetViewAngles",
+        "binary": "client.dll",
+        "category": "Input & Subtick",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00b6e720",
+        "old_rva": "0x00b68ec0",
+        "new_rva": "0x00b68ec0",
+        "old_va": "0x180b68ec0",
+        "new_va": "0x180b68ec0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Retrieves local client camera view angles (Pitch, Yaw, Roll) for target splitscreen slot."
+      },
+      {
+        "id": "client_c_csplayerpawn_postdataupdate",
+        "name": "C_CSPlayerPawn::PostDataUpdate",
+        "binary": "client.dll",
+        "category": "Entity System",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00c901f0",
+        "old_rva": "0x00c8bf00",
+        "new_rva": "0x00c8bf00",
+        "old_va": "0x180c8bf00",
+        "new_va": "0x180c8bf00",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Post-network deserialization entity state update and simulation resync for player pawns."
+      },
+      {
+        "id": "client_centitysubclass_loadsubclasses",
+        "name": "CEntitySubclassGameSystem::LoadSubclasses",
+        "binary": "client.dll",
+        "category": "Entity System",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00377f80",
+        "old_rva": "0x00377c40",
+        "new_rva": "0x00377c40",
+        "old_va": "0x180377c40",
+        "new_va": "0x180377c40",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Parses compiled subclass vdata definitions and registers entity template archetypes."
+      },
+      {
+        "id": "client_cviewrender_setupgpucullingview",
+        "name": "CViewRender::SetupGpuCullingView",
+        "binary": "client.dll",
+        "category": "Rendering & Math",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x011d17b0",
+        "old_rva": "0x011d8890",
+        "new_rva": "0x011d8890",
+        "old_va": "0x1811d8890",
+        "new_va": "0x1811d8890",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Constructs GPU culling view constants and checks r_csgo_gpu_culling."
+      },
+      {
+        "id": "client_crenderingpipelinecsgo_addgpucullinglayer",
+        "name": "CRenderingPipelineCsgo::AddGpuCullingLayer",
+        "binary": "client.dll",
+        "category": "Rendering & Math",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x011d3d50",
+        "old_rva": "0x011dae30",
+        "new_rva": "0x011dae30",
+        "old_va": "0x1811dae30",
+        "new_va": "0x1811dae30",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Injects GPU culling compute shader layer into render schedule."
+      },
+      {
+        "id": "client_cdepthpyramidcomputerenderer_rendermultipass",
+        "name": "CDepthPyramidComputeRenderer::RenderMultiPass",
+        "binary": "client.dll",
+        "category": "Rendering & Math",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x01215340",
+        "old_rva": "0x01219190",
+        "new_rva": "0x01219190",
+        "old_va": "0x181219190",
+        "new_va": "0x181219190",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Hierarchical Z-Buffer depth pyramid mip chain generator."
+      },
+      {
+        "id": "client_isdamagepredictionallowed",
+        "name": "C_CSPlayerPawn::IsDamagePredictionAllowed",
+        "binary": "client.dll",
+        "category": "Combat & Prediction",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00882fa0",
+        "old_rva": "0x00882fa0",
+        "new_rva": "0x00882fa0",
+        "old_va": "0x180882fa0",
+        "new_va": "0x180882fa0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Evaluates whether client-side hit-FX and ragdoll damage prediction is permitted for the local player pawn."
+      },
+      {
+        "id": "client_fx_evaluatedamagepredictionflags",
+        "name": "FX_EvaluateDamagePredictionFlags",
+        "binary": "client.dll",
+        "category": "Combat & Prediction",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00d00020",
+        "old_rva": "0x00d00020",
+        "new_rva": "0x00d00020",
+        "old_va": "0x180d00020",
+        "new_va": "0x180d00020",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Evaluates cl_predict_body_shot_fx, cl_predict_head_shot_fx, and cl_predict_kill_ragdolls into predicted shot bitmask (+0x20: 0x04/0x08/0x10) and booleans (+0x49/+0x4a/+0x4b)."
+      },
+      {
+        "id": "server_los_smoke",
+        "name": "LineOfSightThroughSmoke",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x009b7f50",
+        "old_rva": "0x009bcb80",
+        "new_rva": "0x009bcb80",
+        "old_va": "0x1809bcb80",
+        "new_va": "0x1809bcb80",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Authoritative line-of-sight test traversing active volumetric smoke grids against 0.20 density threshold."
+      },
+      {
+        "id": "server_smoke_spawn",
+        "name": "CSmokeGrenadeProjectile::Spawn",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x009cb810",
+        "old_rva": "0x009d05da",
+        "new_rva": "0x009d05da",
+        "old_va": "0x1809d05da",
+        "new_va": "0x1809d05da",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Initializes smoke detonation volume, allocating 3,072-byte double-buffered 512-word occupancy bitmask."
+      },
+      {
+        "id": "server_smoke_tick_update",
+        "name": "CSmokeGrenadeProjectile::TickUpdate",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x009cea90",
+        "old_rva": "0x009d3800",
+        "new_rva": "0x009d3800",
+        "old_va": "0x1809d3800",
+        "new_va": "0x1809d3800",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Executes per-tick smoke expansion, voxel dissipation timer evaluation, and delta serialization."
+      },
+      {
+        "id": "server_voxel_raymarch",
+        "name": "VoxelGrid_Raymarch",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x009cd500",
+        "old_rva": "0x009d2270",
+        "new_rva": "0x009d2270",
+        "old_va": "0x1809d2270",
+        "new_va": "0x1809d2270",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "3D Digital Differential Analyzer (DDA) raymarching through 32x32x32 voxel occupancy bitmasks."
+      },
+      {
+        "id": "server_voxel_expand_carve",
+        "name": "VoxelGrid_ExpandAndCarve",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x009c8e50",
+        "old_rva": "0x009cdc00",
+        "new_rva": "0x009cdc00",
+        "old_va": "0x1809cdc00",
+        "new_va": "0x1809cdc00",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "3D Morton bit-dilation (Z-Order curve) and explosive shockwave radial displacement (+30.0 units)."
+      },
+      {
+        "id": "server_serialize_sparse_delta",
+        "name": "SerializeSparseDelta",
+        "binary": "server.dll",
+        "category": "Volumetric & Smoke",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x009b1bd0",
+        "old_rva": "0x009b6ac0",
+        "new_rva": "0x009b6ac0",
+        "old_va": "0x1809b6ac0",
+        "new_va": "0x1809b6ac0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Serializes 10-byte sparse voxel delta packets (2-byte word index + 8-byte uint64 mask) over wire."
+      },
+      {
+        "id": "server_lag_compensation",
+        "name": "CLagCompensationManager::StartLagCompensation",
+        "binary": "server.dll",
+        "category": "Gameplay & Physics",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0080f320",
+        "old_rva": "0x00804a60",
+        "new_rva": "0x00804a60",
+        "old_va": "0x180804a60",
+        "new_va": "0x180804a60",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Rewinds entity bone transforms and hitbox bounds to continuous analog sub-tick sample timestamps."
+      },
+      {
+        "id": "server_bullet_penetration",
+        "name": "EvaluateBulletPenetration",
+        "binary": "server.dll",
+        "category": "Weapon & Penetration",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00a8fca0",
+        "old_rva": "0x00a94ed0",
+        "new_rva": "0x00a94ed0",
+        "old_va": "0x180a94ed0",
+        "new_va": "0x180a94ed0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Authoritative surface penetration evaluator computing material absorption, penetration power reduction, and distance damage falloff."
+      },
+      {
+        "id": "server_lag_compensation_finish",
+        "name": "CLagCompensationManager::FinishLagCompensation",
+        "binary": "server.dll",
+        "category": "Gameplay & Physics",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00ebf350",
+        "old_rva": "0x00ebe7a0",
+        "new_rva": "0x00ebe7a0",
+        "old_va": "0x180ebe7a0",
+        "new_va": "0x180ebe7a0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Restores all backtracked player pawns to authoritative current states after lag-compensated traces."
+      },
+      {
+        "id": "server_lag_compensation_restore",
+        "name": "CLagCompensationManager::RestoreEntityTo",
+        "binary": "server.dll",
+        "category": "Gameplay & Physics",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00ed3f10",
+        "old_rva": "0x00ed3500",
+        "new_rva": "0x00ed3500",
+        "old_va": "0x180ed3500",
+        "new_va": "0x180ed3500",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Restores entity origin, angles, bounds, and bone matrix cache with 4096.0 sqr teleport distance breaker."
+      },
+      {
+        "id": "server_apply_armor_damage",
+        "name": "CCSPlayerPawn::ApplyArmorDamageCalculation",
+        "binary": "server.dll",
+        "category": "Weapons & Ballistics",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00a81050",
+        "old_rva": "0x00a86200",
+        "new_rva": "0x00a86200",
+        "old_va": "0x180a86200",
+        "new_va": "0x180a86200",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Evaluates Kevlar and Helmet armor absorption, durability exhaustion overflow, and post-mitigation health loss."
+      },
+      {
+        "id": "server_pawn_is_armored",
+        "name": "CCSPlayerPawn::IsArmored",
+        "binary": "server.dll",
+        "category": "Weapons & Ballistics",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00aca700",
+        "old_rva": "0x00acf960",
+        "new_rva": "0x00acf960",
+        "old_va": "0x180acf960",
+        "new_va": "0x180acf960",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "8-way HitGroup_t jump table verifying Kevlar vest coverage on torso/arms and m_bHasHelmet on head/neck."
+      },
+      {
+        "id": "server_inferno_think",
+        "name": "CInferno::InfernoThink",
+        "binary": "server.dll",
+        "category": "Combustion & Thermal",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x003427b0",
+        "old_rva": "0x003468e0",
+        "new_rva": "0x003468e0",
+        "old_va": "0x1803468e0",
+        "new_va": "0x1803468e0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Main simulation tick loop managing node combustion lifecycles, mutual smoke interaction, radial spread, and area damage."
+      },
+      {
+        "id": "server_inferno_spread",
+        "name": "CInferno::Spread",
+        "binary": "server.dll",
+        "category": "Combustion & Thermal",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0034b560",
+        "old_rva": "0x0034f750",
+        "new_rva": "0x0034f750",
+        "old_va": "0x18034f750",
+        "new_va": "0x18034f750",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Dynamic 2D/3D surface propagation expanding flame nodes along terrain tangent planes with slope and step height gating."
+      },
+      {
+        "id": "server_inferno_extinguish",
+        "name": "CInferno::ExtinguishFire",
+        "binary": "server.dll",
+        "category": "Combustion & Thermal",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00340eb0",
+        "old_rva": "0x00344fe0",
+        "new_rva": "0x00344fe0",
+        "old_va": "0x180344fe0",
+        "new_va": "0x180344fe0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Quenches individual flame node upon smoke overlap, stopping ambient sound loops and emitting steam dissipation particles."
+      },
+      {
+        "id": "server_cbombtarget_bombexplode",
+        "name": "CBombTarget::BombExplode",
+        "binary": "server.dll",
+        "category": "Weapons & Grenades",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00982370",
+        "old_rva": "0x009872b0",
+        "new_rva": "0x009872b0",
+        "old_va": "0x1809872b0",
+        "new_va": "0x1809872b0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Timed objective spatial detonation dispatcher triggering site destruction and scoring."
+      },
+      {
+        "id": "server_ccsplayerpawn_commitsuicide",
+        "name": "CCSPlayerPawn::CommitSuicide",
+        "binary": "server.dll",
+        "category": "Player & Movement",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x001dc710",
+        "old_rva": "0x001cf160",
+        "new_rva": "0x001cf160",
+        "old_va": "0x1801cf160",
+        "new_va": "0x1801cf160",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Pawn lifecycle termination and death cleanup dispatcher."
+      },
+      {
+        "id": "server_ccsplayercontroller_getplayerpawn",
+        "name": "CCSPlayerController::GetPlayerPawn",
+        "binary": "server.dll",
+        "category": "Gameplay & Entities",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00212390",
+        "old_rva": "0x00212990",
+        "new_rva": "0x00212990",
+        "old_va": "0x180212990",
+        "new_va": "0x180212990",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Dereferences 32-bit CEntityHandle m_hPlayerPawn through CEntitySystem chunked list."
+      },
+      {
+        "id": "server_ccsplayercontroller_setpawn",
+        "name": "CCSPlayerController::SetPawn",
+        "binary": "server.dll",
+        "category": "Gameplay & Entities",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00a6d400",
+        "old_rva": "0x00a71ff0",
+        "new_rva": "0x00a71ff0",
+        "old_va": "0x180a71ff0",
+        "new_va": "0x180a71ff0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Binds CCSPlayerPawn to controller, updating m_hPlayerPawn (+0x8ec) and m_hObserverPawn."
+      },
+      {
+        "id": "server_cbaseentity_spawn",
+        "name": "CBaseEntity::Spawn",
+        "binary": "server.dll",
+        "category": "Gameplay & Entities",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00153ff0",
+        "old_rva": "0x001541e0",
+        "new_rva": "0x001541e0",
+        "old_va": "0x1801541e0",
+        "new_va": "0x1801541e0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Primary CBaseEntity lifecycle spawn routine (VTable Slot 2)."
+      },
+      {
+        "id": "server_cbaseentity_activate",
+        "name": "CBaseEntity::Activate",
+        "binary": "server.dll",
+        "category": "Gameplay & Entities",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00cd1c70",
+        "old_rva": "0x00cd74b0",
+        "new_rva": "0x00cd74b0",
+        "old_va": "0x180cd74b0",
+        "new_va": "0x180cd74b0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Post-spawn world activation routine (VTable Slot 4)."
+      },
+      {
+        "id": "server_cbaseentity_setnextthink",
+        "name": "CBaseEntity::SetNextThink",
+        "binary": "server.dll",
+        "category": "Gameplay & Entities",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x003e8590",
+        "old_rva": "0x003e9470",
+        "new_rva": "0x003e9470",
+        "old_va": "0x1803e9470",
+        "new_va": "0x1803e9470",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Registers entity next think tick into simulation think manager."
+      },
+      {
+        "id": "server_cplantedc4_activatesettimerlength",
+        "name": "CPlantedC4::ActivateSetTimerLength",
+        "binary": "server.dll",
+        "category": "Gameplay & Objectives",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x009ef290",
+        "old_rva": "0x009f4100",
+        "new_rva": "0x009f4100",
+        "old_va": "0x1809f4100",
+        "new_va": "0x1809f4100",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Configures CPlantedC4 timer length (0xf58), expiration timestamp (0xa9c), ticking state (0xa98), and registers 10Hz C4Think."
+      },
+      {
+        "id": "server_cplantedc4_c4think",
+        "name": "CPlantedC4::C4Think",
+        "binary": "server.dll",
+        "category": "Gameplay & Objectives",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x009eff60",
+        "old_rva": "0x009f4e40",
+        "new_rva": "0x009f4e40",
+        "old_va": "0x1809f4e40",
+        "new_va": "0x1809f4e40",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Primary objective think loop managing 0.25s/tick timer, 0.5s bomb_beep cadence, 50ms defuse hold timeout, and shockwave dispatch."
+      },
+      {
+        "id": "server_cplantedc4_shockwaveupdate",
+        "name": "CPlantedC4::ShockwaveUpdate",
+        "binary": "server.dll",
+        "category": "Gameplay & Objectives",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x009f6f60",
+        "old_rva": "0x009fbf50",
+        "new_rva": "0x009fbf50",
+        "old_va": "0x1809fbf50",
+        "new_va": "0x1809fbf50",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Propagates the 3,000 u/s expanding shockwave shell over 10.0s, triggering c4.shockwave.hit and radial damage impulse."
+      },
+      {
+        "id": "server_cmapbombblastdata_samplekdtree",
+        "name": "CMapBombBlastData::SampleKDTree",
+        "binary": "server.dll",
+        "category": "Gameplay & Objectives",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00a38d60",
+        "old_rva": "0x00a3de10",
+        "new_rva": "0x00a3de10",
+        "old_va": "0x180a3de10",
+        "new_va": "0x180a3de10",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Queries pre-baked CVertexKDTree volumetric blast field for site-specific damage (clamped [0, 1800]) and packed 8-bit pitch/yaw shockwave vector."
+      },
+      {
+        "id": "pulse_instruction_dispatch",
+        "name": "PulseInstructionDispatchLoop",
+        "binary": "pulse_system.dll",
+        "category": "Scripting & VM",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0008f810",
+        "old_rva": "0x0008f930",
+        "new_rva": "0x0008f930",
+        "old_va": "0x18008f930",
+        "new_va": "0x18008f930",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Main execution dispatcher processing fixed-size 56-byte PGDInstruction_t bytecode packets."
+      },
+      {
+        "id": "tier0_cvar_findvar",
+        "name": "CCvar::FindVar",
+        "binary": "tier0.dll",
+        "category": "Engine Core",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0006c6b0",
+        "old_rva": "0x0006c740",
+        "new_rva": "0x0006c740",
+        "old_va": "0x18006c740",
+        "new_va": "0x18006c740",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Look up ConVar / ConCommand by hash or caseless name in tier0 CCvar registry (VEngineCvar007)."
+      },
+      {
+        "id": "tier0_hash_string_caseless",
+        "name": "HashStringCaseless",
+        "binary": "tier0.dll",
+        "category": "Engine Core",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0006c8c0",
+        "old_rva": "0x0006c950",
+        "new_rva": "0x0006c950",
+        "old_va": "0x18006c950",
+        "new_va": "0x18006c950",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Caseless Murmur/FNV string hash algorithm utilizing seed 0x31415926 for ConVar bucket indexing."
+      },
+      {
+        "id": "tier0_cthread_start",
+        "name": "CThread::Start",
+        "binary": "tier0.dll",
+        "category": "Threading & Concurrency",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x001974c0",
+        "old_rva": "0x00197600",
+        "new_rva": "0x00197600",
+        "old_va": "0x180197600",
+        "new_va": "0x180197600",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Spawns an OS worker thread and executes the virtual dispatch loop."
+      },
+      {
+        "id": "tier0_memalloc_allocfunc",
+        "name": "MemAlloc_AllocFunc",
+        "binary": "tier0.dll",
+        "category": "Memory Management",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0012dd30",
+        "old_rva": "0x0012ddc0",
+        "new_rva": "0x0012ddc0",
+        "old_va": "0x18012ddc0",
+        "new_va": "0x18012ddc0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Global allocator forwarding entry point directing allocations to IMemAlloc::Alloc."
+      },
+      {
+        "id": "tier0_loggingsystem_log",
+        "name": "LoggingSystem_Log",
+        "binary": "tier0.dll",
+        "category": "Diagnostics & Logging",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0012a100",
+        "old_rva": "0x0012a190",
+        "new_rva": "0x0012a190",
+        "old_va": "0x18012a190",
+        "new_va": "0x18012a190",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Formatted diagnostic message dispatch engine into Valve Logging System channels."
+      },
+      {
+        "id": "tier0_threadsleep",
+        "name": "ThreadSleep",
+        "binary": "tier0.dll",
+        "category": "Threading & Concurrency",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x001733a0",
+        "old_rva": "0x001734e0",
+        "new_rva": "0x001734e0",
+        "old_va": "0x1801734e0",
+        "new_va": "0x1801734e0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "High-resolution cooperative sleep and millisecond thread yield execution wrapper."
+      },
+      {
+        "id": "network_read_varbit_msg_id",
+        "name": "ReadVariableBitMessageId",
+        "binary": "networksystem.dll",
+        "category": "Networking",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x001bf5c0",
+        "old_rva": "0x001c5000",
+        "new_rva": "0x001c5000",
+        "old_va": "0x1801c5000",
+        "new_va": "0x1801c5000",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Prefix tier bit reader decoding 6, 10, 14, or 34-bit variable-width Protobuf message type tokens."
+      },
+      {
+        "id": "network_serialize_net_message",
+        "name": "SerializeNetMessage",
+        "binary": "networksystem.dll",
+        "category": "Networking",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000e23d0",
+        "old_rva": "0x000e7040",
+        "new_rva": "0x000e7040",
+        "old_va": "0x1800e7040",
+        "new_va": "0x1800e7040",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Serializes typed Protobuf messages into outgoing UDP bitstreams with prefix headers and byte alignment."
+      },
+      {
+        "id": "network_write_varint32",
+        "name": "WriteVarInt32",
+        "binary": "networksystem.dll",
+        "category": "Networking",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x001c0760",
+        "old_rva": "0x001c60c0",
+        "new_rva": "0x001c60c0",
+        "old_va": "0x1801c60c0",
+        "new_va": "0x1801c60c0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "LEB128 7-bit variable-length unsigned integer encoder for bitstream message payload lengths."
+      },
+      {
+        "id": "network_read_varint32",
+        "name": "ReadVarInt32",
+        "binary": "networksystem.dll",
+        "category": "Networking",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x001bf770",
+        "old_rva": "0x001c5130",
+        "new_rva": "0x001c5130",
+        "old_va": "0x1801c5130",
+        "new_va": "0x1801c5130",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "LEB128 7-bit variable-length unsigned integer decoder reading framed payload lengths."
+      },
+      {
+        "id": "network_decode_fieldpaths",
+        "name": "DecodeFieldPaths",
+        "binary": "networksystem.dll",
+        "category": "Delta Compression",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00083608",
+        "old_rva": "0x0007c833",
+        "new_rva": "0x0007c833",
+        "old_va": "0x18007c833",
+        "new_va": "0x18007c833",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Walks entity delta bitstreams using 40-operation Huffman bit-trees to update flattened serializer properties."
+      },
+      {
+        "id": "networksystem_cnetworkmessages_registernetworkcategory",
+        "name": "CNetworkMessages::RegisterNetworkCategory",
+        "binary": "networksystem.dll",
+        "category": "Networking & Netchan",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000dedc0",
+        "old_rva": "0x000e4ce0",
+        "new_rva": "0x000e4ce0",
+        "old_va": "0x1800e4ce0",
+        "new_va": "0x1800e4ce0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Registers network category descriptor and logging severity filters for network messages."
+      },
+      {
+        "id": "vphysics2_convex_raycast",
+        "name": "ConvexPolyhedronRaycast",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Collision",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002544a0",
+        "old_rva": "0x002544a0",
+        "new_rva": "0x002544a0",
+        "old_va": "0x1802544a0",
+        "new_va": "0x1802544a0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Clips ray segment against Rubikon polyhedral half-spaces (RnHull_t) with 0.03125 unit skin tolerance."
+      },
+      {
+        "id": "vphysics2_capsule_sweep",
+        "name": "CapsuleSweepIntersection",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Collision",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0016caf0",
+        "old_rva": "0x0016caf0",
+        "new_rva": "0x0016caf0",
+        "old_va": "0x18016caf0",
+        "new_va": "0x18016caf0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Analytical finite cylinder and hemispherical endcap sweep intersection solver for player hitboxes."
+      },
+      {
+        "id": "vphysics2_rnphysicsworld_step",
+        "name": "RnPhysicsWorld_Step",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Collision",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00283b80",
+        "old_rva": "0x00283b80",
+        "new_rva": "0x00283b80",
+        "old_va": "0x180283b80",
+        "new_va": "0x180283b80",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Numerical integrator stepping the rigid body physics world forward by dt seconds."
+      },
+      {
+        "id": "vphysics2_crnworld_wakebodiesfromappliedforces",
+        "name": "CRnWorld::WakeBodiesFromAppliedForces",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Collision",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00203d70",
+        "old_rva": "0x00203d70",
+        "new_rva": "0x00203d70",
+        "old_va": "0x180203d70",
+        "new_va": "0x180203d70",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Wakes sleeping physics simulation islands when external linear or angular impulses are applied."
+      },
+      {
+        "id": "vphysics2_cvphysics2interface_init",
+        "name": "CVPhysics2Interface::Init",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Collision",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0006d940",
+        "old_rva": "0x0006d940",
+        "new_rva": "0x0006d940",
+        "old_va": "0x18006d940",
+        "new_va": "0x18006d940",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Initializes VPhysics2 engine subsystem and memory heaps for Rubikon physics."
+      },
+      {
+        "id": "vphysics2_crnmeshcontact_findtoi",
+        "name": "CRnMeshContact::FindTOI",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Simulation",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00302250",
+        "old_rva": "0x00302250",
+        "new_rva": "0x00302250",
+        "old_va": "0x180302250",
+        "new_va": "0x180302250",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Calculates Time Of Impact (TOI) between mesh contact geometry and moving sweep shape via conservative advancement."
+      },
+      {
+        "id": "vphysics2_crnconvexcontact_findtoi",
+        "name": "CRnConvexContact::FindTOI",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Simulation",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x003074d0",
+        "old_rva": "0x003074d0",
+        "new_rva": "0x003074d0",
+        "old_va": "0x1803074d0",
+        "new_va": "0x1803074d0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Computes continuous collision time-of-impact between two convex collision hulls using conservative advancement and GJK."
+      },
+      {
+        "id": "vphysics2_rnsolve_conservative_advancement",
+        "name": "RnSolveConservativeAdvancement",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Simulation",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002dddd0",
+        "old_rva": "0x002dddd0",
+        "new_rva": "0x002dddd0",
+        "old_va": "0x1802dddd0",
+        "new_va": "0x1802dddd0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Core Rubikon continuous collision solver executing conservative advancement between moving convex collision shapes."
+      },
+      {
+        "id": "vphysics2_rngjk_distance_solver",
+        "name": "RnGJKDistanceSolver",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Simulation",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002d85c0",
+        "old_rva": "0x002d85c0",
+        "new_rva": "0x002d85c0",
+        "old_va": "0x1802d85c0",
+        "new_va": "0x1802d85c0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Gilbert-Johnson-Keerthi (GJK) minimum distance and separating vector solver between two Rubikon convex geometries."
+      },
+      {
+        "id": "vphysics2_cgjkproxy_getvertex",
+        "name": "CGJKProxy::GetVertex",
+        "binary": "vphysics2.dll",
+        "category": "Physics & Simulation",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002dcf10",
+        "old_rva": "0x002dcf10",
+        "new_rva": "0x002dcf10",
+        "old_va": "0x1802dcf10",
+        "new_va": "0x1802dcf10",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Extracts extreme support vertex coordinates from Rubikon OBB or convex hull mesh representation."
+      },
+      {
+        "id": "animationsystem_twobone_ik",
+        "name": "CTwoBoneIK_LawOfCosines",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Hitboxes",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002f9750",
+        "old_rva": "0x002f96f0",
+        "new_rva": "0x002f96f0",
+        "old_va": "0x1802f96f0",
+        "new_va": "0x1802f96f0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Two-Bone inverse kinematics solver computing joint angle using the Law of Cosines: cos(a) = (L1^2 + d^2 - L2^2)/(2*L1*d)."
+      },
+      {
+        "id": "animationsystem_blend_update_node_weights",
+        "name": "CBlendUpdateNode_ComputeWeights",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Hitboxes",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002d7a80",
+        "old_rva": "0x002d7a20",
+        "new_rva": "0x002d7a20",
+        "old_va": "0x1802d7a20",
+        "new_va": "0x1802d7a20",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Evaluates parameter blend values and calculates normalized interpolation weights between adjacent child animation nodes in CBlendUpdateNode."
+      },
+      {
+        "id": "animationsystem_statemachine_evaluate_transitions",
+        "name": "CStateMachineUpdateNode_EvaluateTransitions",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Hitboxes",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002c82c0",
+        "old_rva": "0x002c8260",
+        "new_rva": "0x002c8260",
+        "old_va": "0x1802c8260",
+        "new_va": "0x1802c8260",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Evaluates active animation state machine transitions, computes elapsed transition cross-fade weights, and drives state switching in CStateMachineUpdateNode."
+      },
+      {
+        "id": "animationsystem_quaternion_angleaxis",
+        "name": "Quaternion_FromAngleAxis",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Hitboxes",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0038dcc0",
+        "old_rva": "0x0038dc60",
+        "new_rva": "0x0038dc60",
+        "old_va": "0x18038dc60",
+        "new_va": "0x18038dc60",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Converts a 3D unit axis and radian angle into a 4D unit quaternion (axis * sin(theta/2), cos(theta/2))."
+      },
+      {
+        "id": "animationsystem_canimationsystem_init",
+        "name": "CAnimationSystem::Init",
+        "binary": "animationsystem.dll",
+        "category": "Animation & Bones",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00069a60",
+        "old_rva": "0x00069a00",
+        "new_rva": "0x00069a00",
+        "old_va": "0x180069a00",
+        "new_va": "0x180069a00",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Initializes animation system resource managers and skeleton bone cache pools."
+      },
+      {
+        "id": "navsystem_pathfind_build_path",
+        "name": "NavAreaBuildPath",
+        "binary": "navsystem.dll",
+        "category": "Navigation & Pathfinding",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0003bdf0",
+        "old_rva": "0x0003bdf0",
+        "new_rva": "0x0003bdf0",
+        "old_va": "0x18003bdf0",
+        "new_va": "0x18003bdf0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Core Source 2 A* pathfinding search heuristic traversing CNavArea nodes with vertical elevation cost weighting."
+      },
+      {
+        "id": "nav_cnavarea_collectadjacentareas",
+        "name": "CNavArea::CollectAdjacentAreas",
+        "binary": "navsystem.dll",
+        "category": "Navigation & Pathfinding",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0003ed50",
+        "old_rva": "0x0003ed50",
+        "new_rva": "0x0003ed50",
+        "old_va": "0x18003ed50",
+        "new_va": "0x18003ed50",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Collects all adjacent NavConnection_t entries (polygon edges, off-mesh jumps, RB-tree links, and ladders) from a convex CNavArea."
+      },
+      {
+        "id": "nav_cnavarea_getclosestpointonarea",
+        "name": "CNavArea::GetClosestPointOnArea",
+        "binary": "navsystem.dll",
+        "category": "Navigation & Pathfinding",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000332e0",
+        "old_rva": "0x000332e0",
+        "new_rva": "0x000332e0",
+        "old_va": "0x1800332e0",
+        "new_va": "0x1800332e0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Computes the exact closest 3D point on a convex polygon CNavArea using fan triangulation from v[0]."
+      },
+      {
+        "id": "nav_cnavarea_getz",
+        "name": "CNavArea::GetZ",
+        "binary": "navsystem.dll",
+        "category": "Navigation & Pathfinding",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00033990",
+        "old_rva": "0x00033990",
+        "new_rva": "0x00033990",
+        "old_va": "0x180033990",
+        "new_va": "0x180033990",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Samples the interpolated surface elevation Z at a 2D (x, y) coordinate on a convex CNavArea polygon."
+      },
+      {
+        "id": "nav_openlist_pushorupdate",
+        "name": "NavOpenList::PushOrUpdate",
+        "binary": "navsystem.dll",
+        "category": "Navigation & Pathfinding",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0003bc90",
+        "old_rva": "0x0003bc90",
+        "new_rva": "0x0003bc90",
+        "old_va": "0x18003bc90",
+        "new_va": "0x18003bc90",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Inserts or updates a 24-byte OpenListEntry_t in the A* binary min-heap and maintains heap invariant."
+      },
+      {
+        "id": "rendersystem_dx11_present",
+        "name": "CDX11Device::Present",
+        "binary": "rendersystemdx11.dll",
+        "category": "Rendering & Math",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x001e0ad0",
+        "old_rva": "0x001e0b70",
+        "new_rva": "0x001e0b70",
+        "old_va": "0x1801e0b70",
+        "new_va": "0x1801e0b70",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "DirectX 11 swap chain presentation with state guard and device removal recovery check."
+      },
+      {
+        "id": "rendersystemdx11_crendercontextdx11_drawindexedinstancedindirect",
+        "name": "CRenderContextDx11::DrawIndexedInstancedIndirect",
+        "binary": "rendersystemdx11.dll",
+        "category": "Rendering & Math",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00026cb0",
+        "old_rva": "0x00026cb0",
+        "new_rva": "0x00026cb0",
+        "old_va": "0x180026cb0",
+        "new_va": "0x180026cb0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Appends COMMAND_DRAW_INDEXED_INSTANCED_INDIRECT to command buffer."
+      },
+      {
+        "id": "rendersystemdx11_cd3d11devicecontext_drawindexedinstancedindirect",
+        "name": "CD3D11DeviceContext::DrawIndexedInstancedIndirect",
+        "binary": "rendersystemdx11.dll",
+        "category": "Rendering & Math",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0001c760",
+        "old_rva": "0x0001c760",
+        "new_rva": "0x0001c760",
+        "old_va": "0x18001c760",
+        "new_va": "0x18001c760",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Hardware D3D11 device context indirect draw submission."
+      },
+      {
+        "id": "engine_vprof_lite_parse_option",
+        "name": "VProfLite_ParseCommandLineOption",
+        "binary": "engine2.dll",
+        "category": "Core Engine & Profiling",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0021f820",
+        "old_rva": "0x0021fcf0",
+        "new_rva": "0x0021fcf0",
+        "old_va": "0x18021fcf0",
+        "new_va": "0x18021fcf0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Automated command-line argument parser and option validator for VProf Lite profiler telemetry."
+      },
+      {
+        "id": "engine2_createinterface",
+        "name": "CreateInterface",
+        "binary": "engine2.dll",
+        "category": "Engine Interface",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00407190",
+        "old_rva": "0x00407660",
+        "new_rva": "0x00407660",
+        "old_va": "0x180407660",
+        "new_va": "0x180407660",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Standard Source 2 engine module interface factory dispatcher."
+      },
+      {
+        "id": "engine2_engineservicemgr_init",
+        "name": "CEngineServiceMgr::Init",
+        "binary": "engine2.dll",
+        "category": "Engine Lifecycle",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x002119e0",
+        "old_rva": "0x0020ffa0",
+        "new_rva": "0x0020ffa0",
+        "old_va": "0x18020ffa0",
+        "new_va": "0x18020ffa0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Initializes core engine services and subsystem thread watchdogs."
+      },
+      {
+        "id": "engine2_hoststatemgr_init",
+        "name": "CHostStateMgr::Init",
+        "binary": "engine2.dll",
+        "category": "Engine Lifecycle",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0021b6a0",
+        "old_rva": "0x00219890",
+        "new_rva": "0x00219890",
+        "old_va": "0x180219890",
+        "new_va": "0x180219890",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Initializes host state machine and registers frame update listeners."
+      },
+      {
+        "id": "engine2_hoststatemgr_queuenewrequest",
+        "name": "CHostStateMgr::QueueNewRequest",
+        "binary": "engine2.dll",
+        "category": "Engine Lifecycle",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x0021b8c0",
+        "old_rva": "0x00219ab0",
+        "new_rva": "0x00219ab0",
+        "old_va": "0x180219ab0",
+        "new_va": "0x180219ab0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Queues transition requests into the host state machine execution queue."
+      },
+      {
+        "id": "engine2_cnetworkgameclient_applyclockdrift",
+        "name": "CNetworkGameClient::ApplyClockDrift",
+        "binary": "engine2.dll",
+        "category": "Networking & Sub-Tick Clock Synchronization",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00067aa0",
+        "old_rva": "0x00067ad0",
+        "new_rva": "0x00067ad0",
+        "old_va": "0x180067ad0",
+        "new_va": "0x180067ad0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Authoritative clock drift evaluation, jitter margin filtering and tick slamming routine in CNetworkGameClient (VTable slot 73) governing cl_clockdrift_max_secs."
+      },
+      {
+        "id": "engine2_packetentities_processentitydeltastream",
+        "name": "CPacketEntitiesProcessor::ProcessEntityDeltaStream",
+        "binary": "engine2.dll",
+        "category": "Networking & Wire Protocol",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000441a0",
+        "old_rva": "0x00044210",
+        "new_rva": "0x00044210",
+        "old_va": "0x180044210",
+        "new_va": "0x180044210",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Pre-decode packet entity delta consolidation buffer branch governed by cl_packetentities_merge_before_decode."
+      },
+      {
+        "id": "engine2_packetentities_processentitypacket",
+        "name": "CPacketEntitiesProcessor::ProcessEntityPacket",
+        "binary": "engine2.dll",
+        "category": "Networking & Wire Protocol",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00044600",
+        "old_rva": "0x00044660",
+        "new_rva": "0x00044660",
+        "old_va": "0x180044660",
+        "new_va": "0x180044660",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Ingress packet entities stream unpacker and scratch buffer allocation wrapper."
+      },
+      {
+        "id": "engine2_cparallelpacketentitiesjob_run",
+        "name": "CParallelPacketEntitiesJob::Run",
+        "binary": "engine2.dll",
+        "category": "Networking & Multi-Threaded Execution",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000475c0",
+        "old_rva": "0x000475f0",
+        "new_rva": "0x000475f0",
+        "old_va": "0x1800475f0",
+        "new_va": "0x1800475f0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Multi-threaded lock-free atomic work-stealing job runner with 0xb0-byte PacketEntityWorkItem stride."
+      },
+      {
+        "id": "engine2_cnetworkgameserver_sendsnapshots",
+        "name": "CNetworkGameServer::SendSnapshots",
+        "binary": "engine2.dll",
+        "category": "Networking",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x001dec40",
+        "old_rva": "0x001dece0",
+        "new_rva": "0x001dece0",
+        "old_va": "0x1801dece0",
+        "new_va": "0x1801dece0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Primary snapshot dispatch entry point evaluating sv_parallel_sendsnapshot."
+      },
+      {
+        "id": "engine2_cserversideclient_setupparallelsnapshotdependencies",
+        "name": "CServerSideClient::SetupParallelSnapshotDependencies",
+        "binary": "engine2.dll",
+        "category": "Networking",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000beb00",
+        "old_rva": "0x000bebb0",
+        "new_rva": "0x000bebb0",
+        "old_va": "0x1800bebb0",
+        "new_va": "0x1800bebb0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Atomic task-graph DAG barrier construction for parallel snapshot client jobs."
+      },
+      {
+        "id": "engine2_cframesnapshotmanager_createframesnapshot",
+        "name": "CFrameSnapshotManager::CreateFrameSnapshot",
+        "binary": "engine2.dll",
+        "category": "Networking",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000d4f60",
+        "old_rva": "0x000d5010",
+        "new_rva": "0x000d5010",
+        "old_va": "0x1800d5010",
+        "new_va": "0x1800d5010",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Constructs 2D chunked snapshot entity matrix and evaluates sv_frame_snapshot_sort_entities."
+      },
+      {
+        "id": "engine2_cframesnapshotmanager_deleteframesnapshot",
+        "name": "CFrameSnapshotManager::DeleteFrameSnapshot",
+        "binary": "engine2.dll",
+        "category": "Networking",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000d5320",
+        "old_rva": "0x000d53d0",
+        "new_rva": "0x000d53d0",
+        "old_va": "0x1800d53d0",
+        "new_va": "0x1800d53d0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Evaluates sv_frame_snapshot_async_delete and offloads destruction to thread pool."
+      },
+      {
+        "id": "engine2_cframesnapshot_releasereference",
+        "name": "CFrameSnapshot::ReleaseReference",
+        "binary": "engine2.dll",
+        "category": "Networking",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000d9ce0",
+        "old_rva": "0x00052870",
+        "new_rva": "0x00052870",
+        "old_va": "0x180052870",
+        "new_va": "0x180052870",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Atomic reference decrement for frame snapshots."
+      },
+      {
+        "id": "engine2_cserversideclient_csendjob_regular_execute",
+        "name": "CServerSideClient::CSendJob_Regular::Execute",
+        "binary": "engine2.dll",
+        "category": "Networking",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000b8e30",
+        "old_rva": "0x000b8ee0",
+        "new_rva": "0x000b8ee0",
+        "old_va": "0x1800b8ee0",
+        "new_va": "0x1800b8ee0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Worker thread execution callback for client snapshot transmissions."
+      },
+      {
+        "id": "sdr_udp_process_packet",
+        "name": "CSteamNetworkConnectionUDP::ProcessPacket",
+        "binary": "steamnetworkingsockets.dll",
+        "category": "Networking & Protocol",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000b9fa4",
+        "old_rva": "0x000b4128",
+        "new_rva": "0x000b4128",
+        "old_va": "0x1800b4128",
+        "new_va": "0x1800b4128",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "UDP datagram crypto verification, connection packet dispatch, and pacing rate limiter."
+      },
+      {
+        "id": "schemasystem_findtypescopeformodule",
+        "name": "CSchemaSystem::FindTypeScopeForModule",
+        "binary": "schemasystem.dll",
+        "category": "Schema & Reflection",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00011350",
+        "old_rva": "0x00011350",
+        "new_rva": "0x00011350",
+        "old_va": "0x180011350",
+        "new_va": "0x180011350",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Finds or allocates the reflection type scope metadata context for a compiled module DLL."
+      },
+      {
+        "id": "schemasystem_finddeclaredclass",
+        "name": "CSchemaSystemTypeScope::FindDeclaredClass",
+        "binary": "schemasystem.dll",
+        "category": "Schema & Reflection",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x000162b0",
+        "old_rva": "0x000162b0",
+        "new_rva": "0x000162b0",
+        "old_va": "0x1800162b0",
+        "new_va": "0x1800162b0",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Resolves schema class descriptor metadata for a target entity class token."
+      },
+      {
+        "id": "schemasystem_finddeclaredclassbyname",
+        "name": "CSchemaSystemTypeScope::FindDeclaredClassByName",
+        "binary": "schemasystem.dll",
+        "category": "Schema & Reflection",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00010380",
+        "old_rva": "0x00010380",
+        "new_rva": "0x00010380",
+        "old_va": "0x180010380",
+        "new_va": "0x180010380",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Fast lookup for declared class binding by string identifier."
+      },
+      {
+        "id": "inputsystem_cinputsystem_init",
+        "name": "CInputSystem::Init",
+        "binary": "inputsystem.dll",
+        "category": "Input & Subtick",
+        "status": "UNCHANGED",
+        "baseline_rva": "0x00003240",
+        "old_rva": "0x00003240",
+        "new_rva": "0x00003240",
+        "old_va": "0x180003240",
+        "new_va": "0x180003240",
+        "delta_bytes": 0,
+        "delta_str": "+0x0",
+        "description": "Initializes raw OS input devices, keyboard scancode tables, and mouse capture hooks."
+      }
+    ],
+    "code_deltas": {},
+    "ai_overview": {
+      "title": "CS2 Update 27045800 Automated AI Intelligence Briefing",
+      "executive_summary": "CS2 Update (Build 27045800) introduces targeted engine adjustments across 0 modified PE binaries. Comparative telemetry reveals 0 shifted SDK function signatures and 0 broken patterns. All canonical Source 2 SDK signatures continue to match with 100% resolution confidence.",
+      "items_added": [],
+      "subsystems": [
+        {
+          "name": "Source 2 Modules",
+          "status": "MAINTENANCE",
+          "badge": "0 Binaries",
+          "description": "Targeted maintenance update affecting specific engine support libraries."
+        }
+      ],
+      "key_discoveries": [],
+      "takeaways": [
+        "0 PE binaries modified in target build.",
+        "0 signatures successfully realigned.",
+        "0 new ConVars detected."
       ]
     }
   }

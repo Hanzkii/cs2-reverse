@@ -1,6 +1,6 @@
 # CS2 (Source 2) Reverse Engineering & Modding Reference
 
-> Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 26879581).
+> Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
 - [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 106 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 43 architecture docs.
@@ -92,7 +92,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **tier0.dll** (`game/tier0/`): `memalloc.cpp`, `memalloc.h`, `utl_string_token.h`, `utl_vector.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/tier0)
 - **vphysics2.dll** (`game/vphysics2/`): `rubikon_collision.cpp`, `rubikon_collision.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vphysics2)
 
-## Verified Function Signatures Summary (Latest Build 26879581)
+## Verified Function Signatures Summary (Latest Build 27045800)
 | Binary | Symbol / Routine | Current RVA | Current VA | Category |
 | :--- | :--- | :--- | :--- | :--- |
 | `client.dll` | `AngleVectors` | `0x01741680` | `0x181741680` | Rendering & Math |
@@ -21358,7 +21358,7 @@ public:
 ```
 
 ================================================================================
-# SECTION 4: KEY SCHEMA CLASS MEMBER OFFSETS (48 CURATED CLASSES, Build 26879581)
+# SECTION 4: KEY SCHEMA CLASS MEMBER OFFSETS (48 CURATED CLASSES, Build 27045800)
 ================================================================================
 
 ### `C_BaseEntity` (`client.dll`, Size: `0x600` / 1536 bytes, Base: `CEntityInstance`)
