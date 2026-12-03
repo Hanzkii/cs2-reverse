@@ -88,6 +88,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <!-- CS2 Lab Core Workstation & Simulators -->
+  <script src="assets/econ_weapons_mesh.js"></script>
   <script src="assets/cs2_lab.js"></script>
   <script src="assets/sim24_fire_cb.js"></script>
   <script src="assets/sim25_shadow_atlas.js"></script>
@@ -5835,14 +5836,7 @@
       if (!pillsContainer) return;
       const visualSims = SIMULATORS_DATA.filter(s => s.hasVisualizer !== false);
       pillsContainer.innerHTML = visualSims.map(s => {
-        const isPaused = s.id === '15';
         const isActive = s.id === activeId;
-        if (isPaused) {
-          return `<button onclick="openSimulator('${escapeHtml(s.id)}')" id="pillSim${escapeHtml(s.id)}" class="px-2.5 py-1.5 rounded bg-slate-900/60 text-slate-400 border border-amber-500/30 font-mono text-[11px] cursor-pointer hover:bg-slate-800 transition-colors flex items-center gap-1.5" title="Awaiting authentic VMDL game model extraction">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-            <span>Econ Item (Awaiting VMDL)</span>
-          </button>`;
-        }
         const cls = isActive
           ? 'px-3 py-1.5 rounded bg-purple-600 text-white font-bold shadow-sm cursor-pointer'
           : 'px-3 py-1.5 rounded hover:bg-slate-800 text-slate-300 transition-colors font-medium cursor-pointer';
@@ -5879,7 +5873,7 @@
       }
 
       filteredSims.forEach(s => {
-        const isPaused = s.id === '15';
+        const isPaused = false;
         const card = document.createElement('div');
         card.className = isPaused
           ? 'bg-[#111827]/70 border border-amber-500/30 rounded-xl p-5 shadow-sm hover:border-amber-400/50 hover:bg-[#131c2e] transition-all cursor-pointer flex flex-col justify-between space-y-4 group'
@@ -5958,45 +5952,7 @@
         window.CS2Lab.unmount();
       }
 
-      // Check if this simulation is temporarily paused awaiting real game models
-      if (simId === '15') {
-        const visEl = document.getElementById('simVisualizerContainer');
-        const paramsEl = document.getElementById('simParamsContainer');
-        if (paramsEl) {
-          paramsEl.innerHTML = `
-            <div class="p-4 rounded-xl bg-slate-900 border border-amber-500/30 text-xs font-mono space-y-3">
-              <div class="text-amber-400 font-bold uppercase tracking-wide flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                Status: Model Ingestion Active
-              </div>
-              <p class="text-slate-400 leading-relaxed">
-                This visualizer is temporarily disabled while genuine CS2 weapon assets (<code class="text-amber-300">vmdl_c</code>) and material shaders (<code class="text-amber-300">vmat_c</code>) are decompiled and converted.
-              </p>
-              <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-2">
-                Simulated ODE math and C++ reference code remain fully accessible in the tabs below.
-              </div>
-            </div>
-          `;
-        }
-        if (visEl) {
-          visEl.innerHTML = `
-            <div class="max-w-md mx-auto p-8 text-center space-y-4">
-              <div class="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-              </div>
-              <h3 class="text-base font-mono font-bold text-white">Econ Item Schema &amp; Wear ODE Visualizer Paused</h3>
-              <p class="text-xs font-mono text-slate-400 leading-relaxed">
-                Temporarily paused awaiting extraction of authentic Source 2 weapon meshes (<code class="text-amber-300">vmdl_c</code>) and procedural wear shaders (<code class="text-amber-300">vmat_c</code>) to replace placeholder geometry with authentic in-game models.
-              </p>
-              <div class="pt-2">
-                <button onclick="openSimulator('03')" class="px-4 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-mono font-bold transition-all cursor-pointer">
-                  &larr; Switch to Sub-Tick Prediction Simulator
-                </button>
-              </div>
-            </div>
-          `;
-        }
-      } else if (window.CS2Lab && typeof window.CS2Lab.isSimSupported === 'function' && window.CS2Lab.isSimSupported(simId)) {
+      if (window.CS2Lab && typeof window.CS2Lab.isSimSupported === 'function' && window.CS2Lab.isSimSupported(simId)) {
         window.CS2Lab.mount(simId, '#simVisualizerContainer', '#simParamsContainer');
       } else {
         // Fallback to legacy 2D visualizer & parameter controls

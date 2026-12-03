@@ -5946,6 +5946,7 @@
       this.wearValue = 0.045; // Factory New
       this.seed = 661;        // Pattern Seed (#661 Blue Gem / Tier 1)
       this.activeSkin = 'case_hardened'; // 'case_hardened' | 'fade' | 'asiimov'
+      this.activeWeapon = 'karambit';    // 'karambit' | 'deagle' | 'ak47'
 
       this.sceneGroup = null;
       this.knifeMesh = null;
@@ -5953,6 +5954,59 @@
       this.textureCanvas = null;
       this.textureCtx = null;
       this.paramsContainer = null;
+    }
+
+    _decodeB64Typed(b64, TypedArr) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TypedArr(bytes.buffer);
+    }
+
+    _buildAuthenticWeaponMesh(weaponKey, bladeMat) {
+      const db = window.CS2_ECON_WEAPONS_MESH;
+      const entry = db && db[weaponKey];
+      if (!entry || !entry.primitives || !entry.primitives.length) {
+        return null;
+      }
+
+      const group = new THREE.Group();
+      const box = new THREE.Box3();
+      entry.primitives.forEach(p => {
+        const geo = new THREE.BufferGeometry();
+        const pos = this._decodeB64Typed(p.pos, Float32Array);
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        if (p.norm) {
+          geo.setAttribute('normal', new THREE.BufferAttribute(this._decodeB64Typed(p.norm, Float32Array), 3));
+        } else {
+          geo.computeVertexNormals();
+        }
+        if (p.uv) {
+          geo.setAttribute('uv', new THREE.BufferAttribute(this._decodeB64Typed(p.uv, Float32Array), 2));
+        }
+        const idx = this._decodeB64Typed(p.idx, p.u32 ? Uint32Array : Uint16Array);
+        geo.setIndex(new THREE.BufferAttribute(idx, 1));
+        geo.computeBoundingBox();
+        box.union(geo.boundingBox);
+        group.add(new THREE.Mesh(geo, bladeMat));
+      });
+
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+      const maxDim = Math.max(size.x, size.y, size.z) || 1.0;
+      const scale = 55.0 / maxDim;
+
+      group.children.forEach(m => {
+        m.position.set(-center.x, -center.y, -center.z);
+      });
+      const wrapper = new THREE.Group();
+      wrapper.add(group);
+      wrapper.scale.set(scale, scale, scale);
+      wrapper.rotation.x = Math.PI * 0.5;
+      wrapper.position.set(0, 0, 8);
+      return wrapper;
     }
 
     _generateSkinTexture(skin, seed, wear) {
@@ -6202,10 +6256,22 @@
       rimLight.position.set(0, 40, -40);
       this.sceneGroup.add(rimLight);
 
-      // Build Karambit
-      const { group, bladeMat } = this._buildKarambitKnife();
-      this.knifeMesh = group;
-      this.bladeMat = bladeMat;
+      // Build authentic CS2 vmdl_c weapon mesh (with procedural fallback)
+      this._generateSkinTexture(this.activeSkin, this.seed, this.wearValue);
+      this.bladeMat = new THREE.MeshStandardMaterial({
+        map: this.canvasTexture,
+        metalness: 0.72,
+        roughness: 0.22 + (this.wearValue * 0.45),
+        side: THREE.DoubleSide
+      });
+      const authMesh = this._buildAuthenticWeaponMesh(this.activeWeapon, this.bladeMat);
+      if (authMesh) {
+        this.knifeMesh = authMesh;
+      } else {
+        const { group, bladeMat } = this._buildKarambitKnife();
+        this.knifeMesh = group;
+        this.bladeMat = bladeMat;
+      }
       this.sceneGroup.add(this.knifeMesh);
 
       scene.add(this.sceneGroup);
@@ -6286,6 +6352,12 @@
               <span class="text-[10px] text-cyan-400">client.dll</span>
             </div>
             <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Authentic Weapon Model (vmdl_c):</label>
+              <select id="weaponSelect" class="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 cursor-pointer mb-2">
+                <option value="karambit" ${this.activeWeapon === 'karambit' ? 'selected' : ''}>Karambit (weapon_knife_karambit.vmdl_c)</option>
+                <option value="deagle" ${this.activeWeapon === 'deagle' ? 'selected' : ''}>Desert Eagle (weapon_pist_deagle.vmdl_c)</option>
+                <option value="ak47" ${this.activeWeapon === 'ak47' ? 'selected' : ''}>AK-47 (weapon_rif_ak47.vmdl_c)</option>
+              </select>
               <label class="text-[11px] text-slate-400 block mb-1">Procedural Finish Style:</label>
               <select id="skinSelect" class="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 cursor-pointer">
                 <option value="case_hardened" ${this.activeSkin === 'case_hardened' ? 'selected' : ''}>Case Hardened (#661 Blue Gem Patina)</option>
@@ -6322,6 +6394,24 @@
           </div>
         </div>
       `;
+
+      const weaponSel = this.paramsContainer.querySelector('#weaponSelect');
+      if (weaponSel) weaponSel.onchange = (e) => {
+        this.activeWeapon = e.target.value;
+        if (this.sceneGroup && this.knifeMesh) {
+          this.sceneGroup.remove(this.knifeMesh);
+        }
+        const authMesh = this._buildAuthenticWeaponMesh(this.activeWeapon, this.bladeMat);
+        if (authMesh) {
+          this.knifeMesh = authMesh;
+        } else {
+          const { group, bladeMat } = this._buildKarambitKnife();
+          this.knifeMesh = group;
+          this.bladeMat = bladeMat;
+        }
+        if (this.sceneGroup) this.sceneGroup.add(this.knifeMesh);
+        this.update(0, 0, 0);
+      };
 
       const skinSel = this.paramsContainer.querySelector('#skinSelect');
       if (skinSel) skinSel.onchange = (e) => {
@@ -7336,7 +7426,7 @@
   CS2Lab.registerProvider('11', Sim11VolumetricSmokeProvider);
   CS2Lab.registerProvider('12', Sim12LagCompensationProvider);
   CS2Lab.registerProvider('14', Sim14BulletPenetrationProvider);
-  // CS2Lab.registerProvider('15', Sim15EconWearProvider); // Paused for authentic VMDL ingestion
+  CS2Lab.registerProvider('15', Sim15EconWearProvider); // Authentic CS2 vmdl_c mesh ingestion active
   CS2Lab.registerProvider('17', Sim17SpatialAudioProvider);
   CS2Lab.registerProvider('22', Sim22ParticleComputeProvider);
 
