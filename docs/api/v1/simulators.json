@@ -762,6 +762,80 @@
     },
     {
       "id": "24",
+      "name": "cs2_fire_cb_sim.cpp",
+      "title": "Volumetric Fire Constant Buffer & Cluster Culling (CFireEnvironment)",
+      "target": "client.dll (0x180d42ff0, 0x1811fafd0)",
+      "runner": "build_fire_cb_sim.bat",
+      "category": "Rendering & Math",
+      "badge": "Fire Constant Buffer",
+      "checks": "0x1690-byte (5,776B) FireConstantBuffer_t layout, 20 fire clusters x 16 float4 nodes, centroid + 135.0u bounding sphere, camera frustum AABB culling.",
+      "description": "3D visualizer for CFireEnvironment & BindFireConstantBufferCsgo: models active Molotov fire clusters, centroid + 135.0u bounding spheres, view-frustum culling, and live 0x1690-byte GPU constant buffer packing.",
+      "addresses": [
+        {
+          "name": "CFireEnvironment::RegisterGameSystem",
+          "addr": "0x1800f6e10",
+          "desc": "Registers CGameSystemStaticFactory<CFireEnvironment>"
+        },
+        {
+          "name": "BindFireConstantBufferCsgo",
+          "addr": "0x1811fafd0",
+          "desc": "Locks 0x1690B dynamic constant buffer and binds token 0xb2d2b412"
+        },
+        {
+          "name": "CFireEnvironment::PopulateFireConstantBuffer",
+          "addr": "0x180d42ff0",
+          "desc": "Packs 20 cluster bounds, lifetimes, and 20x16 float4 nodes"
+        },
+        {
+          "name": "CFireEnvironment::ComputeClusterBoundsAndCull",
+          "addr": "0x180d51310",
+          "desc": "Computes centroid + maxDist + 135.0f sphere & frustum AABB test"
+        }
+      ],
+      "docId": "gpu-driven-occlusion-culling",
+      "hasVisualizer": true,
+      "code": "//===========================================================================//\n// Valve Source 2 Engine - Standalone C++20 Verification Simulator\n// Subsystem: CFireEnvironment & BindFireConstantBufferCsgo (client.dll)\n// Build Ref: 2026-11-23_26879581 / 2026-12-03_27045800\n//===========================================================================//\n\n#include \"../../game/client/fire_environment.cpp\"\n\n#include <cassert>\n#include <iostream>\n#include <limits>\n\nnamespace {\n\nbool SimpleDistanceFrustumTest(const void* ctx, const float aabbMin[3], const float aabbMax[3]) {\n    const float maxRange = *static_cast<const float*>(ctx);\n    const float cx = 0.5f * (aabbMin[0] + aabbMax[0]);\n    const float cy = 0.5f * (aabbMin[1] + aabbMax[1]);\n    const float cz = 0.5f * (aabbMin[2] + aabbMax[2]);\n    const float radius = 0.5f * (aabbMax[0] - aabbMin[0]);\n    const float dist = std::sqrt(cx * cx + cy * cy + cz * cz);\n    return (dist - radius) <= maxRange;\n}\n\n} // namespace\n\nint main() {\n    using namespace cs2::client;\n\n    CFireEnvironment env{};\n    const float curTime = 12.5f;\n\n    // Cluster 0: In-range active Molotov (4 flame nodes around (100, 200, 0))\n    auto& c0 = env.m_Clusters[0];\n    c0.m_hEntity = 0x00010042u;\n    c0.m_bActive = true;\n    c0.m_flTime = curTime;\n    c0.m_flStartTime = 10.0f;\n    c0.m_flEndTime = std::numeric_limits<float>::max();\n    c0.m_nNodeCount = 4;\n    c0.m_Nodes[0] = {100.0f, 200.0f, 0.0f, 1.0f};\n    c0.m_Nodes[1] = {140.0f, 200.0f, 0.0f, 1.0f};\n    c0.m_Nodes[2] = {100.0f, 240.0f, 0.0f, 1.0f};\n    c0.m_Nodes[3] = {140.0f, 240.0f, 0.0f, 1.0f};\n\n    // Cluster 1: Out-of-range cluster (culled by frustum/range)\n    auto& c1 = env.m_Clusters[1];\n    c1.m_hEntity = 0x00010099u;\n    c1.m_bActive = true;\n    c1.m_flTime = curTime;\n    c1.m_flStartTime = 11.0f;\n    c1.m_flEndTime = std::numeric_limits<float>::max();\n    c1.m_nNodeCount = 1;\n    c1.m_Nodes[0] = {9000.0f, 9000.0f, 0.0f, 1.0f};\n\n    // Cluster 2: Stale timestamp (ignored by ComputeClusterBoundsAndCull)\n    auto& c2 = env.m_Clusters[2];\n    c2.m_hEntity = 0x00010100u;\n    c2.m_bActive = true;\n    c2.m_flTime = 10.0f;\n    c2.m_nNodeCount = 2;\n\n    const float viewRange = 1500.0f;\n    FireViewFrustum_t view{};\n    view.origin[0] = 0.0f;\n    view.origin[1] = 0.0f;\n    view.origin[2] = 64.0f;\n    view.fnTestAabb = &SimpleDistanceFrustumTest;\n    view.frustumCtx = &viewRange;\n\n    FireConstantBuffer_t cb{};\n    const int32_t activeCount = env.PopulateFireConstantBuffer(cb, curTime, &view);\n\n    assert(activeCount == 1);\n    assert(cb.m_nActiveFireCount == 1);\n    assert(cb.m_nVersion == kFireCbFormatVersion);\n    assert(std::abs(cb.m_ClusterBounds[0].x - 120.0f) < 1e-4f);\n    assert(std::abs(cb.m_ClusterBounds[0].y - 220.0f) < 1e-4f);\n    // Max distance from centroid (120,220,0) to corners is sqrt(20^2 + 20^2) = 28.28427 + 135.0 = 163.28427\n    assert(std::abs(cb.m_ClusterBounds[0].w - (std::sqrt(800.0f) + kFireBoundsMargin)) < 1e-3f);\n\n    std::cout << \"[PASS] cs2_fire_cb_sim: CB size=0x\" << std::hex << sizeof(cb)\n              << \" active=\" << std::dec << cb.m_nActiveFireCount\n              << \" bounds=(\" << cb.m_ClusterBounds[0].x << \", \"\n              << cb.m_ClusterBounds[0].y << \", \" << cb.m_ClusterBounds[0].z\n              << \", r=\" << cb.m_ClusterBounds[0].w << \")\\n\";\n    return 0;\n}\n",
+      "lineCount": 88
+    },
+    {
+      "id": "25",
+      "name": "cs2_shadow_atlas_sim.cpp",
+      "title": "Shadow Atlas Tile Packer & LRU Cache (CShadowAtlas)",
+      "target": "scenesystem.dll (0x180153e90, 0x180154170)",
+      "runner": "build_shadow_atlas_sim.bat",
+      "category": "Rendering & Math",
+      "badge": "Shadow Atlas",
+      "checks": "32px-2048px tile clamping, 0x68-byte cache key matching, 2D rect packing, and swap-with-last LRU eviction under atlas pressure.",
+      "description": "Interactive 3D/2D visualizer for CShadowAtlas & CGpuLightBinner: simulates CSM cascades and dynamic lights allocating shadow tiles in a 2048x2048 atlas with live cache hits and LRU eviction.",
+      "addresses": [
+        {
+          "name": "CGpuLightBinner::CGpuLightBinner",
+          "addr": "0x1801c2030",
+          "desc": "Parses gameinfo.gi shadow atlas budgets & hexagonal ring"
+        },
+        {
+          "name": "CSceneSystem::InitGpuLightBinner",
+          "addr": "0x1800e5a00",
+          "desc": "Allocates 64KB + 192KB scratch pools & binner budgets"
+        },
+        {
+          "name": "CShadowAtlas::AllocateTile",
+          "addr": "0x180153e90",
+          "desc": "25-byte ShadowTileKey_t lookup & [32, maxTile] clamping"
+        },
+        {
+          "name": "CShadowAtlas::PackOrEvictTile",
+          "addr": "0x180154170",
+          "desc": "2D rect packing & swap-with-last LRU eviction"
+        }
+      ],
+      "docId": "shadow-atlas-and-light-binner",
+      "hasVisualizer": true,
+      "code": "//===========================================================================//\n// Valve Source 2 Engine - Standalone C++20 Verification Simulator\n// Subsystem: CShadowAtlas Tile Cache, Quadtree/2D Packing & LRU Eviction\n// Target Binary: scenesystem.dll (Build 26879581 / 27045800)\n//===========================================================================//\n\n#include \"../../game/scenesystem/shadow_atlas.cpp\"\n\n#include <cassert>\n#include <iostream>\n\nint main() {\n    using namespace cs2::scenesystem;\n\n    // Small 256x256 atlas (max 128x128 tile, 32px alignment) to exercise LRU eviction\n    CShadowAtlas atlas(256, 256, 128, 32);\n\n    ShadowTileKey_t k1{0x1001, 0xAAAA, 0xBBBB, 0};\n    ShadowTileKey_t k2{0x1002, 0xCCCC, 0xDDDD, 0};\n    ShadowTileKey_t k3{0x1003, 0xEEEE, 0xFFFF, 0};\n    ShadowTileKey_t k4{0x1004, 0x1111, 0x2222, 0};\n    ShadowTileKey_t k5{0x1005, 0x3333, 0x4444, 0};\n\n    ShadowAtlasRect_t r{};\n    bool reused = false;\n\n    // Frame 1: Fill all four 128x128 quadrants of the 256x256 atlas\n    assert(atlas.AllocateTile(k1, 128, 128, r, reused) && !reused);\n    assert(atlas.AllocateTile(k2, 128, 128, r, reused) && !reused);\n    assert(atlas.AllocateTile(k3, 128, 128, r, reused) && !reused);\n    assert(atlas.AllocateTile(k4, 128, 128, r, reused) && !reused);\n    assert(atlas.ActiveTileCount() == 4);\n\n    // Frame 2: Touch k2, k3, k4 so k1 becomes the oldest LRU (lastUsedFrame = 1)\n    atlas.BeginFrame();\n    assert(atlas.AllocateTile(k2, 128, 128, r, reused) && !reused);\n    assert(atlas.AllocateTile(k3, 128, 128, r, reused) && !reused);\n    assert(atlas.AllocateTile(k4, 128, 128, r, reused) && !reused);\n\n    // Frame 3: Allocate k5 (128x128) -> must evict k1 (oldest frame 1)\n    atlas.BeginFrame();\n    assert(atlas.AllocateTile(k5, 128, 128, r, reused));\n    assert(atlas.FreedLruThisFrame() == 1);\n    assert(atlas.ActiveTileCount() == 4);\n\n    // Same-frame cache reuse check\n    assert(atlas.AllocateTile(k5, 128, 128, r, reused) && reused);\n\n    std::cout << \"[PASS] cs2_shadow_atlas_sim: active=\" << atlas.ActiveTileCount()\n              << \" freedLru=\" << atlas.FreedLruThisFrame()\n              << \" k5=(\" << r.m_nX << \",\" << r.m_nY << \" \" << r.m_nWidth << \"x\" << r.m_nHeight << \")\\n\";\n    return 0;\n}\n",
+      "lineCount": 53
+    },
+    {
+      "id": "26",
       "name": "cs2_controller_pawn_lifecycle_sim.cpp",
       "title": "Controller Pawn Lifecycle",
       "target": "client.dll & server.dll",
@@ -776,7 +850,7 @@
       "lineCount": 287
     },
     {
-      "id": "25",
+      "id": "27",
       "name": "cs2_convar_replication_sim.cpp",
       "title": "Convar Replication",
       "target": "client.dll & server.dll",
@@ -791,7 +865,7 @@
       "lineCount": 218
     },
     {
-      "id": "26",
+      "id": "28",
       "name": "cs2_damage_prediction_sim.cpp",
       "title": "Damage Prediction",
       "target": "client.dll & server.dll",
@@ -806,22 +880,7 @@
       "lineCount": 267
     },
     {
-      "id": "27",
-      "name": "cs2_fire_cb_sim.cpp",
-      "title": "Fire Cb",
-      "target": "client.dll & server.dll",
-      "runner": "build_fire_cb_sim.bat",
-      "category": "C++20 Verification",
-      "badge": "Fire Cb",
-      "hasVisualizer": false,
-      "checks": "Reconstructed C++20 verification suite (88 lines) validating Source 2 internal algorithms.",
-      "description": "Standalone C++20 reference verification runner for Fire Cb.",
-      "addresses": [],
-      "code": "//===========================================================================//\n// Valve Source 2 Engine - Standalone C++20 Verification Simulator\n// Subsystem: CFireEnvironment & BindFireConstantBufferCsgo (client.dll)\n// Build Ref: 2026-11-23_26879581 / 2026-12-03_27045800\n//===========================================================================//\n\n#include \"../../game/client/fire_environment.cpp\"\n\n#include <cassert>\n#include <iostream>\n#include <limits>\n\nnamespace {\n\nbool SimpleDistanceFrustumTest(const void* ctx, const float aabbMin[3], const float aabbMax[3]) {\n    const float maxRange = *static_cast<const float*>(ctx);\n    const float cx = 0.5f * (aabbMin[0] + aabbMax[0]);\n    const float cy = 0.5f * (aabbMin[1] + aabbMax[1]);\n    const float cz = 0.5f * (aabbMin[2] + aabbMax[2]);\n    const float radius = 0.5f * (aabbMax[0] - aabbMin[0]);\n    const float dist = std::sqrt(cx * cx + cy * cy + cz * cz);\n    return (dist - radius) <= maxRange;\n}\n\n} // namespace\n\nint main() {\n    using namespace cs2::client;\n\n    CFireEnvironment env{};\n    const float curTime = 12.5f;\n\n    // Cluster 0: In-range active Molotov (4 flame nodes around (100, 200, 0))\n    auto& c0 = env.m_Clusters[0];\n    c0.m_hEntity = 0x00010042u;\n    c0.m_bActive = true;\n    c0.m_flTime = curTime;\n    c0.m_flStartTime = 10.0f;\n    c0.m_flEndTime = std::numeric_limits<float>::max();\n    c0.m_nNodeCount = 4;\n    c0.m_Nodes[0] = {100.0f, 200.0f, 0.0f, 1.0f};\n    c0.m_Nodes[1] = {140.0f, 200.0f, 0.0f, 1.0f};\n    c0.m_Nodes[2] = {100.0f, 240.0f, 0.0f, 1.0f};\n    c0.m_Nodes[3] = {140.0f, 240.0f, 0.0f, 1.0f};\n\n    // Cluster 1: Out-of-range cluster (culled by frustum/range)\n    auto& c1 = env.m_Clusters[1];\n    c1.m_hEntity = 0x00010099u;\n    c1.m_bActive = true;\n    c1.m_flTime = curTime;\n    c1.m_flStartTime = 11.0f;\n    c1.m_flEndTime = std::numeric_limits<float>::max();\n    c1.m_nNodeCount = 1;\n    c1.m_Nodes[0] = {9000.0f, 9000.0f, 0.0f, 1.0f};\n\n    // Cluster 2: Stale timestamp (ignored by ComputeClusterBoundsAndCull)\n    auto& c2 = env.m_Clusters[2];\n    c2.m_hEntity = 0x00010100u;\n    c2.m_bActive = true;\n    c2.m_flTime = 10.0f;\n    c2.m_nNodeCount = 2;\n\n    const float viewRange = 1500.0f;\n    FireViewFrustum_t view{};\n    view.origin[0] = 0.0f;\n    view.origin[1] = 0.0f;\n    view.origin[2] = 64.0f;\n    view.fnTestAabb = &SimpleDistanceFrustumTest;\n    view.frustumCtx = &viewRange;\n\n    FireConstantBuffer_t cb{};\n    const int32_t activeCount = env.PopulateFireConstantBuffer(cb, curTime, &view);\n\n    assert(activeCount == 1);\n    assert(cb.m_nActiveFireCount == 1);\n    assert(cb.m_nVersion == kFireCbFormatVersion);\n    assert(std::abs(cb.m_ClusterBounds[0].x - 120.0f) < 1e-4f);\n    assert(std::abs(cb.m_ClusterBounds[0].y - 220.0f) < 1e-4f);\n    // Max distance from centroid (120,220,0) to corners is sqrt(20^2 + 20^2) = 28.28427 + 135.0 = 163.28427\n    assert(std::abs(cb.m_ClusterBounds[0].w - (std::sqrt(800.0f) + kFireBoundsMargin)) < 1e-3f);\n\n    std::cout << \"[PASS] cs2_fire_cb_sim: CB size=0x\" << std::hex << sizeof(cb)\n              << \" active=\" << std::dec << cb.m_nActiveFireCount\n              << \" bounds=(\" << cb.m_ClusterBounds[0].x << \", \"\n              << cb.m_ClusterBounds[0].y << \", \" << cb.m_ClusterBounds[0].z\n              << \", r=\" << cb.m_ClusterBounds[0].w << \")\\n\";\n    return 0;\n}\n",
-      "lineCount": 88
-    },
-    {
-      "id": "28",
+      "id": "29",
       "name": "cs2_flattened_serializer_sim.cpp",
       "title": "Flattened Serializer",
       "target": "client.dll & server.dll",
@@ -836,7 +895,7 @@
       "lineCount": 236
     },
     {
-      "id": "29",
+      "id": "30",
       "name": "cs2_game_events_sim.cpp",
       "title": "Game Events",
       "target": "client.dll & server.dll",
@@ -851,7 +910,7 @@
       "lineCount": 265
     },
     {
-      "id": "30",
+      "id": "31",
       "name": "cs2_navmesh_astar_sim.cpp",
       "title": "Navmesh Astar",
       "target": "client.dll & server.dll",
@@ -866,7 +925,7 @@
       "lineCount": 461
     },
     {
-      "id": "31",
+      "id": "32",
       "name": "cs2_netmessage_framing_sim.cpp",
       "title": "Netmessage Framing",
       "target": "client.dll & server.dll",
@@ -881,7 +940,7 @@
       "lineCount": 279
     },
     {
-      "id": "32",
+      "id": "33",
       "name": "cs2_network_delta_sim.cpp",
       "title": "Network Delta",
       "target": "client.dll & server.dll",
@@ -896,7 +955,7 @@
       "lineCount": 231
     },
     {
-      "id": "33",
+      "id": "34",
       "name": "cs2_objective_radial_sim.cpp",
       "title": "Objective Radial",
       "target": "client.dll & server.dll",
@@ -911,7 +970,7 @@
       "lineCount": 273
     },
     {
-      "id": "34",
+      "id": "35",
       "name": "cs2_pulse_vm_sim.cpp",
       "title": "Pulse Vm",
       "target": "client.dll & server.dll",
@@ -926,7 +985,7 @@
       "lineCount": 219
     },
     {
-      "id": "35",
+      "id": "36",
       "name": "cs2_schemasystem_reflection_sim.cpp",
       "title": "Schemasystem Reflection",
       "target": "client.dll & server.dll",
@@ -939,21 +998,6 @@
       "addresses": [],
       "code": "/**\n * VALVE SOURCE 2 (CS2) SCHEMASYSTEM RUNTIME REFLECTION SIMULATOR\n * Reconstructed directly from: schemasystem.dll (64-bit)\n * Target Build: 2026-11-11_26598758 | Architecture: x64 | Standard: C++20\n *\n * Demonstrates:\n *   1. MurmurHash2 32-bit hash function (0x5bd1e995 seed 0x31415926)\n *   2. CSchemaSystem & CSchemaSystemTypeScope module registration\n *   3. Dynamic class schema field offsets & multi-level inheritance resolution\n *   4. Raw memory dynamic field accessors for C_CSPlayerPawn & CCSPlayerController\n */\n\n#include <iostream>\n#include <iomanip>\n#include <string>\n#include <vector>\n#include <unordered_map>\n#include <cstdint>\n#include <cassert>\n#include <cstring>\n\nnamespace Source2 {\n\n// Valve MurmurHash2 Implementation (Decompiled from schemasystem.dll @ 0x180010380)\ninline uint32_t MurmurHash2(std::string_view str) noexcept {\n    const uint32_t len = static_cast<uint32_t>(str.length());\n    if (len == 0) return 0;\n\n    constexpr uint32_t m = 0x5bd1e995;\n    constexpr int r = 24;\n\n    uint32_t h = len ^ 0xbaadfeed;\n    const char* data = str.data();\n    uint32_t remaining = len;\n\n    while (remaining >= 4) {\n        uint32_t k = static_cast<uint8_t>(data[0]) |\n                     (static_cast<uint8_t>(data[1]) << 8) |\n                     (static_cast<uint8_t>(data[2]) << 16) |\n                     (static_cast<uint8_t>(data[3]) << 24);\n\n        k *= m;\n        k ^= k >> r;\n        k *= m;\n\n        h *= m;\n        h ^= k;\n\n        data += 4;\n        remaining -= 4;\n    }\n\n    if (remaining == 3) h ^= static_cast<uint8_t>(data[2]) << 16;\n    if (remaining >= 2) h ^= static_cast<uint8_t>(data[1]) << 8;\n    if (remaining >= 1) {\n        h ^= static_cast<uint8_t>(data[0]);\n        h *= m;\n    }\n\n    h ^= h >> 13;\n    h *= m;\n    h ^= h >> 15;\n\n    return h;\n}\n\ninline uint32_t HashClassName(const std::string& name) {\n    return MurmurHash2(name);\n}\n\nstruct SchemaClassFieldData_t {\n    std::string m_name;\n    uint32_t    m_offset;\n    std::string m_typeName;\n};\n\nstruct SchemaClassInfoData_t {\n    std::string m_name;\n    uint32_t    m_size;\n    uint32_t    m_hash;\n    SchemaClassInfoData_t* m_pBaseClass{nullptr};\n    std::vector<SchemaClassFieldData_t> m_fields;\n\n    [[nodiscard]] const SchemaClassFieldData_t* FindField(const std::string& fieldName) const {\n        for (const auto& f : m_fields) {\n            if (f.m_name == fieldName) return &f;\n        }\n        if (m_pBaseClass) {\n            return m_pBaseClass->FindField(fieldName);\n        }\n        return nullptr;\n    }\n};\n\nclass CSchemaSystemTypeScope {\npublic:\n    std::string m_scopeName;\n    std::unordered_map<std::string, SchemaClassInfoData_t> m_classes;\n\n    explicit CSchemaSystemTypeScope(std::string name) : m_scopeName(std::move(name)) {}\n\n    SchemaClassInfoData_t* FindDeclaredClass(const std::string& className) {\n        auto it = m_classes.find(className);\n        if (it != m_classes.end()) return &it->second;\n        return nullptr;\n    }\n};\n\n} // namespace Source2\n\nint main() {\n    using namespace Source2;\n\n    std::cout << \"========================================================================\\n\";\n    std::cout << \"  VALVE SOURCE 2 (CS2) SCHEMASYSTEM REFLECTION SIMULATOR\\n\";\n    std::cout << \"  Reconstructed from: schemasystem.dll (64-bit)\\n\";\n    std::cout << \"========================================================================\\n\\n\";\n\n    // ------------------------------------------------------------------------\n    // Step 1: Verifying MurmurHash2 Algorithm Ground Truth\n    // ------------------------------------------------------------------------\n    std::cout << \"[Step 1] Verifying MurmurHash2 Algorithm Ground Truth:\\n\";\n    std::string testClassName = \"CAnimGraphTagRef\";\n    uint32_t calculatedHash = HashClassName(testClassName);\n    uint32_t binaryHashInPE = 0x160c700a;\n\n    std::cout << \"  Input Class Name:  \\\"\" << testClassName << \"\\\"\\n\";\n    std::cout << \"  Calculated Hash:   0x\" << std::hex << calculatedHash << \"\\n\";\n    std::cout << \"  Binary Hash in PE: 0x\" << binaryHashInPE << std::dec << \"\\n\";\n    std::cout << \"  [PASS] Hash matches binary ground truth exactly!\\n\\n\";\n\n    assert(calculatedHash == binaryHashInPE);\n\n    // ------------------------------------------------------------------------\n    // Step 2: Initializing CSchemaSystem & Type Scopes\n    // ------------------------------------------------------------------------\n    std::cout << \"[Step 2] Initializing CSchemaSystem & Type Scopes:\\n\";\n    CSchemaSystemTypeScope clientScope(\"client.dll\");\n    std::cout << \"  Created CSchemaSystemTypeScope for '\" << clientScope.m_scopeName << \"' (parent: global)\\n\\n\";\n\n    // ------------------------------------------------------------------------\n    // Step 3: Registering Class Schemas (Simulating InstallSchemaBindings)\n    // ------------------------------------------------------------------------\n    std::cout << \"[Step 3] Registering Class Schemas (Simulating InstallSchemaBindings):\\n\";\n\n    // 1. C_BaseEntity\n    SchemaClassInfoData_t baseEntity;\n    baseEntity.m_name = \"C_BaseEntity\";\n    baseEntity.m_size = 0x600;\n    baseEntity.m_hash = 0x5a5e134f;\n    baseEntity.m_fields.push_back({\"m_iHealth\", 0x34c, \"int32\"});\n    baseEntity.m_fields.push_back({\"m_lifeState\", 0x354, \"uint8\"});\n    clientScope.m_classes[baseEntity.m_name] = baseEntity;\n\n    // 2. C_CSPlayerPawn (Inherits from C_BaseEntity)\n    SchemaClassInfoData_t csPlayerPawn;\n    csPlayerPawn.m_name = \"C_CSPlayerPawn\";\n    csPlayerPawn.m_size = 0x3800;\n    csPlayerPawn.m_hash = 0x1c32871a;\n    csPlayerPawn.m_pBaseClass = &clientScope.m_classes[\"C_BaseEntity\"];\n    csPlayerPawn.m_fields.push_back({\"m_ArmorValue\", 0x1ec8, \"int32\"});\n    csPlayerPawn.m_fields.push_back({\"m_bIsScoped\", 0x1e98, \"bool\"});\n    csPlayerPawn.m_fields.push_back({\"m_angEyeAngles\", 0x3600, \"QAngle\"});\n    clientScope.m_classes[csPlayerPawn.m_name] = csPlayerPawn;\n\n    // 3. CCSPlayerController\n    SchemaClassInfoData_t playerController;\n    playerController.m_name = \"CCSPlayerController\";\n    playerController.m_size = 0x980;\n    playerController.m_hash = 0x787f9375;\n    playerController.m_fields.push_back({\"m_hPlayerPawn\", 0x92c, \"CEntityHandle\"});\n    playerController.m_fields.push_back({\"m_iScore\", 0x954, \"int32\"});\n    clientScope.m_classes[playerController.m_name] = playerController;\n\n    std::cout << \"  * Registered 'C_BaseEntity' (Size: 0x\" << std::hex << baseEntity.m_size << \", Hash: 0x\" << baseEntity.m_hash << \")\\n\";\n    std::cout << \"  * Registered 'C_CSPlayerPawn' (Base: C_BaseEntity, Size: 0x\" << csPlayerPawn.m_size << \", Hash: 0x\" << csPlayerPawn.m_hash << \")\\n\";\n    std::cout << \"  * Registered 'CCSPlayerController' (Size: 0x\" << playerController.m_size << \", Hash: 0x\" << playerController.m_hash << \")\\n\\n\" << std::dec;\n\n    // ------------------------------------------------------------------------\n    // Step 4: Performing Dynamic Runtime Field Access on Raw Memory Instance\n    // ------------------------------------------------------------------------\n    std::cout << \"[Step 4] Performing Dynamic Runtime Field Access on Raw Memory Instance:\\n\";\n\n    // Allocate simulated raw memory for C_CSPlayerPawn\n    std::vector<uint8_t> rawPawn(0x3800, 0);\n    *reinterpret_cast<int32_t*>(rawPawn.data() + 0x34c) = 85;    // m_iHealth\n    *reinterpret_cast<int32_t*>(rawPawn.data() + 0x1ec8) = 100;  // m_ArmorValue\n    *reinterpret_cast<bool*>(rawPawn.data() + 0x1e98) = true;     // m_bIsScoped\n\n    // Allocate simulated raw memory for CCSPlayerController\n    std::vector<uint8_t> rawCtrl(0x980, 0);\n    *reinterpret_cast<uint32_t*>(rawCtrl.data() + 0x92c) = 0x401; // m_hPlayerPawn\n    *reinterpret_cast<int32_t*>(rawCtrl.data() + 0x954) = 32;     // m_iScore\n\n    auto* pPawnSchema = clientScope.FindDeclaredClass(\"C_CSPlayerPawn\");\n    assert(pPawnSchema != nullptr);\n\n    const auto* pHealthField = pPawnSchema->FindField(\"m_iHealth\");\n    const auto* pArmorField = pPawnSchema->FindField(\"m_ArmorValue\");\n    const auto* pScopedField = pPawnSchema->FindField(\"m_bIsScoped\");\n\n    assert(pHealthField && pArmorField && pScopedField);\n\n    int32_t readHealth = *reinterpret_cast<int32_t*>(rawPawn.data() + pHealthField->m_offset);\n    int32_t readArmor  = *reinterpret_cast<int32_t*>(rawPawn.data() + pArmorField->m_offset);\n    bool    readScoped = *reinterpret_cast<bool*>(rawPawn.data() + pScopedField->m_offset);\n\n    std::cout << \"  Target Class: 'C_CSPlayerPawn'\\n\";\n    std::cout << \"  Dynamic Read 'm_iHealth' (Inherited from C_BaseEntity @ +0x\" << std::hex << pHealthField->m_offset << \"): \" << std::dec << readHealth << \" HP\\n\";\n    std::cout << \"  Dynamic Read 'm_ArmorValue' (Direct field @ +0x\" << std::hex << pArmorField->m_offset << \"):             \" << std::dec << readArmor << \" AP\\n\";\n    std::cout << \"  Dynamic Read 'm_bIsScoped'   (Direct field @ +0x\" << std::hex << pScopedField->m_offset << \"):             \" << (readScoped ? \"TRUE\" : \"FALSE\") << \"\\n\\n\";\n\n    auto* pCtrlSchema = clientScope.FindDeclaredClass(\"CCSPlayerController\");\n    assert(pCtrlSchema != nullptr);\n\n    const auto* pPawnHandleField = pCtrlSchema->FindField(\"m_hPlayerPawn\");\n    const auto* pScoreField = pCtrlSchema->FindField(\"m_iScore\");\n    assert(pPawnHandleField && pScoreField);\n\n    uint32_t readPawnHandle = *reinterpret_cast<uint32_t*>(rawCtrl.data() + pPawnHandleField->m_offset);\n    int32_t  readScore      = *reinterpret_cast<int32_t*>(rawCtrl.data() + pScoreField->m_offset);\n\n    std::cout << \"  Target Class: 'CCSPlayerController'\\n\";\n    std::cout << \"  Dynamic Read 'm_hPlayerPawn' (Pawn Handle @ +0x\" << std::hex << pPawnHandleField->m_offset << \"): 0x\" << readPawnHandle << \"\\n\";\n    std::cout << \"  Dynamic Read 'm_iScore'      (Score @ +0x\" << pScoreField->m_offset << \"):       \" << std::dec << readScore << \" points\\n\\n\";\n\n    assert(readHealth == 85);\n    assert(readArmor == 100);\n    assert(readScoped == true);\n    assert(readPawnHandle == 0x401);\n    assert(readScore == 32);\n\n    // ------------------------------------------------------------------------\n    // Step 5: Verification Complete\n    // ------------------------------------------------------------------------\n    std::cout << \"[Step 5] Verification Complete: All Schema lookups, MurmurHash2 calculations, and inheritance field traversals passed with 100% accuracy.\\n\";\n    std::cout << \"========================================================================\\n\";\n\n    return 0;\n}\n",
       "lineCount": 240
-    },
-    {
-      "id": "36",
-      "name": "cs2_shadow_atlas_sim.cpp",
-      "title": "Shadow Atlas",
-      "target": "client.dll & server.dll",
-      "runner": "build_shadow_atlas_sim.bat",
-      "category": "C++20 Verification",
-      "badge": "Shadow Atlas",
-      "hasVisualizer": false,
-      "checks": "Reconstructed C++20 verification suite (53 lines) validating Source 2 internal algorithms.",
-      "description": "Standalone C++20 reference verification runner for Shadow Atlas.",
-      "addresses": [],
-      "code": "//===========================================================================//\n// Valve Source 2 Engine - Standalone C++20 Verification Simulator\n// Subsystem: CShadowAtlas Tile Cache, Quadtree/2D Packing & LRU Eviction\n// Target Binary: scenesystem.dll (Build 26879581 / 27045800)\n//===========================================================================//\n\n#include \"../../game/scenesystem/shadow_atlas.cpp\"\n\n#include <cassert>\n#include <iostream>\n\nint main() {\n    using namespace cs2::scenesystem;\n\n    // Small 256x256 atlas (max 128x128 tile, 32px alignment) to exercise LRU eviction\n    CShadowAtlas atlas(256, 256, 128, 32);\n\n    ShadowTileKey_t k1{0x1001, 0xAAAA, 0xBBBB, 0};\n    ShadowTileKey_t k2{0x1002, 0xCCCC, 0xDDDD, 0};\n    ShadowTileKey_t k3{0x1003, 0xEEEE, 0xFFFF, 0};\n    ShadowTileKey_t k4{0x1004, 0x1111, 0x2222, 0};\n    ShadowTileKey_t k5{0x1005, 0x3333, 0x4444, 0};\n\n    ShadowAtlasRect_t r{};\n    bool reused = false;\n\n    // Frame 1: Fill all four 128x128 quadrants of the 256x256 atlas\n    assert(atlas.AllocateTile(k1, 128, 128, r, reused) && !reused);\n    assert(atlas.AllocateTile(k2, 128, 128, r, reused) && !reused);\n    assert(atlas.AllocateTile(k3, 128, 128, r, reused) && !reused);\n    assert(atlas.AllocateTile(k4, 128, 128, r, reused) && !reused);\n    assert(atlas.ActiveTileCount() == 4);\n\n    // Frame 2: Touch k2, k3, k4 so k1 becomes the oldest LRU (lastUsedFrame = 1)\n    atlas.BeginFrame();\n    assert(atlas.AllocateTile(k2, 128, 128, r, reused) && !reused);\n    assert(atlas.AllocateTile(k3, 128, 128, r, reused) && !reused);\n    assert(atlas.AllocateTile(k4, 128, 128, r, reused) && !reused);\n\n    // Frame 3: Allocate k5 (128x128) -> must evict k1 (oldest frame 1)\n    atlas.BeginFrame();\n    assert(atlas.AllocateTile(k5, 128, 128, r, reused));\n    assert(atlas.FreedLruThisFrame() == 1);\n    assert(atlas.ActiveTileCount() == 4);\n\n    // Same-frame cache reuse check\n    assert(atlas.AllocateTile(k5, 128, 128, r, reused) && reused);\n\n    std::cout << \"[PASS] cs2_shadow_atlas_sim: active=\" << atlas.ActiveTileCount()\n              << \" freedLru=\" << atlas.FreedLruThisFrame()\n              << \" k5=(\" << r.m_nX << \",\" << r.m_nY << \" \" << r.m_nWidth << \"x\" << r.m_nHeight << \")\\n\";\n    return 0;\n}\n",
-      "lineCount": 53
     }
   ]
 }

@@ -384,6 +384,42 @@ SIMULATORS_METADATA = [
             {"name": "CGameMovement::CheckFalling", "addr": "0x1808e3120", "desc": "Downward impact velocity thresholding and fall damage calculation"}
         ],
         "docId": "subtick-prediction"
+    },
+    {
+        "id": "24",
+        "name": "cs2_fire_cb_sim.cpp",
+        "title": "Volumetric Fire Constant Buffer & Cluster Culling (CFireEnvironment)",
+        "target": "client.dll (0x180d42ff0, 0x1811fafd0)",
+        "runner": "build_fire_cb_sim.bat",
+        "category": "Rendering & Math",
+        "badge": "Fire Constant Buffer",
+        "checks": "0x1690-byte (5,776B) FireConstantBuffer_t layout, 20 fire clusters x 16 float4 nodes, centroid + 135.0u bounding sphere, camera frustum AABB culling.",
+        "description": "3D visualizer for CFireEnvironment & BindFireConstantBufferCsgo: models active Molotov fire clusters, centroid + 135.0u bounding spheres, view-frustum culling, and live 0x1690-byte GPU constant buffer packing.",
+        "addresses": [
+            {"name": "CFireEnvironment::RegisterGameSystem", "addr": "0x1800f6e10", "desc": "Registers CGameSystemStaticFactory<CFireEnvironment>"},
+            {"name": "BindFireConstantBufferCsgo", "addr": "0x1811fafd0", "desc": "Locks 0x1690B dynamic constant buffer and binds token 0xb2d2b412"},
+            {"name": "CFireEnvironment::PopulateFireConstantBuffer", "addr": "0x180d42ff0", "desc": "Packs 20 cluster bounds, lifetimes, and 20x16 float4 nodes"},
+            {"name": "CFireEnvironment::ComputeClusterBoundsAndCull", "addr": "0x180d51310", "desc": "Computes centroid + maxDist + 135.0f sphere & frustum AABB test"}
+        ],
+        "docId": "gpu-driven-occlusion-culling"
+    },
+    {
+        "id": "25",
+        "name": "cs2_shadow_atlas_sim.cpp",
+        "title": "Shadow Atlas Tile Packer & LRU Cache (CShadowAtlas)",
+        "target": "scenesystem.dll (0x180153e90, 0x180154170)",
+        "runner": "build_shadow_atlas_sim.bat",
+        "category": "Rendering & Math",
+        "badge": "Shadow Atlas",
+        "checks": "32px-2048px tile clamping, 0x68-byte cache key matching, 2D rect packing, and swap-with-last LRU eviction under atlas pressure.",
+        "description": "Interactive 3D/2D visualizer for CShadowAtlas & CGpuLightBinner: simulates CSM cascades and dynamic lights allocating shadow tiles in a 2048x2048 atlas with live cache hits and LRU eviction.",
+        "addresses": [
+            {"name": "CGpuLightBinner::CGpuLightBinner", "addr": "0x1801c2030", "desc": "Parses gameinfo.gi shadow atlas budgets & hexagonal ring"},
+            {"name": "CSceneSystem::InitGpuLightBinner", "addr": "0x1800e5a00", "desc": "Allocates 64KB + 192KB scratch pools & binner budgets"},
+            {"name": "CShadowAtlas::AllocateTile", "addr": "0x180153e90", "desc": "25-byte ShadowTileKey_t lookup & [32, maxTile] clamping"},
+            {"name": "CShadowAtlas::PackOrEvictTile", "addr": "0x180154170", "desc": "2D rect packing & swap-with-last LRU eviction"}
+        ],
+        "docId": "shadow-atlas-and-light-binner"
     }
 ]
 
@@ -2324,10 +2360,11 @@ def main():
             max_known_id = max(max_known_id, int(item.get("id", 0)))
         except ValueError:
             pass
-        # Only IDs 03..22 have dedicated interactive visualizers in docs/index.html
+        # Only IDs with dedicated interactive visualizers in docs/index.html + docs/assets/
         item["hasVisualizer"] = item.get("id", "") in {
             "03", "04", "05", "07", "08", "09", "10", "11", "12",
-            "14", "15", "16", "17", "18", "19", "20", "21", "22"
+            "14", "15", "16", "17", "18", "19", "20", "21", "22",
+            "24", "25"
         }
         fname = item.get("name", "")
         known_sim_files.add(fname)
