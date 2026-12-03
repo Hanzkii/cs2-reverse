@@ -864,9 +864,14 @@
                 Real-time graphical visualizers modeling core Source 2 mechanics: sub-tick prediction, 3D view projection, inverse kinematics, Rubikon physics raycasting, volumetric smoke voxel grids, and weapon dual-disk spread RNG.
               </p>
             </div>
-            <div class="flex items-center gap-2">
-              <span id="simulatorsCountBadge" class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold">8 Live Visualizers</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="simulatorsCountBadge" class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold whitespace-nowrap">18 Live Visualizers</span>
             </div>
+          </div>
+
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+            <input type="text" id="simulatorsSearchInput" oninput="renderSimulatorsMatrix()" placeholder="Search visualizers by name, subsystem, DLL target (e.g. smoke, ray, client.dll, IK)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111827] border border-cs2-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500/60 font-sans transition-colors" autocomplete="off" spellcheck="false">
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="simulatorsGrid">
@@ -5849,13 +5854,29 @@
       grid.innerHTML = '';
 
       const visualSims = SIMULATORS_DATA.filter(s => s.hasVisualizer !== false);
+      const searchEl = document.getElementById('simulatorsSearchInput');
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const filteredSims = query
+        ? visualSims.filter(s => {
+            const hay = `${s.title || ''} ${s.badge || ''} ${s.name || ''} ${s.target || ''} ${s.category || ''} ${s.checks || ''}`.toLowerCase();
+            return hay.includes(query);
+          })
+        : visualSims;
+
       const countBadge = document.getElementById('simulatorsCountBadge');
       if (countBadge) {
-        countBadge.innerText = `${visualSims.length} Live Visualizers`;
+        countBadge.innerText = query
+          ? `${filteredSims.length} / ${visualSims.length} Visualizers`
+          : `${visualSims.length} Live Visualizers`;
       }
       renderSimNavPills(currentSimId);
 
-      visualSims.forEach(s => {
+      if (filteredSims.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-[#111827] border border-cs2-border rounded-xl text-slate-400 text-sm font-mono">No visualizers match "<span class="text-white">${escapeHtml(query)}</span>".</div>`;
+        return;
+      }
+
+      filteredSims.forEach(s => {
         const isPaused = s.id === '15';
         const card = document.createElement('div');
         card.className = isPaused
