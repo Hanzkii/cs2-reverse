@@ -6763,6 +6763,17 @@
         minZ: 0.5,    maxZ: 220.0
       };
 
+      // CFireEnvironment (0x1690 CB) Cluster & Frustum Culling State
+      this.enableFireCb = false;
+      this.fireFrustumYaw = 0; // degrees (-180..180)
+      this.fireClusterGroups = [
+        { x: 0,   y: 0,   z: 12, radius: 18, visible: true },
+        { x: -65, y: 45,  z: 12, radius: 16, visible: true },
+        { x: 70,  y: -40, z: 12, radius: 20, visible: true },
+        { x: -50, y: -65, z: 12, radius: 15, visible: true },
+        { x: 55,  y: 65,  z: 12, radius: 17, visible: true }
+      ];
+
       // 64-Byte Aligned Structure-of-Arrays (SoA) SIMD Buffers
       this._allocateSoABuffers(this.PARTICLE_COUNT);
 
@@ -6772,6 +6783,9 @@
       this.vortexRingMesh = null;
       this.groundMesh = null;
       this.gridHelper = null;
+      this.fireCbGroup = null;
+      this.fireClusterMeshes = [];
+      this.fireFrustumMesh = null;
       this.paramsContainer = null;
 
       this._initParticles();
@@ -6792,6 +6806,7 @@
       this.colorG = new Float32Array(count);
       this.colorB = new Float32Array(count);
       this.alpha = new Float32Array(count);
+      this.clusterIdx = new Int8Array(count);
     }
 
     _setParticleCount(count) {
@@ -6852,11 +6867,22 @@
         this.colorG[i] = 0.72;
         this.colorB[i] = 0.88;
       } else if (this.activePreset === 'molotov_fire') {
-        const r = Math.random() * 48.0;
-        const a = Math.random() * Math.PI * 2;
-        this.posX[i] = Math.cos(a) * r;
-        this.posY[i] = Math.sin(a) * r;
-        this.posZ[i] = 2.0 + Math.random() * 4.0;
+        const cIdx = i % this.fireClusterGroups.length;
+        this.clusterIdx[i] = cIdx;
+        const cluster = this.fireClusterGroups[cIdx];
+        if (this.enableFireCb && cluster) {
+          const r = Math.random() * cluster.radius;
+          const a = Math.random() * Math.PI * 2;
+          this.posX[i] = cluster.x + Math.cos(a) * r;
+          this.posY[i] = cluster.y + Math.sin(a) * r;
+          this.posZ[i] = 2.0 + Math.random() * 4.0;
+        } else {
+          const r = Math.random() * 48.0;
+          const a = Math.random() * Math.PI * 2;
+          this.posX[i] = Math.cos(a) * r;
+          this.posY[i] = Math.sin(a) * r;
+          this.posZ[i] = 2.0 + Math.random() * 4.0;
+        }
 
         this.velX[i] = (Math.random() - 0.5) * 24.0;
         this.velY[i] = (Math.random() - 0.5) * 24.0;
@@ -6960,6 +6986,58 @@
       this.vortexRingMesh.position.set(0, 0, this.vortexCenter.z);
       this.sceneGroup.add(this.vortexRingMesh);
 
+      // 5. CFireEnvironment (0x1690 CB) Frustum & Cluster Bounding Spheres
+      this.fireCbGroup = new THREE.Group();
+      this.fireCbGroup.visible = this.enableFireCb;
+
+      const frustumLen = 220;
+      const frustumRadius = frustumLen * Math.tan((38 * Math.PI) / 180);
+      const frustumGeo = new THREE.ConeGeometry(frustumRadius, frustumLen, 4, 1, true);
+      frustumGeo.rotateY(Math.PI / 4);
+      frustumGeo.translate(0, -frustumLen * 0.5, 0);
+      frustumGeo.rotateZ(Math.PI);
+      const frustumMat = new THREE.MeshBasicMaterial({
+        color: 0x22d3ee,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.35
+      });
+      this.fireFrustumMesh = new THREE.Mesh(frustumGeo, frustumMat);
+      this.fireFrustumMesh.position.set(0, -110, 40);
+      this.fireFrustumMesh.rotation.z = -(this.fireFrustumYaw * Math.PI) / 180;
+      this.fireCbGroup.add(this.fireFrustumMesh);
+
+      this.fireClusterMeshes = [];
+      const unitSphereGeo = new THREE.SphereGeometry(1, 16, 12);
+      for (let c = 0; c < this.fireClusterGroups.length; c++) {
+        const cluster = this.fireClusterGroups[c];
+        const sphereMat = new THREE.MeshBasicMaterial({
+          color: 0x10b981,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.45
+        });
+        const sphere = new THREE.Mesh(unitSphereGeo, sphereMat);
+        const boundRadius = cluster.radius + 135 * 0.25;
+        sphere.scale.set(boundRadius, boundRadius, boundRadius);
+        sphere.position.set(cluster.x, cluster.y, cluster.z);
+        this.fireCbGroup.add(sphere);
+
+        const ringGeo = new THREE.RingGeometry(cluster.radius * 0.85, cluster.radius, 24);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0x10b981,
+          transparent: true,
+          opacity: 0.65,
+          side: THREE.DoubleSide
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.position.set(cluster.x, cluster.y, 0.6);
+        this.fireCbGroup.add(ring);
+
+        this.fireClusterMeshes.push({ sphere, ring, sphereMat, ringMat, cluster });
+      }
+      this.sceneGroup.add(this.fireCbGroup);
+
       scene.add(this.sceneGroup);
 
       this._buildParamsUI();
@@ -7006,6 +7084,40 @@
       const rest = this.groundRestitution;
       const fric = 1.0 - this.groundFriction;
       const bounds = this.boxBounds;
+
+      // CFireEnvironment (0x1690 CB) Camera Frustum Culling Pass
+      let visibleClusters = 0;
+      if (this.fireCbGroup) {
+        this.fireCbGroup.visible = this.enableFireCb;
+      }
+      if (this.enableFireCb) {
+        const yawRad = (this.fireFrustumYaw * Math.PI) / 180;
+        const frustumDirX = Math.sin(yawRad);
+        const frustumDirY = Math.cos(yawRad);
+        const cos38 = Math.cos((38 * Math.PI) / 180);
+
+        if (this.fireFrustumMesh) {
+          this.fireFrustumMesh.rotation.z = -yawRad;
+        }
+
+        for (let c = 0; c < this.fireClusterGroups.length; c++) {
+          const cluster = this.fireClusterGroups[c];
+          const dx = cluster.x - 0;
+          const dy = cluster.y - (-110);
+          const len = Math.hypot(dx, dy) || 1;
+          const dot = (dx / len) * frustumDirX + (dy / len) * frustumDirY;
+          const isVisible = dot > cos38;
+          cluster.visible = isVisible;
+          if (isVisible) visibleClusters++;
+
+          const meshEntry = this.fireClusterMeshes[c];
+          if (meshEntry) {
+            const hex = isVisible ? 0x10b981 : 0xef4444;
+            meshEntry.sphereMat.color.setHex(hex);
+            meshEntry.ringMat.color.setHex(hex);
+          }
+        }
+      }
 
       // 64-Byte Aligned Structure-of-Arrays (SoA) SIMD Operator Dispatch
       for (let i = 0; i < this.PARTICLE_COUNT; i++) {
@@ -7167,9 +7279,20 @@
           colors[idx3 + 1] = this.colorG[i] * alphaCurve;
           colors[idx3 + 2] = this.colorB[i] * alphaCurve;
         } else if (this.activePreset === 'molotov_fire') {
-          colors[idx3]     = this.colorR[i] * alphaCurve;
-          colors[idx3 + 1] = (0.2 + (1.0 - normAge) * 0.6) * alphaCurve;
-          colors[idx3 + 2] = 0.05 * alphaCurve;
+          let rCol = this.colorR[i] * alphaCurve;
+          let gCol = (0.2 + (1.0 - normAge) * 0.6) * alphaCurve;
+          let bCol = 0.05 * alphaCurve;
+          if (this.enableFireCb) {
+            const cGroup = this.fireClusterGroups[this.clusterIdx[i]];
+            if (cGroup && !cGroup.visible) {
+              rCol *= 0.15;
+              gCol *= 0.15;
+              bCol *= 0.15;
+            }
+          }
+          colors[idx3]     = rCol;
+          colors[idx3 + 1] = gCol;
+          colors[idx3 + 2] = bCol;
         } else if (this.activePreset === 'shockwave') {
           colors[idx3]     = (0.4 + 0.6 * (1.0 - normAge)) * alphaCurve;
           colors[idx3 + 1] = 0.9 * alphaCurve;
@@ -7197,19 +7320,27 @@
       const tElapsedMicro = ((performance.now() - tStart) * 1000).toFixed(0);
       const memBytes = this.PARTICLE_COUNT * 13 * 4; // 13 channels * 4 bytes = 52 bytes/particle (64B aligned block)
 
+      const customMetrics = [
+        { label: 'ACTIVE PARTICLES', value: `${activeCount} / ${this.PARTICLE_COUNT}` },
+        { label: 'SIMD MEMORY', value: `${(memBytes / 1024).toFixed(1)} KB (SoA 64B)` },
+        { label: 'DISPATCH TIME', value: `${tElapsedMicro} μs` },
+        { label: 'COMPUTE OPERATORS', value: '6x SoA BATCHED' },
+        { label: 'FORCE FIELDS', value: `${this.enableCurl ? 'CURL ' : ''}${this.enableVortex ? 'VORTEX ' : ''}${this.enableGravity ? 'GRAV' : ''}`.trim() || 'NONE' },
+        { label: 'COLLISION SOLVER', value: `${this.enableBoundingBox ? '3D AABB BOX' : 'GROUND PLANE'}` }
+      ];
+      if (this.enableFireCb) {
+        customMetrics.push({
+          label: 'FIRE CB (0x1690)',
+          value: `${visibleClusters}/5 CLUSTERS (0xb2d2b412)`
+        });
+      }
+
       return {
         pos: { x: 0, y: 0, z: this.vortexCenter.z },
         vel: { x: this.PARTICLE_COUNT, y: tElapsedMicro, z: bounceCount, speed: activeCount },
         ground: true,
         event: `${this.activePreset.toUpperCase()} [6 COMPUTE OPS]`,
-        customMetrics: [
-          { label: 'ACTIVE PARTICLES', value: `${activeCount} / ${this.PARTICLE_COUNT}` },
-          { label: 'SIMD MEMORY', value: `${(memBytes / 1024).toFixed(1)} KB (SoA 64B)` },
-          { label: 'DISPATCH TIME', value: `${tElapsedMicro} μs` },
-          { label: 'COMPUTE OPERATORS', value: '6x SoA BATCHED' },
-          { label: 'FORCE FIELDS', value: `${this.enableCurl ? 'CURL ' : ''}${this.enableVortex ? 'VORTEX ' : ''}${this.enableGravity ? 'GRAV' : ''}`.trim() || 'NONE' },
-          { label: 'COLLISION SOLVER', value: `${this.enableBoundingBox ? '3D AABB BOX' : 'GROUND PLANE'}` }
-        ]
+        customMetrics
       };
     }
 
@@ -7224,6 +7355,9 @@
       this.vortexRingMesh = null;
       this.groundMesh = null;
       this.gridHelper = null;
+      this.fireCbGroup = null;
+      this.fireClusterMeshes = [];
+      this.fireFrustumMesh = null;
       if (this.paramsContainer) {
         this.paramsContainer.innerHTML = '';
         this.paramsContainer = null;
@@ -7315,6 +7449,18 @@
               </div>
               <input type="range" id="sim22Rest" min="0" max="0.95" step="0.05" value="${this.groundRestitution}" class="w-full accent-cyan-400 cursor-pointer">
             </div>
+
+            <!-- CFireEnvironment (0x1690 CB) Cluster Culling -->
+            <div class="space-y-1 pt-1 border-t border-slate-800/80">
+              <div class="flex items-center justify-between text-[11px]">
+                <label class="flex items-center gap-1.5 text-slate-400 cursor-pointer">
+                  <input type="checkbox" id="sim22CheckFireCb" ${this.enableFireCb ? 'checked' : ''} class="accent-emerald-400 rounded cursor-pointer">
+                  <span class="text-emerald-300 font-semibold">CFireEnvironment (0x1690 CB):</span>
+                </label>
+                <span id="sim22LblFrustumYaw" class="text-emerald-300 font-bold">${this.fireFrustumYaw.toFixed(0)}° Yaw</span>
+              </div>
+              <input type="range" id="sim22FrustumYaw" min="-180" max="180" step="5" value="${this.fireFrustumYaw}" class="w-full accent-emerald-400 cursor-pointer">
+            </div>
           </div>
         </div>
       `;
@@ -7324,6 +7470,9 @@
       if (sel) {
         sel.onchange = (e) => {
           this.activePreset = e.target.value;
+          this.enableFireCb = (this.activePreset === 'molotov_fire');
+          const chkFire = this.paramsContainer.querySelector('#sim22CheckFireCb');
+          if (chkFire) chkFire.checked = this.enableFireCb;
           this._initParticles();
           this.update(0, 0, 0.016);
         };
@@ -7414,6 +7563,27 @@
         restIn.oninput = (e) => {
           this.groundRestitution = parseFloat(e.target.value);
           lblRest.textContent = `${(this.groundRestitution * 100).toFixed(0)}% Restitution`;
+          this.update(0, 0, 0.016);
+        };
+      }
+
+      // CFireEnvironment (0x1690 CB) & Frustum Yaw
+      const chkFireCb = this.paramsContainer.querySelector('#sim22CheckFireCb');
+      const yawIn = this.paramsContainer.querySelector('#sim22FrustumYaw');
+      const lblYaw = this.paramsContainer.querySelector('#sim22LblFrustumYaw');
+      if (chkFireCb) {
+        chkFireCb.onchange = (e) => {
+          this.enableFireCb = e.target.checked;
+          if (this.activePreset === 'molotov_fire') {
+            this._initParticles();
+          }
+          this.update(0, 0, 0.016);
+        };
+      }
+      if (yawIn && lblYaw) {
+        yawIn.oninput = (e) => {
+          this.fireFrustumYaw = parseFloat(e.target.value);
+          lblYaw.textContent = `${this.fireFrustumYaw.toFixed(0)}° Yaw`;
           this.update(0, 0, 0.016);
         };
       }

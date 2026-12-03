@@ -40,6 +40,22 @@
   }
 
   /**
+   * 8 distinct color-coded lights for the 3D bombsite diorama & atlas tiles
+   */
+  const LIGHT_PALETTE = [
+    { name: 'Cyan',    hex: 0x06b6d4, css: '#06b6d4', rgb: '6, 182, 212' },
+    { name: 'Purple',  hex: 0xa855f7, css: '#a855f7', rgb: '168, 85, 247' },
+    { name: 'Amber',   hex: 0xf59e0b, css: '#f59e0b', rgb: '245, 158, 11' },
+    { name: 'Emerald', hex: 0x10b981, css: '#10b981', rgb: '16, 185, 129' },
+    { name: 'Rose',    hex: 0xf43f5e, css: '#f43f5e', rgb: '244, 63, 94' },
+    { name: 'Sky',     hex: 0x38bdf8, css: '#38bdf8', rgb: '56, 189, 248' },
+    { name: 'Lime',    hex: 0x84cc16, css: '#84cc16', rgb: '132, 204, 22' },
+    { name: 'Orange',  hex: 0xfb923c, css: '#fb923c', rgb: '251, 146, 60' }
+  ];
+
+  const MAX_DIORAMA_LIGHTS = 8;
+
+  /**
    * Clean-room JS implementation of Source 2 scenesystem.dll CShadowAtlas
    */
   class CShadowAtlas {
@@ -57,7 +73,7 @@
       this.newlyPackedThisFrame = 0;
       this.nextHandle = 1;
 
-      /** @type {Array<{key: Object, rect: Object, lastUsedFrame: number, hitCount: number, staleReplaced: boolean, status: string}>} */
+      /** @type {Array<{key: Object, rect: Object, lastUsedFrame: number, hitCount: number, staleReplaced: boolean, status: string, label: string, colorIndex: number}>} */
       this.entries = [];
     }
 
@@ -156,7 +172,7 @@
       return { rect: null, evictedDuringPack };
     }
 
-    allocateTile(key, reqWidth, reqHeight) {
+    allocateTile(key, reqWidth, reqHeight, meta = {}) {
       let staleSameLight = false;
 
       if (key.lightId !== 0) {
@@ -172,6 +188,8 @@
             entry.lastUsedFrame = this.currentFrame;
             entry.hitCount += 1;
             entry.status = 'hit';
+            if (meta.label) entry.label = meta.label;
+            if (typeof meta.colorIndex === 'number') entry.colorIndex = meta.colorIndex;
             this.cacheHitsThisFrame += 1;
             return {
               ok: true,
@@ -217,7 +235,9 @@
         lastUsedFrame: this.currentFrame,
         hitCount: 1,
         staleReplaced: staleSameLight,
-        status
+        status,
+        label: meta.label || `L${key.lightId & 0xf}`,
+        colorIndex: typeof meta.colorIndex === 'number' ? meta.colorIndex : 0
       });
 
       return {
@@ -229,13 +249,6 @@
     }
   }
 
-  const STATUS_COLORS = {
-    hit: 0x10b981,     // Emerald
-    new: 0x06b6d4,     // Cyan
-    evicted: 0xf59e0b, // Amber
-    failed: 0xef4444   // Red
-  };
-
   class Sim25ShadowAtlasProvider {
     constructor(viewport, audioEngine, playback) {
       this.viewport = viewport;
@@ -244,12 +257,14 @@
 
       // Simulation parameters
       this.atlasSize = 2048;
-      this.activeLightCount = 10;
+      this.activeLightCount = 6;
       this.defaultTileSize = 256;
       this.animateThrashing = true;
 
-      this.boardWorldSize = 200;
-      this.boardZ = 12;
+      // Layout constants (Z-up Hammer world)
+      this.dioramaCenter = new THREE.Vector3(-55, 0, 0);
+      this.boardCenter = new THREE.Vector3(55, 0, 48);
+      this.boardWorldSize = 96;
 
       this.atlas = new CShadowAtlas(
         this.atlasSize,
@@ -259,15 +274,24 @@
       );
 
       this.sceneGroup = null;
-      this.dynamicGroup = null;
+      this.dioramaGroup = null;
       this.boardGroup = null;
-      this.gridOverlay = null;
+      this.connectorsGroup = null;
       this.paramsContainer = null;
 
-      this._lastTickTime = -1;
-      this._thrashPhase = 0;
+      // Pooled 3D objects for zero-GC-churn frame updates
+      this._lightRigs = [];
+      this._connectorLines = [];
+      this._crates = [];
+
+      // Persistent 1024x1024 CanvasTexture for the GPU Shadow Atlas Board
+      this._atlasCanvas = null;
+      this._atlasCtx = null;
+      this._atlasTexture = null;
+
       this._lastFrameResults = [];
       this._lastFailedRequests = [];
+      this._prevShadowMapEnabled = false;
     }
 
     mount(paramsContainer) {
@@ -276,83 +300,339 @@
         : paramsContainer;
 
       const scene = this.viewport.getScene();
+      const renderer = typeof this.viewport.getRenderer === 'function' ? this.viewport.getRenderer() : null;
+      if (renderer && renderer.shadowMap) {
+        this._prevShadowMapEnabled = renderer.shadowMap.enabled;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      }
+
       this.sceneGroup = new THREE.Group();
       this.sceneGroup.name = 'Sim25_ShadowAtlas_Scene';
 
-      // Ground reference grid (Z-up, XY plane)
-      const groundGrid = new THREE.GridHelper(280, 28, 0x0ea5e9, 0x1e293b);
-      groundGrid.rotation.x = Math.PI / 2;
-      groundGrid.position.set(0, 0, 0);
-      this.sceneGroup.add(groundGrid);
+      // 1. Left/Back: Miniature CS2 Bombsite 3D Diorama (around x = -55)
+      this.dioramaGroup = new THREE.Group();
+      this._buildDiorama();
+      this._buildLightRigs();
+      this.sceneGroup.add(this.dioramaGroup);
 
-      // Elevated 3D GPU texture atlas board
+      // 2. Right/Front: Tilted GPU Shadow Atlas Board (around x = +55)
       this.boardGroup = new THREE.Group();
       this._buildAtlasBoard();
       this.sceneGroup.add(this.boardGroup);
 
-      // Dynamic group for allocated tiles, floating light frustums, and rays
-      this.dynamicGroup = new THREE.Group();
-      this.sceneGroup.add(this.dynamicGroup);
+      // 3. Color-matched connector lines from 3D lights -> exact Atlas tiles
+      this.connectorsGroup = new THREE.Group();
+      this._buildConnectorPool();
+      this.sceneGroup.add(this.connectorsGroup);
 
       if (scene) {
         scene.add(this.sceneGroup);
       }
 
-      // Position camera for an isometric 3D overview of the board + floating lights
+      // Position camera so both the 3D bombsite diorama (left) and GPU Atlas Board (right) are clearly framed
       if (this.viewport && typeof this.viewport.getCamera === 'function') {
         const camera = this.viewport.getCamera();
         if (camera) {
-          camera.position.set(-165, -210, 155);
+          camera.position.set(0, -175, 118);
           if (typeof this.viewport.getControls === 'function' && this.viewport.getControls()) {
             const controls = this.viewport.getControls();
-            controls.target.set(0, 0, 42);
+            controls.target.set(0, 0, 34);
             controls.update();
           } else {
-            camera.lookAt(0, 0, 42);
+            camera.lookAt(0, 0, 34);
           }
         }
       }
+
+      // Ensure world matrices are current before computing connector endpoints on frame 0
+      this.sceneGroup.updateMatrixWorld(true);
 
       this._buildParamsUI();
       this._stepSimulation(0, 0);
     }
 
-    _buildAtlasBoard() {
-      if (!this.boardGroup) return;
-      this._disposeGroupChildren(this.boardGroup);
+    _createLabelSprite(text, bgCss, borderCss) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
 
+      ctx.clearRect(0, 0, 128, 64);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = borderCss || bgCss;
+      ctx.lineWidth = 4;
+
+      // Rounded pill
+      const r = 14;
+      ctx.beginPath();
+      ctx.moveTo(6 + r, 8);
+      ctx.lineTo(122 - r, 8);
+      ctx.quadraticCurveTo(122, 8, 122, 8 + r);
+      ctx.lineTo(122, 56 - r);
+      ctx.quadraticCurveTo(122, 56, 122 - r, 56);
+      ctx.lineTo(6 + r, 56);
+      ctx.quadraticCurveTo(6, 56, 6, 56 - r);
+      ctx.lineTo(6, 8 + r);
+      ctx.quadraticCurveTo(6, 8, 6 + r, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 30px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 64, 33);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(11, 5.5, 1);
+      sprite.renderOrder = 10;
+      return sprite;
+    }
+
+    _buildDiorama() {
+      const cx = this.dioramaCenter.x;
+      const cy = this.dioramaCenter.y;
+
+      // Subtle ambient fill so dark crates remain readable even on unlit faces
+      const hemi = new THREE.HemisphereLight(0x334155, 0x090d16, 0.55);
+      hemi.position.set(cx, cy, 90);
+      this.dioramaGroup.add(hemi);
+
+      // Bombsite floor (PlaneGeometry on XY plane, Z-up)
+      const floorGeo = new THREE.PlaneGeometry(108, 108);
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x111827,
+        roughness: 0.88,
+        metalness: 0.12
+      });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.position.set(cx, cy, 0.05);
+      floor.receiveShadow = true;
+      this.dioramaGroup.add(floor);
+
+      // Bombsite floor border & plant-zone hazard outline
+      const floorBorder = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(108, 108, 0.2)),
+        new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.8 })
+      );
+      floorBorder.position.set(cx, cy, 0.1);
+      this.dioramaGroup.add(floorBorder);
+
+      const plantZone = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(52, 52, 0.2)),
+        new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.5 })
+      );
+      plantZone.position.set(cx, cy, 0.12);
+      this.dioramaGroup.add(plantZone);
+
+      // Diorama title label on the front edge
+      const siteSprite = this._createLabelSprite('SITE A', '#f59e0b', '#f59e0b');
+      siteSprite.scale.set(16, 8, 1);
+      siteSprite.position.set(cx, cy - 48, 6);
+      this.dioramaGroup.add(siteSprite);
+
+      // 5 CS2 bombsite-style crates / pillars
+      const crateSpecs = [
+        { dx: 0,   dy: 0,   w: 15, d: 15, h: 26, color: 0x475569 }, // Tall central pillar
+        { dx: -18, dy: -16, w: 14, d: 14, h: 17, color: 0x3f4f3c }, // Olive military crate
+        { dx: 18,  dy: 15,  w: 16, d: 12, h: 12, color: 0x57534e }, // Low wide tan/stone crate
+        { dx: -17, dy: 18,  w: 12, d: 12, h: 15, color: 0x334155 }, // Corner cover crate
+        { dx: 17,  dy: -17, w: 10, d: 10, h: 10, color: 0x64748b }  // Small front crate
+      ];
+
+      this._crates = [];
+      for (let i = 0; i < crateSpecs.length; i++) {
+        const s = crateSpecs[i];
+        const geo = new THREE.BoxGeometry(s.w, s.d, s.h);
+        const mat = new THREE.MeshStandardMaterial({
+          color: s.color,
+          roughness: 0.72,
+          metalness: 0.18
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(cx + s.dx, cy + s.dy, s.h * 0.5 + 0.05);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        this.dioramaGroup.add(mesh);
+
+        // Crisp crate edge outline
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(geo),
+          new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.35 })
+        );
+        edges.position.copy(mesh.position);
+        this.dioramaGroup.add(edges);
+
+        this._crates.push({
+          x: cx + s.dx,
+          y: cy + s.dy,
+          w: s.w,
+          d: s.d,
+          h: s.h
+        });
+      }
+    }
+
+    _buildLightRigs() {
+      this._lightRigs = [];
+      const cx = this.dioramaCenter.x;
+      const cy = this.dioramaCenter.y;
+
+      for (let i = 0; i < MAX_DIORAMA_LIGHTS; i++) {
+        const pal = LIGHT_PALETTE[i % LIGHT_PALETTE.length];
+        const rigGroup = new THREE.Group();
+
+        // Glowing light emitter orb
+        const orbGeo = new THREE.SphereGeometry(2.1, 14, 14);
+        const orbMat = new THREE.MeshBasicMaterial({ color: pal.hex });
+        const orb = new THREE.Mesh(orbGeo, orbMat);
+        rigGroup.add(orb);
+
+        // Translucent volumetric light cone pointing toward the crates
+        const coneGeo = new THREE.ConeGeometry(5.5, 13, 14, 1, true);
+        coneGeo.rotateX(-Math.PI / 2); // Align cone tip/axis for lookAt
+        coneGeo.translate(0, 0, 6.5);
+        const coneMat = new THREE.MeshBasicMaterial({
+          color: pal.hex,
+          transparent: true,
+          opacity: 0.22,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const cone = new THREE.Mesh(coneGeo, coneMat);
+        rigGroup.add(cone);
+
+        // Crisp floating label L0..L7
+        const labelSprite = this._createLabelSprite(`L${i}`, pal.css, pal.css);
+        labelSprite.position.set(0, 0, 5.2);
+        rigGroup.add(labelSprite);
+
+        // Real Three.js light: first 3 use shadow-casting SpotLight, remaining use PointLight
+        // (keeps WebGL texture units safely under limits while casting real shadows)
+        let threeLight;
+        let lightTarget = null;
+        if (i < 3) {
+          threeLight = new THREE.SpotLight(pal.hex, 2.6, 150, 0.72, 0.45, 1.2);
+          threeLight.castShadow = true;
+          threeLight.shadow.mapSize.width = 512;
+          threeLight.shadow.mapSize.height = 512;
+          threeLight.shadow.camera.near = 10;
+          threeLight.shadow.camera.far = 140;
+          threeLight.shadow.bias = -0.002;
+          lightTarget = new THREE.Object3D();
+          lightTarget.position.set(cx, cy, 6);
+          this.dioramaGroup.add(lightTarget);
+          threeLight.target = lightTarget;
+        } else {
+          threeLight = new THREE.PointLight(pal.hex, 1.65, 120, 1.3);
+        }
+        rigGroup.add(threeLight);
+
+        // Projected dark shadow quad on the floor (guarantees visible 3D shadow for every light)
+        const shadowGeo = new THREE.PlaneGeometry(1, 1);
+        const shadowMat = new THREE.MeshBasicMaterial({
+          color: 0x02040a,
+          transparent: true,
+          opacity: 0.34,
+          depthWrite: false
+        });
+        const shadowQuad = new THREE.Mesh(shadowGeo, shadowMat);
+        shadowQuad.position.set(cx, cy, 0.14 + i * 0.01);
+        this.dioramaGroup.add(shadowQuad);
+
+        this.dioramaGroup.add(rigGroup);
+        this._lightRigs.push({
+          group: rigGroup,
+          orb,
+          cone,
+          labelSprite,
+          threeLight,
+          lightTarget,
+          shadowQuad,
+          worldPos: new THREE.Vector3()
+        });
+      }
+    }
+
+    _buildAtlasBoard() {
       const S = this.boardWorldSize;
-      // Dark slate slab
-      const slabGeo = new THREE.BoxGeometry(S + 8, S + 8, 6);
+
+      // Tilt the GPU Shadow Atlas Board toward the camera for crisp readability
+      this.boardGroup.position.copy(this.boardCenter);
+      this.boardGroup.rotation.set(Math.PI * 0.34, 0, -Math.PI * 0.12);
+
+      // Backing slate slab
+      const slabGeo = new THREE.BoxGeometry(S + 6, S + 6, 3.5);
       const slabMat = new THREE.MeshStandardMaterial({
         color: 0x0f172a,
-        roughness: 0.75,
-        metalness: 0.25
+        roughness: 0.7,
+        metalness: 0.3
       });
       const slab = new THREE.Mesh(slabGeo, slabMat);
-      slab.position.set(0, 0, this.boardZ - 3);
+      slab.position.set(0, 0, -2.0);
       this.boardGroup.add(slab);
 
-      // Glowing border frame
-      const edgesGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(S + 8.4, S + 8.4, 6.2));
-      const edgesMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 });
-      const border = new THREE.LineSegments(edgesGeo, edgesMat);
-      border.position.set(0, 0, this.boardZ - 3);
+      // Glowing cyan frame
+      const borderGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(S + 6.4, S + 6.4, 3.7));
+      const borderMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.8 });
+      const border = new THREE.LineSegments(borderGeo, borderMat);
+      border.position.set(0, 0, -2.0);
       this.boardGroup.add(border);
 
-      // Atlas surface grid lines scaled to tile granularity
-      const divisions = Math.min(32, Math.max(4, Math.floor(this.atlasSize / 128)));
-      const grid = new THREE.GridHelper(S, divisions, 0x334155, 0x1e293b);
-      grid.rotation.x = Math.PI / 2;
-      grid.position.set(0, 0, this.boardZ + 0.15);
-      this.boardGroup.add(grid);
+      // 1024x1024 CanvasTexture for crisp tile packing & labels
+      this._atlasCanvas = document.createElement('canvas');
+      this._atlasCanvas.width = 1024;
+      this._atlasCanvas.height = 1024;
+      this._atlasCtx = this._atlasCanvas.getContext('2d');
+
+      this._atlasTexture = new THREE.CanvasTexture(this._atlasCanvas);
+      this._atlasTexture.minFilter = THREE.LinearFilter;
+      this._atlasTexture.magFilter = THREE.LinearFilter;
+
+      const planeGeo = new THREE.PlaneGeometry(S, S);
+      const planeMat = new THREE.MeshBasicMaterial({
+        map: this._atlasTexture
+      });
+      const plane = new THREE.Mesh(planeGeo, planeMat);
+      plane.position.set(0, 0, 0.15);
+      this.boardGroup.add(plane);
+
+      // Board header label above the atlas
+      const headerSprite = this._createLabelSprite('GPU ATLAS', '#38bdf8', '#38bdf8');
+      headerSprite.scale.set(22, 10, 1);
+      headerSprite.position.set(0, S * 0.5 + 8, 1);
+      this.boardGroup.add(headerSprite);
+    }
+
+    _buildConnectorPool() {
+      this._connectorLines = [];
+      for (let i = 0; i < MAX_DIORAMA_LIGHTS; i++) {
+        const pal = LIGHT_PALETTE[i % LIGHT_PALETTE.length];
+        const geo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(),
+          new THREE.Vector3()
+        ]);
+        const mat = new THREE.LineBasicMaterial({
+          color: pal.hex,
+          transparent: true,
+          opacity: 0.72
+        });
+        const line = new THREE.Line(geo, mat);
+        line.frustumCulled = false;
+        this.connectorsGroup.add(line);
+        this._connectorLines.push(line);
+      }
     }
 
     _resetAtlas() {
       const maxTile = Math.min(1024, this.atlasSize >> 1);
       this.atlas.reset(this.atlasSize, this.atlasSize, maxTile, 32);
-      this._thrashPhase = 0;
-      this._buildAtlasBoard();
     }
 
     _stepSimulation(time, frame) {
@@ -363,27 +643,30 @@
       const results = [];
       const failedRequests = [];
 
-      // Deterministic set of lights; when thrashing is enabled, cycle extra lights
-      // and mutate bounds hashes periodically to force cache misses & LRU evictions.
-      const thrashStep = this.animateThrashing ? Math.floor((time || 0) * 1.8) + Math.floor((frame || 0) / 18) : 0;
+      // Deterministic set of lights; when "Simulate Camera Pan (LRU Eviction)" is enabled,
+      // cycle transient light IDs and mutate bounds hashes to force cache misses & LRU evictions.
+      const thrashStep = this.animateThrashing
+        ? Math.floor((time || 0) * 1.6) + Math.floor((frame || 0) / 20)
+        : 0;
+
+      const cx = this.dioramaCenter.x;
+      const cy = this.dioramaCenter.y;
 
       for (let i = 0; i < count; i++) {
         let lightId = 0x1000 + i + 1;
         let boundsHashLo = 0xA000 + (i * 0x111);
         let boundsHashHi = 0xB000 + (i * 0x222);
 
-        if (this.animateThrashing && i >= Math.max(1, count - 4)) {
-          // Rotating transient light IDs to fill atlas and trigger swap-with-last LRU eviction
-          const slotOffset = (thrashStep + i) % 12;
+        if (this.animateThrashing && i >= Math.max(1, count - 3)) {
+          const slotOffset = (thrashStep + i) % 10;
           lightId = 0x2000 + slotOffset + i * 16;
           boundsHashLo = 0xC000 + slotOffset * 0x77;
-        } else if (this.animateThrashing && (i % 5 === 0) && (thrashStep % 4 === 0)) {
-          // Occasional bounds invalidation on an existing light
+        } else if (this.animateThrashing && (i % 4 === 0) && (thrashStep % 5 === 0)) {
           boundsHashLo ^= (thrashStep & 0xFF);
         }
 
-        // Vary tile sizes slightly around defaultTileSize for visual packing realism
-        const reqSize = (i % 4 === 0 && baseTile >= 128) ? (baseTile >> 1) : baseTile;
+        // Mix occasional half-size tiles with defaultTileSize for packing variety
+        const reqSize = (i % 4 === 3 && baseTile >= 256) ? (baseTile >> 1) : baseTile;
         const key = {
           lightId,
           boundsHashLo,
@@ -391,19 +674,26 @@
           cascadeIndex: i % 4
         };
 
-        const res = this.atlas.allocateTile(key, reqSize, reqSize);
-        const lightAngle = (i / Math.max(1, count)) * Math.PI * 2 + (time || 0) * 0.25;
-        const orbitR = 52 + (i % 3) * 22;
+        const colorIndex = i % LIGHT_PALETTE.length;
+        const label = `L${i}`;
+        const res = this.atlas.allocateTile(key, reqSize, reqSize, { label, colorIndex });
+
+        const visibleCount = Math.min(count, MAX_DIORAMA_LIGHTS);
+        const lightAngle = (i / Math.max(1, visibleCount)) * Math.PI * 2 + (time || 0) * 0.38;
+        const orbitR = 37 + (i % 2) * 7;
         const lightPos = {
-          x: Math.cos(lightAngle) * orbitR,
-          y: Math.sin(lightAngle) * orbitR,
-          z: 86 + (i % 4) * 10 + Math.sin((time || 0) * 1.5 + i) * 4
+          x: cx + Math.cos(lightAngle) * orbitR,
+          y: cy + Math.sin(lightAngle) * orbitR,
+          z: 34 + (i % 3) * 6 + Math.sin((time || 0) * 1.4 + i) * 2.5
         };
 
         const item = {
           index: i,
+          label,
+          colorIndex,
           lightId,
           lightPos,
+          reqSize,
           rect: res.rect,
           ok: res.ok,
           status: res.status
@@ -416,24 +706,90 @@
 
       this._lastFrameResults = results;
       this._lastFailedRequests = failedRequests;
-      this._rebuildDynamicVisuals();
+
+      this._updateDioramaLights(results, time || 0);
+      this._drawAtlasCanvas();
+      this._updateConnectors(results);
     }
 
-    _atlasToWorld(ax, ay, aw, ah) {
-      const S = this.boardWorldSize;
-      const scale = S / this.atlasSize;
-      const cx = -S * 0.5 + (ax + aw * 0.5) * scale;
-      const cy = -S * 0.5 + (ay + ah * 0.5) * scale;
-      const ww = aw * scale;
-      const wh = ah * scale;
-      return { cx, cy, ww, wh };
+    _updateDioramaLights(results, time) {
+      const cx = this.dioramaCenter.x;
+      const cy = this.dioramaCenter.y;
+      const visibleCount = Math.min(results.length, MAX_DIORAMA_LIGHTS);
+
+      for (let i = 0; i < MAX_DIORAMA_LIGHTS; i++) {
+        const rig = this._lightRigs[i];
+        const active = i < visibleCount;
+        rig.group.visible = active;
+        rig.shadowQuad.visible = active;
+        if (!active) continue;
+
+        const item = results[i];
+        const lp = item.lightPos;
+        rig.group.position.set(lp.x, lp.y, lp.z);
+        rig.worldPos.set(lp.x, lp.y, lp.z);
+        rig.cone.lookAt(cx, cy, 8);
+
+        // Pulse orb slightly on NEW or EVICTED allocations
+        const pulse = item.status === 'hit' ? 1.0 : (1.18 + 0.15 * Math.sin(time * 8));
+        rig.orb.scale.setScalar(pulse);
+
+        // Project a dark shadow quad away from the light across the central pillar
+        const dx = cx - lp.x;
+        const dy = cy - lp.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const dirX = dx / dist;
+        const dirY = dy / dist;
+        const shadowLen = clamp((26 / Math.max(12, lp.z - 26)) * dist * 0.55, 16, 42);
+
+        rig.shadowQuad.position.set(
+          cx + dirX * (shadowLen * 0.5),
+          cy + dirY * (shadowLen * 0.5),
+          0.14 + i * 0.01
+        );
+        rig.shadowQuad.rotation.set(0, 0, Math.atan2(dirY, dirX));
+        rig.shadowQuad.scale.set(shadowLen, 14, 1);
+      }
     }
 
-    _rebuildDynamicVisuals() {
-      if (!this.dynamicGroup) return;
-      this._disposeGroupChildren(this.dynamicGroup);
+    _drawAtlasCanvas() {
+      if (!this._atlasCtx || !this._atlasTexture) return;
 
-      // 1. Render all active entries currently resident in the CShadowAtlas
+      const ctx = this._atlasCtx;
+      const W = 1024;
+      const H = 1024;
+      const scale = W / this.atlasSize;
+
+      // 1. Background
+      ctx.fillStyle = '#060d1a';
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Crisp 32px tile grid lines (plus brighter 256px major grid lines)
+      const minorStepPx = Math.max(16, 32 * scale);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.7)';
+      ctx.beginPath();
+      for (let p = minorStepPx; p < W; p += minorStepPx) {
+        ctx.moveTo(p, 0);
+        ctx.lineTo(p, H);
+        ctx.moveTo(0, p);
+        ctx.lineTo(W, p);
+      }
+      ctx.stroke();
+
+      const majorStepPx = Math.max(64, 256 * scale);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.beginPath();
+      for (let p = majorStepPx; p < W; p += majorStepPx) {
+        ctx.moveTo(p, 0);
+        ctx.lineTo(p, H);
+        ctx.moveTo(0, p);
+        ctx.lineTo(W, p);
+      }
+      ctx.stroke();
+
+      // Map active handles to their latest frame status
       const activeStatusByHandle = new Map();
       for (let i = 0; i < this._lastFrameResults.length; i++) {
         const r = this._lastFrameResults[i];
@@ -442,115 +798,132 @@
         }
       }
 
+      // 3. Draw every packed tile in CShadowAtlas
       for (let i = 0; i < this.atlas.entries.length; i++) {
         const entry = this.atlas.entries[i];
         const rect = entry.rect;
         const status = activeStatusByHandle.get(rect.handle) || entry.status || 'hit';
-        const colorHex = STATUS_COLORS[status] || STATUS_COLORS.hit;
-        const { cx, cy, ww, wh } = this._atlasToWorld(rect.x, rect.y, rect.w, rect.h);
+        const pal = LIGHT_PALETTE[(entry.colorIndex || 0) % LIGHT_PALETTE.length];
 
-        const margin = Math.min(1.8, ww * 0.08, wh * 0.08);
-        const boxW = Math.max(1.5, ww - margin);
-        const boxH = Math.max(1.5, wh - margin);
-        const tileDepth = status === 'evicted' ? 4.2 : (status === 'new' ? 3.4 : 2.4);
+        const x = rect.x * scale + 3;
+        const y = rect.y * scale + 3;
+        const w = Math.max(12, rect.w * scale - 6);
+        const h = Math.max(12, rect.h * scale - 6);
 
-        const tileGeo = new THREE.BoxGeometry(boxW, boxH, tileDepth);
-        const tileMat = new THREE.MeshStandardMaterial({
-          color: colorHex,
-          emissive: colorHex,
-          emissiveIntensity: status === 'hit' ? 0.28 : 0.48,
-          roughness: 0.35,
-          metalness: 0.15,
-          transparent: true,
-          opacity: 0.88
-        });
-        const tileMesh = new THREE.Mesh(tileGeo, tileMat);
-        tileMesh.position.set(cx, cy, this.boardZ + tileDepth * 0.5 + 0.2);
-        this.dynamicGroup.add(tileMesh);
+        ctx.save();
 
-        // Crisp top border for each packed tile
-        const edgeGeo = new THREE.EdgesGeometry(tileGeo);
-        const edgeMat = new THREE.LineBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.45 });
-        const edgeMesh = new THREE.LineSegments(edgeGeo, edgeMat);
-        edgeMesh.position.copy(tileMesh.position);
-        this.dynamicGroup.add(edgeMesh);
-      }
-
-      // 2. Render red wireframe boxes for failed allocations
-      for (let i = 0; i < this._lastFailedRequests.length; i++) {
-        const fail = this._lastFailedRequests[i];
-        const wWorld = Math.max(8, (fail.rect.w / this.atlasSize) * this.boardWorldSize * 0.85);
-        const offset = (i - (this._lastFailedRequests.length - 1) * 0.5) * (wWorld * 0.35);
-        const failGeo = new THREE.BoxGeometry(wWorld, wWorld, 5.0);
-        const failMat = new THREE.MeshBasicMaterial({
-          color: STATUS_COLORS.failed,
-          wireframe: true,
-          transparent: true,
-          opacity: 0.95
-        });
-        const failMesh = new THREE.Mesh(failGeo, failMat);
-        failMesh.position.set(offset, offset * 0.5, this.boardZ + 7.5);
-        this.dynamicGroup.add(failMesh);
-      }
-
-      // 3. Render floating light frustums/beacons & rays down to allocated tiles
-      for (let i = 0; i < this._lastFrameResults.length; i++) {
-        const item = this._lastFrameResults[i];
-        const colorHex = STATUS_COLORS[item.status] || STATUS_COLORS.hit;
-        const lp = item.lightPos;
-
-        let targetX = 0;
-        let targetY = 0;
-        let targetZ = this.boardZ + 2.5;
-        if (item.ok && item.rect) {
-          const wPos = this._atlasToWorld(item.rect.x, item.rect.y, item.rect.w, item.rect.h);
-          targetX = wPos.cx;
-          targetY = wPos.cy;
+        // Fill tinted by status
+        if (status === 'hit') {
+          ctx.fillStyle = `rgba(${pal.rgb}, 0.45)`;
+        } else if (status === 'new') {
+          ctx.fillStyle = `rgba(${pal.rgb}, 0.62)`;
         } else {
-          targetX = lp.x * 0.15;
-          targetY = lp.y * 0.15;
-          targetZ = this.boardZ + 7.5;
+          ctx.fillStyle = `rgba(${pal.rgb}, 0.34)`;
+        }
+        ctx.fillRect(x, y, w, h);
+
+        // Border by status
+        if (status === 'evicted') {
+          ctx.setLineDash([12, 7]);
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#f59e0b'; // Dashed amber border for LRU EVICTED
+        } else if (status === 'new') {
+          ctx.setLineDash([]);
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#e0f2fe'; // Bright white/cyan flash for NEW
+        } else {
+          ctx.setLineDash([]);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = pal.css;
+        }
+        ctx.strokeRect(x, y, w, h);
+
+        // Large, bold, readable text inside every tile
+        const cx = x + w * 0.5;
+        const cy = y + h * 0.5;
+        const titleSize = clamp(Math.floor(Math.min(w, h) * 0.22), 14, 40);
+        const badgeSize = clamp(Math.floor(titleSize * 0.72), 11, 28);
+
+        ctx.setLineDash([]);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const titleText = `${entry.label} · ${rect.w}px`;
+        const statusText = status === 'evicted' ? 'EVICTED' : (status === 'new' ? 'NEW' : 'HIT');
+
+        // Subtle dark text backdrop for contrast
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+        const boxW = Math.min(w - 8, Math.max(titleText.length * titleSize * 0.62, 64));
+        const boxH = titleSize + badgeSize + 18;
+        if (w >= 48 && h >= 44) {
+          ctx.fillRect(cx - boxW * 0.5, cy - boxH * 0.5, boxW, boxH);
         }
 
-        // Light beacon core
-        const beaconGeo = new THREE.OctahedronGeometry(3.2, 0);
-        const beaconMat = new THREE.MeshStandardMaterial({
-          color: colorHex,
-          emissive: colorHex,
-          emissiveIntensity: 0.8,
-          roughness: 0.2
-        });
-        const beacon = new THREE.Mesh(beaconGeo, beaconMat);
-        beacon.position.set(lp.x, lp.y, lp.z);
-        this.dynamicGroup.add(beacon);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = `bold ${titleSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.fillText(titleText, cx, cy - badgeSize * 0.58);
 
-        // Frustum pyramid oriented toward target tile
-        const frustumGeo = new THREE.ConeGeometry(7.5, 16, 4, 1, true);
-        frustumGeo.rotateX(-Math.PI / 2); // Align cone axis with +Z for lookAt
-        const frustumMat = new THREE.MeshBasicMaterial({
-          color: colorHex,
-          wireframe: true,
-          transparent: true,
-          opacity: 0.65
-        });
-        const frustum = new THREE.Mesh(frustumGeo, frustumMat);
-        frustum.position.set(lp.x, lp.y, lp.z);
-        frustum.lookAt(targetX, targetY, targetZ);
-        this.dynamicGroup.add(frustum);
+        ctx.fillStyle = status === 'evicted' ? '#fbbf24' : (status === 'new' ? '#67e8f9' : '#34d399');
+        ctx.font = `bold ${badgeSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.fillText(statusText, cx, cy + titleSize * 0.62);
 
-        // Ray casting down onto the allocated 2D tile on the atlas board
-        const rayPoints = [
-          new THREE.Vector3(lp.x, lp.y, lp.z),
-          new THREE.Vector3(targetX, targetY, targetZ)
-        ];
-        const rayGeo = new THREE.BufferGeometry().setFromPoints(rayPoints);
-        const rayMat = new THREE.LineBasicMaterial({
-          color: colorHex,
-          transparent: true,
-          opacity: item.ok ? 0.55 : 0.85
-        });
-        const rayLine = new THREE.Line(rayGeo, rayMat);
-        this.dynamicGroup.add(rayLine);
+        ctx.restore();
+      }
+
+      // 4. Failed allocation alert banner if atlas is saturated
+      if (this._lastFailedRequests.length > 0) {
+        ctx.fillStyle = 'rgba(127, 29, 29, 0.9)';
+        ctx.fillRect(24, H - 68, W - 48, 48);
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(24, H - 68, W - 48, 48);
+        ctx.fillStyle = '#fecaca';
+        ctx.font = 'bold 24px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          `ATLAS SATURATED: ${this._lastFailedRequests.length} ALLOCATION(S) FAILED`,
+          W * 0.5,
+          H - 44
+        );
+      }
+
+      this._atlasTexture.needsUpdate = true;
+    }
+
+    _atlasTileToBoardWorld(rect) {
+      const S = this.boardWorldSize;
+      const lx = -S * 0.5 + ((rect.x + rect.w * 0.5) / this.atlasSize) * S;
+      const ly = S * 0.5 - ((rect.y + rect.h * 0.5) / this.atlasSize) * S;
+      const pt = new THREE.Vector3(lx, ly, 0.5);
+      if (this.boardGroup) {
+        pt.applyMatrix4(this.boardGroup.matrixWorld);
+      }
+      return pt;
+    }
+
+    _updateConnectors(results) {
+      if (this.boardGroup) {
+        this.boardGroup.updateMatrixWorld(true);
+      }
+
+      const visibleCount = Math.min(results.length, MAX_DIORAMA_LIGHTS);
+      for (let i = 0; i < MAX_DIORAMA_LIGHTS; i++) {
+        const line = this._connectorLines[i];
+        const item = results[i];
+        if (i >= visibleCount || !item || !item.ok || !item.rect) {
+          line.visible = false;
+          continue;
+        }
+
+        line.visible = true;
+        const start = this._lightRigs[i].worldPos;
+        const end = this._atlasTileToBoardWorld(item.rect);
+
+        const posAttr = line.geometry.getAttribute('position');
+        posAttr.setXYZ(0, start.x, start.y, start.z);
+        posAttr.setXYZ(1, end.x, end.y, end.z);
+        posAttr.needsUpdate = true;
       }
     }
 
@@ -559,15 +932,23 @@
       while (group.children.length > 0) {
         const child = group.children[0];
         group.remove(child);
+        if (child.children && child.children.length > 0) {
+          this._disposeGroupChildren(child);
+        }
         if (child.geometry && typeof child.geometry.dispose === 'function') {
           child.geometry.dispose();
         }
         if (child.material) {
-          if (Array.isArray(child.material)) {
-            child.material.forEach((m) => m && typeof m.dispose === 'function' && m.dispose());
-          } else if (typeof child.material.dispose === 'function') {
-            child.material.dispose();
-          }
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => {
+            if (!m) return;
+            if (m.map && typeof m.map.dispose === 'function') {
+              m.map.dispose();
+            }
+            if (typeof m.dispose === 'function') {
+              m.dispose();
+            }
+          });
         }
       }
     }
@@ -576,7 +957,6 @@
       const t = typeof time === 'number' ? time : 0;
       const f = typeof frame === 'number' ? frame : 0;
 
-      // Step simulation on each update when playing or when triggered by UI
       this._stepSimulation(t, f);
 
       const maxTile = Math.min(1024, this.atlasSize >> 1);
@@ -586,7 +966,7 @@
       const failed = this.atlas.failedThisFrame;
 
       return {
-        pos: { x: 0, y: 0, z: this.boardZ },
+        pos: { x: 0, y: 0, z: this.boardCenter.z },
         vel: { x: activeTiles, y: cacheHits, z: freedLru, speed: failed },
         ground: true,
         event: 'CShadowAtlas::AllocateTile',
@@ -603,14 +983,35 @@
 
     teardown() {
       const scene = this.viewport ? this.viewport.getScene() : null;
+      const renderer = this.viewport && typeof this.viewport.getRenderer === 'function'
+        ? this.viewport.getRenderer()
+        : null;
+      if (renderer && renderer.shadowMap) {
+        renderer.shadowMap.enabled = this._prevShadowMapEnabled;
+      }
+
+      if (this.dioramaGroup) {
+        this._disposeGroupChildren(this.dioramaGroup);
+        this.dioramaGroup = null;
+      }
       if (this.boardGroup) {
         this._disposeGroupChildren(this.boardGroup);
         this.boardGroup = null;
       }
-      if (this.dynamicGroup) {
-        this._disposeGroupChildren(this.dynamicGroup);
-        this.dynamicGroup = null;
+      if (this.connectorsGroup) {
+        this._disposeGroupChildren(this.connectorsGroup);
+        this.connectorsGroup = null;
       }
+      if (this._atlasTexture) {
+        this._atlasTexture.dispose();
+        this._atlasTexture = null;
+      }
+      this._atlasCanvas = null;
+      this._atlasCtx = null;
+      this._lightRigs = [];
+      this._connectorLines = [];
+      this._crates = [];
+
       if (this.sceneGroup) {
         if (scene) scene.remove(this.sceneGroup);
         this.sceneGroup = null;
@@ -626,6 +1027,13 @@
 
       this.paramsContainer.innerHTML = `
         <div class="space-y-3 font-mono text-xs select-none">
+          <div class="bg-cyan-950/40 border border-cyan-800/60 rounded-lg p-3 space-y-1">
+            <div class="text-[11px] font-bold text-cyan-300 uppercase tracking-wider">What am I looking at?</div>
+            <p class="text-[11px] leading-relaxed text-slate-300 font-sans">
+              Each colored 3D light on the left needs a square tile in the GPU Shadow Atlas on the right. When the atlas fills up, CShadowAtlas evicts the oldest unused (LRU) tile to make room.
+            </p>
+          </div>
+
           <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 space-y-2.5">
             <div class="flex items-center justify-between text-slate-300 font-bold border-b border-slate-800 pb-1.5">
               <span>CSHADOWATLAS ALLOCATOR</span>
@@ -643,41 +1051,40 @@
 
             <div class="space-y-1">
               <div class="flex items-center justify-between text-[11px] text-slate-400">
-                <label for="sim25LightCount">Active Light Count</label>
+                <label for="sim25LightCount">Active Lights</label>
                 <span id="sim25LblLightCount" class="text-cyan-300 font-semibold">${this.activeLightCount}</span>
               </div>
-              <input id="sim25LightCount" type="range" min="1" max="24" step="1" value="${this.activeLightCount}"
+              <input id="sim25LightCount" type="range" min="1" max="16" step="1" value="${this.activeLightCount}"
                 class="w-full accent-cyan-400 cursor-pointer" />
             </div>
 
             <div class="space-y-1">
-              <label for="sim25TileSize" class="text-[11px] text-slate-400 block">Default Tile Size</label>
+              <label for="sim25TileSize" class="text-[11px] text-slate-400 block">Tile Size</label>
               <select id="sim25TileSize" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-slate-200 focus:outline-none focus:border-cyan-500">
-                <option value="64" ${this.defaultTileSize === 64 ? 'selected' : ''}>64x64</option>
-                <option value="128" ${this.defaultTileSize === 128 ? 'selected' : ''}>128x128</option>
-                <option value="256" ${this.defaultTileSize === 256 ? 'selected' : ''}>256x256</option>
-                <option value="512" ${this.defaultTileSize === 512 ? 'selected' : ''}>512x512</option>
+                <option value="128" ${this.defaultTileSize === 128 ? 'selected' : ''}>128px</option>
+                <option value="256" ${this.defaultTileSize === 256 ? 'selected' : ''}>256px</option>
+                <option value="512" ${this.defaultTileSize === 512 ? 'selected' : ''}>512px</option>
               </select>
             </div>
 
             <label class="flex items-center gap-2 pt-1 text-slate-300 cursor-pointer">
               <input id="sim25Thrash" type="checkbox" ${this.animateThrashing ? 'checked' : ''}
                 class="accent-amber-400 rounded cursor-pointer" />
-              <span>Animate Frame Thrashing</span>
+              <span>Simulate Camera Pan (LRU Eviction)</span>
             </label>
 
-            <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800 text-[10px]">
+            <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-800 text-[10px]">
               <div class="flex items-center gap-1.5 text-emerald-400">
-                <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>Cache Hit
+                <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>HIT (Cached)
               </div>
-              <div class="flex items-center gap-1.5 text-cyan-400">
-                <span class="w-2.5 h-2.5 rounded-sm bg-cyan-500 inline-block"></span>Newly Packed
+              <div class="flex items-center gap-1.5 text-cyan-300">
+                <span class="w-2.5 h-2.5 rounded-sm border-2 border-cyan-200 inline-block"></span>NEW (Flash)
               </div>
               <div class="flex items-center gap-1.5 text-amber-400">
-                <span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>LRU Evicted
+                <span class="w-2.5 h-2.5 rounded-sm border border-dashed border-amber-400 inline-block"></span>LRU EVICTED
               </div>
               <div class="flex items-center gap-1.5 text-red-400">
-                <span class="w-2.5 h-2.5 rounded-sm border border-red-500 inline-block"></span>Failed Alloc
+                <span class="w-2.5 h-2.5 rounded-sm border border-red-500 inline-block"></span>FAILED
               </div>
             </div>
           </div>

@@ -2364,7 +2364,7 @@ def main():
         item["hasVisualizer"] = item.get("id", "") in {
             "03", "04", "05", "07", "08", "09", "10", "11", "12",
             "14", "15", "16", "17", "18", "19", "20", "21", "22",
-            "24", "25"
+            "25"
         }
         fname = item.get("name", "")
         known_sim_files.add(fname)
