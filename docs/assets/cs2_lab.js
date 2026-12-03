@@ -6278,13 +6278,13 @@
 
       this._buildParamsUI();
 
-      // Camera view framed on Karambit
+      // Camera view framed on weapon
       const camera = this.viewport.getCamera();
       if (camera) {
-        camera.position.set(0, -60, 20);
+        camera.position.set(0, -78, 22);
         const controls = this.viewport.getControls();
         if (controls) {
-          controls.target.set(0, 0, 0);
+          controls.target.set(0, 0, 8);
           controls.update();
         }
       }
@@ -6304,14 +6304,20 @@
       }
 
       const condName = this._getConditionName(this.wearValue);
-      this.viewport.setHudMetrics([
-        { label: 'WEAR FLOAT (W)', value: this.wearValue.toFixed(4) },
-        { label: 'CONDITION', value: condName.name },
-        { label: 'PATTERN SEED', value: `#${this.seed}` },
-        { label: 'FINISH STYLE', value: this.activeSkin.toUpperCase().replace('_', ' ') },
-        { label: 'DEGRADATION ODE', value: 'RUNGE-KUTTA 4TH ORDER' },
-        { label: 'FALLBACK SEED', value: 'C_EconItemDefinition (0x18032f)' }
-      ]);
+      return {
+        pos: { x: 0, y: 0, z: 8 },
+        vel: { x: this.seed, y: this.wearValue, z: 0, speed: 0 },
+        ground: true,
+        event: `${this.activeWeapon.toUpperCase()} [WEAR ODE]`,
+        customMetrics: [
+          { label: 'WEAPON MODEL', value: `${this.activeWeapon.toUpperCase()} (vmdl_c)` },
+          { label: 'WEAR FLOAT (W)', value: this.wearValue.toFixed(4) },
+          { label: 'CONDITION', value: condName.name },
+          { label: 'PATTERN SEED', value: `#${this.seed}` },
+          { label: 'FINISH STYLE', value: this.activeSkin.toUpperCase().replace('_', ' ') },
+          { label: 'DEGRADATION ODE', value: 'RUNGE-KUTTA 4TH ORDER' }
+        ]
+      };
     }
 
     _getConditionName(w) {
