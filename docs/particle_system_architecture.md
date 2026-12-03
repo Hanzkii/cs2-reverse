@@ -272,6 +272,20 @@ build_particle_engine_sim_test.bat
 The authoritative SDK components reside under `game/particles/`:
 - Header: [`game/particles/particle_system.h`](../game/particles/particle_system.h)
 - Implementation: [`game/particles/particle_system.cpp`](../game/particles/particle_system.cpp)
+- Decompiled SIMD Operators (`particles.dll`): [`game/particles/particle_operators.h`](../game/particles/particle_operators.h), [`game/particles/particle_operators.cpp`](../game/particles/particle_operators.cpp)
 - Standalone Simulator: [`docs/simulators/cs2_particle_engine_sim.cpp`](simulators/cs2_particle_engine_sim.cpp)
-- Standalone Unit Test Suite: [`tests/test_cs2_particle_engine_sim.cpp`](../tests/test_cs2_particle_engine_sim.cpp)
-- Build Automation: [`docs/simulators/build_particle_engine_sim.bat`](simulators/build_particle_engine_sim.bat) and [`tests/build_particle_engine_sim_test.bat`](../tests/build_particle_engine_sim_test.bat)
+- Build Automation: [`docs/simulators/build_particle_engine_sim.bat`](simulators/build_particle_engine_sim.bat)
+
+---
+
+## 7. Build `27045800` `particles.dll` Ground-Truth VTables & Operators
+
+Static RTTI + VTable resolution against `particles.dll` (build `26879581` / `27045800`) confirms **VTable slot 34 (`+0x110`)** is the `CParticleFunctionOperator::Operate` dispatch slot across all `C_OP_*` operators, operating over 48-byte (`12` float) 4-wide SoA chunks (`m_vXYZ` at `particles + 0x2d8`):
+
+| Class | VTable | `Operate` (Slot 34) | Key Mechanism |
+| :--- | :--- | :--- | :--- |
+| `CParticleSystemMgr` | — | `0x1800b2940` / `0x1800b2b50` | `FindParticleSystem` & `CreateParticleCollection` |
+| `C_OP_BasicMovement` | `0x1805092d8` | `0x1801c09c0` | Gravity, drag, and 4-wide SoA velocity integration |
+| `C_OP_CurlNoiseForce` | `0x1804e7e98` | `0x1801120f0` | Divergence-free 3D curl turbulence force |
+| `C_OP_TwistAroundAxis` | `0x1804e9c60` | `0x180110560` | `rsqrtps` + 1 NR step (`0.5 * r * (3 - x * r^2)`), axial projection, `cross(perp_hat, u) * dt * m_flForceScale` (`+0x1f0`) |
+| `C_OP_FadeAndKill` | `0x180511a88` | `0x1801c3460` | Piecewise alpha envelope & expiration kill |

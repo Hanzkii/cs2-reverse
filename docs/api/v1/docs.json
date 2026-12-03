@@ -264,8 +264,8 @@
       "filename": "particle_system_architecture.md",
       "title": "Counter-Strike 2 (Source 2) - Data-Driven Particle Architecture & Compute Operators (`particles.dll`)",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/particle_system_architecture.md",
-      "size_bytes": 16523,
-      "lines": 277
+      "size_bytes": 17605,
+      "lines": 291
     },
     {
       "filename": "rubikon_collision_physics.md",
