@@ -95,7 +95,10 @@ int32_t CFireEnvironment::PopulateFireConstantBuffer(
                 outBuffer.m_ClusterNodes[activeCount][k] = entry.m_Nodes[k];
             }
             outBuffer.m_ClusterBounds[activeCount] = bounds;
-            outBuffer.m_ClusterMeta[activeCount] = PackUintPairToFloat4(entry.m_nMetaLo, entry.m_nMetaHi);
+            uint32_t lo = 0, hi = 0;
+            std::memcpy(&lo, &entry.m_flStartTime, sizeof(lo));
+            std::memcpy(&hi, &entry.m_flEndTime, sizeof(hi));
+            outBuffer.m_ClusterMeta[activeCount] = PackUintPairToFloat4(lo, hi);
             ++activeCount;
         }
     }

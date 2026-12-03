@@ -29,15 +29,18 @@ static_assert(sizeof(FireFloat4_t) == 0x10);
 
 // Per-cluster state inside CFireEnvironment (stride 0x11c = 284 bytes, 4-byte aligned)
 struct FireClusterEntry_t {
-    uint8_t      m_Pad00[0x08];        // +0x00
+    uint32_t     m_hEntity;            // +0x00 (CEntityHandle of owning C_Inferno)
+    bool         m_bActive;            // +0x04
+    uint8_t      m_Pad05[3];           // +0x05
     float        m_flTime;             // +0x08 (matched against curtime)
-    uint32_t     m_nMetaLo;            // +0x0c (packed into m_ClusterMeta[i])
-    uint32_t     m_nMetaHi;            // +0x10 (packed into m_ClusterMeta[i])
+    float        m_flStartTime;        // +0x0c (packed into m_ClusterMeta[i].x)
+    float        m_flEndTime;          // +0x10 (FLT_MAX while burning, set to curtime on destroy)
     uint32_t     m_Pad14;              // +0x14
     int32_t      m_nNodeCount;         // +0x18 (0..16)
     FireFloat4_t m_Nodes[kMaxFireClusterNodes]; // +0x1c .. +0x11c
 };
 static_assert(sizeof(FireClusterEntry_t) == 0x11c);
+static_assert(offsetof(FireClusterEntry_t, m_flEndTime) == 0x10);
 static_assert(offsetof(FireClusterEntry_t, m_Nodes) == 0x1c);
 
 // GPU constant buffer uploaded by BindFireConstantBufferCsgo (0x1690 = 5,776 bytes)

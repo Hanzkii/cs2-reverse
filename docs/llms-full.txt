@@ -5,13 +5,13 @@
 ## Quick AI & Modding Context Links
 - [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 106 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 43 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
-- [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~84% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
+- [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~87% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
 - [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 106 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
 - [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 27 modules.
 - [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,276 classes.
-- [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 30 standalone verification simulation suites.
+- [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 31 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
 - [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 43 reverse engineering reports.
 - [Latest Patch Diff Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/latest_diff.json): Differential RVA shifts, schema offset drifts, and newly added ConVars.
@@ -9708,15 +9708,18 @@ static_assert(sizeof(FireFloat4_t) == 0x10);
 
 // Per-cluster state inside CFireEnvironment (stride 0x11c = 284 bytes, 4-byte aligned)
 struct FireClusterEntry_t {
-    uint8_t      m_Pad00[0x08];        // +0x00
+    uint32_t     m_hEntity;            // +0x00 (CEntityHandle of owning C_Inferno)
+    bool         m_bActive;            // +0x04
+    uint8_t      m_Pad05[3];           // +0x05
     float        m_flTime;             // +0x08 (matched against curtime)
-    uint32_t     m_nMetaLo;            // +0x0c (packed into m_ClusterMeta[i])
-    uint32_t     m_nMetaHi;            // +0x10 (packed into m_ClusterMeta[i])
+    float        m_flStartTime;        // +0x0c (packed into m_ClusterMeta[i].x)
+    float        m_flEndTime;          // +0x10 (FLT_MAX while burning, set to curtime on destroy)
     uint32_t     m_Pad14;              // +0x14
     int32_t      m_nNodeCount;         // +0x18 (0..16)
     FireFloat4_t m_Nodes[kMaxFireClusterNodes]; // +0x1c .. +0x11c
 };
 static_assert(sizeof(FireClusterEntry_t) == 0x11c);
+static_assert(offsetof(FireClusterEntry_t, m_flEndTime) == 0x10);
 static_assert(offsetof(FireClusterEntry_t, m_Nodes) == 0x1c);
 
 // GPU constant buffer uploaded by BindFireConstantBufferCsgo (0x1690 = 5,776 bytes)
@@ -28717,7 +28720,7 @@ In `client.dll` (build `26879581`), volumetric/shader fire clusters are managed 
 | Offset Range | Size | Field | Description |
 | :--- | :--- | :--- | :--- |
 | `0x000 .. 0x140` | `320` B | `float4 m_ClusterBounds[20]` | Packed cluster centroid `(x, y, z)` and bounding radius (`maxDist + 135.0f`) |
-| `0x140 .. 0x280` | `320` B | `float4 m_ClusterMeta[20]` | Packed cluster metadata (`field_0xc`, `field_0x10`) |
+| `0x140 .. 0x280` | `320` B | `float4 m_ClusterMeta[20]` | Packed cluster lifetime (`m_flStartTime` at `+0x0c`, `m_flEndTime` at `+0x10`, `FLT_MAX` while active) |
 | `0x280 .. 0x1680` | `5,120` B | `float4 m_ClusterNodes[20][16]` | Up to 20 active fire clusters, 16 `float4` nodes (`0x100` B) per cluster |
 | `0x1680 .. 0x1684` | `4` B | `int32_t m_nActiveFireCount` | Number of frustum-visible active fire clusters (`0..20`) |
 | `0x1684 .. 0x1688` | `4` B | `int32_t m_nVersion` | Constant buffer format version (`2`) |

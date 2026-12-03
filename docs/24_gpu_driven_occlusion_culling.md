@@ -55,7 +55,7 @@ In `client.dll` (build `26879581`), volumetric/shader fire clusters are managed 
 | Offset Range | Size | Field | Description |
 | :--- | :--- | :--- | :--- |
 | `0x000 .. 0x140` | `320` B | `float4 m_ClusterBounds[20]` | Packed cluster centroid `(x, y, z)` and bounding radius (`maxDist + 135.0f`) |
-| `0x140 .. 0x280` | `320` B | `float4 m_ClusterMeta[20]` | Packed cluster metadata (`field_0xc`, `field_0x10`) |
+| `0x140 .. 0x280` | `320` B | `float4 m_ClusterMeta[20]` | Packed cluster lifetime (`m_flStartTime` at `+0x0c`, `m_flEndTime` at `+0x10`, `FLT_MAX` while active) |
 | `0x280 .. 0x1680` | `5,120` B | `float4 m_ClusterNodes[20][16]` | Up to 20 active fire clusters, 16 `float4` nodes (`0x100` B) per cluster |
 | `0x1680 .. 0x1684` | `4` B | `int32_t m_nActiveFireCount` | Number of frustum-visible active fire clusters (`0..20`) |
 | `0x1684 .. 0x1688` | `4` B | `int32_t m_nVersion` | Constant buffer format version (`2`) |
