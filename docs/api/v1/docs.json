@@ -180,8 +180,8 @@
       "filename": "23_client_damage_prediction_scope_guard.md",
       "title": "23. Client Damage Prediction & `CTakeDamageSummaryScopeGuard` (`client.dll`)",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/23_client_damage_prediction_scope_guard.md",
-      "size_bytes": 1942,
-      "lines": 30
+      "size_bytes": 2640,
+      "lines": 35
     },
     {
       "filename": "23_server_parallel_snapshots.md",

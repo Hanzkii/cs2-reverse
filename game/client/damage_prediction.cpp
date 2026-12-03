@@ -6,36 +6,49 @@
 
 #include "damage_prediction.h"
 
+#include <algorithm>
+
 namespace cs2::client {
 
 // Reconstructed from client.dll @ 0x180882fa0 (C_CSPlayerPawn::IsDamagePredictionAllowed)
 bool IsDamagePredictionAllowed(
-    bool pawnAllowsPrediction,
+    const DamagePredictionPawnState_t& pawn,
     const DamagePredictionConVars_t& cvars) noexcept {
-    return pawnAllowsPrediction && cvars.sv_damage_prediction_allowed;
+    if (!pawn.m_bPredictable) {
+        return false;
+    }
+
+    if (pawn.m_bIsDemoOrReplay) {
+        return pawn.m_bReplaySummaryEnabled;
+    }
+
+    if (!cvars.sv_damage_prediction_allowed) {
+        return false;
+    }
+
+    const float maxAllowedLatency = std::max(
+        kDamagePredictionMinLatencyFloor,
+        cvars.sv_maxunlag * kDamagePredictionMaxUnlagScale);
+    if (pawn.m_flOutgoingLatencySec > maxAllowedLatency) {
+        return false;
+    }
+
+    return pawn.m_bPredictionEligible;
 }
 
 // Reconstructed from client.dll @ 0x180d00020 (FX_EvaluateDamagePredictionFlags)
 void FX_EvaluateDamagePredictionFlags(
-    bool pawnAllowsPrediction,
+    const DamagePredictionPawnState_t& pawn,
     const DamagePredictionConVars_t& cvars,
     PredictedShotRecord_t& outShot) noexcept {
-    if (!IsDamagePredictionAllowed(pawnAllowsPrediction, cvars)) {
+    if (!IsDamagePredictionAllowed(pawn, cvars)) {
         return;
     }
 
-    if (cvars.cl_predict_body_shot_fx) {
-        outShot.m_nPredictionFlags |= DMG_PREDICT_BODY_SHOT_FX;
-        outShot.m_bBodyShotFx = true;
-    }
-    if (cvars.cl_predict_head_shot_fx) {
-        outShot.m_nPredictionFlags |= DMG_PREDICT_HEAD_SHOT_FX;
-        outShot.m_bHeadShotFx = true;
-    }
-    if (cvars.cl_predict_kill_ragdolls) {
-        outShot.m_nPredictionFlags |= DMG_PREDICT_KILL_RAGDOLLS;
-        outShot.m_bKillRagdoll = true;
-    }
+    outShot.m_nPredictionFlags |= DMG_PREDICT_ALL;
+    outShot.m_bBodyShotFx  = cvars.cl_predict_body_shot_fx;
+    outShot.m_bHeadShotFx  = cvars.cl_predict_head_shot_fx;
+    outShot.m_bKillRagdoll = cvars.cl_predict_kill_ragdolls;
 }
 
 } // namespace cs2::client

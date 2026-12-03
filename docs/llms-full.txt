@@ -9556,23 +9556,36 @@ private:
 
 namespace cs2::client {
 
+inline constexpr float kDamagePredictionMinLatencyFloor = 0.07f; // 0x3d8f5c29 (70 ms)
+inline constexpr float kDamagePredictionMaxUnlagScale   = 0.95f;
+
 enum DamagePredictionFlags_t : uint32_t {
     DMG_PREDICT_NONE          = 0x00,
     DMG_PREDICT_BODY_SHOT_FX  = 0x04,
     DMG_PREDICT_HEAD_SHOT_FX  = 0x08,
     DMG_PREDICT_KILL_RAGDOLLS = 0x10,
+    DMG_PREDICT_ALL           = DMG_PREDICT_BODY_SHOT_FX | DMG_PREDICT_HEAD_SHOT_FX | DMG_PREDICT_KILL_RAGDOLLS,
 };
 
 struct DamagePredictionConVars_t {
-    bool sv_damage_prediction_allowed = false;
-    bool cl_predict_body_shot_fx      = false;
-    bool cl_predict_head_shot_fx      = false;
-    bool cl_predict_kill_ragdolls     = false;
+    bool  sv_damage_prediction_allowed = false;
+    bool  cl_predict_body_shot_fx      = false;
+    bool  cl_predict_head_shot_fx      = false;
+    bool  cl_predict_kill_ragdolls     = false;
+    float sv_maxunlag                  = 0.20f;
+};
+
+struct DamagePredictionPawnState_t {
+    bool  m_bPredictable           = false; // +0x569
+    bool  m_bPredictionEligible    = false; // +0x97c
+    bool  m_bIsDemoOrReplay        = false; // Engine replay / HLTV check
+    bool  m_bReplaySummaryEnabled  = false; // *(+0x780) has +0x49/+0x4a/+0x4b
+    float m_flOutgoingLatencySec   = 0.0f;  // INetChannelInfo::GetLatency (+0x50)
 };
 
 struct PredictedShotRecord_t {
     uint8_t  m_Pad00[0x20];
-    uint32_t m_nPredictionFlags = 0; // +0x20 (0x04 / 0x08 / 0x10)
+    uint32_t m_nPredictionFlags = 0; // +0x20 (0x04 | 0x08 | 0x10)
     uint8_t  m_Pad24[0x25];
     bool     m_bBodyShotFx      = false; // +0x49
     bool     m_bHeadShotFx      = false; // +0x4a
@@ -9584,11 +9597,11 @@ static_assert(offsetof(PredictedShotRecord_t, m_bHeadShotFx) == 0x4a);
 static_assert(offsetof(PredictedShotRecord_t, m_bKillRagdoll) == 0x4b);
 
 bool IsDamagePredictionAllowed(
-    bool pawnAllowsPrediction,
+    const DamagePredictionPawnState_t& pawn,
     const DamagePredictionConVars_t& cvars) noexcept;
 
 void FX_EvaluateDamagePredictionFlags(
-    bool pawnAllowsPrediction,
+    const DamagePredictionPawnState_t& pawn,
     const DamagePredictionConVars_t& cvars,
     PredictedShotRecord_t& outShot) noexcept;
 
@@ -28569,9 +28582,14 @@ Unlike Source 1's analytical Gaussian falloff ($D_0 \cdot e^{-d^2 / 2\sigma^2}$)
 
 ---
 
-## 1. Prediction Gating & Shot Flag Packing (`0x180d00020`)
+## 1. Prediction Gating & Shot Flag Packing (`0x180882fa0`, `0x180d00020`)
 
-`FX_EvaluateDamagePredictionFlags` invokes `C_CSPlayerPawn::IsDamagePredictionAllowed` (`0x180882fa0`, checking pawn predictability flag `+0x569` and server `sv_damage_prediction_allowed`), then packs the three client FX ConVars into the predicted shot record (`r13`):
+`C_CSPlayerPawn::IsDamagePredictionAllowed` (`0x180882fa0`) enforces three runtime gates before permitting client-side hit-FX prediction:
+1. **Pawn Predictability (`+0x569`)**: Returns `false` immediately if `*(bool*)(pawn + 0x569) == 0`.
+2. **Demo / Replay Branch**: If demo/HLTV playback is active, checks that the pawn's prediction record (`*(pawn + 0x780)`) has at least one of `+0x49`, `+0x4a`, or `+0x4b` enabled.
+3. **Live Latency Cutoff & Eligibility (`+0x97c`)**: Requires `sv_damage_prediction_allowed != 0`, client outgoing latency (`INetChannelInfo` vtable `+0x50`) `<= max(0.07f, sv_maxunlag * 0.95f)` (`0x3d8f5c29` = 70 ms floor), and `*(bool*)(pawn + 0x97c) != 0`.
+
+`FX_EvaluateDamagePredictionFlags` (`0x180d00020`, inlined in `CSGOInput::CreateMove`) invokes `IsDamagePredictionAllowed`, sets `0x1c` (`0x04 | 0x08 | 0x10`) in `m_nPredictionFlags`, and writes the three client FX ConVar booleans into the predicted shot record (`r13`):
 
 | Offset | Type | Field | Bit / ConVar |
 | :--- | :--- | :--- | :--- |

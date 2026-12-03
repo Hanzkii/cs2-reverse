@@ -49,22 +49,43 @@ struct PredictedShotRecord_t {
 };
 
 struct DamagePredictionConVars {
-    bool sv_damage_prediction_allowed = true;
-    bool cl_predict_body_shot_fx      = true;
-    bool cl_predict_head_shot_fx      = true;
-    bool cl_predict_kill_ragdolls     = true;
+    bool  sv_damage_prediction_allowed = true;
+    bool  cl_predict_body_shot_fx      = true;
+    bool  cl_predict_head_shot_fx      = true;
+    bool  cl_predict_kill_ragdolls     = true;
+    float sv_maxunlag                  = 0.20f;
 };
 
-inline bool IsDamagePredictionAllowed(bool pawnPredictableFlag, const DamagePredictionConVars& cvars) {
-    return pawnPredictableFlag && cvars.sv_damage_prediction_allowed;
+inline bool IsDamagePredictionAllowed(
+    bool pawnPredictableFlag,
+    const DamagePredictionConVars& cvars,
+    float outgoingLatencySec = 0.02f,
+    bool pawnPredictionEligible = true,
+    bool isDemoOrReplay = false,
+    bool replaySummaryEnabled = false) {
+    if (!pawnPredictableFlag) {
+        return false;
+    }
+    if (isDemoOrReplay) {
+        return replaySummaryEnabled;
+    }
+    if (!cvars.sv_damage_prediction_allowed) {
+        return false;
+    }
+    const float maxAllowedLatency = std::max(0.07f, cvars.sv_maxunlag * 0.95f);
+    if (outgoingLatencySec > maxAllowedLatency) {
+        return false;
+    }
+    return pawnPredictionEligible;
 }
 
 inline void FX_EvaluateDamagePredictionFlags(
     bool pawnPredictableFlag,
     const DamagePredictionConVars& cvars,
-    PredictedShotRecord_t& outShot) {
+    PredictedShotRecord_t& outShot,
+    float outgoingLatencySec = 0.02f) {
 
-    if (!IsDamagePredictionAllowed(pawnPredictableFlag, cvars)) {
+    if (!IsDamagePredictionAllowed(pawnPredictableFlag, cvars, outgoingLatencySec)) {
         outShot.m_nPredictionFlags &= ~(kPredFlagBodyShotFx | kPredFlagHeadShotFx | kPredFlagKillRagdoll);
         outShot.m_bPredictBodyShotFx = false;
         outShot.m_bPredictHeadShotFx = false;
@@ -212,6 +233,13 @@ int main() {
     FX_EvaluateDamagePredictionFlags(true, cvars, shotBlocked);
     assert(shotBlocked.m_nPredictionFlags == 0 && !shotBlocked.m_bPredictBodyShotFx);
     std::cout << "[Test 2] Server sv_damage_prediction_allowed=0 Gate: [PASS]\n";
+
+    // Disabled when outgoing latency exceeds max(0.07f, sv_maxunlag * 0.95f)
+    cvars.sv_damage_prediction_allowed = true;
+    PredictedShotRecord_t shotHighPing{};
+    FX_EvaluateDamagePredictionFlags(true, cvars, shotHighPing, 0.25f);
+    assert(shotHighPing.m_nPredictionFlags == 0 && !shotHighPing.m_bPredictBodyShotFx);
+    std::cout << "[Test 3] High-Latency Gate (> max(70ms, 0.95*sv_maxunlag)): [PASS]\n";
 
     // 2. Test CTakeDamageSummaryScopeGuard RAII multi-pellet / mid-spray batching
     std::vector<SummaryTakeDamageInfo_t> flushed;

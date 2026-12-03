@@ -6,9 +6,14 @@
 
 ---
 
-## 1. Prediction Gating & Shot Flag Packing (`0x180d00020`)
+## 1. Prediction Gating & Shot Flag Packing (`0x180882fa0`, `0x180d00020`)
 
-`FX_EvaluateDamagePredictionFlags` invokes `C_CSPlayerPawn::IsDamagePredictionAllowed` (`0x180882fa0`, checking pawn predictability flag `+0x569` and server `sv_damage_prediction_allowed`), then packs the three client FX ConVars into the predicted shot record (`r13`):
+`C_CSPlayerPawn::IsDamagePredictionAllowed` (`0x180882fa0`) enforces three runtime gates before permitting client-side hit-FX prediction:
+1. **Pawn Predictability (`+0x569`)**: Returns `false` immediately if `*(bool*)(pawn + 0x569) == 0`.
+2. **Demo / Replay Branch**: If demo/HLTV playback is active, checks that the pawn's prediction record (`*(pawn + 0x780)`) has at least one of `+0x49`, `+0x4a`, or `+0x4b` enabled.
+3. **Live Latency Cutoff & Eligibility (`+0x97c`)**: Requires `sv_damage_prediction_allowed != 0`, client outgoing latency (`INetChannelInfo` vtable `+0x50`) `<= max(0.07f, sv_maxunlag * 0.95f)` (`0x3d8f5c29` = 70 ms floor), and `*(bool*)(pawn + 0x97c) != 0`.
+
+`FX_EvaluateDamagePredictionFlags` (`0x180d00020`, inlined in `CSGOInput::CreateMove`) invokes `IsDamagePredictionAllowed`, sets `0x1c` (`0x04 | 0x08 | 0x10`) in `m_nPredictionFlags`, and writes the three client FX ConVar booleans into the predicted shot record (`r13`):
 
 | Offset | Type | Field | Bit / ConVar |
 | :--- | :--- | :--- | :--- |
