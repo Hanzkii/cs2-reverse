@@ -2256,11 +2256,27 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
         }
     ]
 
-    # Per-DLL Progress Breakdown (Human C++20 Code + Offsets/Reflection/Signatures)
+    # Per-DLL Progress Breakdown (Human C++20 Code + Ground-Truth .pdata Function Counts + Reflection)
     from collections import Counter
     sigs_by_dll = Counter(s.get("binary", "") for s in signatures_data)
     cvars_by_dll = Counter(c.get("binary", "") for c in convars_data)
     ifaces_by_dll = Counter(i.get("binary", "") for i in interfaces_data)
+
+    from pathlib import Path
+    pdata_funcs_by_dll = {}
+    profiles_dir = Path(root) / "versions" / "profiles"
+    if profiles_dir.exists():
+        profile_dirs = sorted([d for d in profiles_dir.iterdir() if d.is_dir() and (d / "pe_summary.json").exists()])
+        if profile_dirs:
+            try:
+                pe_summary = json.loads((profile_dirs[-1] / "pe_summary.json").read_text(encoding="utf-8"))
+                for dll_name, pe_info in pe_summary.items():
+                    for sec in pe_info.get("sections", []):
+                        if sec.get("name") == ".pdata":
+                            pdata_funcs_by_dll[dll_name] = sec.get("vsize", 0) // 12
+                            break
+            except Exception:
+                pass
 
     # Map DLL name -> game/ & sdk/include/ subdirectories
     dll_to_dirs = {
@@ -2328,30 +2344,26 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
             except Exception:
                 pass
 
-        # Offsets & Reflection %: 50% from reflection tables (schemas/ifaces/convars) + 50% from canonical sigs
+        total_functions = pdata_funcs_by_dll.get(bname, 0)
+        func_coverage_pct = round(sig_cnt / total_functions * 100, 2) if total_functions > 0 else 0.0
         has_refl = (sch_cnt + iface_cnt + cvar_cnt) > 0
-        sig_target = 25.0 if bname in ("client.dll", "server.dll") else (15.0 if bname == "engine2.dll" else 4.0)
-        offsets_pct = min(100, round((0.60 if has_refl else 0.0) * 100 + min(1.0, sig_cnt / sig_target) * 40))
-
-        # Human C++20 Code %: weighted by reconstructed file count + lines
-        file_target = 14.0 if bname in ("client.dll", "server.dll") else (8.0 if bname == "engine2.dll" else 3.0)
-        line_target = 2500.0 if bname in ("client.dll", "server.dll") else (1000.0 if bname == "engine2.dll" else 350.0)
-        human_code_pct = min(100, round((min(1.0, len(seen_files) / file_target) * 0.5 + min(1.0, code_lines / line_target) * 0.5) * 100))
+        reflection_pct = 100 if has_refl else 0
 
         per_dll.append({
             "name": bname,
             "cluster": b.get("cluster", ""),
             "human_code_files": len(seen_files),
             "human_code_lines": code_lines,
-            "human_code_pct": human_code_pct,
+            "total_functions": total_functions,
+            "func_coverage_pct": func_coverage_pct,
             "signatures_count": sig_cnt,
             "schemas_count": sch_cnt,
             "interfaces_count": iface_cnt,
             "convars_count": cvar_cnt,
-            "offsets_pct": offsets_pct
+            "reflection_pct": reflection_pct
         })
 
-    per_dll.sort(key=lambda x: (-x["human_code_pct"], -x["offsets_pct"], -x["signatures_count"], x["name"]))
+    per_dll.sort(key=lambda x: (-x["signatures_count"], -x["human_code_lines"], -x["reflection_pct"], x["name"]))
 
     return {
         "overall_engine_percent": comp_core,  # Primary metric is now Competitive Core (~82%)

@@ -11296,31 +11296,35 @@
         });
       }
 
-      // Per-DLL Breakdown (Human C++20 Code + Offsets/Sigs)
+      // Per-DLL Breakdown (Human C++20 Code + Ground-Truth .pdata Function Counts + Reflection)
       const perDllEl = document.getElementById('modalPerDllBody');
       if (perDllEl && Array.isArray(data.per_dll)) {
         perDllEl.innerHTML = data.per_dll.map(d => {
-          const codeColor = d.human_code_pct >= 70 ? 'bg-emerald-500' : (d.human_code_pct >= 30 ? 'bg-cyan-500' : 'bg-slate-600');
-          const offColor = d.offsets_pct >= 80 ? 'bg-amber-400' : (d.offsets_pct >= 50 ? 'bg-sky-500' : 'bg-slate-600');
+          const funcPct = typeof d.func_coverage_pct === 'number' ? d.func_coverage_pct : 0;
+          const totalFuncs = d.total_functions ? d.total_functions.toLocaleString() : '?';
+          const barW = d.signatures_count > 0 ? Math.max(2, Math.min(100, funcPct)) : 0;
+          const codeColor = funcPct >= 5 ? 'bg-emerald-500' : (d.signatures_count > 0 ? 'bg-cyan-500' : 'bg-slate-600');
+          const reflPct = typeof d.reflection_pct === 'number' ? d.reflection_pct : 0;
+          const offColor = reflPct >= 80 ? 'bg-amber-400' : (reflPct >= 50 ? 'bg-sky-500' : 'bg-slate-600');
           return `
             <tr class="border-t border-slate-800/80 hover:bg-slate-800/40 transition-colors">
               <td class="py-2 px-2.5 font-mono font-bold text-white whitespace-nowrap">${escapeHtml(d.name)}</td>
-              <td class="py-2 px-2.5 min-w-[140px]">
-                <div class="flex items-center justify-between text-[10px] font-mono mb-1">
+              <td class="py-2 px-2.5 min-w-[190px]">
+                <div class="flex items-center justify-between text-[10px] font-mono mb-1 gap-2">
                   <span class="text-cyan-300">${d.human_code_files} files (${d.human_code_lines.toLocaleString()} L)</span>
-                  <span class="text-white font-bold">${d.human_code_pct}%</span>
+                  <span class="text-white font-bold">${d.signatures_count} / ${totalFuncs} funcs (${funcPct}%)</span>
                 </div>
                 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                  <div class="h-full ${codeColor} rounded-full" style="width:${d.human_code_pct}%"></div>
+                  <div class="h-full ${codeColor} rounded-full" style="width:${barW}%"></div>
                 </div>
               </td>
               <td class="py-2 px-2.5 min-w-[170px]">
-                <div class="flex items-center justify-between text-[10px] font-mono mb-1">
-                  <span class="text-amber-300">${d.signatures_count} sigs · ${d.schemas_count} sch · ${d.interfaces_count} ifc</span>
-                  <span class="text-white font-bold">${d.offsets_pct}%</span>
+                <div class="flex items-center justify-between text-[10px] font-mono mb-1 gap-2">
+                  <span class="text-amber-300">${d.schemas_count} sch · ${d.interfaces_count} ifc · ${d.convars_count} cvar</span>
+                  <span class="text-white font-bold">${reflPct}%</span>
                 </div>
                 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                  <div class="h-full ${offColor} rounded-full" style="width:${d.offsets_pct}%"></div>
+                  <div class="h-full ${offColor} rounded-full" style="width:${reflPct}%"></div>
                 </div>
               </td>
             </tr>
@@ -11902,8 +11906,8 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py`;
               <thead class="bg-slate-950/90 sticky top-0 text-[10px] font-mono uppercase text-slate-400">
                 <tr>
                   <th class="py-2 px-2.5">Binary</th>
-                  <th class="py-2 px-2.5">Human Code (<code class="text-cyan-400">game/ + sdk/</code>)</th>
-                  <th class="py-2 px-2.5">Offsets, Schemas &amp; Signatures</th>
+                  <th class="py-2 px-2.5">Human Code (<code class="text-cyan-400">game/ + sdk/</code>) &amp; <code class="text-slate-300">.pdata</code> Funcs</th>
+                  <th class="py-2 px-2.5">Reflection &amp; Offsets</th>
                 </tr>
               </thead>
               <tbody id="modalPerDllBody">
