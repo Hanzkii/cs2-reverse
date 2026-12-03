@@ -162633,11 +162633,14 @@ window.CS2_INTERFACES_DATA = [
 ];
 
 window.CS2_PROGRESS_DATA = {
-  "overall_engine_percent": 91,
+  "overall_engine_percent": 0.027,
   "competitive_core_percent": 91,
   "reflection_abi_percent": 100,
   "research_scope_percent": 82,
-  "full_binary_codebase_percent": 3.2,
+  "full_binary_codebase_percent": 0.027,
+  "total_pdata_functions": 504573,
+  "total_human_code_files": 310,
+  "total_human_code_lines": 52093,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
   "total_signatures": 134,
@@ -162665,7 +162668,7 @@ window.CS2_PROGRESS_DATA = {
       "id": 2,
       "name": "Competitive Mechanics & Mathematical Foundations",
       "percent": 92,
-      "status": "~92% VERIFIED",
+      "status": "56 SIGS \u00b7 14 SIMS",
       "color": "amber",
       "summary": "32 standalone C++20 simulators (14 competitive math suites, 56 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
       "metrics": {
@@ -162678,7 +162681,7 @@ window.CS2_PROGRESS_DATA = {
       "id": 3,
       "name": "Networking, Sub-Tick Protocol & Entity Lifecycle",
       "percent": 83,
-      "status": "~83% MAPPED",
+      "status": "42 SIGS \u00b7 8 SIMS",
       "color": "sky",
       "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (42 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
       "metrics": {
@@ -162690,7 +162693,7 @@ window.CS2_PROGRESS_DATA = {
       "id": 4,
       "name": "Rendering, Audio & Panorama UI Pipelines",
       "percent": 72,
-      "status": "~72% MAPPED",
+      "status": "27 SIGS \u00b7 4 SIMS",
       "color": "purple",
       "summary": "4x4 ViewMatrix camera projection, procedural Web Audio (SOS math) spatialization, Source 2 debug draw wireframes, and KeyValues3 binary decompiler (27 render/audio signatures, 4 simulators).",
       "metrics": {
@@ -162702,7 +162705,7 @@ window.CS2_PROGRESS_DATA = {
       "id": 5,
       "name": "Auxiliary Subsystems (Pulse, Nav, Scripting)",
       "percent": 55,
-      "status": "~55% RESEARCHED",
+      "status": "6 SIGS \u00b7 1 SIMS",
       "color": "rose",
       "summary": "Pulse visual scripting chunk VM interpreter, NavMesh polygonal geometry navigation, and preliminary VScript / V8 runtime reflection (6 signatures, 1 simulators).",
       "metrics": {

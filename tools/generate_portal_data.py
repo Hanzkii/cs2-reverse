@@ -2209,7 +2209,7 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
             "id": 2,
             "name": "Competitive Mechanics & Mathematical Foundations",
             "percent": l2_score,
-            "status": f"~{l2_score}% VERIFIED",
+            "status": f"{len(l2_sigs)} SIGS · {len(l2_sims)} SIMS",
             "color": "amber",
             "summary": f"{len(simulators_list)} standalone C++20 simulators ({len(l2_sims)} competitive math suites, {len(l2_sigs)} combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
             "metrics": {
@@ -2222,7 +2222,7 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
             "id": 3,
             "name": "Networking, Sub-Tick Protocol & Entity Lifecycle",
             "percent": l3_score,
-            "status": f"~{l3_score}% MAPPED",
+            "status": f"{len(l3_sigs)} SIGS · {len(l3_sims)} SIMS",
             "color": "sky",
             "summary": f"Protobuf UserCmd bitstream codecs, NetMessage framing ({len(l3_sigs)} net signatures, {len(l3_sims)} net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
             "metrics": {
@@ -2234,7 +2234,7 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
             "id": 4,
             "name": "Rendering, Audio & Panorama UI Pipelines",
             "percent": l4_score,
-            "status": f"~{l4_score}% MAPPED",
+            "status": f"{len(l4_sigs)} SIGS · {len(l4_sims)} SIMS",
             "color": "purple",
             "summary": f"4x4 ViewMatrix camera projection, procedural Web Audio (SOS math) spatialization, Source 2 debug draw wireframes, and KeyValues3 binary decompiler ({len(l4_sigs)} render/audio signatures, {len(l4_sims)} simulators).",
             "metrics": {
@@ -2246,7 +2246,7 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
             "id": 5,
             "name": "Auxiliary Subsystems (Pulse, Nav, Scripting)",
             "percent": l5_score,
-            "status": f"~{l5_score}% RESEARCHED",
+            "status": f"{len(l5_sigs)} SIGS · {len(l5_sims)} SIMS",
             "color": "rose",
             "summary": f"Pulse visual scripting chunk VM interpreter, NavMesh polygonal geometry navigation, and preliminary VScript / V8 runtime reflection ({len(l5_sigs)} signatures, {len(l5_sims)} simulators).",
             "metrics": {
@@ -2365,12 +2365,20 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
 
     per_dll.sort(key=lambda x: (-x["signatures_count"], -x["human_code_lines"], -x["reflection_pct"], x["name"]))
 
+    total_pdata_functions = sum(d.get("total_functions", 0) for d in per_dll)
+    total_human_code_files = sum(d.get("human_code_files", 0) for d in per_dll)
+    total_human_code_lines = sum(d.get("human_code_lines", 0) for d in per_dll)
+    full_binary_pct = round(len(signatures_data) / total_pdata_functions * 100, 3) if total_pdata_functions > 0 else 0.0
+
     return {
-        "overall_engine_percent": comp_core,  # Primary metric is now Competitive Core (~82%)
+        "overall_engine_percent": full_binary_pct,
         "competitive_core_percent": comp_core,
         "reflection_abi_percent": 100,
         "research_scope_percent": overall,
-        "full_binary_codebase_percent": 3.2,
+        "full_binary_codebase_percent": full_binary_pct,
+        "total_pdata_functions": total_pdata_functions,
+        "total_human_code_files": total_human_code_files,
+        "total_human_code_lines": total_human_code_lines,
         "total_binaries": len(BINARIES_DETAIL),
         "total_shipping_binaries": 102,
         "total_signatures": len(signatures_data),
@@ -2403,6 +2411,10 @@ def update_readme_progress(root, telemetry):
     l5 = telemetry["layers"][4]
     overall = telemetry["research_scope_percent"]
     comp_core = telemetry["competitive_core_percent"]
+    full_bin_pct = telemetry["full_binary_codebase_percent"]
+    total_funcs = telemetry.get("total_pdata_functions", 0)
+    total_sigs = telemetry["total_signatures"]
+    total_lines = telemetry.get("total_human_code_lines", 0)
 
     bar_l1 = make_ascii_bar(l1["percent"])
     bar_l2 = make_ascii_bar(l2["percent"])
@@ -2411,7 +2423,7 @@ def update_readme_progress(root, telemetry):
     bar_l5 = make_ascii_bar(l5["percent"])
     bar_ovr = make_ascii_bar(overall)
     bar_cmp = make_ascii_bar(comp_core)
-    bar_bin = make_ascii_bar(3)
+    bar_bin = make_ascii_bar(full_bin_pct)
 
     new_block = [
         start_tag,
@@ -2420,27 +2432,25 @@ def update_readme_progress(root, telemetry):
         "|  CS2 REVERSE ARCHITECTURAL COMPLETION MATRIX                                  |",
         "+-------------------------------------------------------------------------------+",
         f"| 1. Engine Reflection & Interface Mapping     | [{bar_l1}] 100%    |",
-        f"| 2. Competitive Mechanics & Math Foundations  | [{bar_l2}]  ~{l2['percent']}%   |",
-        f"| 3. Networking, Sub-Tick & Entity Topology   | [{bar_l3}]  ~{l3['percent']}%   |",
-        f"| 4. Rendering, Audio & Panorama UI Pipelines  | [{bar_l4}]  ~{l4['percent']}%   |",
-        f"| 5. Auxiliary Subsystems (Pulse, Nav, V8)     | [{bar_l5}]  ~{l5['percent']}%   |",
+        f"| 2. Competitive Mechanics & Math Foundations  | [{bar_l2}] {l2['metrics']['signatures_count']:>2} sig / {l2['metrics']['simulators_count']:>2} sim |",
+        f"| 3. Networking, Sub-Tick & Entity Topology   | [{bar_l3}] {l3['metrics']['signatures_count']:>2} sig / {l3['metrics']['simulators_count']:>2} sim |",
+        f"| 4. Rendering, Audio & Panorama UI Pipelines  | [{bar_l4}] {l4['metrics']['signatures_count']:>2} sig / {l4['metrics']['simulators_count']:>2} sim |",
+        f"| 5. Auxiliary Subsystems (Pulse, Nav, V8)     | [{bar_l5}] {l5['metrics']['signatures_count']:>2} sig / {l5['metrics']['simulators_count']:>2} sim |",
         "+-------------------------------------------------------------------------------+",
-        f"| TOURNAMENT COMPETITIVE CORE & SIMULATOR SUITE| [{bar_cmp}]  ~{comp_core}%   |",
-        f"| RESEARCH & METADATA TELEMETRY SCOPE          | [{bar_ovr}]  ~{overall}%   |",
-        f"| FULL ENGINE BYTE-FOR-BYTE CODEBASE (120 MB)  | [{bar_bin}]   ~3%    |",
+        f"| FULL BINARY FUNCTION COVERAGE (.pdata)       | [{bar_bin}] {full_bin_pct:.2f}%  |",
         "+-------------------------------------------------------------------------------+",
         "```",
         "",
-        f"> **Note on Reversal Scope**: *~{comp_core}% Competitive Core* tracks tournament gameplay mechanics (sub-tick movement, recoil decay, ballistics ODEs, lag compensation rollback, and smoke dissipation). *100% Reflection* tracks full SchemaSystem reflection tables, interfaces, and ConVars. *~3% Full Binary Codebase* transparently reflects that a byte-for-byte decompilation of all ~120 MB of compiled x64 instructions across {telemetry['total_binaries']} stripped DLLs (~300,000+ functions) represents 50–100 engineer-years of commercial Valve engine development.",
+        f"> **Note on Reversal Scope**: **{total_sigs} / {total_funcs:,} `.pdata` functions ({full_bin_pct:.2f}%)** have canonical signatures and C++20 reconstructions ({total_lines:,} lines across `game/` & `sdk/` + {telemetry['total_simulators']} standalone simulators). **100% Reflection** tracks full SchemaSystem tables, `CreateInterface` factories, and ConVars across {telemetry['total_binaries']} core DLLs.",
         "",
-        "| Architectural Subsystem | Estimated Completion | Ground-Truth Telemetry & Reconstructed Inventory |",
+        "| Architectural Subsystem | Ground-Truth Coverage | Reconstructed Inventory |",
         "| :--- | :---: | :--- |",
-        f"| **Tournament Competitive Core** | `~{comp_core}%` | {telemetry['total_simulators']} C++20 simulators: sub-tick UserCmds, edgebug/jumpbug physics, bullet penetration ODEs, 64-tick lag compensation rewind |",
+        f"| **Full Binary Function Coverage** | `{total_sigs} / {total_funcs:,}` (`{full_bin_pct:.2f}%`) | {total_lines:,} lines of C++20 (`game/` & `sdk/`) + {telemetry['total_simulators']} standalone simulators |",
         f"| **Engine Reflection & Interfaces** | `100%` | {l1['metrics']['schema_classes']:,} Schema classes, {l1['metrics']['field_offsets']:,} field offsets, {telemetry['total_convars']:,} ConVars, {telemetry['total_interfaces']:,} `CreateInterface` tokens across {telemetry['total_binaries']} DLLs, {l1['metrics']['vtables']:,} VTables |",
-        f"| **Networking & Sub-Tick Protocol** | `~{l3['percent']}%` | Protobuf UserCmd wire codec, packet entities merge (`cl_packetentities_merge_before_decode`), tick pacing |",
-        f"| **Rendering, Audio & Panorama UI** | `~{l4['percent']}%` | $4 \\times 4$ ViewMatrix projection, SOS spatial audio math, Source 2 debug draw, KV3 binary resource decompiler |",
-        f"| **Auxiliary Subsystems (Pulse, Nav, V8)** | `~{l5['percent']}%` | Pulse visual scripting chunk interpreter, NavMesh polygon geometry, VScript reflection |",
-        f"| **Full Byte-for-Byte Binary Codebase** | `~3%` | Realistic instruction-level decompilation of ~120 MB x64 machine code across 34 match execution DLLs |",
+        f"| **Competitive Mechanics & Math** | `{l2['metrics']['signatures_count']} sigs · {l2['metrics']['simulators_count']} sims` | Sub-tick UserCmds, edgebug/jumpbug physics, bullet penetration ODEs, 64-tick lag compensation rewind |",
+        f"| **Networking & Sub-Tick Protocol** | `{l3['metrics']['signatures_count']} sigs · {l3['metrics']['simulators_count']} sims` | Protobuf UserCmd wire codec, packet entities merge (`cl_packetentities_merge_before_decode`), tick pacing |",
+        f"| **Rendering, Audio & Panorama UI** | `{l4['metrics']['signatures_count']} sigs · {l4['metrics']['simulators_count']} sims` | $4 \\times 4$ ViewMatrix projection, SOS spatial audio math, Source 2 debug draw, KV3 binary resource decompiler |",
+        f"| **Auxiliary Subsystems (Pulse, Nav, V8)** | `{l5['metrics']['signatures_count']} sigs · {l5['metrics']['simulators_count']} sims` | Pulse visual scripting chunk interpreter, NavMesh polygon geometry, VScript reflection |",
         end_tag
     ]
 

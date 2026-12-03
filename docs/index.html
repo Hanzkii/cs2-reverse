@@ -268,9 +268,9 @@
       </button>
 
       <!-- Engine Progress Button -->
-      <button onclick="openProgressModal()" id="topProgressBtn" title="View Estimated Reverse-Engineering Progress (~82% Competitive Core / 100% Reflection / ~3% Full Binary Codebase)" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-xs font-bold text-amber-400 hover:text-amber-300 transition-all border border-amber-500/30 cursor-pointer shadow-sm whitespace-nowrap shrink-0 group">
-        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        <span id="topProgressLabel" class="font-mono">~82% Competitive Core</span>
+      <button onclick="openProgressModal()" id="topProgressBtn" title="View Reverse-Engineering Progress (Binary Function Coverage &amp; Reflection)" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-xs font-bold text-cyan-400 hover:text-cyan-300 transition-all border border-cyan-500/30 cursor-pointer shadow-sm whitespace-nowrap shrink-0 group">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span id="topProgressLabel" class="font-mono">0.04% Code · 100% Reflection</span>
       </button>
 
       <!-- Share Link Button -->
@@ -440,12 +440,12 @@
                 <div>
                   <h3 class="text-sm font-bold text-white flex flex-wrap items-center gap-2">
                     <span>Engine Reversal Progress</span>
-                    <span id="binProgressCompBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">~82% Competitive Core</span>
+                    <span id="binProgressCompBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">0.04% Binary Funcs</span>
                     <span id="binProgressEngineBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">100% Reflection &amp; ABI</span>
-                    <span id="binProgressFullBinBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">~3% Full Binary Volume</span>
+                    <span id="binProgressFullBinBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">32 C++20 Simulators</span>
                   </h3>
-                  <p class="text-[11px] text-slate-400 mt-0.5">
-                    Empirical progress across competitive gameplay math, C++20 simulators, and static reflection. Full byte-for-byte decompilation of all ~120 MB machine code across 34 DLLs is ~3%.
+                  <p id="binProgressSubtitle" class="text-[11px] text-slate-400 mt-0.5">
+                    Ground-truth .pdata function coverage, C++20 reconstructions, and 100% static Schema/ConVar/Interface reflection across 34 match execution DLLs.
                   </p>
                 </div>
               </div>
@@ -11245,31 +11245,37 @@
 
     function renderProgressTelemetry(data) {
       if (!data) return;
-      const comp = data.competitive_core_percent || 82;
+      const fullBin = typeof data.full_binary_codebase_percent === 'number' ? data.full_binary_codebase_percent : 0.04;
+      const fullBinStr = `${fullBin.toFixed(2)}%`;
+      const totalFuncs = data.total_pdata_functions ? data.total_pdata_functions.toLocaleString() : '—';
+      const totalSigs = data.total_signatures || 0;
+      const totalSims = data.total_simulators || 0;
+      const totalLines = data.total_human_code_lines ? data.total_human_code_lines.toLocaleString() : '—';
       const refl = data.reflection_abi_percent || 100;
-      const fullBin = Math.round(data.full_binary_codebase_percent || 3);
 
       // Top header button
       const topLabel = document.getElementById('topProgressLabel');
-      if (topLabel) topLabel.textContent = `~${comp}% Competitive Core`;
+      if (topLabel) topLabel.textContent = `${fullBinStr} Code · ${refl}% Reflection`;
       const topBtn = document.getElementById('topProgressBtn');
-      if (topBtn) topBtn.title = `Estimated Progress: ~${comp}% Competitive Core | ${refl}% Reflection | ~${fullBin}% Full Binary Codebase`;
+      if (topBtn) topBtn.title = `Binary Function Coverage: ${totalSigs} / ${totalFuncs} .pdata functions (${fullBinStr}) | ${totalSims} C++20 Simulators | ${refl}% Reflection`;
 
       // Binaries View Card
       const binCompBadge = document.getElementById('binProgressCompBadge');
-      if (binCompBadge) binCompBadge.textContent = `~${comp}% Competitive Core`;
+      if (binCompBadge) binCompBadge.textContent = `${fullBinStr} Binary (${totalSigs} / ${totalFuncs} funcs)`;
       const binEngineBadge = document.getElementById('binProgressEngineBadge');
       if (binEngineBadge) binEngineBadge.textContent = `${refl}% Reflection & ABI`;
       const binFullBinBadge = document.getElementById('binProgressFullBinBadge');
-      if (binFullBinBadge) binFullBinBadge.textContent = `~${fullBin}% Full Binary Volume`;
+      if (binFullBinBadge) binFullBinBadge.textContent = `${totalSims} C++20 Simulators · ${totalLines} L`;
 
       // Modal Gauges
       const mCompCircle = document.getElementById('modalCompCoreCircle');
-      if (mCompCircle) mCompCircle.setAttribute('stroke-dasharray', `${comp}, 100`);
+      if (mCompCircle) mCompCircle.setAttribute('stroke-dasharray', `${Math.max(1.5, fullBin)}, 100`);
       const mCompPct = document.getElementById('modalCompCorePct');
-      if (mCompPct) mCompPct.textContent = `~${comp}%`;
+      if (mCompPct) mCompPct.textContent = fullBinStr;
       const mCompTitle = document.getElementById('modalCompCoreTitle');
-      if (mCompTitle) mCompTitle.textContent = `~${comp}% Competitive Core`;
+      if (mCompTitle) mCompTitle.textContent = `${totalSigs} / ${totalFuncs} Funcs`;
+      const mCompDesc = document.getElementById('modalCompCoreDesc');
+      if (mCompDesc) mCompDesc.textContent = `${fullBinStr} of total .pdata functions reversed · ${totalLines} L C++20 + ${totalSims} simulators`;
 
       const mEngCircle = document.getElementById('modalEngineCircle');
       if (mEngCircle) mEngCircle.setAttribute('stroke-dasharray', `${refl}, 100`);
@@ -11278,12 +11284,25 @@
       const mEngTitle = document.getElementById('modalEngineTitle');
       if (mEngTitle) mEngTitle.textContent = `${refl}% Reflection & ABI`;
 
+      const mScaleTitle = document.getElementById('modalFullScaleTitle');
+      if (mScaleTitle) mScaleTitle.textContent = `Ground-Truth Engine Scale: ${totalSigs} / ${totalFuncs} Functions (${fullBinStr})`;
+      const mScaleStat = document.getElementById('modalFullScaleStat');
+      if (mScaleStat) mScaleStat.textContent = `${fullBinStr} Byte-for-Byte`;
+
       // Layers 1 through 5
       if (data.layers && Array.isArray(data.layers)) {
         data.layers.forEach((layer, idx) => {
           const num = idx + 1;
           const binPct = document.getElementById(`binProgressL${num}Pct`);
-          if (binPct) binPct.textContent = num === 1 ? `${layer.percent}%` : `~${layer.percent}%`;
+          if (binPct) {
+            if (num === 1) {
+              binPct.textContent = `${layer.percent}%`;
+            } else {
+              const sigs = layer.metrics?.signatures_count ?? 0;
+              const sims = layer.metrics?.simulators_count ?? 0;
+              binPct.textContent = `${sigs} sig · ${sims} sim`;
+            }
+          }
           const binBar = document.getElementById(`binProgressL${num}Bar`);
           if (binBar) binBar.style.width = `${layer.percent}%`;
 
@@ -11755,18 +11774,18 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py`;
       <div class="p-6 overflow-y-auto space-y-6 text-xs text-slate-300">
         <!-- Dual KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="bg-slate-900/90 border border-amber-500/30 rounded-xl p-4 flex items-center gap-4">
+          <div class="bg-slate-900/90 border border-cyan-500/30 rounded-xl p-4 flex items-center gap-4">
             <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
               <svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 36 36">
                 <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                <path id="modalCompCoreCircle" class="text-amber-400" stroke-dasharray="82, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path id="modalCompCoreCircle" class="text-cyan-400" stroke-dasharray="1.5, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
               </svg>
-              <span id="modalCompCorePct" class="absolute font-mono font-bold text-sm text-white">~82%</span>
+              <span id="modalCompCorePct" class="absolute font-mono font-bold text-xs text-white">0.04%</span>
             </div>
             <div>
-              <div class="text-[10px] font-mono uppercase text-amber-400 tracking-wider">Primary Metric: Gameplay Core</div>
-              <div id="modalCompCoreTitle" class="text-lg font-bold text-white mt-0.5">~82% Competitive Core</div>
-              <div class="text-[11px] text-slate-400">Sub-Tick prediction, combat math, lag comp, 28 C++ simulators</div>
+              <div class="text-[10px] font-mono uppercase text-cyan-400 tracking-wider">Primary Metric: Binary Function Coverage</div>
+              <div id="modalCompCoreTitle" class="text-lg font-bold text-white mt-0.5">134 / ~360k Funcs</div>
+              <div id="modalCompCoreDesc" class="text-[11px] text-slate-400">Decompiled .pdata functions + C++20 simulators</div>
             </div>
           </div>
 
@@ -11791,16 +11810,16 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py`;
           <div class="space-y-1">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-              <span class="font-bold text-white text-xs font-mono uppercase tracking-wide">Realistic Engine Scale: Full Binary Codebase (~3%)</span>
+              <span id="modalFullScaleTitle" class="font-bold text-white text-xs font-mono uppercase tracking-wide">Ground-Truth Engine Scale: Full Binary Codebase</span>
               <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-sky-500/10 text-sky-400 border border-sky-500/30">~120 MB x64 Machine Code</span>
             </div>
             <p class="text-[11px] text-slate-400 leading-relaxed">
-              Full byte-for-byte decompilation of all 34 stripped PE binaries (~300,000+ functions including Vulkan render graph, cluster occlusion culling shaders, Panorama JavaScript engine, and Steam Audio DSP) represents ~50–100 engineer-years of commercial Valve engine development. Our project focuses on 100% of the tournament competitive mechanics and engine reflection.
+              Full byte-for-byte decompilation of all 34 stripped PE binaries (~350,000+ .pdata functions including Vulkan render graph, cluster occlusion culling shaders, Panorama JavaScript engine, and Steam Audio DSP) represents ~50–100 engineer-years of commercial Valve engine development. We track exact .pdata function coverage alongside 100% static reflection and targeted C++20 simulators.
             </p>
           </div>
           <div class="shrink-0 font-mono text-right bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
             <div class="text-[10px] text-slate-500 uppercase">Total Machine Code</div>
-            <div class="text-base font-bold text-sky-400 mt-0.5">~3% Byte-for-Byte</div>
+            <div id="modalFullScaleStat" class="text-base font-bold text-sky-400 mt-0.5">0.04% Byte-for-Byte</div>
             <div class="text-[10px] text-slate-500">102 shipping DLLs</div>
           </div>
         </div>
