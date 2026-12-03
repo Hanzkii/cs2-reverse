@@ -261,10 +261,10 @@
       this.defaultTileSize = 256;
       this.animateThrashing = true;
 
-      // Layout constants (Z-up Hammer world)
-      this.dioramaCenter = new THREE.Vector3(-55, 0, 0);
-      this.boardCenter = new THREE.Vector3(55, 0, 48);
-      this.boardWorldSize = 96;
+      // Layout constants (Z-up Hammer world, shifted right to stay clear of left Telemetry HUD)
+      this.dioramaCenter = new THREE.Vector3(4, 0, 0);
+      this.boardCenter = new THREE.Vector3(92, 0, 44);
+      this.boardWorldSize = 88;
 
       this.atlas = new CShadowAtlas(
         this.atlasSize,
@@ -330,17 +330,17 @@
         scene.add(this.sceneGroup);
       }
 
-      // Position camera so both the 3D bombsite diorama (left) and GPU Atlas Board (right) are clearly framed
+      // Position camera so both the 3D bombsite diorama and GPU Atlas Board sit clear of the left HUD
       if (this.viewport && typeof this.viewport.getCamera === 'function') {
         const camera = this.viewport.getCamera();
         if (camera) {
-          camera.position.set(0, -175, 118);
+          camera.position.set(22, -160, 102);
           if (typeof this.viewport.getControls === 'function' && this.viewport.getControls()) {
             const controls = this.viewport.getControls();
-            controls.target.set(0, 0, 34);
+            controls.target.set(30, 0, 26);
             controls.update();
           } else {
-            camera.lookAt(0, 0, 34);
+            camera.lookAt(30, 0, 26);
           }
         }
       }
@@ -821,6 +821,25 @@
           ctx.fillStyle = `rgba(${pal.rgb}, 0.34)`;
         }
         ctx.fillRect(x, y, w, h);
+
+        // Draw miniature depth-map silhouette of the 5 crates from this light's perspective
+        if (w >= 48 && h >= 48) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x + 2, y + 2, w - 4, h - 4);
+          ctx.clip();
+          const ang = (entry.colorIndex || 0) * 0.78;
+          ctx.translate(x + w * 0.5, y + h * 0.5);
+          ctx.rotate(ang);
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+          const s = Math.min(w, h) * 0.014;
+          ctx.fillRect(-10 * s, -10 * s, 20 * s, 20 * s);
+          ctx.fillRect(10 * s, -6 * s, 12 * s, 14 * s);
+          ctx.fillRect(-20 * s, 6 * s, 13 * s, 10 * s);
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+          ctx.fillRect(-8 * s, 10 * s, 22 * s, 14 * s);
+          ctx.restore();
+        }
 
         // Border by status
         if (status === 'evicted') {
