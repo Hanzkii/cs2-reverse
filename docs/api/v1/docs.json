@@ -1,5 +1,5 @@
 {
-  "count": 44,
+  "count": 45,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -210,6 +210,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/26_shadow_atlas_and_light_binner.md",
       "size_bytes": 2206,
       "lines": 37
+    },
+    {
+      "filename": "27_client_scene_camera_weapon_services.md",
+      "title": "27. Client Scene Nodes, Camera Services & Weapon Services (`client.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/27_client_scene_camera_weapon_services.md",
+      "size_bytes": 3038,
+      "lines": 42
     },
     {
       "filename": "ballistic_penetration_physics.md",

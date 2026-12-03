@@ -3,17 +3,17 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 119 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 44 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 134 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 45 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
-- [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~87% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 119 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~91% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 134 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
 - [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 30 modules.
 - [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,276 classes.
 - [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 32 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
-- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 44 reverse engineering reports.
+- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 45 reverse engineering reports.
 - [Latest Patch Diff Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/latest_diff.json): Differential RVA shifts, schema offset drifts, and newly added ConVars.
 
 ## Post-Patch Self-Recovery Protocol (If CS2 Updates Before GitHub Is Updated)
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 119 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 134 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 119 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 134 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -65,7 +65,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ## Reconstructed C++20 Modding SDK (`sdk/` & `game/`)
 - **cs2_sdk** (`sdk/`): `client_classes.hpp`, `cs2_sdk.hpp`, `entity_system.hpp`, `game_bridge.hpp`, `input_usercmd.hpp`, `interfaces_registry.hpp`, `item_schema.hpp`, `navmesh.hpp`, `netmessages.hpp`, `panorama.hpp`, `render_scene_material.hpp`, `schema_system.hpp`, `trace_events_aux.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk)
-- **sdk::client** (`sdk/include/client/`): `damage_prediction.hpp`, `fire_environment.hpp`, `gpu_culling.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/client)
+- **sdk::client** (`sdk/include/client/`): `camera_services.hpp`, `damage_prediction.hpp`, `fire_environment.hpp`, `gpu_culling.hpp`, `scene_node.hpp`, `weapon_services.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/client)
 - **sdk::engine** (`sdk/include/engine/`): `clock_drift.hpp`, `parallel_snapshot.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/engine)
 - **sdk::network** (`sdk/include/network/`): `packet_entities_coalescer.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/network)
 - **sdk::panorama** (`sdk/include/panorama/`): `cuiengine.hpp`, `cuipanel.hpp`, `event_pipeline.hpp`, `js_bridge.hpp`, `panorama.hpp`, `ui_components.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/panorama)
@@ -75,7 +75,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **sdk::server** (`sdk/include/server/`): `baseentity.hpp`, `player_controller.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/server)
 - **sdk::soundsystem** (`sdk/include/soundsystem/`): `steamaudio_occlusion.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/soundsystem)
 - **animationsystem.dll** (`game/animationsystem/`): `animgraph_blender.cpp`, `animgraph_blender.h`, `two_bone_ik.cpp`, `two_bone_ik.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/animationsystem)
-- **client.dll** (`game/client/`): `bone_setup.cpp`, `bone_setup.h`, `damage_prediction.cpp`, `damage_prediction.h`, `entity_system.cpp`, `entity_system.h`, `fire_environment.cpp`, `fire_environment.h`, `gpu_culling.h`, `inventory_schema.cpp`, `inventory_schema.h`, `movement.cpp`, `movement.h`, `subtick_prediction.cpp`, `subtick_prediction.h`, `usercmd_wire.cpp`, `usercmd_wire.h`, `viewmatrix.cpp`, `viewmatrix.h`, `weapon_accuracy.cpp`, `weapon_accuracy.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/client)
+- **client.dll** (`game/client/`): `bone_setup.cpp`, `bone_setup.h`, `camera_services.cpp`, `camera_services.h`, `damage_prediction.cpp`, `damage_prediction.h`, `entity_system.cpp`, `entity_system.h`, `fire_environment.cpp`, `fire_environment.h`, `gpu_culling.h`, `inventory_schema.cpp`, `inventory_schema.h`, `movement.cpp`, `movement.h`, `scene_node.cpp`, `scene_node.h`, `subtick_prediction.cpp`, `subtick_prediction.h`, `usercmd_wire.cpp`, `usercmd_wire.h`, `viewmatrix.cpp`, `viewmatrix.h`, `weapon_accuracy.cpp`, `weapon_accuracy.h`, `weapon_services.cpp`, `weapon_services.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/client)
 - **engine.dll** (`game/engine/`): `clock_drift.cpp`, `clock_drift.h`, `parallel_snapshot.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine)
 - **engine2.dll** (`game/engine2/`): `cvar_engine.cpp`, `cvar_engine.h`, `game_events.cpp`, `game_events.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine2)
 - **interfaces** (`game/interfaces/`): `cvar.h`, `engine_client.h`, `file_system.h`, `game_event_manager.h`, `input_system.h`, `interfaces.h`, `memalloc.h`, `network_client_service.h`, `network_server_service.h`, `schema_interface.h`, `sound_system.h`, `source2_client.h`, `source2_server.h`, `trace_manager.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/interfaces)
@@ -217,8 +217,23 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `particles.dll` | `C_OP_CurlNoiseForce::Operate` | `0x001120f0` | `0x1801120f0` | Rendering & Math |
 | `particles.dll` | `C_OP_TwistAroundAxis::Operate` | `0x00110560` | `0x180110560` | Rendering & Math |
 | `particles.dll` | `C_OP_FadeAndKill::Operate` | `0x001c3460` | `0x1801c3460` | Rendering & Math |
+| `client.dll` | `CGameSceneNode::CalcWorldTransform` | `0x009d0310` | `0x1809d0310` | Entity System |
+| `client.dll` | `CGameSceneNode::CalcWorldTransformParented` | `0x009f93d0` | `0x1809f93d0` | Entity System |
+| `client.dll` | `CGameSceneNode::Invalidate` | `0x009f0990` | `0x1809f0990` | Entity System |
+| `client.dll` | `CGameSceneNode::AttachToParent` | `0x00a16c80` | `0x180a16c80` | Entity System |
+| `client.dll` | `CGameSceneNode::DetachFromParent` | `0x009d8650` | `0x1809d8650` | Entity System |
+| `client.dll` | `CCSPlayer_CameraServices::GetFOV` | `0x00a67e20` | `0x180a67e20` | Rendering & Math |
+| `client.dll` | `CCSPlayer_CameraServices::OnPostDataUpdate` | `0x00a713d0` | `0x180a713d0` | Entity System |
+| `client.dll` | `CCSPlayer_CameraServices::UpdateFogController` | `0x00a76d30` | `0x180a76d30` | Rendering & Math |
+| `client.dll` | `CCSPlayer_CameraServices::LerpFogParams` | `0x00a76a10` | `0x180a76a10` | Rendering & Math |
+| `client.dll` | `CCSPlayer_CameraServices::GetActivePostProcessingVolume` | `0x00a68180` | `0x180a68180` | Rendering & Math |
+| `client.dll` | `CPlayer_WeaponServices::GetActiveWeapon` | `0x00a7f1c0` | `0x180a7f1c0` | Weapons & Ballistics |
+| `client.dll` | `CCSPlayer_WeaponServices::SelectItem` | `0x00914ae0` | `0x180914ae0` | Weapons & Ballistics |
+| `client.dll` | `CCSPlayer_WeaponServices::SwitchToNextBestWeapon` | `0x009148f0` | `0x1809148f0` | Weapons & Ballistics |
+| `client.dll` | `CCSPlayer_WeaponServices::SetActiveWeapon` | `0x00914370` | `0x180914370` | Weapons & Ballistics |
+| `client.dll` | `CCSPlayer_WeaponServices::SyncNextAttackTime` | `0x00914850` | `0x180914850` | Weapons & Ballistics |
 
-## Architecture Documentation Reports (44 Documents in `docs/*.md`)
+## Architecture Documentation Reports (45 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)
 - [01_network_framing.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/01_network_framing.md)
 - [02_flattened_serializers.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/02_flattened_serializers.md)
@@ -249,6 +264,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [24_gpu_driven_occlusion_culling.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/24_gpu_driven_occlusion_culling.md)
 - [25_entity_and_pawn_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/25_entity_and_pawn_architecture.md)
 - [26_shadow_atlas_and_light_binner.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/26_shadow_atlas_and_light_binner.md)
+- [27_client_scene_camera_weapon_services.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/27_client_scene_camera_weapon_services.md)
 - [ballistic_penetration_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ballistic_penetration_physics.md)
 - [ghidra_mcp_extensions.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ghidra_mcp_extensions.md)
 - [inferno_combustion_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/inferno_combustion_physics.md)
@@ -265,7 +281,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [weapon_spread_recoil_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/weapon_spread_recoil_physics.md)
 
 ================================================================================
-# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (119 ROUTINES)
+# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (134 ROUTINES)
 ================================================================================
 
 ### AngleVectors (client.dll)
@@ -1100,6 +1116,111 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **Current VA**: `0x1801c3460`
 - **IDA / Ghidra Pattern**: `48 8B C4 4C 89 48 20 55 53 56 57 41 54 41 55 41`
 - **Description**: VTable slot 34 lifecycle operator evaluating alpha fade-in/fade-out envelopes and killing expired particles.
+
+### CGameSceneNode::CalcWorldTransform (client.dll)
+- **ID**: `client_gamescenenode_calcworldtransform`
+- **Current RVA**: `0x009d0310` (Baseline: `0x009d0310`, Delta: `+0x0`)
+- **Current VA**: `0x1809d0310`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 40 48 89 7C 24 58 48 8D 99`
+- **Description**: Computes world-space CTransform m_nodeToWorld (+0x10) for a CGameSceneNode.
+
+### CGameSceneNode::CalcWorldTransformParented (client.dll)
+- **ID**: `client_gamescenenode_calcworldtransformparented`
+- **Current RVA**: `0x009f93d0` (Baseline: `0x009f93d0`, Delta: `+0x0`)
+- **Current VA**: `0x1809f93d0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 81 EC 90 00 00 00 0F 28 05`
+- **Description**: Propagates parent CTransform hierarchy (+0x38) into child m_nodeToWorld (+0x10) and updates m_vecAbsOrigin (+0xc8).
+
+### CGameSceneNode::Invalidate (client.dll)
+- **ID**: `client_gamescenenode_invalidate`
+- **Current RVA**: `0x009f0990` (Baseline: `0x009f0990`, Delta: `+0x0`)
+- **Current VA**: `0x1809f0990`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 8B 05 ?? ?? ?? ?? 48 89 5C 24 40 48 8B D9 48 89 6C 24 50`
+- **Description**: VTable slot 15 invalidation propagating dirty flags (+0x110, +0x128) through child scene nodes.
+
+### CGameSceneNode::AttachToParent (client.dll)
+- **ID**: `client_gamescenenode_attachtoparent`
+- **Current RVA**: `0x00a16c80` (Baseline: `0x00a16c80`, Delta: `+0x0`)
+- **Current VA**: `0x180a16c80`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 41 54 41 55 41 56 41 57 48 83 EC 30 48 8B F9 8B`
+- **Description**: Attaches a CGameSceneNode to a parent node (+0x38/+0x40/+0x48) with attachment/bone merge type (+0x108).
+
+### CGameSceneNode::DetachFromParent (client.dll)
+- **ID**: `client_gamescenenode_detachfromparent`
+- **Current RVA**: `0x009d8650` (Baseline: `0x009d8650`, Delta: `+0x0`)
+- **Current VA**: `0x1809d8650`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 8B 15 ?? ?? ?? ?? 48 8B D9 E8 ?? ?? ?? ??`
+- **Description**: Unlinks a CGameSceneNode from its parent sibling list and frees bone-merge/attachment caches (+0x50/+0x58).
+
+### CCSPlayer_CameraServices::GetFOV (client.dll)
+- **ID**: `client_cameraservices_getfov`
+- **Current RVA**: `0x00a67e20` (Baseline: `0x00a67e20`, Delta: `+0x0`)
+- **Current VA**: `0x180a67e20`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 48 83 79 38 00 48 8B F9`
+- **Description**: VTable[36] camera FOV resolver supporting OBS_MODE_IN_EYE (2) spectator delegation and default FOV ConVar fallback.
+
+### CCSPlayer_CameraServices::OnPostDataUpdate (client.dll)
+- **ID**: `client_cameraservices_onpostdataupdate`
+- **Current RVA**: `0x00a713d0` (Baseline: `0x00a713d0`, Delta: `+0x0`)
+- **Current VA**: `0x180a713d0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 8B FA 48 8B D9 E8 ?? ?? ?? ?? 84 C0 0F 84`
+- **Description**: VTable[21] post-network update syncing soundscape (+0x140), post-process volume, color correction (+0xa8), and tonemap (+0x200).
+
+### CCSPlayer_CameraServices::UpdateFogController (client.dll)
+- **ID**: `client_cameraservices_updatefogcontroller`
+- **Current RVA**: `0x00a76d30` (Baseline: `0x00a76d30`, Delta: `+0x0`)
+- **Current VA**: `0x180a76d30`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 51 68 48 8B D9`
+- **Description**: Syncs m_PlayerFog (+0x148) against m_hFogCtrl (+0x68) / m_hLastFogTrigger (+0x1b0) and applies color/range overrides.
+
+### CCSPlayer_CameraServices::LerpFogParams (client.dll)
+- **ID**: `client_cameraservices_lerpfogparams`
+- **Current RVA**: `0x00a76a10` (Baseline: `0x00a76a10`, Delta: `+0x0`)
+- **Current VA**: `0x180a76a10`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 60 F3 0F 10 41 6C 48`
+- **Description**: Interpolates m_OldFog (+0x70) to m_NewFog (+0x88) over blendDuration (+0x19c) with sqrt(3) fallback far-plane.
+
+### CCSPlayer_CameraServices::GetActivePostProcessingVolume (client.dll)
+- **ID**: `client_cameraservices_getactiveppvolume`
+- **Current RVA**: `0x00a68180` (Baseline: `0x00a68180`, Delta: `+0x0`)
+- **Current VA**: `0x180a68180`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 8B 81 28 01 00 00 83`
+- **Description**: VTable[32] reverse-iterates m_PostProcessingVolumes (+0x128/+0x130) returning the highest-priority active volume.
+
+### CPlayer_WeaponServices::GetActiveWeapon (client.dll)
+- **ID**: `client_weaponservices_getactiveweapon`
+- **Current RVA**: `0x00a7f1c0` (Baseline: `0x00a7f1c0`, Delta: `+0x0`)
+- **Current VA**: `0x180a7f1c0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 59 38 48 8B F9 48 8B`
+- **Description**: Resolves m_hActiveWeapon (+0x60) via g_pEntitySystem with OBS_MODE_IN_EYE spectator target forwarding.
+
+### CCSPlayer_WeaponServices::SelectItem (client.dll)
+- **ID**: `client_weaponservices_selectitem`
+- **Current RVA**: `0x00914ae0` (Baseline: `0x00914ae0`, Delta: `+0x0`)
+- **Current VA**: `0x180914ae0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 55 56 57 48 83 EC 30 41 8B E8 48`
+- **Description**: VTable slot 36 (+0x120) weapon selection state machine handling holster, deploy, inspect, and weaponhud_selection event.
+
+### CCSPlayer_WeaponServices::SwitchToNextBestWeapon (client.dll)
+- **ID**: `client_weaponservices_switchnextbest`
+- **Current RVA**: `0x009148f0` (Baseline: `0x009148f0`, Delta: `+0x0`)
+- **Current VA**: `0x1809148f0`
+- **IDA / Ghidra Pattern**: `40 56 41 54 41 57 48 83 EC 30 48 83 79 38 00 45`
+- **Description**: Evaluates m_hMyWeapons (+0x48/+0x50) VData weights (+0x700/+0x704) and ammo to switch to the highest-priority available item.
+
+### CCSPlayer_WeaponServices::SetActiveWeapon (client.dll)
+- **ID**: `client_weaponservices_setactiveweapon`
+- **Current RVA**: `0x00914370` (Baseline: `0x00914370`, Delta: `+0x0`)
+- **Current VA**: `0x180914370`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 7C 24 10 44 8B 49 60 45 33`
+- **Description**: Encodes and stores m_hActiveWeapon (+0x60) CHandle bitfield from target entity.
+
+### CCSPlayer_WeaponServices::SyncNextAttackTime (client.dll)
+- **ID**: `client_weaponservices_syncnextattack`
+- **Current RVA**: `0x00914850` (Baseline: `0x00914850`, Delta: `+0x0`)
+- **Current VA**: `0x180914850`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8D 54 24 38 48 8B D9 E8 ?? ?? ?? ?? 48 8D 4C 24 30`
+- **Description**: VTable slot 9 (+0x48) synchronizing m_flNextAttack (+0xd0) with owning pawn simulation time.
 
 ================================================================================
 # SECTION 2: CANONICAL VIRTUAL METHOD TABLES / VTABLES (8 TABLES)
@@ -6608,6 +6729,13 @@ static_assert(offsetof(CCSWeaponBaseVData, m_flRangeModifier) == 0x834, "m_flRan
 } // namespace cs2::sdk
 ```
 
+### File: `sdk/include/client/camera_services.hpp` (sdk::client)
+```cpp
+#pragma once
+// Clean-room SDK facade for client.dll CCSPlayer_CameraServices
+#include "../../../game/client/camera_services.h"
+```
+
 ### File: `sdk/include/client/damage_prediction.hpp` (sdk::client)
 ```cpp
 #pragma once
@@ -6637,6 +6765,20 @@ namespace cs2::sdk::client {
     using MeshCullingInstance_t = cs2::client::MeshCullingInstance_t;
     namespace CullingShaderTokens = cs2::client::CullingShaderTokens;
 } // namespace cs2::sdk::client
+```
+
+### File: `sdk/include/client/scene_node.hpp` (sdk::client)
+```cpp
+#pragma once
+// Clean-room SDK facade for client.dll CGameSceneNode
+#include "../../../game/client/scene_node.h"
+```
+
+### File: `sdk/include/client/weapon_services.hpp` (sdk::client)
+```cpp
+#pragma once
+// Clean-room SDK facade for client.dll CCSPlayer_WeaponServices
+#include "../../../game/client/weapon_services.h"
 ```
 
 ### File: `sdk/include/engine/clock_drift.hpp` (sdk::engine)
@@ -9670,6 +9812,144 @@ private:
 #endif // CS2_CLIENT_BONE_SETUP_H
 ```
 
+### File: `game/client/camera_services.h` (client.dll)
+```cpp
+//===========================================================================//
+// Valve Source 2 Engine - Clean-Room SDK
+// Subsystem: Player Camera Services (FOV, Fog Blending, Post-Processing)
+// Target Binary: client.dll (CS2 Build 2026-11-23_26879581 / 2026-12-03_27045800)
+//===========================================================================//
+
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+namespace cs2::client {
+
+inline constexpr uint32_t kInvalidEntityHandle     = 0xFFFFFFFFu;
+inline constexpr uint32_t kEntityHandleIndexMask   = 0x7FFFu;
+inline constexpr uint32_t kEntityHandleSerialShift = 15u;
+inline constexpr float    kSqrt3                   = 1.7320508f;
+inline constexpr float    kDefaultFovDegrees       = 90.0f;
+
+// Source 2 CEntityHandle 32-bit bitfield (Index: handle & 0x7FFF, Serial: handle >> 15)
+struct CameraEntityHandle_t {
+    uint32_t m_Value = kInvalidEntityHandle;
+
+    constexpr bool IsValid() const noexcept {
+        return m_Value != kInvalidEntityHandle && m_Value != 0xFFFFFFFEu;
+    }
+
+    constexpr uint32_t Index() const noexcept {
+        return m_Value & kEntityHandleIndexMask;
+    }
+
+    constexpr uint32_t Serial() const noexcept {
+        return m_Value >> kEntityHandleSerialShift;
+    }
+};
+static_assert(sizeof(CameraEntityHandle_t) == 4);
+
+struct FogColor32_t {
+    uint8_t r = 0;
+    uint8_t g = 0;
+    uint8_t b = 0;
+    uint8_t a = 0;
+
+    constexpr bool operator==(const FogColor32_t&) const noexcept = default;
+};
+static_assert(sizeof(FogColor32_t) == 4);
+
+// Fog transition endpoint snapshot (+0x70 m_Old, +0x88 m_New in CCSPlayer_CameraServices)
+struct FogSnapshot_t {
+    FogColor32_t colorPrimary{};   // +0x00
+    float        start       = 0.0f; // +0x04
+    float        end         = 0.0f; // +0x08
+    float        maxdensity  = 0.0f; // +0x0c
+    float        endLerpTo   = 0.0f; // +0x10
+    float        farz        = -1.0f; // +0x14
+};
+static_assert(sizeof(FogSnapshot_t) == 0x18);
+
+// Active player fog state (m_PlayerFog @ +0x148 in client.dll CCSPlayer_CameraServices)
+struct FogParams_t {
+    float        dirPrimary[3]       = {0.0f, 0.0f, 0.0f}; // +0x08 (from +0x148)
+    FogColor32_t colorPrimary{};                           // +0x14 (+0x15c)
+    FogColor32_t colorSecondary{};                         // +0x18 (+0x160)
+    FogColor32_t colorPrimaryLerpTo{};                     // +0x1c (+0x164)
+    FogColor32_t colorSecondaryLerpTo{};                   // +0x20 (+0x168)
+    float        start               = 0.0f;               // +0x24 (+0x16c)
+    float        end                 = 0.0f;               // +0x28 (+0x170)
+    float        farz                = -1.0f;              // +0x2c (+0x174)
+    float        maxdensity          = 0.0f;               // +0x30 (+0x178)
+    float        startLerpTo         = 0.0f;               // +0x34 (+0x17c)
+    float        endLerpTo           = 0.0f;               // +0x38 (+0x180)
+    float        maxdensityLerpTo    = 0.0f;               // +0x3c (+0x184)
+    float        lerptime            = 0.0f;               // +0x40 (+0x188)
+    float        duration            = 0.0f;               // +0x44 (+0x18c)
+    float        blendDuration       = 0.0f;               // +0x54 (+0x19c)
+    bool         enable              = false;              // +0x64 (+0x1ac)
+    bool         blend               = false;              // +0x65 (+0x1ad)
+};
+
+// Post-processing volume entry for clean-room GetActivePostProcessingVolume simulation
+struct PostProcessingVolumeEntry_t {
+    CameraEntityHandle_t handle{};
+    const void*          volumePtr = nullptr;
+};
+
+// Observer/Pawn context for clean-room GetFOV simulation
+struct CameraObserverContext_t {
+    int32_t                     observerMode    = 0; // 2 = OBS_MODE_IN_EYE
+    bool                        targetIsPlayer  = false;
+    bool                        targetIsAlive   = false;
+    const class CCSPlayer_CameraServices* targetCamera = nullptr;
+    bool                        hasLocalPawn    = false;
+    bool                        isScoped        = false;
+    float                       pawnFov         = kDefaultFovDegrees;
+    float                       defaultFov      = kDefaultFovDegrees;
+};
+
+// Reconstructed from client.dll VTable @ 0x181c0def8 (47 virtual slots)
+class CCSPlayer_CameraServices {
+public:
+    // VTable[36] @ 0x180a67e20 (RVA 0xa67e20)
+    float GetFOV(const CameraObserverContext_t& ctx) const noexcept;
+
+    // VTable[32] @ 0x180a68180 (RVA 0xa68180)
+    const void* GetActivePostProcessingVolume() const noexcept;
+
+    // Helper @ 0x180a76a10 (RVA 0xa76a10), called by UpdateFogController
+    void LerpFogParams(float curTime, float fallbackFarZ) noexcept;
+
+    // Helper @ 0x180a76d30 (RVA 0xa76d30), called by VTable[23] & VTable[25]
+    void UpdateFogController(float curTime, float fallbackFarZ, bool hasActiveController) noexcept;
+
+    // Verified client.dll field offsets:
+    CameraEntityHandle_t m_hFogCtrl{};                     // +0x68
+    float                m_flFogTransitionTime = -1.0f;    // +0x6c (-1.0f when idle)
+    FogSnapshot_t        m_OldFog{};                       // +0x70 .. +0x88
+    FogSnapshot_t        m_NewFog{};                       // +0x88 .. +0xa0
+    CameraEntityHandle_t m_hColorCorrectionCtrl{};         // +0xa8
+    uint32_t             m_nAudioSoundscapeIndex = 0;      // +0x140
+    FogParams_t          m_PlayerFog{};                    // +0x148 .. +0x1ae
+    CameraEntityHandle_t m_hLastFogTrigger{};              // +0x1b0
+    bool                 m_bOverrideFogColor = false;      // +0x1b4
+    FogColor32_t         m_OverrideFogColor{};             // +0x1bc
+    bool                 m_bOverrideFogStartEnd = false;   // +0x1d0
+    float                m_fOverrideFogStart = 0.0f;       // +0x1d8
+    float                m_fOverrideFogEnd   = 0.0f;       // +0x1ec
+    CameraEntityHandle_t m_hTonemapController{};           // +0x200
+    float                m_flViewTiltDot     = 0.0f;       // +0x25c
+
+    std::vector<PostProcessingVolumeEntry_t> m_PostProcessingVolumes{}; // +0x128 (count), +0x130 (data)
+};
+
+} // namespace cs2::client
+```
+
 ### File: `game/client/damage_prediction.h` (client.dll)
 ```cpp
 //===========================================================================//
@@ -10456,6 +10736,173 @@ public:
 } // namespace cs2::client
 
 #endif // CS2_CLIENT_MOVEMENT_H
+```
+
+### File: `game/client/scene_node.h` (client.dll)
+```cpp
+//===========================================================================//
+// Valve Source 2 Engine - Clean-Room SDK
+// Subsystem: Scene Graph & Transform Hierarchy (CGameSceneNode)
+// Target Binary: client.dll (CS2 Build 2026-11-23_26879581 / 2026-12-03_27045800)
+//===========================================================================//
+
+#pragma once
+
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+
+namespace cs2::client {
+
+inline constexpr uint32_t kInvalidEntityHandle     = 0xffffffffu;
+inline constexpr uint16_t kInvalidAttachmentIndex  = 0xffffu;
+inline constexpr uint32_t kSceneNameHashSeed       = 0x31415926u;
+inline constexpr float    kScaleSnapEpsilon        = 0.001f;
+
+struct SceneVector_t {
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+};
+static_assert(sizeof(SceneVector_t) == 0x0c);
+
+struct SceneQAngle_t {
+    float pitch = 0.0f;
+    float yaw   = 0.0f;
+    float roll  = 0.0f;
+};
+static_assert(sizeof(SceneQAngle_t) == 0x0c);
+
+struct alignas(16) SceneQuaternion_t {
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    float w = 1.0f;
+};
+static_assert(sizeof(SceneQuaternion_t) == 0x10);
+
+struct alignas(16) CTransform {
+    SceneVector_t     m_vPosition{};     // +0x00 .. +0x0c
+    float             m_flScale = 1.0f;  // +0x0c .. +0x10
+    SceneQuaternion_t m_qOrientation{};  // +0x10 .. +0x20
+};
+static_assert(sizeof(CTransform) == 0x20);
+static_assert(offsetof(CTransform, m_flScale) == 0x0c);
+static_assert(offsetof(CTransform, m_qOrientation) == 0x10);
+
+// Recursive atomic mutex embedded in CGameSceneNode (+0x114 .. +0x120)
+struct SceneAtomicMutex_t {
+    std::atomic<int32_t> m_nState{0};        // +0x00
+    int16_t              m_nRecursion = 0;   // +0x04
+    uint16_t             m_nPad06 = 0;       // +0x06
+    uint32_t             m_nOwnerThread = 0; // +0x08
+};
+static_assert(sizeof(SceneAtomicMutex_t) == 0x0c);
+
+enum class HierarchyAttachType_t : uint8_t {
+    None               = 0,
+    BoneMerge          = 1,
+    Attachment         = 2,
+    Parent             = 3,
+    SkeletonAttachment = 4,
+};
+
+namespace SceneInvalidateFlags {
+inline constexpr uint32_t kTransform     = 0x001u;
+inline constexpr uint32_t kAngles        = 0x002u;
+inline constexpr uint32_t kScale         = 0x004u;
+inline constexpr uint32_t kBounds        = 0x008u;
+inline constexpr uint32_t kParentChanged = 0x010u;
+inline constexpr uint32_t kDormant       = 0x040u;
+inline constexpr uint32_t kDetached      = 0x080u;
+inline constexpr uint32_t kSkipDormant   = 0x200u;
+} // namespace SceneInvalidateFlags
+
+// Clean-room layout of client.dll CGameSceneNode (VTable @ 0x181c2ebf8, 32 slots)
+struct alignas(16) CGameSceneNode {
+    void*                 m_pVftable = nullptr;                            // +0x00
+    uint8_t               m_Pad08[0x08]{};                                 // +0x08
+    CTransform            m_nodeToWorld{};                                 // +0x10 .. +0x30
+    void*                 m_pOwner = nullptr;                              // +0x30 (CEntityInstance*)
+    CGameSceneNode*       m_pParent = nullptr;                             // +0x38
+    CGameSceneNode*       m_pChild = nullptr;                              // +0x40
+    CGameSceneNode*       m_pNextSibling = nullptr;                        // +0x48
+    void*                 m_pBoneMergeData = nullptr;                      // +0x50
+    void*                 m_pAttachmentCache = nullptr;                    // +0x58
+    void*                 m_pInterpRotation = nullptr;                     // +0x60
+    void*                 m_pInterpOrigin = nullptr;                       // +0x68
+    uint8_t               m_Pad70[0x08]{};                                 // +0x70
+    uint32_t              m_hParent = kInvalidEntityHandle;                // +0x78 (CHandle<CEntityInstance>)
+    uint32_t              m_nHierarchyAttachName = 0;                      // +0x7c (CUtlStringToken)
+    SceneVector_t         m_vRenderOrigin{};                               // +0x80 .. +0x8c
+    uint8_t               m_Pad8C[0x2c]{};                                 // +0x8c .. +0xb8
+    SceneQAngle_t         m_angNetworkRotation{};                          // +0xb8 .. +0xc4
+    float                 m_flScale = 1.0f;                                // +0xc4
+    SceneVector_t         m_vecAbsOrigin{};                                // +0xc8 .. +0xd4
+    SceneQAngle_t         m_angAbsRotation{};                              // +0xd4 .. +0xe0
+    float                 m_flAbsScale = 1.0f;                             // +0xe0
+    SceneVector_t         m_vecOrigin{};                                   // +0xe4 .. +0xf0
+    SceneQAngle_t         m_angRotation{};                                 // +0xf0 .. +0xfc
+    float                 m_flLocalScale = 1.0f;                           // +0xfc
+    uint16_t              m_nParentAttachmentOrBoneIndex = kInvalidAttachmentIndex; // +0x100
+    uint8_t               m_bHierarchyDirty = 0;                           // +0x102
+    uint8_t               m_bNeedsNetworkSync = 0;                         // +0x103
+    uint8_t               m_Pad104 = 0;                                    // +0x104
+    uint8_t               m_nFlags = 0;                                    // +0x105 (bit 1 = bone merge)
+    uint8_t               m_nFlags2 = 0;                                   // +0x106
+    uint8_t               m_nHierarchyDepth = 0;                           // +0x107
+    HierarchyAttachType_t m_eHierarchyAttachType = HierarchyAttachType_t::None; // +0x108
+    uint8_t               m_bDormant = 0;                                  // +0x109
+    uint8_t               m_Pad10A[0x02]{};                                // +0x10a
+    uint32_t              m_name = 0;                                      // +0x10c (CUtlStringToken)
+    bool                  m_bDirty = false;                                // +0x110
+    bool                  m_bBoundsDirty = false;                          // +0x111
+    uint8_t               m_Pad112[0x02]{};                                // +0x112
+    SceneAtomicMutex_t    m_mutex{};                                       // +0x114 .. +0x120
+    uint32_t              m_nParentAttachmentName = 0;                     // +0x120
+    float                 m_flParentScale = 1.0f;                          // +0x124
+    std::atomic<uint32_t> m_nDirtyFlags{0};                                // +0x128
+
+    void CalcWorldTransform() noexcept;
+    void Invalidate(uint32_t flags) noexcept;
+    bool AttachToParent(
+        CGameSceneNode* parent,
+        HierarchyAttachType_t attachType,
+        uint16_t attachmentIndex = kInvalidAttachmentIndex) noexcept;
+    void DetachFromParent() noexcept;
+
+private:
+    void CalcWorldTransformParented() noexcept;
+    void PropagateHierarchyDepth(uint8_t depth) noexcept;
+};
+
+static_assert(offsetof(CGameSceneNode, m_nodeToWorld) == 0x10);
+static_assert(offsetof(CGameSceneNode, m_pOwner) == 0x30);
+static_assert(offsetof(CGameSceneNode, m_pParent) == 0x38);
+static_assert(offsetof(CGameSceneNode, m_pChild) == 0x40);
+static_assert(offsetof(CGameSceneNode, m_pNextSibling) == 0x48);
+static_assert(offsetof(CGameSceneNode, m_hParent) == 0x78);
+static_assert(offsetof(CGameSceneNode, m_vRenderOrigin) == 0x80);
+static_assert(offsetof(CGameSceneNode, m_angNetworkRotation) == 0xb8);
+static_assert(offsetof(CGameSceneNode, m_flScale) == 0xc4);
+static_assert(offsetof(CGameSceneNode, m_vecAbsOrigin) == 0xc8);
+static_assert(offsetof(CGameSceneNode, m_angAbsRotation) == 0xd4);
+static_assert(offsetof(CGameSceneNode, m_flAbsScale) == 0xe0);
+static_assert(offsetof(CGameSceneNode, m_vecOrigin) == 0xe4);
+static_assert(offsetof(CGameSceneNode, m_angRotation) == 0xf0);
+static_assert(offsetof(CGameSceneNode, m_flLocalScale) == 0xfc);
+static_assert(offsetof(CGameSceneNode, m_nParentAttachmentOrBoneIndex) == 0x100);
+static_assert(offsetof(CGameSceneNode, m_nHierarchyDepth) == 0x107);
+static_assert(offsetof(CGameSceneNode, m_eHierarchyAttachType) == 0x108);
+static_assert(offsetof(CGameSceneNode, m_bDormant) == 0x109);
+static_assert(offsetof(CGameSceneNode, m_name) == 0x10c);
+static_assert(offsetof(CGameSceneNode, m_bDirty) == 0x110);
+static_assert(offsetof(CGameSceneNode, m_bBoundsDirty) == 0x111);
+static_assert(offsetof(CGameSceneNode, m_mutex) == 0x114);
+static_assert(offsetof(CGameSceneNode, m_flParentScale) == 0x124);
+static_assert(offsetof(CGameSceneNode, m_nDirtyFlags) == 0x128);
+
+} // namespace cs2::client
 ```
 
 ### File: `game/client/subtick_prediction.h` (client.dll)
@@ -11275,6 +11722,138 @@ public:
 } // namespace cs2::client
 
 #endif // CS2_CLIENT_WEAPON_ACCURACY_H
+```
+
+### File: `game/client/weapon_services.h` (client.dll)
+```cpp
+//===========================================================================//
+// Valve Source 2 Engine - Clean-Room SDK
+// Subsystem: Player Equipment & Weapon Services (CCSPlayer_WeaponServices)
+// Target Binary: client.dll (CS2 Build 2026-11-23_26879581 / 2026-12-03_27045800)
+//===========================================================================//
+
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+namespace cs2::client {
+
+inline constexpr uint32_t kInvalidEntityHandle = 0xFFFFFFFFu;
+inline constexpr uint32_t kPendingEntityHandle = 0xFFFFFFFEu;
+inline constexpr uint32_t kEntityIndexMask     = 0x7FFFu;
+inline constexpr uint32_t kEntitySerialShift   = 15u;
+inline constexpr int32_t  kObserverModeInEye   = 2;
+inline constexpr int32_t  kSelectSubTypeInspect = 4;
+inline constexpr std::size_t kClientWeaponServicesSize = 0x1608;
+
+// Decoded client.dll field offsets for CPlayer_WeaponServices / CCSPlayer_WeaponServices
+namespace weapon_services_offsets {
+inline constexpr std::size_t kOuterPawn              = 0x0038;
+inline constexpr std::size_t kMyWeaponsSize          = 0x0048;
+inline constexpr std::size_t kMyWeaponsData          = 0x0050;
+inline constexpr std::size_t kActiveWeapon           = 0x0060;
+inline constexpr std::size_t kLastWeapon             = 0x0064;
+inline constexpr std::size_t kAmmoArray              = 0x0068;
+inline constexpr std::size_t kPreventWeaponPickup    = 0x00A8;
+inline constexpr std::size_t kNextAttackClient       = 0x00D0;
+inline constexpr std::size_t kPawnObserverServices   = 0x1308;
+inline constexpr std::size_t kPawnWeaponServices     = 0x12F0;
+inline constexpr std::size_t kNetworkAnimTiming      = 0x15E0;
+} // namespace weapon_services_offsets
+
+struct EntityHandle_t {
+    uint32_t value = kInvalidEntityHandle;
+
+    [[nodiscard]] constexpr bool IsValid() const noexcept {
+        return value != kInvalidEntityHandle && value != kPendingEntityHandle;
+    }
+
+    [[nodiscard]] constexpr uint32_t Index() const noexcept {
+        return value & kEntityIndexMask;
+    }
+
+    [[nodiscard]] constexpr uint32_t Serial() const noexcept {
+        return value >> kEntitySerialShift;
+    }
+
+    [[nodiscard]] static constexpr EntityHandle_t FromRaw(uint32_t rawHandle, uint32_t entityFlags) noexcept {
+        if (rawHandle == kInvalidEntityHandle) {
+            return {kInvalidEntityHandle};
+        }
+        const uint32_t index = rawHandle & kEntityIndexMask;
+        const uint32_t serial = (rawHandle >> kEntitySerialShift) - (entityFlags & 1u);
+        return {(serial << kEntitySerialShift) | index};
+    }
+};
+
+struct WeaponCycleState_t {
+    EntityHandle_t handle{};
+    int32_t        entityIndex = -1;
+    int32_t        weight = 0;       // VData +0x700
+    int32_t        subPriority = 0;  // VData +0x704
+    int32_t        ammoCount = 0;
+    bool           canSelect = true;
+    bool           canHolster = true;
+    bool           canDeploy = true;
+    bool           isInspectable = false;
+    bool           deployed = false;
+};
+
+struct WeaponHudSelectionEvent_t {
+    int32_t userId = 0;
+    int32_t mode = 0;
+    int32_t entIndex = -1;
+};
+
+struct WeaponSelectCallbacks_t {
+    void (*onHolster)(WeaponCycleState_t& weapon, int32_t subType, void* userCtx) = nullptr;
+    void (*onDeploy)(WeaponCycleState_t& weapon, void* userCtx) = nullptr;
+    void (*onHudSelection)(const WeaponHudSelectionEvent_t& ev, void* userCtx) = nullptr;
+    void* userCtx = nullptr;
+};
+
+class CCSPlayer_WeaponServices {
+public:
+    [[nodiscard]] WeaponCycleState_t* GetActiveWeapon(
+        const CCSPlayer_WeaponServices* observedTarget = nullptr,
+        int32_t observerMode = 0) noexcept;
+
+    [[nodiscard]] const WeaponCycleState_t* GetActiveWeapon(
+        const CCSPlayer_WeaponServices* observedTarget = nullptr,
+        int32_t observerMode = 0) const noexcept;
+
+    void SetActiveWeapon(const WeaponCycleState_t* weapon, uint32_t entityFlags = 0) noexcept;
+
+    bool SelectItem(
+        WeaponCycleState_t* target,
+        int32_t subType,
+        int32_t playerUserId,
+        bool canUseWeapons,
+        const WeaponSelectCallbacks_t* callbacks = nullptr) noexcept;
+
+    bool SwitchToNextBestWeapon(
+        WeaponCycleState_t* currentWeapon,
+        int32_t subType,
+        int32_t playerUserId,
+        int32_t pawnLifeState,
+        const WeaponSelectCallbacks_t* callbacks = nullptr) noexcept;
+
+    void SyncNextAttackTime(float simTime) noexcept;
+
+    [[nodiscard]] bool CanAttack(float curTime) const noexcept {
+        return curTime >= m_flNextAttack;
+    }
+
+    std::vector<WeaponCycleState_t> m_hMyWeapons{};
+    EntityHandle_t                  m_hActiveWeapon{};
+    EntityHandle_t                  m_hLastWeapon{};
+    float                           m_flNextAttack = 0.0f;
+    bool                            m_bPreventWeaponPickup = false;
+};
+
+} // namespace cs2::client
 ```
 
 ### File: `game/engine/clock_drift.h` (engine.dll)
@@ -23301,7 +23880,7 @@ public:
 - `+0x1ffc` (8188): `void* m_hSwitchToWeaponAfterThrow`
 
 ================================================================================
-# SECTION 5: ARCHITECTURAL REVERSE ENGINEERING REPORTS (44 DOCS)
+# SECTION 5: ARCHITECTURAL REVERSE ENGINEERING REPORTS (45 DOCS)
 ================================================================================
 
 ## Document: 00_tooling_and_methodology.md
@@ -29207,6 +29786,52 @@ flowchart TD
 - **Minimum Tile Size**: `32 x 32` px (`0x20`), clamped up to `atlas + 0x98` / `+0x9c`.
 - **Cache Entry Stride**: `0x68` (`104`) bytes per cached tile, keyed by light pointer, bounds hash, and cascade index (`CSM0..CSM3`).
 - **LRU Eviction**: Scans entries for the oldest `m_nLastUsedFrame < currentFrame - 1`, performs swap-with-last removal, increments `m_nFreedLruThisFrame` (`+0xfc`), and retries packing.
+
+--------------------------------------------------------------------------------
+
+## Document: 27_client_scene_camera_weapon_services.md
+# 27. Client Scene Nodes, Camera Services & Weapon Services (`client.dll`)
+
+> **Binary Target:** `client.dll` (Build `26879581` / `27045800`)  
+> **C++20 SDK Modules:** [scene_node.h](../game/client/scene_node.h) | [camera_services.h](../game/client/camera_services.h) | [weapon_services.h](../game/client/weapon_services.h)
+
+---
+
+## 1. `CGameSceneNode` Transform Hierarchy (`VTable 0x181c2ebf8`)
+
+`CGameSceneNode` manages world-space transforms (`m_nodeToWorld` at `+0x10..+0x30`), parent/child/sibling links (`+0x38/+0x40/+0x48`), and thread-safe invalidation (`SceneAtomicMutex_t` at `+0x114`, dirty flags at `+0x110`, `+0x111`, `+0x128`):
+
+| Function | RVA / VA | Role |
+| :--- | :--- | :--- |
+| `CGameSceneNode::CalcWorldTransform` | `0x1809d0310` | Evaluates local-to-world `CTransform` |
+| `CGameSceneNode::CalcWorldTransformParented` | `0x1809f93d0` | Concatenates parent `m_nodeToWorld` (`+0x38`) and updates `m_vecAbsOrigin` (`+0xc8`) |
+| `CGameSceneNode::Invalidate` | `0x1809f0990` | VTable[15] dirty-flag propagation across child hierarchy |
+| `CGameSceneNode::AttachToParent` | `0x180a16c80` | Links parent/child with `HierarchyAttachType_t` (`+0x108`) |
+| `CGameSceneNode::DetachFromParent` | `0x1809d8650` | Unlinks sibling chain and frees attachment caches (`+0x50/+0x58`) |
+
+---
+
+## 2. `CCSPlayer_CameraServices` FOV, Fog & Post-Processing (`VTable 0x181c0def8`)
+
+| Function | RVA / VA | Role |
+| :--- | :--- | :--- |
+| `CCSPlayer_CameraServices::GetFOV` | `0x180a67e20` | VTable[36] delegates to spectator target (`OBS_MODE_IN_EYE == 2`) or pawn/default FOV ConVar |
+| `CCSPlayer_CameraServices::OnPostDataUpdate` | `0x180a713d0` | VTable[21] syncs soundscape (`+0x140`), color correction (`+0xa8`), and tonemap (`+0x200`) |
+| `CCSPlayer_CameraServices::UpdateFogController` | `0x180a76d30` | Syncs `m_PlayerFog` (`+0x148`) against `m_hFogCtrl` (`+0x68`) and overrides |
+| `CCSPlayer_CameraServices::LerpFogParams` | `0x180a76a10` | Interpolates `m_OldFog` (`+0x70`) → `m_NewFog` (`+0x88`) over `blendDuration` (`+0x19c`) |
+| `CCSPlayer_CameraServices::GetActivePostProcessingVolume` | `0x180a68180` | VTable[32] reverse-iterates `m_PostProcessingVolumes` (`+0x128/+0x130`) |
+
+---
+
+## 3. `CCSPlayer_WeaponServices` Selection & Timing (`VTable 0x181c15658`)
+
+| Function | RVA / VA | Role |
+| :--- | :--- | :--- |
+| `CPlayer_WeaponServices::GetActiveWeapon` | `0x180a7f1c0` | Resolves `m_hActiveWeapon` (`+0x60`) via `g_pEntitySystem` with `OBS_MODE_IN_EYE` forwarding |
+| `CCSPlayer_WeaponServices::SelectItem` | `0x180914ae0` | VTable[36] holster/deploy/inspect state machine + `weaponhud_selection` event |
+| `CCSPlayer_WeaponServices::SwitchToNextBestWeapon` | `0x1809148f0` | Scores `m_hMyWeapons` (`+0x48/+0x50`) by VData weight (`+0x700/+0x704`) & ammo |
+| `CCSPlayer_WeaponServices::SetActiveWeapon` | `0x180914370` | Encodes `m_hActiveWeapon` (`+0x60`) `CHandle` bitfield |
+| `CCSPlayer_WeaponServices::SyncNextAttackTime` | `0x180914850` | VTable[9] syncs `m_flNextAttack` (`+0xd0`) with pawn simulation time |
 
 --------------------------------------------------------------------------------
 
