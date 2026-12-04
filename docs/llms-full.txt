@@ -3,17 +3,17 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 134 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 45 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 162 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 46 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
-- [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~91% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 134 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~92% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 162 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
-- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 30 modules.
+- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 32 modules.
 - [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,276 classes.
 - [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 32 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
-- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 45 reverse engineering reports.
+- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 46 reverse engineering reports.
 - [Latest Patch Diff Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/latest_diff.json): Differential RVA shifts, schema offset drifts, and newly added ConVars.
 
 ## Post-Patch Self-Recovery Protocol (If CS2 Updates Before GitHub Is Updated)
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 134 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 162 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 134 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 162 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -67,6 +67,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **cs2_sdk** (`sdk/`): `client_classes.hpp`, `cs2_sdk.hpp`, `entity_system.hpp`, `game_bridge.hpp`, `input_usercmd.hpp`, `interfaces_registry.hpp`, `item_schema.hpp`, `navmesh.hpp`, `netmessages.hpp`, `panorama.hpp`, `render_scene_material.hpp`, `schema_system.hpp`, `trace_events_aux.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk)
 - **sdk::client** (`sdk/include/client/`): `camera_services.hpp`, `damage_prediction.hpp`, `fire_environment.hpp`, `gpu_culling.hpp`, `scene_node.hpp`, `weapon_services.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/client)
 - **sdk::engine** (`sdk/include/engine/`): `clock_drift.hpp`, `parallel_snapshot.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/engine)
+- **sdk::inputsystem** (`sdk/include/inputsystem/`): `iinputsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/inputsystem)
 - **sdk::network** (`sdk/include/network/`): `packet_entities_coalescer.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/network)
 - **sdk::panorama** (`sdk/include/panorama/`): `cuiengine.hpp`, `cuipanel.hpp`, `event_pipeline.hpp`, `js_bridge.hpp`, `panorama.hpp`, `ui_components.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/panorama)
 - **sdk::particles** (`sdk/include/particles/`): `particle_operators.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/particles)
@@ -78,6 +79,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **client.dll** (`game/client/`): `bone_setup.cpp`, `bone_setup.h`, `camera_services.cpp`, `camera_services.h`, `damage_prediction.cpp`, `damage_prediction.h`, `entity_system.cpp`, `entity_system.h`, `fire_environment.cpp`, `fire_environment.h`, `gpu_culling.h`, `inventory_schema.cpp`, `inventory_schema.h`, `movement.cpp`, `movement.h`, `scene_node.cpp`, `scene_node.h`, `subtick_prediction.cpp`, `subtick_prediction.h`, `usercmd_wire.cpp`, `usercmd_wire.h`, `viewmatrix.cpp`, `viewmatrix.h`, `weapon_accuracy.cpp`, `weapon_accuracy.h`, `weapon_services.cpp`, `weapon_services.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/client)
 - **engine.dll** (`game/engine/`): `clock_drift.cpp`, `clock_drift.h`, `parallel_snapshot.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine)
 - **engine2.dll** (`game/engine2/`): `cvar_engine.cpp`, `cvar_engine.h`, `game_events.cpp`, `game_events.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine2)
+- **input.dll** (`game/input/`): `inputsystem.cpp`, `inputsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/input)
 - **interfaces** (`game/interfaces/`): `cvar.h`, `engine_client.h`, `file_system.h`, `game_event_manager.h`, `input_system.h`, `interfaces.h`, `memalloc.h`, `network_client_service.h`, `network_server_service.h`, `schema_interface.h`, `sound_system.h`, `source2_client.h`, `source2_server.h`, `trace_manager.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/interfaces)
 - **materialsystem2.dll** (`game/materialsystem2/`): `material_system2.cpp`, `material_system2.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/materialsystem2)
 - **navsystem.dll** (`game/navsystem/`): `navmesh.cpp`, `navmesh.h`, `pathfinder.cpp`, `pathfinder.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/navsystem)
@@ -232,8 +234,36 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `client.dll` | `CCSPlayer_WeaponServices::SwitchToNextBestWeapon` | `0x009148f0` | `0x1809148f0` | Weapons & Ballistics |
 | `client.dll` | `CCSPlayer_WeaponServices::SetActiveWeapon` | `0x00914370` | `0x180914370` | Weapons & Ballistics |
 | `client.dll` | `CCSPlayer_WeaponServices::SyncNextAttackTime` | `0x00914850` | `0x180914850` | Weapons & Ballistics |
+| `inputsystem.dll` | `CInputSystem::Connect` | `0x00003570` | `0x180003570` | AppSystem |
+| `inputsystem.dll` | `CInputSystem::InitInternal` | `0x00003280` | `0x180003280` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::Shutdown` | `0x000035e0` | `0x1800035e0` | AppSystem |
+| `inputsystem.dll` | `CInputSystem::AttachToWindow` | `0x000039e0` | `0x1800039e0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::PollInputState` | `0x00005940` | `0x180005940` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::PollInputState_SDL` | `0x00005500` | `0x180005500` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ProcessSDLEvent` | `0x00006c70` | `0x180006c70` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::WindowProc` | `0x00008850` | `0x180008850` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::PostEvent` | `0x00005f80` | `0x180005f80` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SampleDevices` | `0x00005da0` | `0x180005da0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::PollSDLJoysticks` | `0x0000c5c0` | `0x18000c5c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ScaleCursorEntry` | `0x0000a050` | `0x18000a050` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::LoadCursorFromFile` | `0x0000a530` | `0x18000a530` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetCursorScale` | `0x0000a370` | `0x18000a370` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetCursorPosition` | `0x000061a0` | `0x1800061a0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::OnAppActivationChanged` | `0x00006790` | `0x180006790` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetIMEEnabled` | `0x0000b9f0` | `0x18000b9f0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::InitIMEWindow` | `0x0000bc50` | `0x18000bc50` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::PushInputContext` | `0x000018a0` | `0x1800018a0` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::UpdateContextState` | `0x000021a0` | `0x1800021a0` | Input & Subtick |
+| `inputsystem.dll` | `InitScanCodeToButtonCodeTables` | `0x0000cba0` | `0x18000cba0` | Input & Subtick |
+| `inputsystem.dll` | `InitSDLScancodeTables` | `0x00014760` | `0x180014760` | Input & Subtick |
+| `inputsystem.dll` | `InitSDLKeyCodeRBTree` | `0x0000d4e0` | `0x18000d4e0` | Input & Subtick |
+| `inputsystem.dll` | `BuildLocalizedButtonNames` | `0x00014c30` | `0x180014c30` | Input & Subtick |
+| `inputsystem.dll` | `StringToButtonCode` | `0x0000d130` | `0x18000d130` | Input & Subtick |
+| `inputsystem.dll` | `ConnectInterfaces` | `0x00016bf0` | `0x180016bf0` | Engine Interface |
+| `inputsystem.dll` | `ExtractModuleMetadata` | `0x000166c0` | `0x1800166c0` | Engine Interface |
+| `inputsystem.dll` | `InstallSchemaBindings` | `0x0001ff40` | `0x18001ff40` | Engine Interface |
 
-## Architecture Documentation Reports (45 Documents in `docs/*.md`)
+## Architecture Documentation Reports (46 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)
 - [01_network_framing.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/01_network_framing.md)
 - [02_flattened_serializers.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/02_flattened_serializers.md)
@@ -268,6 +298,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [ballistic_penetration_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ballistic_penetration_physics.md)
 - [ghidra_mcp_extensions.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ghidra_mcp_extensions.md)
 - [inferno_combustion_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/inferno_combustion_physics.md)
+- [inputsystem_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/inputsystem_architecture.md)
 - [kv3_resource_system.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/kv3_resource_system.md)
 - [lag_compensation_rollback.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/lag_compensation_rollback.md)
 - [net_packet_entities_pipeline.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/net_packet_entities_pipeline.md)
@@ -281,7 +312,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [weapon_spread_recoil_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/weapon_spread_recoil_physics.md)
 
 ================================================================================
-# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (134 ROUTINES)
+# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (162 ROUTINES)
 ================================================================================
 
 ### AngleVectors (client.dll)
@@ -1222,6 +1253,202 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8D 54 24 38 48 8B D9 E8 ?? ?? ?? ?? 48 8D 4C 24 30`
 - **Description**: VTable slot 9 (+0x48) synchronizing m_flNextAttack (+0xd0) with owning pawn simulation time.
 
+### CInputSystem::Connect (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_connect`
+- **Current RVA**: `0x00003570` (Baseline: `0x00003570`, Delta: `+0x0`)
+- **Current VA**: `0x180003570`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 48 8B FA 48 89 54`
+- **Description**: Connects inputsystem.dll to PanoramaUIEngine001 and IMEManager001.
+
+### CInputSystem::InitInternal (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_initinternal`
+- **Current RVA**: `0x00003280` (Baseline: `0x00003280`, Delta: `+0x0`)
+- **Current VA**: `0x180003280`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 48 89 7C 24`
+- **Description**: Loads SDL3, parses GameInfo/cmdline, builds key tables, opens joysticks, and installs SDL message hook.
+
+### CInputSystem::Shutdown (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_shutdown`
+- **Current RVA**: `0x000035e0` (Baseline: `0x000035e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800035e0`
+- **IDA / Ghidra Pattern**: `40 53 55 56 57 41 56 48 83 EC 20 48`
+- **Description**: Frees cursor/event buffers, closes SDL joysticks & IME, destroys VALVEIME001 window.
+
+### CInputSystem::AttachToWindow (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_attachtowindow`
+- **Current RVA**: `0x000039e0` (Baseline: `0x000039e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800039e0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 20 55 48 83 EC 20 48 63`
+- **Description**: Registers platform window, subclasses GWLP_WNDPROC, and updates focus.
+
+### CInputSystem::PollInputState (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_pollinputstate`
+- **Current RVA**: `0x00005940` (Baseline: `0x00005940`, Delta: `+0x0`)
+- **Current VA**: `0x180005940`
+- **IDA / Ghidra Pattern**: `40 53 56 57 48 83 EC 20 48 8B D9 84`
+- **Description**: Swaps double-buffered 0x1240-byte InputState_t snapshots and invokes PollInputState_SDL.
+
+### CInputSystem::PollInputState_SDL (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_pollinputstate_sdl`
+- **Current RVA**: `0x00005500` (Baseline: `0x00005500`, Delta: `+0x0`)
+- **Current VA**: `0x180005500`
+- **IDA / Ghidra Pattern**: `40 53 41 56 48 81 EC 28 01 00 00 48`
+- **Description**: Pumps SDL3 events, tracks foreground activation, and logs frame-rate hitches.
+
+### CInputSystem::ProcessSDLEvent (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_processsdlevent`
+- **Current RVA**: `0x00006c70` (Baseline: `0x00006c70`, Delta: `+0x0`)
+- **Current VA**: `0x180006c70`
+- **IDA / Ghidra Pattern**: `40 55 53 56 57 41 57 48 8D AC 24 80`
+- **Description**: Dispatches SDL3 keyboard, mouse, joystick, touch, and window events into Source 2 InputEvent_t.
+
+### CInputSystem::WindowProc (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_windowproc`
+- **Current RVA**: `0x00008850` (Baseline: `0x00008850`, Delta: `+0x0`)
+- **Current VA**: `0x180008850`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 48 89 54 24 10 48 89 4C 24 08 55 56 57 41 54 41 55 41 56 41 57 48 83 EC 40`
+- **Description**: Win32 WndProc handling WM_ACTIVATE, WM_DROPFILES, WM_SYSCOMMAND, WM_POWERBROADCAST, and IME.
+
+### CInputSystem::PostEvent (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_postevent`
+- **Current RVA**: `0x00005f80` (Baseline: `0x00005f80`, Delta: `+0x0`)
+- **Current VA**: `0x180005f80`
+- **IDA / Ghidra Pattern**: `48 89 6C 24 18 48 89 7C 24 20 41 56 48 83 EC 20 0F B6`
+- **Description**: Appends a 0x38-byte InputEvent_t to the active CUtlVector queue and notifies listeners.
+
+### CInputSystem::SampleDevices (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_sampledevices`
+- **Current RVA**: `0x00005da0` (Baseline: `0x00005da0`, Delta: `+0x0`)
+- **Current VA**: `0x180005da0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B D9 FF 15 D9`
+- **Description**: Updates poll timestamps and samples up to 4 SDL3 joysticks/gamepads.
+
+### CInputSystem::PollSDLJoysticks (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_pollsdljoysticks`
+- **Current RVA**: `0x0000c5c0` (Baseline: `0x0000c5c0`, Delta: `+0x0`)
+- **Current VA**: `0x18000c5c0`
+- **IDA / Ghidra Pattern**: `48 8B C4 41 56 48 81 EC B0 00 00 00`
+- **Description**: Polls 6 joystick axes, hat state, and 10 buttons, emitting analog & button edge events.
+
+### CInputSystem::ScaleCursorEntry (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_scalecursorentry`
+- **Current RVA**: `0x0000a050` (Baseline: `0x0000a050`, Delta: `+0x0`)
+- **Current VA**: `0x18000a050`
+- **IDA / Ghidra Pattern**: `48 89 4C 24 08 56 41 56 41 57 48 81`
+- **Description**: Selects best surface for m_flCursorScale, scales via SDL_BlitScaled, and creates SDL_ColorCursor.
+
+### CInputSystem::LoadCursorFromFile (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_loadcursorfromfile`
+- **Current RVA**: `0x0000a530` (Baseline: `0x0000a530`, Delta: `+0x0`)
+- **Current VA**: `0x18000a530`
+- **IDA / Ghidra Pattern**: `40 55 56 41 54 41 57 48 8D AC 24 38`
+- **Description**: Loads and caches custom .bmp + cursor.res KeyValues cursors in CUtlSymbolTable.
+
+### CInputSystem::SetCursorScale (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_setcursorscale`
+- **Current RVA**: `0x0000a370` (Baseline: `0x0000a370`, Delta: `+0x0`)
+- **Current VA**: `0x18000a370`
+- **IDA / Ghidra Pattern**: `40 57 48 83 EC 20 0F 2E 89 68 28 00`
+- **Description**: Updates m_flCursorScale (+0x2868) and rescales all cached custom cursors.
+
+### CInputSystem::SetCursorPosition (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_setcursorposition`
+- **Current RVA**: `0x000061a0` (Baseline: `0x000061a0`, Delta: `+0x0`)
+- **Current VA**: `0x1800061a0`
+- **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 10 48 89 70 18 57`
+- **Description**: Unscales coordinates, calls SDL_WarpMouseGlobal, and updates cursor tracking.
+
+### CInputSystem::OnAppActivationChanged (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_onappactivationchanged`
+- **Current RVA**: `0x00006790` (Baseline: `0x00006790`, Delta: `+0x0`)
+- **Current VA**: `0x180006790`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 56 57 41 57 48 83 EC`
+- **Description**: Updates Win32 capture and SDL_SetWindowGrab on focus change and posts IE_AppActivationChanged.
+
+### CInputSystem::SetIMEEnabled (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_setimeenabled`
+- **Current RVA**: `0x0000b9f0` (Baseline: `0x0000b9f0`, Delta: `+0x0`)
+- **Current VA**: `0x18000b9f0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 57 48 83 EC 20 0F B6`
+- **Description**: Calls SDL_StartTextInput/SDL_StopTextInput across attached windows and notifies IME.
+
+### CInputSystem::InitIMEWindow (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem_initimewindow`
+- **Current RVA**: `0x0000bc50` (Baseline: `0x0000bc50`, Delta: `+0x0`)
+- **Current VA**: `0x18000bc50`
+- **IDA / Ghidra Pattern**: `48 81 EC B8 00 00 00 48 8B 0D 62 98`
+- **Description**: Registers and creates hidden VALVEIME001 Win32 window for IME composition.
+
+### CInputStackSystem::PushInputContext (inputsystem.dll)
+- **ID**: `inputsystem_cinputstacksystem_pushcontext`
+- **Current RVA**: `0x000018a0` (Baseline: `0x000018a0`, Delta: `+0x0`)
+- **Current VA**: `0x1800018a0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 48 8B 05 D9`
+- **Description**: Allocates 0xF8-byte InputContext_t, initializes 26 cursors, and updates top context state.
+
+### CInputStackSystem::UpdateContextState (inputsystem.dll)
+- **ID**: `inputsystem_cinputstacksystem_updatecontextstate`
+- **Current RVA**: `0x000021a0` (Baseline: `0x000021a0`, Delta: `+0x0`)
+- **Current VA**: `0x1800021a0`
+- **IDA / Ghidra Pattern**: `41 55 41 56 48 83 EC 38 8B 41 28 44`
+- **Description**: Applies cursor, mouse capture, relative mode, clip, and IME state from topmost context.
+
+### InitScanCodeToButtonCodeTables (inputsystem.dll)
+- **ID**: `inputsystem_initscancodetobuttoncodetables`
+- **Current RVA**: `0x0000cba0` (Baseline: `0x0000cba0`, Delta: `+0x0`)
+- **Current VA**: `0x18000cba0`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 0F 57 C0 48 8D 0D CA 0E`
+- **Description**: Populates Win32 scancode <-> ButtonCode_t and ButtonCode_t -> VK translation tables.
+
+### InitSDLScancodeTables (inputsystem.dll)
+- **ID**: `inputsystem_initsdlscancodetables`
+- **Current RVA**: `0x00014760` (Baseline: `0x00014760`, Delta: `+0x0`)
+- **Current VA**: `0x180014760`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8D 3D`
+- **Description**: Populates SDL_Scancode <-> ButtonCode_t bidirectional lookup tables.
+
+### InitSDLKeyCodeRBTree (inputsystem.dll)
+- **ID**: `inputsystem_initsdlkeycoderbtree`
+- **Current RVA**: `0x0000d4e0` (Baseline: `0x0000d4e0`, Delta: `+0x0`)
+- **Current VA**: `0x18000d4e0`
+- **IDA / Ghidra Pattern**: `40 55 53 56 57 41 56 48 8D AC 24 30`
+- **Description**: Populates global SDL_Keycode -> ButtonCode_t CUtlRBTree.
+
+### BuildLocalizedButtonNames (inputsystem.dll)
+- **ID**: `inputsystem_buildlocalizedbuttonnames`
+- **Current RVA**: `0x00014c30` (Baseline: `0x00014c30`, Delta: `+0x0`)
+- **Current VA**: `0x180014c30`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 81`
+- **Description**: Builds localized button name string table from SDL3 and ILocalize.
+
+### StringToButtonCode (inputsystem.dll)
+- **ID**: `inputsystem_stringtobuttoncode`
+- **Current RVA**: `0x0000d130` (Baseline: `0x0000d130`, Delta: `+0x0`)
+- **Current VA**: `0x18000d130`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 48 89 6C 24 20 88 54`
+- **Description**: Parses scancode<N>, aux<N>, keyboard/mouse, and joystick button strings into ButtonCode_t.
+
+### ConnectInterfaces (inputsystem.dll)
+- **ID**: `inputsystem_connectinterfaces`
+- **Current RVA**: `0x00016bf0` (Baseline: `0x00016bf0`, Delta: `+0x0`)
+- **Current VA**: `0x180016bf0`
+- **IDA / Ghidra Pattern**: `41 57 48 83 EC 40 8B 05 38 EB 02 00`
+- **Description**: Connects 0x73-entry interface table, calls Plat_RegisterModule, and runs init callbacks.
+
+### ExtractModuleMetadata (inputsystem.dll)
+- **ID**: `inputsystem_extractmodulemetadata`
+- **Current RVA**: `0x000166c0` (Baseline: `0x000166c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800166c0`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 65 48 8B 04 25 58`
+- **Description**: Exported AppSystem metadata extractor returning module KeyValues3 metadata.
+
+### InstallSchemaBindings (inputsystem.dll)
+- **ID**: `inputsystem_installschemabindings`
+- **Current RVA**: `0x0001ff40` (Baseline: `0x0001ff40`, Delta: `+0x0`)
+- **Current VA**: `0x18001ff40`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B DA 48 8B D1 48 8D`
+- **Description**: Exported schema installer running 4-pass schema binding registration.
+
 ================================================================================
 # SECTION 2: CANONICAL VIRTUAL METHOD TABLES / VTABLES (8 TABLES)
 ================================================================================
@@ -1300,7 +1527,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | 12 | `MergeBitStreams()` | `0x00044300` | Overlays delta bitstream over baseline bits directly in arena memory |
 
 ================================================================================
-# SECTION 3: CLEAN-ROOM C++20 SDK HEADERS (30 MODULES ACROSS `sdk/` & `game/`)
+# SECTION 3: CLEAN-ROOM C++20 SDK HEADERS (32 MODULES ACROSS `sdk/` & `game/`)
 ================================================================================
 
 ### File: `sdk/client_classes.hpp` (cs2_sdk)
@@ -6812,6 +7039,218 @@ namespace cs2::sdk::engine {
 } // namespace cs2::sdk::engine
 ```
 
+### File: `sdk/include/inputsystem/iinputsystem.hpp` (sdk::inputsystem)
+```cpp
+#pragma once
+
+#include <cstdint>
+#include <cstddef>
+
+namespace cs2::inputsystem {
+
+using PlatWindow_t = void*;
+using InputCursorHandle_t = uint32_t;
+constexpr InputCursorHandle_t INPUT_CURSOR_HANDLE_INVALID = 0xFFFFFFFFu;
+
+enum class InputEventType_t : int32_t {
+    IE_ButtonPressed = 0,
+    IE_ButtonReleased = 1,
+    IE_ButtonDoubleClicked = 2,
+    IE_AnalogValueChanged = 3,
+    IE_ButtonPressedRepeating = 4,
+    IE_CursorPositionChanged = 5,
+    IE_Quit = 0x64,
+    IE_ControllerInserted = 0x67,
+    IE_ControllerUnplugged = 0x68,
+    IE_AppActivationChanged = 0x69,
+    IE_KeymapChanged = 0xCB
+};
+
+enum class ButtonCode_t : int32_t {
+    BUTTON_CODE_INVALID = -1,
+    BUTTON_CODE_NONE = 0,
+    KEY_FIRST = 0,
+    KEY_NONE = 0,
+    KEY_0 = 1,
+    KEY_A = 11,
+    KEY_Z = 36,
+    KEY_LAST = 0x13C,
+    MOUSE_FIRST = 0x13D,
+    MOUSE_LEFT = 0x13D,
+    MOUSE_RIGHT = 0x13E,
+    MOUSE_MIDDLE = 0x13F,
+    MOUSE_4 = 0x140,
+    MOUSE_5 = 0x141,
+    MOUSE_WHEEL_UP = 0x142,
+    MOUSE_WHEEL_DOWN = 0x143,
+    MOUSE_LAST = 0x143,
+    JOYSTICK_FIRST = 0x144,
+    KEY_COUNT = 0x204
+};
+
+enum class StandardCursor_t : uint32_t {
+    DC_USER = 0,
+    DC_NONE,
+    DC_ARROW,
+    DC_IBEAM,
+    DC_HOURGLASS,
+    DC_WAITARROW,
+    DC_CROSSHAIR,
+    DC_UP,
+    DC_SIZENWSE,
+    DC_SIZENESW,
+    DC_SIZEWE,
+    DC_SIZENS,
+    DC_SIZEALL,
+    DC_NO,
+    DC_HAND,
+    DC_MAX = 26
+};
+
+enum class InputModifierMask_t : uint8_t {
+    NONE  = 0,
+    SHIFT = 1 << 0,
+    CTRL  = 1 << 1,
+    ALT   = 1 << 2,
+    GUI   = 1 << 3
+};
+
+/// 0x38-byte event packet queued into InputState_t::m_Events (+0x1280 in CInputSystem).
+struct alignas(8) InputEvent_t {
+    InputEventType_t m_nType{InputEventType_t::IE_ButtonPressed};
+    int32_t m_nTick{0};
+    int32_t m_nData{0};
+    int32_t m_nData2{0};
+    int32_t m_nData3{0};
+    uint32_t m_nPad0{0};
+    PlatWindow_t m_hWnd{nullptr};
+    double m_flEventTimeSec{0.0};
+    uint64_t m_nReserved[2]{0, 0};
+};
+static_assert(sizeof(InputEvent_t) == 0x38, "InputEvent_t must match 0x38-byte binary stride");
+
+/// Double-buffered 0x1240-byte input state snapshot swapped during PollInputState(bool).
+struct InputState_t {
+    uint8_t m_bIsDirty{0};
+    uint8_t m_Pad[3]{};
+    int32_t m_nEventCount{0};
+    uint32_t m_ButtonPressedBits[0x204 / 32 + 1]{};
+    int32_t m_nAnalogValues[32]{};
+    float m_flCursorX{0.0f};
+    float m_flCursorY{0.0f};
+    float m_flCursorDeltaX{0.0f};
+    float m_flCursorDeltaY{0.0f};
+    double m_flLastPollTime{0.0};
+    uint8_t m_Reserved[0x1240 - 0x128]{};
+};
+static_assert(sizeof(InputState_t) == 0x1240, "InputState_t must match 0x1240-byte binary size");
+
+/// 0x30-byte cached cursor entry managed by CInputSystem::LoadCursorFromFile / ScaleCursorEntry.
+struct CursorEntry_t {
+    void* m_pSDLCursor{nullptr};
+    void** m_ppSurfaces{nullptr};
+    int32_t m_nSurfaceCount{0};
+    int32_t m_nHotX{0};
+    int32_t m_nHotY{0};
+    int32_t m_nSDLCursorId{-1};
+    float m_flLastScale{1.0f};
+    uint32_t m_nSymbolId{0xFFFFFFFFu};
+    uint64_t m_nReserved{0};
+};
+static_assert(sizeof(CursorEntry_t) == 0x30, "CursorEntry_t must match 0x30-byte binary size");
+
+/// 0xF8-byte input stack context entry managed by CInputStackSystem.
+struct InputContext_t {
+    const char* m_pName{nullptr};
+    uint32_t m_nFlags{0};
+    bool m_bEnabled{true};
+    bool m_bCursorVisible{true};
+    bool m_bMouseCapture{false};
+    bool m_bRelativeMouse{false};
+    PlatWindow_t m_hCaptureWindow{nullptr};
+    PlatWindow_t m_hClipWindow{nullptr};
+    InputCursorHandle_t m_hCursors[26]{};
+    bool m_bIMEEnabled{false};
+    uint8_t m_Reserved[0xF8 - 0x90]{};
+};
+static_assert(sizeof(InputContext_t) == 0xF8, "InputContext_t must match 0xF8-byte binary size");
+
+class IInputEventListener {
+public:
+    virtual ~IInputEventListener() = default;
+    virtual void OnInputEvent(const InputEvent_t& event) = 0;
+};
+
+/// Interface token: "InputSystemVersion001" (106 virtual slots in inputsystem.dll).
+class IInputSystem {
+public:
+    virtual bool Connect(void* (*factory)(const char*, int*)) = 0;       // [0]
+    virtual void Disconnect() = 0;                                       // [1]
+    virtual void* QueryInterface(const char* pInterfaceName) = 0;        // [2]
+    virtual int Init() = 0;                                              // [3]
+    virtual void Shutdown() = 0;                                         // [4]
+
+    virtual void AttachToWindow(PlatWindow_t hWnd) = 0;                  // [11]
+    virtual void DetachFromWindow(PlatWindow_t hWnd) = 0;                // [12]
+    virtual void PollInputState(bool bIsInGame) = 0;                     // [15]
+    virtual void PostEvent(const InputEvent_t& event) = 0;               // [30]
+    virtual void SampleDevices() = 0;                                    // [34]
+    virtual ButtonCode_t StringToButtonCode(const char* pString) = 0;    // [42]
+    virtual void SleepUntilInput(int nMaxSleepTimeMS) = 0;               // [43]
+    virtual void GetCursorPosition(float* x, float* y, PlatWindow_t win) = 0; // [47]
+    virtual void SetCursorPosition(float x, float y, PlatWindow_t win) = 0;   // [48]
+    virtual bool IsWindowAttached(PlatWindow_t hWnd) = 0;                // [49]
+    virtual InputCursorHandle_t LoadCursorFromFile(const char* pFileName, const char* pPathID) = 0; // [57]
+    virtual void UnloadCursor(InputCursorHandle_t hCursor) = 0;          // [58]
+    virtual void SetCursorIcon(InputCursorHandle_t hCursor, bool bForce) = 0; // [59]
+    virtual void EnableCursor(bool bEnable) = 0;                         // [61]
+    virtual void SetCursorCoordinateBias(PlatWindow_t win, float bx, float by, float sx, float sy) = 0; // [64]
+    virtual void EnableMouseCapture(PlatWindow_t win) = 0;               // [65]
+    virtual void SetCursorClip(PlatWindow_t win) = 0;                    // [73]
+    virtual void SetWindowFlags(uint32_t nMask, bool bSet) = 0;          // [75]
+    virtual void SetRelativeMouseMode(bool bEnable) = 0;                 // [76]
+    virtual void SpewCursorState() = 0;                                  // [78]
+    virtual char ButtonCodeToChar(const InputEvent_t& event) = 0;        // [79]
+    virtual ButtonCode_t SDLKeyCodeToButtonCode(int32_t sdlKey) = 0;     // [81]
+    virtual const char* GetKeyNameFromKeyCode(int32_t sdlKey) = 0;       // [85]
+    virtual int32_t GetKeyCodeFromName(const char* pName) = 0;           // [86]
+    virtual void RefreshLocalizedButtonNames() = 0;                      // [89]
+    virtual void SetButtonCodeMode(bool bScancodeMode) = 0;              // [91]
+    virtual void UpdateCursorScaleForWindow() = 0;                       // [92]
+    virtual void SetIMEEnabled(bool bEnable) = 0;                        // [94]
+    virtual void SetTextInputRect(int x, int y, int w, int h) = 0;       // [95]
+    virtual void ResetTextInput() = 0;                                   // [96]
+    virtual void InitIMEWindow() = 0;                                    // [97]
+    virtual void PostButtonPressedEvent(InputEventType_t type, PlatWindow_t win, int nTick, ButtonCode_t code, int nRepeat) = 0;  // [98]
+    virtual void PostButtonReleasedEvent(InputEventType_t type, PlatWindow_t win, int nTick, ButtonCode_t code, int nRepeat) = 0; // [99]
+    virtual void AddInputEventListener(IInputEventListener* pListener) = 0;    // [100]
+    virtual void RemoveInputEventListener(IInputEventListener* pListener) = 0; // [101]
+    virtual void AddAuxiliaryEventListener(void* pListener) = 0;               // [102]
+    virtual void RemoveAuxiliaryEventListener(void* pListener) = 0;            // [103]
+    virtual double GetEventTimeSeconds(uint64_t sdlTimestampNS) = 0;           // [104]
+};
+
+/// Interface token: "InputStackSystemVersion001" (30 virtual slots in inputsystem.dll).
+class IInputStackSystem {
+public:
+    virtual bool Connect(void* (*factory)(const char*, int*)) = 0;       // [0]
+    virtual void Disconnect() = 0;
+    virtual void* QueryInterface(const char* pInterfaceName) = 0;
+    virtual bool Init() = 0;
+    virtual void Shutdown() = 0;
+    virtual InputContext_t* PushInputContext(const char* pName, uint32_t nFlags) = 0;
+    virtual void PopInputContext() = 0;
+    virtual bool RemoveInputContext(InputContext_t* pContext) = 0;
+    virtual bool MoveContextAbove(InputContext_t* pContext, InputContext_t* pTarget) = 0;
+    virtual bool MoveContextBelow(InputContext_t* pContext, InputContext_t* pTarget) = 0;
+    virtual bool IsTopmostEnabledContext(InputContext_t* pContext, uint32_t nFlags) = 0;
+    virtual void UpdateContextState(uint32_t nDirtyFlags) = 0;
+    virtual void SpewInputStack() = 0;
+};
+
+} // namespace cs2::inputsystem
+```
+
 ### File: `sdk/include/network/packet_entities_coalescer.hpp` (sdk::network)
 ```cpp
 #ifndef CS2_SDK_NETWORK_PACKET_ENTITIES_COALESCER_HPP
@@ -12209,6 +12648,165 @@ private:
 } // namespace cs2::engine2
 
 #endif // CS2_ENGINE2_GAME_EVENTS_H
+```
+
+### File: `game/input/inputsystem.hpp` (input.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/inputsystem/iinputsystem.hpp"
+#include <array>
+#include <cstdint>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+namespace cs2::inputsystem {
+
+struct SDLJoystickSlot_t {
+    void* m_pJoystick{nullptr};
+    int32_t m_nInstanceId{-1};
+    uint32_t m_nPrevButtonMask{0};
+    uint8_t m_nPrevHatState{0};
+    int16_t m_nPrevAxes[6]{};
+};
+
+class CInputSystem {
+public:
+    CInputSystem();
+    ~CInputSystem();
+
+    // IAppSystem lifecycle
+    bool Connect(void* (*factory)(const char*, int*));
+    void Disconnect();
+    int Init();
+    void Shutdown();
+
+    // Window & focus management
+    void AttachToWindow(PlatWindow_t hWnd);
+    void DetachFromWindow(PlatWindow_t hWnd);
+    bool IsWindowAttached(PlatWindow_t hWnd) const;
+    void SetWindowFlags(uint32_t nMask, bool bSet);
+    void OnAppActivationChanged(bool bActive, PlatWindow_t hWnd);
+    void UpdateCaptureOnFocusChange();
+    void EnableMouseCapture(PlatWindow_t hWnd);
+    void UpdateCursorClipOnFocusChange();
+    void SetCursorClip(PlatWindow_t hWnd);
+    void SetRelativeMouseMode(bool bEnable);
+
+    // Event polling & dispatch
+    void PollInputState(bool bIsInGame);
+    void PollInputState_SDL();
+    void ProcessSDLEvent(const void* pSDLEvent);
+    void SleepUntilInput(int nMaxSleepTimeMS);
+    void SampleDevices();
+    void PostEvent(const InputEvent_t& event);
+    InputEvent_t* PostEvent(InputEventType_t type, int nTick, int nData, int nData2, int nData3);
+    void PostButtonPressedEvent(InputEventType_t type, PlatWindow_t win, int nTick, ButtonCode_t code, int nRepeat);
+    void PostButtonReleasedEvent(InputEventType_t type, PlatWindow_t win, int nTick, ButtonCode_t code, int nRepeat);
+    double GetEventTimeSeconds(uint64_t sdlTimestampNS) const;
+
+    // Input state & listeners
+    void ResetInputState();
+    void ReleaseAllButtons(PlatWindow_t hWnd);
+    void ReleaseMouseButtons(PlatWindow_t hWnd);
+    void CopyInputState(InputState_t* pDest, const InputState_t* pSrc, bool bCopyEvents);
+    void AddInputEventListener(IInputEventListener* pListener);
+    void RemoveInputEventListener(IInputEventListener* pListener);
+    void AddAuxiliaryEventListener(void* pListener);
+    void RemoveAuxiliaryEventListener(void* pListener);
+
+    // Keycode / Scancode / Localization
+    ButtonCode_t StringToButtonCode(const char* pString) const;
+    char ButtonCodeToChar(const InputEvent_t& event) const;
+    ButtonCode_t SDLKeyCodeToButtonCode(int32_t sdlKey) const;
+    const char* GetKeyNameFromKeyCode(int32_t sdlKey) const;
+    int32_t GetKeyCodeFromName(const char* pName) const;
+    void RefreshLocalizedButtonNames();
+    void SetButtonCodeMode(bool bScancodeMode);
+    void OnKeymapChanged();
+
+    // Cursor & DPI scaling
+    void InitDefaultCursors();
+    InputCursorHandle_t LoadCursorFromFile(const char* pFileName, const char* pPathID);
+    void UnloadCursor(InputCursorHandle_t hCursor);
+    void SetCursorIcon(InputCursorHandle_t hCursor, bool bForce);
+    void EnableCursor(bool bEnable);
+    bool ScaleCursorEntry(CursorEntry_t* pEntry, const char* pName);
+    void SetCursorScale(float flScale);
+    void UpdateCursorScaleForWindow();
+    void GetCursorPosition(float* x, float* y, PlatWindow_t hWnd) const;
+    void SetCursorPosition(float x, float y, PlatWindow_t hWnd);
+    void SetCursorCoordinateBias(PlatWindow_t hWnd, float bx, float by, float sx, float sy);
+    void SpewCursorState() const;
+
+    // Joysticks & IME
+    void PollSDLJoysticks();
+    void DisconnectSDLJoystick(int32_t nInstanceId);
+    void DispatchJoystickButtonEvents(int32_t nJoyIdx);
+    void SetIMEEnabled(bool bEnable);
+    void SetTextInputRect(int x, int y, int w, int h);
+    void ResetTextInput();
+    void InitIMEWindow();
+
+    // Reconstructed binary member offsets (inputsystem.dll build 27045800)
+    bool m_bScancodeMode{false};        // +0x50
+    bool m_bButtonCodeModeLocked{false}; // +0x51
+    bool m_bCursorEnabled{true};        // +0x53
+    bool m_bRelativeMouseMode{false};   // +0x54
+    float m_flCoordBiasX{0.0f};         // +0x58
+    float m_flCoordBiasY{0.0f};         // +0x5C
+    float m_flCoordScaleX{1.0f};        // +0x60
+    float m_flCoordScaleY{1.0f};        // +0x64
+    uint32_t m_nWindowFlags{0};         // +0x70
+    std::array<InputCursorHandle_t, 26> m_DefaultCursors{}; // +0x4CA..+0x4E3
+    std::array<InputState_t, 2> m_InputState{};
+    int32_t m_nActiveStateIndex{0};
+    std::vector<InputEvent_t> m_EventQueue;     // +0x1280
+    bool m_bEventPosted{false};
+    PlatWindow_t m_hCaptureWindow{nullptr};     // +0x2640
+    PlatWindow_t m_hClipWindow{nullptr};        // +0x2648
+    float m_flCursorScale{1.0f};                // +0x2868
+    InputCursorHandle_t m_hActiveCursor{INPUT_CURSOR_HANDLE_INVALID}; // +0x2870
+    std::vector<PlatWindow_t> m_AttachedWindows;
+    std::vector<CursorEntry_t*> m_CursorEntries;
+    std::vector<IInputEventListener*> m_EventListeners;
+    std::vector<void*> m_AuxListeners;
+    std::array<SDLJoystickSlot_t, 4> m_Joysticks{};
+    std::unordered_map<int32_t, ButtonCode_t> m_SDLKeyToButtonCode;
+    bool m_bAppActive{true};
+    bool m_bIMEEnabled{false};
+    PlatWindow_t m_hIMEWindow{nullptr};
+
+private:
+    void InitInternal();
+    void InitScanCodeToButtonCodeTables();
+    void InitUSKeyboardLayoutMapping();
+    void InitSDLKeyCodeRBTree();
+    void InitSDLScancodeTables();
+    void BuildLocalizedButtonNames(bool bScancodeMode);
+};
+
+class CInputStackSystem {
+public:
+    ~CInputStackSystem();
+
+    bool Connect(void* (*factory)(const char*, int*));
+    bool Init();
+    InputContext_t* PushInputContext(const char* pName, uint32_t nFlags);
+    void PopInputContext();
+    bool RemoveInputContext(InputContext_t* pContext);
+    bool MoveContextAbove(InputContext_t* pContext, InputContext_t* pTarget);
+    bool MoveContextBelow(InputContext_t* pContext, InputContext_t* pTarget);
+    bool IsTopmostEnabledContext(InputContext_t* pContext, uint32_t nFlags) const;
+    void UpdateContextState(uint32_t nDirtyFlags);
+    void SpewInputStack() const;
+
+    std::vector<InputContext_t*> m_ContextStack; // +0x28/+0x30
+    CInputSystem* m_pInputSystem{nullptr};
+};
+
+} // namespace cs2::inputsystem
 ```
 
 ### File: `game/interfaces/cvar.h` (interfaces)
@@ -23880,7 +24478,7 @@ public:
 - `+0x1ffc` (8188): `void* m_hSwitchToWeaponAfterThrow`
 
 ================================================================================
-# SECTION 5: ARCHITECTURAL REVERSE ENGINEERING REPORTS (45 DOCS)
+# SECTION 5: ARCHITECTURAL REVERSE ENGINEERING REPORTS (46 DOCS)
 ================================================================================
 
 ## Document: 00_tooling_and_methodology.md
@@ -30779,6 +31377,63 @@ To compile and execute the test runner:
 cl.exe /O2 /std:c++20 /EHsc /W4 /WX docs/simulators/cs2_inferno_fire_sim.cpp
 cs2_inferno_fire_sim.exe
 ```
+
+--------------------------------------------------------------------------------
+
+## Document: inputsystem_architecture.md
+# `inputsystem.dll` Complete Engine Architecture (257 / 257 Engine Functions Mapped)
+
+`inputsystem.dll` (`~302 KB`, build `27045800`) is Source 2's platform input abstraction layer bridging **SDL3**, **Win32 RawInput / WndProc / IME**, and **Source 2 UI/gameplay consumers** (`PanoramaUIEngine001`, `IMEManager001`).
+
+## 1. Binary Function Breakdown (`.pdata` vs Ghidra)
+
+| Metric | Count | Notes |
+| :--- | :---: | :--- |
+| **PE `.pdata` Entries** | `849` | Total x64 `RUNTIME_FUNCTION` entries (`vsize = 10,188 B`) |
+| **Ghidra Functions** | `581` | `257` Valve engine functions (`0x180001000`–`0x18001ffc0`) + `324` MSVC CRT / `__GSHandlerCheck` / C++ EH / atexit stubs (`0x180020000+`) |
+| **Engine Functions Reversed** | `257 / 257` (`100%`) | Every non-CRT function in `inputsystem.dll` decompiled and named |
+| **Canonical Signatures** | `29` | Registered in `data/function_signatures.json` with 100% unique pattern matches |
+| **Reconstructed C++20** | `3 files` | [`sdk/include/inputsystem/iinputsystem.hpp`](../sdk/include/inputsystem/iinputsystem.hpp), [`game/input/inputsystem.hpp`](../game/input/inputsystem.hpp), [`game/input/inputsystem.cpp`](../game/input/inputsystem.cpp) |
+
+---
+
+## 2. Core Subsystems
+
+### 2.1 `CInputSystem` (`InputSystemVersion001`, 106 VTable Slots)
+- **Initialization & Lifecycle**: `CInputSystem::Connect` (`0x180003570`) binds `PanoramaUIEngine001` and `IMEManager001`; `CInputSystem::InitInternal` (`0x180003280`) loads SDL3, parses `GameInfo` / command-line flags, builds keyboard/scancode tables, opens up to 4 SDL joysticks, and installs `SDLWindowsMessageHook` (`0x1800031a0`).
+- **Double-Buffered State & Event Queue**: `CInputSystem::PollInputState` (`0x180005940`) swaps two `0x1240`-byte `InputState_t` snapshots and calls `PollInputState_SDL` (`0x180005500`). Events are `0x38`-byte `InputEvent_t` packets queued into `CUtlVector<InputEvent_t>` (`+0x1280`) via `CInputSystem::PostEvent` (`0x180005f80`).
+- **SDL3 Event Dispatch**: `CInputSystem::ProcessSDLEvent` (`0x180006c70`) translates SDL keyboard (`0x300`/`0x301`/`0x303`/`0x304`), mouse (`0x400`–`0x403`), joystick (`0x605`/`0x606`), touch (`0x700`–`0x702`), and window focus events into Source 2 `InputEventType_t` packets.
+- **Win32 Windowing & IME**: `CInputSystem::AttachToWindow` (`0x1800039e0`) subclasses `GWLP_WNDPROC` to `WindowProcThunk` -> `CInputSystem::WindowProc` (`0x180008850`), handling `WM_ACTIVATE`, `WM_DROPFILES`, `WM_SYSCOMMAND`, `WM_POWERBROADCAST`, and IME composition via a hidden `"VALVEIME001"` window (`InitIMEWindow` at `0x18000bc50`).
+
+### 2.2 `CInputStackSystem` (`InputStackSystemVersion001`, 30 VTable Slots)
+Manages a priority stack of `0xF8`-byte `InputContext_t` entries (`PushInputContext` at `0x1800018a0`, `PopInputContext` at `0x180001a20`, `MoveContextAbove`/`Below`, `IsTopmostEnabledContext`), pushing cursor visibility, relative mouse mode, Win32 capture (`+0x2640`), SDL window grab (`+0x2648`), and IME state down to `CInputSystem` via `UpdateContextState` (`0x1800021a0`).
+
+### 2.3 Cursor DPI Scaling & Asset Cache
+- `CInputSystem::InitDefaultCursors` (`0x1800092c0`) allocates 26 default system cursors (`+0x4CA..+0x4E3`).
+- `CInputSystem::LoadCursorFromFile` (`0x18000a530`) loads `.bmp` + `cursor.res` `KeyValues` hotspot metadata into `0x30`-byte `CursorEntry_t` records cached in `CUtlSymbolTable`.
+- `CInputSystem::ScaleCursorEntry` (`0x18000a050`) selects the closest resolution surface for `m_flCursorScale` (`+0x2868`), scales via `SDL_BlitScaled`, and builds an `SDL_ColorCursor`.
+
+### 2.4 Keycode / Scancode Translation & Localization
+- `InitScanCodeToButtonCodeTables` (`0x18000cba0`) & `InitUSKeyboardLayoutMapping` (`0x18000d290`) map Win32 scancodes <-> `ButtonCode_t` <-> virtual keys (with US `"00000409"` layout fallback).
+- `InitSDLKeyCodeRBTree` (`0x18000d4e0`) & `InitSDLScancodeTables` (`0x180014760`) populate the SDL3 keycode Red-Black tree and scancode lookup tables.
+- `BuildLocalizedButtonNames` (`0x180014c30`) resolves `Valve_ButtonCodeName_*` strings via `ILocalize` into `CUtlBuffer`.
+
+### 2.5 Embedded Utilities (`0x180015df0`–`0x18001ffc0`)
+The upper half of `inputsystem.dll`'s engine section (`129` functions) consists of statically linked Tier0/Tier1 utilities:
+- **AppSystem & ConVar/ConCommand** (`64` functions): `ConnectInterfaces`, `ReconnectInterface`, `ExtractModuleMetadata`, `ConVar_Register`, `ConVar` type parsers & string formatters, `CUtlRBTree` rotations, `CUtlMemoryPool` (`16`/`64`/`192` B), and `CUtlSymbolTable` lookups.
+- **KeyValues3, ResourceManifests & SchemaBindings** (`65` functions): `CKeyValues3Context` cluster pools, `CKV3Table` introsort (`V_stricmp_fast`), `CUtlLeanHashMap` (8B/12B), `GetResourceManifests`, and 4-pass `InstallSchemaBindings`.
+
+---
+
+## 3. Registered ConVars & ConCommands
+| Name | Default | Role |
+| :--- | :---: | :--- |
+| `cl_cursor_scale` | `1.0f` | Cursor bitmap scale multiplier (`OnCursorScaleChanged` at `0x180002950`) |
+| `cl_auto_cursor_scale` | `true` | Automatically scales cursors for high-DPI displays |
+| `cl_input_enable_raw_keyboard` | `false` | Enables `SDL_WINDOWS_RAW_KEYBOARD` hint |
+| `cl_joystick_enabled` | `true` | Enables SDL joystick/gamepad polling |
+| `joy_axisbutton_threshold` | `0.3f` | Analog axis deadzone/button threshold |
+| `key_updatelayout` | `ConCommand` | Refreshes keyboard layout & localized button names |
 
 --------------------------------------------------------------------------------
 

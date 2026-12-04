@@ -1,5 +1,5 @@
 {
-  "count": 45,
+  "count": 46,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -238,6 +238,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/inferno_combustion_physics.md",
       "size_bytes": 18968,
       "lines": 291
+    },
+    {
+      "filename": "inputsystem_architecture.md",
+      "title": "`inputsystem.dll` Complete Engine Architecture (257 / 257 Engine Functions Mapped)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/inputsystem_architecture.md",
+      "size_bytes": 5388,
+      "lines": 53
     },
     {
       "filename": "kv3_resource_system.md",

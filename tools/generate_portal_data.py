@@ -2298,6 +2298,7 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
         "resourcesystem.dll": ["resourcesystem"],
         "panorama.dll": ["panorama"],
         "panoramauiclient.dll": ["panorama"],
+        "inputsystem.dll": ["inputsystem", "input"],
     }
 
     per_dll = []
@@ -2363,7 +2364,7 @@ def calculate_progress_telemetry(root, signatures_data, simulators_list, convars
             "reflection_pct": reflection_pct
         })
 
-    per_dll.sort(key=lambda x: (-x["signatures_count"], -x["human_code_lines"], -x["reflection_pct"], x["name"]))
+    per_dll.sort(key=lambda x: (-x["total_functions"], x["name"]))
 
     total_pdata_functions = sum(d.get("total_functions", 0) for d in per_dll)
     total_human_code_files = sum(d.get("human_code_files", 0) for d in per_dll)
