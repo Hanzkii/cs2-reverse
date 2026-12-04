@@ -20,6 +20,11 @@
   <!-- Favicon (Source 2 Amber Monogram SVG) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f59e0b'/><text x='16' y='21' font-family='monospace' font-weight='900' font-size='15' fill='%230b0f19' text-anchor='middle'>S2</text></svg>">
 
+  <!-- Resource Hints (Preconnect to CDNs) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+
   
   <!-- Tailwind CSS -->
   <script>
@@ -59,38 +64,24 @@
   </script>
 
   <!-- Marked (Markdown Parser) -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   
   <!-- Highlight.js (Code Syntax Highlighting) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/protobuf.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/x86asm.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/cpp.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/protobuf.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/x86asm.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
 
   <!-- KaTeX (Math LaTeX Rendering) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
-
-  <!-- Mermaid.js (Architecture Diagrams) -->
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-  <script>
-    mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'loose' });
-  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
 
   <!-- Embedded Bundled Documentation & Portal Data -->
-  <script src="docs-data.js?v=20261119_18"></script>
-  <script src="portal-data.js?v=20261119_18"></script>
-
-  <!-- Three.js (r128) & OrbitControls -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <!-- CS2 Lab Core Workstation & Simulators -->
-  <script src="assets/econ_weapons_mesh.js"></script>
-  <script src="assets/cs2_lab.js"></script>
-  <script src="assets/sim25_shadow_atlas.js"></script>
+  <script defer src="docs-data.js?v=20261119_18"></script>
+  <script defer src="portal-data.js?v=20261119_18"></script>
 
   <style>
     /* Range Slider User-Select & Pointer Fixes (Prevent 🚫 drag drop cursor) */
@@ -212,7 +203,7 @@
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-50 bg-[#0d1117]/95 backdrop-blur border-b border-cs2-border px-4 lg:px-8 py-3 flex items-center justify-between shrink-0">
     <div class="flex items-center gap-3">
-      <button id="sidebarToggle" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+      <button id="sidebarToggle" aria-label="Toggle documentation sidebar" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <div class="flex items-center gap-2.5">
@@ -285,7 +276,7 @@
         <span class="hidden xl:inline">AI / Mod API</span>
       </button>
 
-      <a href="https://github.com/Hanzkii/cs2-reverse" target="_blank" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors border border-cs2-border whitespace-nowrap shrink-0">
+      <a href="https://github.com/Hanzkii/cs2-reverse" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors border border-cs2-border whitespace-nowrap shrink-0">
         <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
         <span class="hidden 2xl:inline">GitHub Repo</span>
       </a>
@@ -1631,13 +1622,57 @@
       }
     }
 
+    const _lazyScriptCache = new Map();
+    function _loadExternalScript(src) {
+      if (_lazyScriptCache.has(src)) return _lazyScriptCache.get(src);
+      const p = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Failed to load script: ' + src));
+        document.head.appendChild(s);
+      });
+      _lazyScriptCache.set(src, p);
+      return p;
+    }
+
+    let _mermaidReadyPromise = null;
+    function ensureMermaidLoaded() {
+      if (window.mermaid) return Promise.resolve(window.mermaid);
+      if (_mermaidReadyPromise) return _mermaidReadyPromise;
+      _mermaidReadyPromise = _loadExternalScript('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js')
+        .then(() => {
+          if (!window.mermaid) throw new Error('Mermaid unavailable after load');
+          window.mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'loose' });
+          return window.mermaid;
+        });
+      return _mermaidReadyPromise;
+    }
+
+    let _simCoreReadyPromise = null;
+    function ensureSimulatorsLoaded(simId) {
+      if (!_simCoreReadyPromise) {
+        _simCoreReadyPromise = _loadExternalScript('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js')
+          .then(() => Promise.all([
+            _loadExternalScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'),
+            _loadExternalScript('assets/cs2_lab.js'),
+            _loadExternalScript('assets/sim25_shadow_atlas.js')
+          ]));
+      }
+      if (simId === '15') {
+        return Promise.all([_simCoreReadyPromise, _loadExternalScript('assets/econ_weapons_mesh.js')]);
+      }
+      return _simCoreReadyPromise;
+    }
+
     function selectDoc(docId, highlightTerm = '', updateHash = true, targetSection = '') {
       if (updateHash && activeTab === 'docs') {
         const hashTarget = targetSection ? `doc/${docId}/${targetSection}` : `doc/${docId}`;
         setUrlHash(hashTarget);
       }
       const docMain = document.getElementById('docContentMain');
-      if (docMain && !targetSection) docMain.scrollTop = 0;
+      if (docMain && !targetSection && renderedDocId) docMain.scrollTop = 0;
       currentDocId = docId;
       const currentQuery = highlightTerm || document.getElementById('docSearchInput').value.trim();
       renderDocList(document.getElementById('docSearchInput').value);
@@ -1718,9 +1753,11 @@
       });
       const newMermaidNodes = renderArea.querySelectorAll('.mermaid');
       if (newMermaidNodes.length > 0) {
-        mermaid.run({ nodes: newMermaidNodes }).catch(err => {
-          console.warn('Mermaid rendering notice:', err);
-        });
+        ensureMermaidLoaded()
+          .then((m) => m.run({ nodes: newMermaidNodes }))
+          .catch(err => {
+            console.warn('Mermaid rendering notice:', err);
+          });
       }
 
       // Apply In-Doc Search Highlighting
@@ -5957,12 +5994,31 @@
         window.CS2Lab.unmount();
       }
 
-      if (window.CS2Lab && typeof window.CS2Lab.isSimSupported === 'function' && window.CS2Lab.isSimSupported(simId)) {
-        window.CS2Lab.mount(simId, '#simVisualizerContainer', '#simParamsContainer');
+      const mountSimulator = () => {
+        if (currentSimId !== simId) return;
+        if (window.CS2Lab && typeof window.CS2Lab.isSimSupported === 'function' && window.CS2Lab.isSimSupported(simId)) {
+          window.CS2Lab.mount(simId, '#simVisualizerContainer', '#simParamsContainer');
+        } else {
+          // Fallback to legacy 2D visualizer & parameter controls
+          renderSimParamsControls(simId);
+          renderSimVisualizer(simId);
+        }
+      };
+
+      const needsLazySim = !window.CS2Lab || !window.THREE || (simId === '15' && !window.EconWeaponsMesh);
+      if (needsLazySim) {
+        const vizContainer = document.getElementById('simVisualizerContainer');
+        if (vizContainer) {
+          vizContainer.innerHTML = '<div class="flex items-center justify-center h-80 text-xs font-mono text-slate-400">Loading 3D WebGL simulation runtime...</div>';
+        }
+        ensureSimulatorsLoaded(simId)
+          .then(mountSimulator)
+          .catch((err) => {
+            console.warn('Failed to load simulator runtime:', err);
+            mountSimulator();
+          });
       } else {
-        // Fallback to legacy 2D visualizer & parameter controls
-        renderSimParamsControls(simId);
-        renderSimVisualizer(simId);
+        mountSimulator();
       }
 
       // Render Verified Disassembly Addresses & C++20 Reference Code panel
