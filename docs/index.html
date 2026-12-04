@@ -2431,7 +2431,13 @@
       const tbody = document.getElementById('binariesTableBody');
       tbody.innerHTML = '';
 
-      list.forEach(b => {
+      const progByName = {};
+      if (window.CS2_PROGRESS_DATA && Array.isArray(window.CS2_PROGRESS_DATA.per_dll)) {
+        window.CS2_PROGRESS_DATA.per_dll.forEach(p => { progByName[p.name] = p.total_functions || 0; });
+      }
+      const sorted = [...list].sort((a, b) => (progByName[b.name] || b.total_functions || 0) - (progByName[a.name] || a.total_functions || 0));
+
+      sorted.forEach(b => {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-800/40 transition-colors cursor-pointer group';
         tr.onclick = () => showBinaryDetail(b.name);
@@ -11318,7 +11324,8 @@
       // Per-DLL Breakdown (Human C++20 Code + Ground-Truth .pdata Function Counts + Reflection)
       const perDllEl = document.getElementById('modalPerDllBody');
       if (perDllEl && Array.isArray(data.per_dll)) {
-        perDllEl.innerHTML = data.per_dll.map(d => {
+        const sortedPerDll = [...data.per_dll].sort((a, b) => (b.total_functions || 0) - (a.total_functions || 0));
+        perDllEl.innerHTML = sortedPerDll.map(d => {
           const funcPct = typeof d.func_coverage_pct === 'number' ? d.func_coverage_pct : 0;
           const totalFuncs = d.total_functions ? d.total_functions.toLocaleString() : '?';
           const barW = d.signatures_count > 0 ? Math.max(2, Math.min(100, funcPct)) : 0;

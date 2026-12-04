@@ -3,10 +3,10 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 162 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 46 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 382 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 46 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~92% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 162 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 382 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
 - [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 32 modules.
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 162 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 382 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 162 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 382 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -262,6 +262,226 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `inputsystem.dll` | `ConnectInterfaces` | `0x00016bf0` | `0x180016bf0` | Engine Interface |
 | `inputsystem.dll` | `ExtractModuleMetadata` | `0x000166c0` | `0x1800166c0` | Engine Interface |
 | `inputsystem.dll` | `InstallSchemaBindings` | `0x0001ff40` | `0x18001ff40` | Engine Interface |
+| `inputsystem.dll` | `ETW_ControlCallback` | `0x00001000` | `0x180001000` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__g_bDumpSDLEvents__` | `0x00001090` | `0x180001090` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__ETW_Provider__` | `0x000010f0` | `0x1800010f0` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__LOG_InputSystem__` | `0x00001180` | `0x180001180` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__cl_cursor_scale__` | `0x000011c0` | `0x1800011c0` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__cl_auto_cursor_scale__` | `0x00001280` | `0x180001280` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__cl_input_enable_raw_keyboard__` | `0x00001340` | `0x180001340` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__g_InputSystem__` | `0x000013f0` | `0x1800013f0` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__cl_joystick_enabled__` | `0x00001430` | `0x180001430` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__joy_axisbutton_threshold__` | `0x000014e0` | `0x1800014e0` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__key_updatelayout__` | `0x00001590` | `0x180001590` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__s_KeyValuesTextBuf__` | `0x00001610` | `0x180001610` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__s_SchemaInstallCallback__` | `0x00001640` | `0x180001640` | Engine Interface |
+| `inputsystem.dll` | `_dynamic_initializer_for__LOG_VScript__` | `0x000016e0` | `0x1800016e0` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__LOG_VScriptDbg__` | `0x00001720` | `0x180001720` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::~CInputStackSystem` | `0x000017e0` | `0x1800017e0` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::PopInputContext` | `0x00001a20` | `0x180001a20` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::RemoveInputContext` | `0x00001a90` | `0x180001a90` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::IsTopmostEnabledContext` | `0x00001fd0` | `0x180001fd0` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::SpewInputStack` | `0x000025d0` | `0x1800025d0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::Disconnect` | `0x00002720` | `0x180002720` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::Init` | `0x00002770` | `0x180002770` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::Reconnect` | `0x00002790` | `0x180002790` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::Connect` | `0x000027d0` | `0x1800027d0` | Input & Subtick |
+| `inputsystem.dll` | `CUtlMemory_Ptr::Grow` | `0x00002840` | `0x180002840` | Tier0 & Containers |
+| `inputsystem.dll` | `OnCursorScaleChanged` | `0x00002950` | `0x180002950` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::CInputSystem` | `0x000029e0` | `0x1800029e0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ScalarDeletingDestructor` | `0x00002d40` | `0x180002d40` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::~CInputSystem` | `0x00002d80` | `0x180002d80` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SDLWindowsMessageHook` | `0x000031a0` | `0x1800031a0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SleepUntilInput` | `0x000038c0` | `0x1800038c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::IsWindowAttached` | `0x00003950` | `0x180003950` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::WindowProcThunk` | `0x000039c0` | `0x1800039c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::DetachFromWindow` | `0x00003bb0` | `0x180003bb0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::AddInputEventListener` | `0x00003c70` | `0x180003c70` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::RemoveInputEventListener` | `0x00003da0` | `0x180003da0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::AddAuxiliaryEventListener` | `0x00003e20` | `0x180003e20` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::RemoveAuxiliaryEventListener` | `0x00003f50` | `0x180003f50` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ResetInputState` | `0x00003ff0` | `0x180003ff0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ReleaseAllButtons` | `0x000041d0` | `0x1800041d0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ReleaseMouseButtons` | `0x00004350` | `0x180004350` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::StringToButtonCode` | `0x00004720` | `0x180004720` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ButtonCodeToChar` | `0x000047d0` | `0x1800047d0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::PostEvent` | `0x000048b0` | `0x1800048b0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::PostButtonPressedEvent` | `0x00004a20` | `0x180004a20` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::PostButtonReleasedEvent` | `0x00004b20` | `0x180004b20` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::CopyInputState` | `0x00004bb0` | `0x180004bb0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::LogSDLEvent` | `0x00004ef0` | `0x180004ef0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::GetCursorPosition` | `0x000060e0` | `0x1800060e0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::EnableCursor` | `0x000062e0` | `0x1800062e0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::UpdateCursorPosition` | `0x00006330` | `0x180006330` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetCursorCoordinateBias` | `0x00006510` | `0x180006510` | Input & Subtick |
+| `inputsystem.dll` | `SDLModToButtonMods` | `0x000066b0` | `0x1800066b0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::GetEventTimeSeconds` | `0x00006720` | `0x180006720` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::OnKeymapChanged` | `0x00006ac0` | `0x180006ac0` | Input & Subtick |
+| `inputsystem.dll` | `SDLKeyEventToButtonCode` | `0x00006b60` | `0x180006b60` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::LogHitchSDLEvent` | `0x00006bc0` | `0x180006bc0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetWindowFlags` | `0x000091c0` | `0x1800091c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::InitDefaultCursors` | `0x000092c0` | `0x1800092c0` | Input & Subtick |
+| `inputsystem.dll` | `LoadCursorBitmapToEntry` | `0x000099c0` | `0x1800099c0` | Input & Subtick |
+| `inputsystem.dll` | `LoadCursorEntrySurfaces` | `0x00009b90` | `0x180009b90` | Input & Subtick |
+| `inputsystem.dll` | `CreateSystemCursorEntry` | `0x00009e80` | `0x180009e80` | Input & Subtick |
+| `inputsystem.dll` | `FreeCursorEntry` | `0x00009f20` | `0x180009f20` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::UnloadCursor` | `0x0000a9c0` | `0x18000a9c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetCursorIcon` | `0x0000ace0` | `0x18000ace0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::UpdateCaptureOnFocusChange` | `0x0000ad80` | `0x18000ad80` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::EnableMouseCapture` | `0x0000ae60` | `0x18000ae60` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetRelativeMouseMode` | `0x0000af90` | `0x18000af90` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::UpdateCursorClipOnFocusChange` | `0x0000b030` | `0x18000b030` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetCursorClip` | `0x0000b140` | `0x18000b140` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SpewCursorState` | `0x0000b330` | `0x18000b330` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SDLKeyCodeToButtonCode` | `0x0000b520` | `0x18000b520` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::GetKeyNameFromKeyCode` | `0x0000b5a0` | `0x18000b5a0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::GetKeyCodeFromName` | `0x0000b5c0` | `0x18000b5c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::RefreshLocalizedButtonNames` | `0x0000b640` | `0x18000b640` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetButtonCodeMode` | `0x0000b800` | `0x18000b800` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::UpdateCursorScaleForWindow` | `0x0000b8c0` | `0x18000b8c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetTextInputRect` | `0x0000bad0` | `0x18000bad0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ResetTextInput` | `0x0000bb60` | `0x18000bb60` | Input & Subtick |
+| `inputsystem.dll` | `CBufferString::AppendFormat` | `0x0000bdb0` | `0x18000bdb0` | Input & Subtick |
+| `inputsystem.dll` | `CBufferString::Format` | `0x0000bde0` | `0x18000bde0` | Input & Subtick |
+| `inputsystem.dll` | `V_vsnprintf_32` | `0x0000be70` | `0x18000be70` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlVector_InputEvent_EnsureCapacity` | `0x0000bea0` | `0x18000bea0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlVector_CursorEntry_InsertMultipleBefore` | `0x0000bf80` | `0x18000bf80` | Tier0 & Containers |
+| `inputsystem.dll` | `CInputSystem::DisconnectSDLJoystick` | `0x0000c0d0` | `0x18000c0d0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::DispatchJoystickButtonEvents` | `0x0000c2e0` | `0x18000c2e0` | Input & Subtick |
+| `inputsystem.dll` | `InitUSKeyboardLayoutMapping` | `0x0000d290` | `0x18000d290` | Input & Subtick |
+| `inputsystem.dll` | `LookupLocalKeyNameToButtonCode` | `0x00014ed0` | `0x180014ed0` | Input & Subtick |
+| `inputsystem.dll` | `CUtlRBTree::NextInorder` | `0x00015070` | `0x180015070` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree_KeyCode::FindInsertionPosition` | `0x000151e0` | `0x1800151e0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree::Purge` | `0x00015350` | `0x180015350` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree_KeyCode::InsertOrUpdate` | `0x00015440` | `0x180015440` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree_KeyCode::Find` | `0x000155a0` | `0x1800155a0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree::EnsureCapacity` | `0x000156f0` | `0x1800156f0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree::LinkNode` | `0x00015860` | `0x180015860` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree::InsertRebalance` | `0x000159b0` | `0x1800159b0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree_RotateLeft` | `0x00015df0` | `0x180015df0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree_RotateRight` | `0x00016030` | `0x180016030` | Tier0 & Containers |
+| `inputsystem.dll` | `_purecall` | `0x00016330` | `0x180016330` | Tier0 & Containers |
+| `inputsystem.dll` | `_invalid_parameter_noinfo` | `0x00016340` | `0x180016340` | Tier0 & Containers |
+| `inputsystem.dll` | `__report_gsfailure` | `0x00016370` | `0x180016370` | Tier0 & Containers |
+| `inputsystem.dll` | `__report_rangecheckfailure` | `0x00016390` | `0x180016390` | Tier0 & Containers |
+| `inputsystem.dll` | `Win32_DelayLoadSystemLibrary` | `0x000163a0` | `0x1800163a0` | Tier0 & Containers |
+| `inputsystem.dll` | `Win32_InitializeCriticalSectionEx` | `0x00016500` | `0x180016500` | Tier0 & Containers |
+| `inputsystem.dll` | `V_calloc` | `0x000165f0` | `0x1800165f0` | Tier0 & Containers |
+| `inputsystem.dll` | `V_recalloc` | `0x00016640` | `0x180016640` | Tier0 & Containers |
+| `inputsystem.dll` | `V_StripPathToSrc` | `0x00016890` | `0x180016890` | Tier0 & Containers |
+| `inputsystem.dll` | `ConVar_Register` | `0x000169e0` | `0x1800169e0` | ConVar & Configuration |
+| `inputsystem.dll` | `RunInterfaceInitCallbacks` | `0x00016a70` | `0x180016a70` | Engine Interface |
+| `inputsystem.dll` | `ReconnectInterface` | `0x00016df0` | `0x180016df0` | Engine Interface |
+| `inputsystem.dll` | `ConVarRef_Init` | `0x00016f60` | `0x180016f60` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_ClampVector` | `0x00017290` | `0x180017290` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_ClampVector4D` | `0x00017310` | `0x180017310` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_ClampColor` | `0x000173c0` | `0x1800173c0` | ConVar & Configuration |
+| `inputsystem.dll` | `CConVarBase_Init` | `0x000175a0` | `0x1800175a0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToInt16` | `0x000178c0` | `0x1800178c0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToUint16` | `0x00017900` | `0x180017900` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToInt32` | `0x00017940` | `0x180017940` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToUint32` | `0x00017980` | `0x180017980` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToFloat32` | `0x000179c0` | `0x1800179c0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToFloat64` | `0x00017a00` | `0x180017a00` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToVector2D` | `0x00017a40` | `0x180017a40` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToVector` | `0x00017a70` | `0x180017a70` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToVector4D` | `0x00017aa0` | `0x180017aa0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToUtlString` | `0x00017ad0` | `0x180017ad0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToColor` | `0x00017af0` | `0x180017af0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToQAngle` | `0x00017b20` | `0x180017b20` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToVectorWS` | `0x00017b50` | `0x180017b50` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToInt64` | `0x00017b80` | `0x180017b80` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToUint64` | `0x00017bc0` | `0x180017bc0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToBool` | `0x00017c00` | `0x180017c00` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_FlushDeferredRegistrations` | `0x00017c40` | `0x180017c40` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVarRef_Unregister` | `0x00017d60` | `0x180017d60` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_Float32ToString` | `0x00017e70` | `0x180017e70` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_Float64ToString` | `0x00017eb0` | `0x180017eb0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_Vector2DToString` | `0x00017ef0` | `0x180017ef0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_VectorToString` | `0x00017f50` | `0x180017f50` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_Vector4DToString` | `0x00017fd0` | `0x180017fd0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_CStringPtrToString` | `0x00018070` | `0x180018070` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_ColorToString` | `0x000180d0` | `0x1800180d0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_BoolToString` | `0x00018170` | `0x180018170` | ConVar & Configuration |
+| `inputsystem.dll` | `ConCommand_Init` | `0x000181e0` | `0x1800181e0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConCommand_Unregister` | `0x000183f0` | `0x1800183f0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConCommand_FlushDeferredRegistrations` | `0x00018430` | `0x180018430` | ConVar & Configuration |
+| `inputsystem.dll` | `ReportInvalidParameter` | `0x00018590` | `0x180018590` | Tier0 & Containers |
+| `inputsystem.dll` | `ReportFatalMiniDump` | `0x00018620` | `0x180018620` | Tier0 & Containers |
+| `inputsystem.dll` | `ReportPureCall` | `0x000186a0` | `0x1800186a0` | Tier0 & Containers |
+| `inputsystem.dll` | `ReportRangeCheckFailure` | `0x00018730` | `0x180018730` | Tier0 & Containers |
+| `inputsystem.dll` | `ReportStackBufferOverrun` | `0x00018750` | `0x180018750` | Tier0 & Containers |
+| `inputsystem.dll` | `RunTier0EarlyInitOrShutdown` | `0x00018760` | `0x180018760` | Tier0 & Containers |
+| `inputsystem.dll` | `Tier0_CheckPlatTime` | `0x000187c0` | `0x1800187c0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlMemoryPool_AllocBlock_64` | `0x000187f0` | `0x1800187f0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlMemoryPool_AllocBlock_16` | `0x000188d0` | `0x1800188d0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlMemoryPool_AllocBlock_192` | `0x000189c0` | `0x1800189c0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlMemoryPool_192_AllocElem` | `0x00018aa0` | `0x180018aa0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlLeanHash_Insert_IntKey` | `0x00018c00` | `0x180018c00` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlSymbolTable_FindSlot` | `0x00018dd0` | `0x180018dd0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlSymbolTable_FindString` | `0x00018fb0` | `0x180018fb0` | Tier0 & Containers |
+| `inputsystem.dll` | `CKV3Context_FreeArrayClusterNode` | `0x000190f0` | `0x1800190f0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Context_FreeKV3ClusterNode` | `0x00019280` | `0x180019280` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Context_FreeTableClusterNode` | `0x000193e0` | `0x1800193e0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_SetFromInt16Array` | `0x00019570` | `0x180019570` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_SortKeys` | `0x00019670` | `0x180019670` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_SortMed3` | `0x00019960` | `0x180019960` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_SortPartition` | `0x00019a70` | `0x180019a70` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_SortHeapify` | `0x00019ec0` | `0x180019ec0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_Introsort` | `0x0001a050` | `0x18001a050` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_Init` | `0x0001a450` | `0x18001a450` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_AddMember` | `0x0001a500` | `0x18001a500` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CUtlMemoryBlockAllocator_AllocBlock` | `0x0001a730` | `0x18001a730` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlSymbolTableLarge_AddString` | `0x0001a9d0` | `0x18001a9d0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlMemoryBlockAllocator_Alloc` | `0x0001abc0` | `0x18001abc0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlSymbolTableLarge_AllocString` | `0x0001acf0` | `0x18001acf0` | Tier0 & Containers |
+| `inputsystem.dll` | `CKV3Context_AllocArray` | `0x0001adb0` | `0x18001adb0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Context_AllocKV3` | `0x0001b100` | `0x18001b100` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_SetMemberKeyName` | `0x0001b210` | `0x18001b210` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Context_AllocTable` | `0x0001b470` | `0x18001b470` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Cluster_PopKV3` | `0x0001b6d0` | `0x18001b6d0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_Clear` | `0x0001b790` | `0x18001b790` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_ArrayAppend` | `0x0001b890` | `0x18001b890` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CUtlLeanHashMap8_RemoveAt` | `0x0001b980` | `0x18001b980` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlLeanHashMap12_RemoveAt` | `0x0001bab0` | `0x18001bab0` | Tier0 & Containers |
+| `inputsystem.dll` | `CKV3Table_RebuildHashMap` | `0x0001bbd0` | `0x18001bbd0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CUtlLeanHashMap8_Rehash` | `0x0001be50` | `0x18001be50` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlLeanHashMap12_Rehash` | `0x0001c1c0` | `0x18001c1c0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlVector4_EnsureCapacity` | `0x0001c4d0` | `0x18001c4d0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlVector40_EnsureCapacity` | `0x0001c630` | `0x18001c630` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlVector16_EnsureCapacity` | `0x0001c7b0` | `0x18001c7b0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlVector12_EnsureCapacity` | `0x0001c910` | `0x18001c910` | Tier0 & Containers |
+| `inputsystem.dll` | `CKV3Array_EnsureCapacity` | `0x0001ca90` | `0x18001ca90` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_EnsureCapacity` | `0x0001cb80` | `0x18001cb80` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_FindMember` | `0x0001cde0` | `0x18001cde0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_FindOrCreateMember` | `0x0001cf60` | `0x18001cf60` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_FreeMembers` | `0x0001d090` | `0x18001d090` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Context_DestroyKV3` | `0x0001d240` | `0x18001d240` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Cluster_DestroyArrayMeta` | `0x0001d350` | `0x18001d350` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Array_InsertElements` | `0x0001d560` | `0x18001d560` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_UnpackPackedArray` | `0x0001d710` | `0x18001d710` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_Clear` | `0x0001de10` | `0x18001de10` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_AllocStorage` | `0x0001e2c0` | `0x18001e2c0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_SetType` | `0x0001e670` | `0x18001e670` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_GetMemberKeyName` | `0x0001ed30` | `0x18001ed30` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CUtlHashMap40_Clear` | `0x0001ee40` | `0x18001ee40` | Tier0 & Containers |
+| `inputsystem.dll` | `CKV3Array_Resize` | `0x0001ef10` | `0x18001ef10` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_SetMemberInt32` | `0x0001f2a0` | `0x18001f2a0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_SetMemberString` | `0x0001f3f0` | `0x18001f3f0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Cluster_SetArrayMetaAllocated` | `0x0001f590` | `0x18001f590` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_SetString` | `0x0001f690` | `0x18001f690` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_SortTableKeys` | `0x0001f730` | `0x18001f730` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_SwapEntries` | `0x0001f760` | `0x18001f760` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CheckSchemaBindings` | `0x0001f840` | `0x18001f840` | Engine Interface |
+| `inputsystem.dll` | `RegisterResourceManifests` | `0x0001f880` | `0x18001f880` | Engine Interface |
+| `inputsystem.dll` | `UnregisterResourceManifests` | `0x0001f8c0` | `0x18001f8c0` | Engine Interface |
+| `inputsystem.dll` | `SerializeResourceManifestsKV3` | `0x0001f920` | `0x18001f920` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `DispatchResourceManifestRegistrations` | `0x0001fb80` | `0x18001fb80` | Engine Interface |
+| `inputsystem.dll` | `DispatchResourceManifestUnregistrations` | `0x0001fc00` | `0x18001fc00` | Engine Interface |
+| `inputsystem.dll` | `UnregisterResourceManifestList` | `0x0001fc80` | `0x18001fc80` | Engine Interface |
+| `inputsystem.dll` | `GetResourceManifests` | `0x0001fcf0` | `0x18001fcf0` | Engine Interface |
+| `inputsystem.dll` | `EnsureSchemaBindingsInstalled` | `0x0001fd90` | `0x18001fd90` | Engine Interface |
+| `inputsystem.dll` | `RegisterSchemaBindingPasses` | `0x0001fdc0` | `0x18001fdc0` | Engine Interface |
 
 ## Architecture Documentation Reports (46 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)

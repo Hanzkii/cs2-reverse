@@ -25,23 +25,23 @@
 |  CS2 REVERSE ARCHITECTURAL COMPLETION MATRIX                                  |
 +-------------------------------------------------------------------------------+
 | 1. Engine Reflection & Interface Mapping     | [████████████████████] 100%    |
-| 2. Competitive Mechanics & Math Foundations  | [███████████████████░] 79 sig / 14 sim |
-| 3. Networking, Sub-Tick & Entity Topology   | [█████████████████░░░] 45 sig /  8 sim |
+| 2. Competitive Mechanics & Math Foundations  | [███████████████████░] 162 sig / 14 sim |
+| 3. Networking, Sub-Tick & Entity Topology   | [█████████████████░░░] 57 sig /  8 sim |
 | 4. Rendering, Audio & Panorama UI Pipelines  | [██████████████░░░░░░] 27 sig /  4 sim |
 | 5. Auxiliary Subsystems (Pulse, Nav, V8)     | [███████████░░░░░░░░░]  6 sig /  1 sim |
 +-------------------------------------------------------------------------------+
-| FULL BINARY FUNCTION COVERAGE (.pdata)       | [░░░░░░░░░░░░░░░░░░░░] 0.03%  |
+| FULL BINARY FUNCTION COVERAGE (.pdata)       | [░░░░░░░░░░░░░░░░░░░░] 0.08%  |
 +-------------------------------------------------------------------------------+
 ```
 
-> **Note on Reversal Scope**: **162 / 504,573 `.pdata` functions (0.03%)** have canonical signatures and C++20 reconstructions (52,988 lines across `game/` & `sdk/` + 32 standalone simulators). **100% Reflection** tracks full SchemaSystem tables, `CreateInterface` factories, and ConVars across 34 core DLLs.
+> **Note on Reversal Scope**: **382 / 504,573 `.pdata` functions (0.08%)** have canonical signatures and C++20 reconstructions (52,988 lines across `game/` & `sdk/` + 32 standalone simulators). **100% Reflection** tracks full SchemaSystem tables, `CreateInterface` factories, and ConVars across 34 core DLLs.
 
 | Architectural Subsystem | Ground-Truth Coverage | Reconstructed Inventory |
 | :--- | :---: | :--- |
-| **Full Binary Function Coverage** | `162 / 504,573` (`0.03%`) | 52,988 lines of C++20 (`game/` & `sdk/`) + 32 standalone simulators |
+| **Full Binary Function Coverage** | `382 / 504,573` (`0.08%`) | 52,988 lines of C++20 (`game/` & `sdk/`) + 32 standalone simulators |
 | **Engine Reflection & Interfaces** | `100%` | 2,276 Schema classes, 15,409 field offsets, 4,802 ConVars, 4,059 `CreateInterface` tokens across 34 DLLs, 13,365 VTables |
-| **Competitive Mechanics & Math** | `79 sigs · 14 sims` | Sub-tick UserCmds, edgebug/jumpbug physics, bullet penetration ODEs, 64-tick lag compensation rewind |
-| **Networking & Sub-Tick Protocol** | `45 sigs · 8 sims` | Protobuf UserCmd wire codec, packet entities merge (`cl_packetentities_merge_before_decode`), tick pacing |
+| **Competitive Mechanics & Math** | `162 sigs · 14 sims` | Sub-tick UserCmds, edgebug/jumpbug physics, bullet penetration ODEs, 64-tick lag compensation rewind |
+| **Networking & Sub-Tick Protocol** | `57 sigs · 8 sims` | Protobuf UserCmd wire codec, packet entities merge (`cl_packetentities_merge_before_decode`), tick pacing |
 | **Rendering, Audio & Panorama UI** | `27 sigs · 4 sims` | $4 \times 4$ ViewMatrix projection, SOS spatial audio math, Source 2 debug draw, KV3 binary resource decompiler |
 | **Auxiliary Subsystems (Pulse, Nav, V8)** | `6 sigs · 1 sims` | Pulse visual scripting chunk interpreter, NavMesh polygon geometry, VScript reflection |
 <!-- PROGRESS_MATRIX_END -->

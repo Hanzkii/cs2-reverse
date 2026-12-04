@@ -3,10 +3,10 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 162 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 46 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 382 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 46 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~92% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 162 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 382 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
 - [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 32 modules.
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 162 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 382 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 162 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 382 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -262,6 +262,226 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `inputsystem.dll` | `ConnectInterfaces` | `0x00016bf0` | `0x180016bf0` | Engine Interface |
 | `inputsystem.dll` | `ExtractModuleMetadata` | `0x000166c0` | `0x1800166c0` | Engine Interface |
 | `inputsystem.dll` | `InstallSchemaBindings` | `0x0001ff40` | `0x18001ff40` | Engine Interface |
+| `inputsystem.dll` | `ETW_ControlCallback` | `0x00001000` | `0x180001000` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__g_bDumpSDLEvents__` | `0x00001090` | `0x180001090` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__ETW_Provider__` | `0x000010f0` | `0x1800010f0` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__LOG_InputSystem__` | `0x00001180` | `0x180001180` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__cl_cursor_scale__` | `0x000011c0` | `0x1800011c0` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__cl_auto_cursor_scale__` | `0x00001280` | `0x180001280` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__cl_input_enable_raw_keyboard__` | `0x00001340` | `0x180001340` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__g_InputSystem__` | `0x000013f0` | `0x1800013f0` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__cl_joystick_enabled__` | `0x00001430` | `0x180001430` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__joy_axisbutton_threshold__` | `0x000014e0` | `0x1800014e0` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__key_updatelayout__` | `0x00001590` | `0x180001590` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__s_KeyValuesTextBuf__` | `0x00001610` | `0x180001610` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__s_SchemaInstallCallback__` | `0x00001640` | `0x180001640` | Engine Interface |
+| `inputsystem.dll` | `_dynamic_initializer_for__LOG_VScript__` | `0x000016e0` | `0x1800016e0` | Input & Subtick |
+| `inputsystem.dll` | `_dynamic_initializer_for__LOG_VScriptDbg__` | `0x00001720` | `0x180001720` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::~CInputStackSystem` | `0x000017e0` | `0x1800017e0` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::PopInputContext` | `0x00001a20` | `0x180001a20` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::RemoveInputContext` | `0x00001a90` | `0x180001a90` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::IsTopmostEnabledContext` | `0x00001fd0` | `0x180001fd0` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::SpewInputStack` | `0x000025d0` | `0x1800025d0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::Disconnect` | `0x00002720` | `0x180002720` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::Init` | `0x00002770` | `0x180002770` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::Reconnect` | `0x00002790` | `0x180002790` | Input & Subtick |
+| `inputsystem.dll` | `CInputStackSystem::Connect` | `0x000027d0` | `0x1800027d0` | Input & Subtick |
+| `inputsystem.dll` | `CUtlMemory_Ptr::Grow` | `0x00002840` | `0x180002840` | Tier0 & Containers |
+| `inputsystem.dll` | `OnCursorScaleChanged` | `0x00002950` | `0x180002950` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::CInputSystem` | `0x000029e0` | `0x1800029e0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ScalarDeletingDestructor` | `0x00002d40` | `0x180002d40` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::~CInputSystem` | `0x00002d80` | `0x180002d80` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SDLWindowsMessageHook` | `0x000031a0` | `0x1800031a0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SleepUntilInput` | `0x000038c0` | `0x1800038c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::IsWindowAttached` | `0x00003950` | `0x180003950` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::WindowProcThunk` | `0x000039c0` | `0x1800039c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::DetachFromWindow` | `0x00003bb0` | `0x180003bb0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::AddInputEventListener` | `0x00003c70` | `0x180003c70` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::RemoveInputEventListener` | `0x00003da0` | `0x180003da0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::AddAuxiliaryEventListener` | `0x00003e20` | `0x180003e20` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::RemoveAuxiliaryEventListener` | `0x00003f50` | `0x180003f50` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ResetInputState` | `0x00003ff0` | `0x180003ff0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ReleaseAllButtons` | `0x000041d0` | `0x1800041d0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ReleaseMouseButtons` | `0x00004350` | `0x180004350` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::StringToButtonCode` | `0x00004720` | `0x180004720` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ButtonCodeToChar` | `0x000047d0` | `0x1800047d0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::PostEvent` | `0x000048b0` | `0x1800048b0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::PostButtonPressedEvent` | `0x00004a20` | `0x180004a20` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::PostButtonReleasedEvent` | `0x00004b20` | `0x180004b20` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::CopyInputState` | `0x00004bb0` | `0x180004bb0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::LogSDLEvent` | `0x00004ef0` | `0x180004ef0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::GetCursorPosition` | `0x000060e0` | `0x1800060e0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::EnableCursor` | `0x000062e0` | `0x1800062e0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::UpdateCursorPosition` | `0x00006330` | `0x180006330` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetCursorCoordinateBias` | `0x00006510` | `0x180006510` | Input & Subtick |
+| `inputsystem.dll` | `SDLModToButtonMods` | `0x000066b0` | `0x1800066b0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::GetEventTimeSeconds` | `0x00006720` | `0x180006720` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::OnKeymapChanged` | `0x00006ac0` | `0x180006ac0` | Input & Subtick |
+| `inputsystem.dll` | `SDLKeyEventToButtonCode` | `0x00006b60` | `0x180006b60` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::LogHitchSDLEvent` | `0x00006bc0` | `0x180006bc0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetWindowFlags` | `0x000091c0` | `0x1800091c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::InitDefaultCursors` | `0x000092c0` | `0x1800092c0` | Input & Subtick |
+| `inputsystem.dll` | `LoadCursorBitmapToEntry` | `0x000099c0` | `0x1800099c0` | Input & Subtick |
+| `inputsystem.dll` | `LoadCursorEntrySurfaces` | `0x00009b90` | `0x180009b90` | Input & Subtick |
+| `inputsystem.dll` | `CreateSystemCursorEntry` | `0x00009e80` | `0x180009e80` | Input & Subtick |
+| `inputsystem.dll` | `FreeCursorEntry` | `0x00009f20` | `0x180009f20` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::UnloadCursor` | `0x0000a9c0` | `0x18000a9c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetCursorIcon` | `0x0000ace0` | `0x18000ace0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::UpdateCaptureOnFocusChange` | `0x0000ad80` | `0x18000ad80` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::EnableMouseCapture` | `0x0000ae60` | `0x18000ae60` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetRelativeMouseMode` | `0x0000af90` | `0x18000af90` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::UpdateCursorClipOnFocusChange` | `0x0000b030` | `0x18000b030` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetCursorClip` | `0x0000b140` | `0x18000b140` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SpewCursorState` | `0x0000b330` | `0x18000b330` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SDLKeyCodeToButtonCode` | `0x0000b520` | `0x18000b520` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::GetKeyNameFromKeyCode` | `0x0000b5a0` | `0x18000b5a0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::GetKeyCodeFromName` | `0x0000b5c0` | `0x18000b5c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::RefreshLocalizedButtonNames` | `0x0000b640` | `0x18000b640` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetButtonCodeMode` | `0x0000b800` | `0x18000b800` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::UpdateCursorScaleForWindow` | `0x0000b8c0` | `0x18000b8c0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::SetTextInputRect` | `0x0000bad0` | `0x18000bad0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::ResetTextInput` | `0x0000bb60` | `0x18000bb60` | Input & Subtick |
+| `inputsystem.dll` | `CBufferString::AppendFormat` | `0x0000bdb0` | `0x18000bdb0` | Input & Subtick |
+| `inputsystem.dll` | `CBufferString::Format` | `0x0000bde0` | `0x18000bde0` | Input & Subtick |
+| `inputsystem.dll` | `V_vsnprintf_32` | `0x0000be70` | `0x18000be70` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlVector_InputEvent_EnsureCapacity` | `0x0000bea0` | `0x18000bea0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlVector_CursorEntry_InsertMultipleBefore` | `0x0000bf80` | `0x18000bf80` | Tier0 & Containers |
+| `inputsystem.dll` | `CInputSystem::DisconnectSDLJoystick` | `0x0000c0d0` | `0x18000c0d0` | Input & Subtick |
+| `inputsystem.dll` | `CInputSystem::DispatchJoystickButtonEvents` | `0x0000c2e0` | `0x18000c2e0` | Input & Subtick |
+| `inputsystem.dll` | `InitUSKeyboardLayoutMapping` | `0x0000d290` | `0x18000d290` | Input & Subtick |
+| `inputsystem.dll` | `LookupLocalKeyNameToButtonCode` | `0x00014ed0` | `0x180014ed0` | Input & Subtick |
+| `inputsystem.dll` | `CUtlRBTree::NextInorder` | `0x00015070` | `0x180015070` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree_KeyCode::FindInsertionPosition` | `0x000151e0` | `0x1800151e0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree::Purge` | `0x00015350` | `0x180015350` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree_KeyCode::InsertOrUpdate` | `0x00015440` | `0x180015440` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree_KeyCode::Find` | `0x000155a0` | `0x1800155a0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree::EnsureCapacity` | `0x000156f0` | `0x1800156f0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree::LinkNode` | `0x00015860` | `0x180015860` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree::InsertRebalance` | `0x000159b0` | `0x1800159b0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree_RotateLeft` | `0x00015df0` | `0x180015df0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlRBTree_RotateRight` | `0x00016030` | `0x180016030` | Tier0 & Containers |
+| `inputsystem.dll` | `_purecall` | `0x00016330` | `0x180016330` | Tier0 & Containers |
+| `inputsystem.dll` | `_invalid_parameter_noinfo` | `0x00016340` | `0x180016340` | Tier0 & Containers |
+| `inputsystem.dll` | `__report_gsfailure` | `0x00016370` | `0x180016370` | Tier0 & Containers |
+| `inputsystem.dll` | `__report_rangecheckfailure` | `0x00016390` | `0x180016390` | Tier0 & Containers |
+| `inputsystem.dll` | `Win32_DelayLoadSystemLibrary` | `0x000163a0` | `0x1800163a0` | Tier0 & Containers |
+| `inputsystem.dll` | `Win32_InitializeCriticalSectionEx` | `0x00016500` | `0x180016500` | Tier0 & Containers |
+| `inputsystem.dll` | `V_calloc` | `0x000165f0` | `0x1800165f0` | Tier0 & Containers |
+| `inputsystem.dll` | `V_recalloc` | `0x00016640` | `0x180016640` | Tier0 & Containers |
+| `inputsystem.dll` | `V_StripPathToSrc` | `0x00016890` | `0x180016890` | Tier0 & Containers |
+| `inputsystem.dll` | `ConVar_Register` | `0x000169e0` | `0x1800169e0` | ConVar & Configuration |
+| `inputsystem.dll` | `RunInterfaceInitCallbacks` | `0x00016a70` | `0x180016a70` | Engine Interface |
+| `inputsystem.dll` | `ReconnectInterface` | `0x00016df0` | `0x180016df0` | Engine Interface |
+| `inputsystem.dll` | `ConVarRef_Init` | `0x00016f60` | `0x180016f60` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_ClampVector` | `0x00017290` | `0x180017290` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_ClampVector4D` | `0x00017310` | `0x180017310` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_ClampColor` | `0x000173c0` | `0x1800173c0` | ConVar & Configuration |
+| `inputsystem.dll` | `CConVarBase_Init` | `0x000175a0` | `0x1800175a0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToInt16` | `0x000178c0` | `0x1800178c0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToUint16` | `0x00017900` | `0x180017900` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToInt32` | `0x00017940` | `0x180017940` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToUint32` | `0x00017980` | `0x180017980` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToFloat32` | `0x000179c0` | `0x1800179c0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToFloat64` | `0x00017a00` | `0x180017a00` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToVector2D` | `0x00017a40` | `0x180017a40` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToVector` | `0x00017a70` | `0x180017a70` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToVector4D` | `0x00017aa0` | `0x180017aa0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToUtlString` | `0x00017ad0` | `0x180017ad0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToColor` | `0x00017af0` | `0x180017af0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToQAngle` | `0x00017b20` | `0x180017b20` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToVectorWS` | `0x00017b50` | `0x180017b50` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToInt64` | `0x00017b80` | `0x180017b80` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToUint64` | `0x00017bc0` | `0x180017bc0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_StringToBool` | `0x00017c00` | `0x180017c00` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_FlushDeferredRegistrations` | `0x00017c40` | `0x180017c40` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVarRef_Unregister` | `0x00017d60` | `0x180017d60` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_Float32ToString` | `0x00017e70` | `0x180017e70` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_Float64ToString` | `0x00017eb0` | `0x180017eb0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_Vector2DToString` | `0x00017ef0` | `0x180017ef0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_VectorToString` | `0x00017f50` | `0x180017f50` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_Vector4DToString` | `0x00017fd0` | `0x180017fd0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_CStringPtrToString` | `0x00018070` | `0x180018070` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_ColorToString` | `0x000180d0` | `0x1800180d0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConVar_BoolToString` | `0x00018170` | `0x180018170` | ConVar & Configuration |
+| `inputsystem.dll` | `ConCommand_Init` | `0x000181e0` | `0x1800181e0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConCommand_Unregister` | `0x000183f0` | `0x1800183f0` | ConVar & Configuration |
+| `inputsystem.dll` | `ConCommand_FlushDeferredRegistrations` | `0x00018430` | `0x180018430` | ConVar & Configuration |
+| `inputsystem.dll` | `ReportInvalidParameter` | `0x00018590` | `0x180018590` | Tier0 & Containers |
+| `inputsystem.dll` | `ReportFatalMiniDump` | `0x00018620` | `0x180018620` | Tier0 & Containers |
+| `inputsystem.dll` | `ReportPureCall` | `0x000186a0` | `0x1800186a0` | Tier0 & Containers |
+| `inputsystem.dll` | `ReportRangeCheckFailure` | `0x00018730` | `0x180018730` | Tier0 & Containers |
+| `inputsystem.dll` | `ReportStackBufferOverrun` | `0x00018750` | `0x180018750` | Tier0 & Containers |
+| `inputsystem.dll` | `RunTier0EarlyInitOrShutdown` | `0x00018760` | `0x180018760` | Tier0 & Containers |
+| `inputsystem.dll` | `Tier0_CheckPlatTime` | `0x000187c0` | `0x1800187c0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlMemoryPool_AllocBlock_64` | `0x000187f0` | `0x1800187f0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlMemoryPool_AllocBlock_16` | `0x000188d0` | `0x1800188d0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlMemoryPool_AllocBlock_192` | `0x000189c0` | `0x1800189c0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlMemoryPool_192_AllocElem` | `0x00018aa0` | `0x180018aa0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlLeanHash_Insert_IntKey` | `0x00018c00` | `0x180018c00` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlSymbolTable_FindSlot` | `0x00018dd0` | `0x180018dd0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlSymbolTable_FindString` | `0x00018fb0` | `0x180018fb0` | Tier0 & Containers |
+| `inputsystem.dll` | `CKV3Context_FreeArrayClusterNode` | `0x000190f0` | `0x1800190f0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Context_FreeKV3ClusterNode` | `0x00019280` | `0x180019280` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Context_FreeTableClusterNode` | `0x000193e0` | `0x1800193e0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_SetFromInt16Array` | `0x00019570` | `0x180019570` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_SortKeys` | `0x00019670` | `0x180019670` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_SortMed3` | `0x00019960` | `0x180019960` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_SortPartition` | `0x00019a70` | `0x180019a70` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_SortHeapify` | `0x00019ec0` | `0x180019ec0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_Introsort` | `0x0001a050` | `0x18001a050` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_Init` | `0x0001a450` | `0x18001a450` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_AddMember` | `0x0001a500` | `0x18001a500` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CUtlMemoryBlockAllocator_AllocBlock` | `0x0001a730` | `0x18001a730` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlSymbolTableLarge_AddString` | `0x0001a9d0` | `0x18001a9d0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlMemoryBlockAllocator_Alloc` | `0x0001abc0` | `0x18001abc0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlSymbolTableLarge_AllocString` | `0x0001acf0` | `0x18001acf0` | Tier0 & Containers |
+| `inputsystem.dll` | `CKV3Context_AllocArray` | `0x0001adb0` | `0x18001adb0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Context_AllocKV3` | `0x0001b100` | `0x18001b100` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_SetMemberKeyName` | `0x0001b210` | `0x18001b210` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Context_AllocTable` | `0x0001b470` | `0x18001b470` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Cluster_PopKV3` | `0x0001b6d0` | `0x18001b6d0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_Clear` | `0x0001b790` | `0x18001b790` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_ArrayAppend` | `0x0001b890` | `0x18001b890` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CUtlLeanHashMap8_RemoveAt` | `0x0001b980` | `0x18001b980` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlLeanHashMap12_RemoveAt` | `0x0001bab0` | `0x18001bab0` | Tier0 & Containers |
+| `inputsystem.dll` | `CKV3Table_RebuildHashMap` | `0x0001bbd0` | `0x18001bbd0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CUtlLeanHashMap8_Rehash` | `0x0001be50` | `0x18001be50` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlLeanHashMap12_Rehash` | `0x0001c1c0` | `0x18001c1c0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlVector4_EnsureCapacity` | `0x0001c4d0` | `0x18001c4d0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlVector40_EnsureCapacity` | `0x0001c630` | `0x18001c630` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlVector16_EnsureCapacity` | `0x0001c7b0` | `0x18001c7b0` | Tier0 & Containers |
+| `inputsystem.dll` | `CUtlVector12_EnsureCapacity` | `0x0001c910` | `0x18001c910` | Tier0 & Containers |
+| `inputsystem.dll` | `CKV3Array_EnsureCapacity` | `0x0001ca90` | `0x18001ca90` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_EnsureCapacity` | `0x0001cb80` | `0x18001cb80` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_FindMember` | `0x0001cde0` | `0x18001cde0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_FindOrCreateMember` | `0x0001cf60` | `0x18001cf60` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_FreeMembers` | `0x0001d090` | `0x18001d090` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Context_DestroyKV3` | `0x0001d240` | `0x18001d240` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Cluster_DestroyArrayMeta` | `0x0001d350` | `0x18001d350` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Array_InsertElements` | `0x0001d560` | `0x18001d560` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_UnpackPackedArray` | `0x0001d710` | `0x18001d710` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_Clear` | `0x0001de10` | `0x18001de10` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_AllocStorage` | `0x0001e2c0` | `0x18001e2c0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_SetType` | `0x0001e670` | `0x18001e670` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_GetMemberKeyName` | `0x0001ed30` | `0x18001ed30` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CUtlHashMap40_Clear` | `0x0001ee40` | `0x18001ee40` | Tier0 & Containers |
+| `inputsystem.dll` | `CKV3Array_Resize` | `0x0001ef10` | `0x18001ef10` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_SetMemberInt32` | `0x0001f2a0` | `0x18001f2a0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_SetMemberString` | `0x0001f3f0` | `0x18001f3f0` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Cluster_SetArrayMetaAllocated` | `0x0001f590` | `0x18001f590` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_SetString` | `0x0001f690` | `0x18001f690` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `KeyValues3_SortTableKeys` | `0x0001f730` | `0x18001f730` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CKV3Table_SwapEntries` | `0x0001f760` | `0x18001f760` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `CheckSchemaBindings` | `0x0001f840` | `0x18001f840` | Engine Interface |
+| `inputsystem.dll` | `RegisterResourceManifests` | `0x0001f880` | `0x18001f880` | Engine Interface |
+| `inputsystem.dll` | `UnregisterResourceManifests` | `0x0001f8c0` | `0x18001f8c0` | Engine Interface |
+| `inputsystem.dll` | `SerializeResourceManifestsKV3` | `0x0001f920` | `0x18001f920` | KeyValues3 & Serialization |
+| `inputsystem.dll` | `DispatchResourceManifestRegistrations` | `0x0001fb80` | `0x18001fb80` | Engine Interface |
+| `inputsystem.dll` | `DispatchResourceManifestUnregistrations` | `0x0001fc00` | `0x18001fc00` | Engine Interface |
+| `inputsystem.dll` | `UnregisterResourceManifestList` | `0x0001fc80` | `0x18001fc80` | Engine Interface |
+| `inputsystem.dll` | `GetResourceManifests` | `0x0001fcf0` | `0x18001fcf0` | Engine Interface |
+| `inputsystem.dll` | `EnsureSchemaBindingsInstalled` | `0x0001fd90` | `0x18001fd90` | Engine Interface |
+| `inputsystem.dll` | `RegisterSchemaBindingPasses` | `0x0001fdc0` | `0x18001fdc0` | Engine Interface |
 
 ## Architecture Documentation Reports (46 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)
@@ -312,7 +532,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [weapon_spread_recoil_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/weapon_spread_recoil_physics.md)
 
 ================================================================================
-# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (162 ROUTINES)
+# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (382 ROUTINES)
 ================================================================================
 
 ### AngleVectors (client.dll)
@@ -1448,6 +1668,1546 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **Current VA**: `0x18001ff40`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B DA 48 8B D1 48 8D`
 - **Description**: Exported schema installer running 4-pass schema binding registration.
+
+### ETW_ControlCallback (inputsystem.dll)
+- **ID**: `inputsystem_etw_controlcallback`
+- **Current RVA**: `0x00001000` (Baseline: `0x00001000`, Delta: `+0x0`)
+- **Current VA**: `0x180001000`
+- **IDA / Ghidra Pattern**: `40 53 48 8B 44 24 40 48 8B D9 48 85`
+- **Description**: Reconstructed ETW_ControlCallback in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__g_bDumpSDLEvents__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__g_bdumpsdlevents`
+- **Current RVA**: `0x00001090` (Baseline: `0x00001090`, Delta: `+0x0`)
+- **Current VA**: `0x180001090`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 FF 15 E6 D4 02 00 BA 94`
+- **Description**: Reconstructed _dynamic_initializer_for__g_bDumpSDLEvents__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__ETW_Provider__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__etw_provider`
+- **Current RVA**: `0x000010f0` (Baseline: `0x000010f0`, Delta: `+0x0`)
+- **Current VA**: `0x1800010f0`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 48 83 3D 54 3B 04 00 00`
+- **Description**: Reconstructed _dynamic_initializer_for__ETW_Provider__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__LOG_InputSystem__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__log_inputsystem`
+- **Current RVA**: `0x00001180` (Baseline: `0x00001180`, Delta: `+0x0`)
+- **Current VA**: `0x180001180`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 C7 44 24 40 F8 CB E9 FF`
+- **Description**: Reconstructed _dynamic_initializer_for__LOG_InputSystem__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__cl_cursor_scale__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__cl_cursor_scale`
+- **Current RVA**: `0x000011c0` (Baseline: `0x000011c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800011c0`
+- **IDA / Ghidra Pattern**: `4C 8B DC 48 81 EC B8 00 00 00 33 C0 48 8D 0D CD`
+- **Description**: Reconstructed _dynamic_initializer_for__cl_cursor_scale__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__cl_auto_cursor_scale__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__cl_auto_cursor_scale`
+- **Current RVA**: `0x00001280` (Baseline: `0x00001280`, Delta: `+0x0`)
+- **Current VA**: `0x180001280`
+- **IDA / Ghidra Pattern**: `4C 8B DC 48 81 EC B8 00 00 00 33 C0 48 8D 0D F5`
+- **Description**: Reconstructed _dynamic_initializer_for__cl_auto_cursor_scale__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__cl_input_enable_raw_keyboard__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__cl_input_enable_raw_keyboard`
+- **Current RVA**: `0x00001340` (Baseline: `0x00001340`, Delta: `+0x0`)
+- **Current VA**: `0x180001340`
+- **IDA / Ghidra Pattern**: `4C 8B DC 48 81 EC B8 00 00 00 33 C0 48 8D 0D 5D`
+- **Description**: Reconstructed _dynamic_initializer_for__cl_input_enable_raw_keyboard__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__g_InputSystem__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__g_inputsystem`
+- **Current RVA**: `0x000013f0` (Baseline: `0x000013f0`, Delta: `+0x0`)
+- **Current VA**: `0x1800013f0`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 E8 E7 15 00 00 48 8D 0D`
+- **Description**: Reconstructed _dynamic_initializer_for__g_InputSystem__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__cl_joystick_enabled__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__cl_joystick_enabled`
+- **Current RVA**: `0x00001430` (Baseline: `0x00001430`, Delta: `+0x0`)
+- **Current VA**: `0x180001430`
+- **IDA / Ghidra Pattern**: `4C 8B DC 48 81 EC B8 00 00 00 33 C0 48 8D 0D 75`
+- **Description**: Reconstructed _dynamic_initializer_for__cl_joystick_enabled__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__joy_axisbutton_threshold__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__joy_axisbutton_threshold`
+- **Current RVA**: `0x000014e0` (Baseline: `0x000014e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800014e0`
+- **IDA / Ghidra Pattern**: `4C 8B DC 48 81 EC B8 00 00 00 33 C0 48 8D 0D D5`
+- **Description**: Reconstructed _dynamic_initializer_for__joy_axisbutton_threshold__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__key_updatelayout__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__key_updatelayout`
+- **Current RVA**: `0x00001590` (Baseline: `0x00001590`, Delta: `+0x0`)
+- **Current VA**: `0x180001590`
+- **IDA / Ghidra Pattern**: `48 83 EC 58 80 64 24 38 F8 48 8D 05`
+- **Description**: Reconstructed _dynamic_initializer_for__key_updatelayout__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__s_KeyValuesTextBuf__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__s_keyvaluestextbuf`
+- **Current RVA**: `0x00001610` (Baseline: `0x00001610`, Delta: `+0x0`)
+- **Current VA**: `0x180001610`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 45 33 C9 48 8D 0D C2 7E`
+- **Description**: Reconstructed _dynamic_initializer_for__s_KeyValuesTextBuf__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__s_SchemaInstallCallback__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__s_schemainstallcallback`
+- **Current RVA**: `0x00001640` (Baseline: `0x00001640`, Delta: `+0x0`)
+- **Current VA**: `0x180001640`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 E8 77 71 01 00 48 8D 0D`
+- **Description**: Reconstructed _dynamic_initializer_for__s_SchemaInstallCallback__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__LOG_VScript__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__log_vscript`
+- **Current RVA**: `0x000016e0` (Baseline: `0x000016e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800016e0`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 C7 44 24 40 F5 AF EE FF`
+- **Description**: Reconstructed _dynamic_initializer_for__LOG_VScript__ in inputsystem.dll (build 27045800).
+
+### _dynamic_initializer_for__LOG_VScriptDbg__ (inputsystem.dll)
+- **ID**: `inputsystem_dynamic_initializer_for__log_vscriptdbg`
+- **Current RVA**: `0x00001720` (Baseline: `0x00001720`, Delta: `+0x0`)
+- **Current VA**: `0x180001720`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 C7 44 24 40 EE 75 C0 FF`
+- **Description**: Reconstructed _dynamic_initializer_for__LOG_VScriptDbg__ in inputsystem.dll (build 27045800).
+
+### CInputStackSystem::~CInputStackSystem (inputsystem.dll)
+- **ID**: `inputsystem_cinputstacksystem___cinputstacksystem`
+- **Current RVA**: `0x000017e0` (Baseline: `0x000017e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800017e0`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 48 89 5C 24 30 48 8D 59`
+- **Description**: Reconstructed CInputStackSystem::~CInputStackSystem in inputsystem.dll (build 27045800).
+
+### CInputStackSystem::PopInputContext (inputsystem.dll)
+- **ID**: `inputsystem_cinputstacksystem__popinputcontext`
+- **Current RVA**: `0x00001a20` (Baseline: `0x00001a20`, Delta: `+0x0`)
+- **Current VA**: `0x180001a20`
+- **IDA / Ghidra Pattern**: `40 57 48 83 EC 20 48 8B F9 48 63 49`
+- **Description**: Reconstructed CInputStackSystem::PopInputContext in inputsystem.dll (build 27045800).
+
+### CInputStackSystem::RemoveInputContext (inputsystem.dll)
+- **ID**: `inputsystem_cinputstacksystem__removeinputcontext`
+- **Current RVA**: `0x00001a90` (Baseline: `0x00001a90`, Delta: `+0x0`)
+- **Current VA**: `0x180001a90`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 56 48 83 EC 20 4C 63`
+- **Description**: Reconstructed CInputStackSystem::RemoveInputContext in inputsystem.dll (build 27045800).
+
+### CInputStackSystem::IsTopmostEnabledContext (inputsystem.dll)
+- **ID**: `inputsystem_cinputstacksystem__istopmostenabledcontext`
+- **Current RVA**: `0x00001fd0` (Baseline: `0x00001fd0`, Delta: `+0x0`)
+- **Current VA**: `0x180001fd0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 45 8B D8 4C 8B CA 48`
+- **Description**: Reconstructed CInputStackSystem::IsTopmostEnabledContext in inputsystem.dll (build 27045800).
+
+### CInputStackSystem::SpewInputStack (inputsystem.dll)
+- **ID**: `inputsystem_cinputstacksystem__spewinputstack`
+- **Current RVA**: `0x000025d0` (Baseline: `0x000025d0`, Delta: `+0x0`)
+- **Current VA**: `0x1800025d0`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 48 63 41 28 48 8B`
+- **Description**: Reconstructed CInputStackSystem::SpewInputStack in inputsystem.dll (build 27045800).
+
+### CInputSystem::Disconnect (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__disconnect`
+- **Current RVA**: `0x00002720` (Baseline: `0x00002720`, Delta: `+0x0`)
+- **Current VA**: `0x180002720`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 51 08 48 8B D9`
+- **Description**: Reconstructed CInputSystem::Disconnect in inputsystem.dll (build 27045800).
+
+### CInputStackSystem::Init (inputsystem.dll)
+- **ID**: `inputsystem_cinputstacksystem__init`
+- **Current RVA**: `0x00002770` (Baseline: `0x00002770`, Delta: `+0x0`)
+- **Current VA**: `0x180002770`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D FC 2B 04 00 00`
+- **Description**: Reconstructed CInputStackSystem::Init in inputsystem.dll (build 27045800).
+
+### CInputSystem::Reconnect (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__reconnect`
+- **Current RVA**: `0x00002790` (Baseline: `0x00002790`, Delta: `+0x0`)
+- **Current VA**: `0x180002790`
+- **IDA / Ghidra Pattern**: `48 89 54 24 10 53 48 83 EC 20 48 8B C2 48`
+- **Description**: Reconstructed CInputSystem::Reconnect in inputsystem.dll (build 27045800).
+
+### CInputStackSystem::Connect (inputsystem.dll)
+- **ID**: `inputsystem_cinputstacksystem__connect`
+- **Current RVA**: `0x000027d0` (Baseline: `0x000027d0`, Delta: `+0x0`)
+- **Current VA**: `0x1800027d0`
+- **IDA / Ghidra Pattern**: `48 89 54 24 10 53 48 83 EC 20 48 8B D9 48`
+- **Description**: Reconstructed CInputStackSystem::Connect in inputsystem.dll (build 27045800).
+
+### CUtlMemory_Ptr::Grow (inputsystem.dll)
+- **ID**: `inputsystem_cutlmemory_ptr__grow`
+- **Current RVA**: `0x00002840` (Baseline: `0x00002840`, Delta: `+0x0`)
+- **Current VA**: `0x180002840`
+- **IDA / Ghidra Pattern**: `85 D2 0F 8E D1 00 00 00 48 89 5C 24 10 56 48 83 EC 20 F7 41 14 00 00 00 40 48 8B F1 48 63 DA 0F 85 AA 00 00 00 48 63 49 10 48 89 7C 24 30 48 8D 14 0B 48 81 FA FF FF FF 7F 7E 08 8B D3 FF 15 1D`
+- **Description**: Reconstructed CUtlMemory_Ptr::Grow in inputsystem.dll (build 27045800).
+
+### OnCursorScaleChanged (inputsystem.dll)
+- **ID**: `inputsystem_oncursorscalechanged`
+- **Current RVA**: `0x00002950` (Baseline: `0x00002950`, Delta: `+0x0`)
+- **Current VA**: `0x180002950`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B 0D 1B 2B 04`
+- **Description**: Reconstructed OnCursorScaleChanged in inputsystem.dll (build 27045800).
+
+### CInputSystem::CInputSystem (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__cinputsystem`
+- **Current RVA**: `0x000029e0` (Baseline: `0x000029e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800029e0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 33 DB 48 C7 05 CD`
+- **Description**: Reconstructed CInputSystem::CInputSystem in inputsystem.dll (build 27045800).
+
+### CInputSystem::ScalarDeletingDestructor (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__scalardeletingdestructor`
+- **Current RVA**: `0x00002d40` (Baseline: `0x00002d40`, Delta: `+0x0`)
+- **Current VA**: `0x180002d40`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 8B DA 48 8B`
+- **Description**: Reconstructed CInputSystem::ScalarDeletingDestructor in inputsystem.dll (build 27045800).
+
+### CInputSystem::~CInputSystem (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem___cinputsystem`
+- **Current RVA**: `0x00002d80` (Baseline: `0x00002d80`, Delta: `+0x0`)
+- **Current VA**: `0x180002d80`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 48 8D 05 4F`
+- **Description**: Reconstructed CInputSystem::~CInputSystem in inputsystem.dll (build 27045800).
+
+### CInputSystem::SDLWindowsMessageHook (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__sdlwindowsmessagehook`
+- **Current RVA**: `0x000031a0` (Baseline: `0x000031a0`, Delta: `+0x0`)
+- **Current VA**: `0x1800031a0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 30 48 8B 2A 48`
+- **Description**: Reconstructed CInputSystem::SDLWindowsMessageHook in inputsystem.dll (build 27045800).
+
+### CInputSystem::SleepUntilInput (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__sleepuntilinput`
+- **Current RVA**: `0x000038c0` (Baseline: `0x000038c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800038c0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 60 48 8D`
+- **Description**: Reconstructed CInputSystem::SleepUntilInput in inputsystem.dll (build 27045800).
+
+### CInputSystem::IsWindowAttached (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__iswindowattached`
+- **Current RVA**: `0x00003950` (Baseline: `0x00003950`, Delta: `+0x0`)
+- **Current VA**: `0x180003950`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 48 63 69 30`
+- **Description**: Reconstructed CInputSystem::IsWindowAttached in inputsystem.dll (build 27045800).
+
+### CInputSystem::WindowProcThunk (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__windowprocthunk`
+- **Current RVA**: `0x000039c0` (Baseline: `0x000039c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800039c0`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 4C 89 4C 24 20 4D 8B C8`
+- **Description**: Reconstructed CInputSystem::WindowProcThunk in inputsystem.dll (build 27045800).
+
+### CInputSystem::DetachFromWindow (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__detachfromwindow`
+- **Current RVA**: `0x00003bb0` (Baseline: `0x00003bb0`, Delta: `+0x0`)
+- **Current VA**: `0x180003bb0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 57 48 83 EC 20 48 63`
+- **Description**: Reconstructed CInputSystem::DetachFromWindow in inputsystem.dll (build 27045800).
+
+### CInputSystem::AddInputEventListener (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__addinputeventlistener`
+- **Current RVA**: `0x00003c70` (Baseline: `0x00003c70`, Delta: `+0x0`)
+- **Current VA**: `0x180003c70`
+- **IDA / Ghidra Pattern**: `48 89 6C 24 18 48 89 7C 24 20 41 56 48 83 EC 20 48 63 A9 B0`
+- **Description**: Reconstructed CInputSystem::AddInputEventListener in inputsystem.dll (build 27045800).
+
+### CInputSystem::RemoveInputEventListener (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__removeinputeventlistener`
+- **Current RVA**: `0x00003da0` (Baseline: `0x00003da0`, Delta: `+0x0`)
+- **Current VA**: `0x180003da0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 44 8B 91 B0 28 00`
+- **Description**: Reconstructed CInputSystem::RemoveInputEventListener in inputsystem.dll (build 27045800).
+
+### CInputSystem::AddAuxiliaryEventListener (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__addauxiliaryeventlistener`
+- **Current RVA**: `0x00003e20` (Baseline: `0x00003e20`, Delta: `+0x0`)
+- **Current VA**: `0x180003e20`
+- **IDA / Ghidra Pattern**: `48 89 6C 24 18 48 89 7C 24 20 41 56 48 83 EC 20 48 63 A9 C8`
+- **Description**: Reconstructed CInputSystem::AddAuxiliaryEventListener in inputsystem.dll (build 27045800).
+
+### CInputSystem::RemoveAuxiliaryEventListener (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__removeauxiliaryeventlistener`
+- **Current RVA**: `0x00003f50` (Baseline: `0x00003f50`, Delta: `+0x0`)
+- **Current VA**: `0x180003f50`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 44 8B 91 C8 28 00`
+- **Description**: Reconstructed CInputSystem::RemoveAuxiliaryEventListener in inputsystem.dll (build 27045800).
+
+### CInputSystem::ResetInputState (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__resetinputstate`
+- **Current RVA**: `0x00003ff0` (Baseline: `0x00003ff0`, Delta: `+0x0`)
+- **Current VA**: `0x180003ff0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 20 48 8D`
+- **Description**: Reconstructed CInputSystem::ResetInputState in inputsystem.dll (build 27045800).
+
+### CInputSystem::ReleaseAllButtons (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__releaseallbuttons`
+- **Current RVA**: `0x000041d0` (Baseline: `0x000041d0`, Delta: `+0x0`)
+- **Current VA**: `0x1800041d0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 40 4C 8B`
+- **Description**: Reconstructed CInputSystem::ReleaseAllButtons in inputsystem.dll (build 27045800).
+
+### CInputSystem::ReleaseMouseButtons (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__releasemousebuttons`
+- **Current RVA**: `0x00004350` (Baseline: `0x00004350`, Delta: `+0x0`)
+- **Current VA**: `0x180004350`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 56 57`
+- **Description**: Reconstructed CInputSystem::ReleaseMouseButtons in inputsystem.dll (build 27045800).
+
+### CInputSystem::StringToButtonCode (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__stringtobuttoncode`
+- **Current RVA**: `0x00004720` (Baseline: `0x00004720`, Delta: `+0x0`)
+- **Current VA**: `0x180004720`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 48 8B F2 48 85 D2`
+- **Description**: Reconstructed CInputSystem::StringToButtonCode in inputsystem.dll (build 27045800).
+
+### CInputSystem::ButtonCodeToChar (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__buttoncodetochar`
+- **Current RVA**: `0x000047d0` (Baseline: `0x000047d0`, Delta: `+0x0`)
+- **Current VA**: `0x1800047d0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 8B 7A`
+- **Description**: Reconstructed CInputSystem::ButtonCodeToChar in inputsystem.dll (build 27045800).
+
+### CInputSystem::PostEvent (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__postevent`
+- **Current RVA**: `0x000048b0` (Baseline: `0x000048b0`, Delta: `+0x0`)
+- **Current VA**: `0x1800048b0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 56 41 54 41 55 41 56`
+- **Description**: Reconstructed CInputSystem::PostEvent in inputsystem.dll (build 27045800).
+
+### CInputSystem::PostButtonPressedEvent (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__postbuttonpressedevent`
+- **Current RVA**: `0x00004a20` (Baseline: `0x00004a20`, Delta: `+0x0`)
+- **Current VA**: `0x180004a20`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 57`
+- **Description**: Reconstructed CInputSystem::PostButtonPressedEvent in inputsystem.dll (build 27045800).
+
+### CInputSystem::PostButtonReleasedEvent (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__postbuttonreleasedevent`
+- **Current RVA**: `0x00004b20` (Baseline: `0x00004b20`, Delta: `+0x0`)
+- **Current VA**: `0x180004b20`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 30 0F B6`
+- **Description**: Reconstructed CInputSystem::PostButtonReleasedEvent in inputsystem.dll (build 27045800).
+
+### CInputSystem::CopyInputState (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__copyinputstate`
+- **Current RVA**: `0x00004bb0` (Baseline: `0x00004bb0`, Delta: `+0x0`)
+- **Current VA**: `0x180004bb0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 4C 8D`
+- **Description**: Reconstructed CInputSystem::CopyInputState in inputsystem.dll (build 27045800).
+
+### CInputSystem::LogSDLEvent (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__logsdlevent`
+- **Current RVA**: `0x00004ef0` (Baseline: `0x00004ef0`, Delta: `+0x0`)
+- **Current VA**: `0x180004ef0`
+- **IDA / Ghidra Pattern**: `40 53 48 81 EC 60 01 00 00 8B 02 48`
+- **Description**: Reconstructed CInputSystem::LogSDLEvent in inputsystem.dll (build 27045800).
+
+### CInputSystem::GetCursorPosition (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__getcursorposition`
+- **Current RVA**: `0x000060e0` (Baseline: `0x000060e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800060e0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 55 56 57 48 83 EC 40`
+- **Description**: Reconstructed CInputSystem::GetCursorPosition in inputsystem.dll (build 27045800).
+
+### CInputSystem::EnableCursor (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__enablecursor`
+- **Current RVA**: `0x000062e0` (Baseline: `0x000062e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800062e0`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 3A 51 53 74 30 88 51 53`
+- **Description**: Reconstructed CInputSystem::EnableCursor in inputsystem.dll (build 27045800).
+
+### CInputSystem::UpdateCursorPosition (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__updatecursorposition`
+- **Current RVA**: `0x00006330` (Baseline: `0x00006330`, Delta: `+0x0`)
+- **Current VA**: `0x180006330`
+- **IDA / Ghidra Pattern**: `48 89 74 24 10 57 48 83 EC 70 F3 0F`
+- **Description**: Reconstructed CInputSystem::UpdateCursorPosition in inputsystem.dll (build 27045800).
+
+### CInputSystem::SetCursorCoordinateBias (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__setcursorcoordinatebias`
+- **Current RVA**: `0x00006510` (Baseline: `0x00006510`, Delta: `+0x0`)
+- **Current VA**: `0x180006510`
+- **IDA / Ghidra Pattern**: `40 53 55 56 48 83 EC 50 0F 29 74 24`
+- **Description**: Reconstructed CInputSystem::SetCursorCoordinateBias in inputsystem.dll (build 27045800).
+
+### SDLModToButtonMods (inputsystem.dll)
+- **ID**: `inputsystem_sdlmodtobuttonmods`
+- **Current RVA**: `0x000066b0` (Baseline: `0x000066b0`, Delta: `+0x0`)
+- **Current VA**: `0x1800066b0`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 44 0F B7 C1 66 85 C9 75`
+- **Description**: Reconstructed SDLModToButtonMods in inputsystem.dll (build 27045800).
+
+### CInputSystem::GetEventTimeSeconds (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__geteventtimeseconds`
+- **Current RVA**: `0x00006720` (Baseline: `0x00006720`, Delta: `+0x0`)
+- **Current VA**: `0x180006720`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 48 8B DA FF`
+- **Description**: Reconstructed CInputSystem::GetEventTimeSeconds in inputsystem.dll (build 27045800).
+
+### CInputSystem::OnKeymapChanged (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__onkeymapchanged`
+- **Current RVA**: `0x00006ac0` (Baseline: `0x00006ac0`, Delta: `+0x0`)
+- **Current VA**: `0x180006ac0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 20 56 48 83 EC 30 48 8B`
+- **Description**: Reconstructed CInputSystem::OnKeymapChanged in inputsystem.dll (build 27045800).
+
+### SDLKeyEventToButtonCode (inputsystem.dll)
+- **ID**: `inputsystem_sdlkeyeventtobuttoncode`
+- **Current RVA**: `0x00006b60` (Baseline: `0x00006b60`, Delta: `+0x0`)
+- **Current VA**: `0x180006b60`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 84 D2 74 13 48 63 41 18`
+- **Description**: Reconstructed SDLKeyEventToButtonCode in inputsystem.dll (build 27045800).
+
+### CInputSystem::LogHitchSDLEvent (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__loghitchsdlevent`
+- **Current RVA**: `0x00006bc0` (Baseline: `0x00006bc0`, Delta: `+0x0`)
+- **Current VA**: `0x180006bc0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 50 44 8B 02 48 8B D9`
+- **Description**: Reconstructed CInputSystem::LogHitchSDLEvent in inputsystem.dll (build 27045800).
+
+### CInputSystem::SetWindowFlags (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__setwindowflags`
+- **Current RVA**: `0x000091c0` (Baseline: `0x000091c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800091c0`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 48 89 5C 24 30 48`
+- **Description**: Reconstructed CInputSystem::SetWindowFlags in inputsystem.dll (build 27045800).
+
+### CInputSystem::InitDefaultCursors (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__initdefaultcursors`
+- **Current RVA**: `0x000092c0` (Baseline: `0x000092c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800092c0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 48 8B F9 4C`
+- **Description**: Reconstructed CInputSystem::InitDefaultCursors in inputsystem.dll (build 27045800).
+
+### LoadCursorBitmapToEntry (inputsystem.dll)
+- **ID**: `inputsystem_loadcursorbitmaptoentry`
+- **Current RVA**: `0x000099c0` (Baseline: `0x000099c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800099c0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 55 56 57 41 55 41 57`
+- **Description**: Reconstructed LoadCursorBitmapToEntry in inputsystem.dll (build 27045800).
+
+### LoadCursorEntrySurfaces (inputsystem.dll)
+- **ID**: `inputsystem_loadcursorentrysurfaces`
+- **Current RVA**: `0x00009b90` (Baseline: `0x00009b90`, Delta: `+0x0`)
+- **Current VA**: `0x180009b90`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 7C 24 18 55 41`
+- **Description**: Reconstructed LoadCursorEntrySurfaces in inputsystem.dll (build 27045800).
+
+### CreateSystemCursorEntry (inputsystem.dll)
+- **ID**: `inputsystem_createsystemcursorentry`
+- **Current RVA**: `0x00009e80` (Baseline: `0x00009e80`, Delta: `+0x0`)
+- **Current VA**: `0x180009e80`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 20 8B DA`
+- **Description**: Reconstructed CreateSystemCursorEntry in inputsystem.dll (build 27045800).
+
+### FreeCursorEntry (inputsystem.dll)
+- **ID**: `inputsystem_freecursorentry`
+- **Current RVA**: `0x00009f20` (Baseline: `0x00009f20`, Delta: `+0x0`)
+- **Current VA**: `0x180009f20`
+- **IDA / Ghidra Pattern**: `40 53 41 57 48 83 EC 28 48 89 6C 24`
+- **Description**: Reconstructed FreeCursorEntry in inputsystem.dll (build 27045800).
+
+### CInputSystem::UnloadCursor (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__unloadcursor`
+- **Current RVA**: `0x0000a9c0` (Baseline: `0x0000a9c0`, Delta: `+0x0`)
+- **Current VA**: `0x18000a9c0`
+- **IDA / Ghidra Pattern**: `48 83 FA 02 0F 82 05 03 00 00 53 57`
+- **Description**: Reconstructed CInputSystem::UnloadCursor in inputsystem.dll (build 27045800).
+
+### CInputSystem::SetCursorIcon (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__setcursoricon`
+- **Current RVA**: `0x0000ace0` (Baseline: `0x0000ace0`, Delta: `+0x0`)
+- **Current VA**: `0x18000ace0`
+- **IDA / Ghidra Pattern**: `48 83 FA 01 0F 84 86 00 00 00 48 89`
+- **Description**: Reconstructed CInputSystem::SetCursorIcon in inputsystem.dll (build 27045800).
+
+### CInputSystem::UpdateCaptureOnFocusChange (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__updatecaptureonfocuschange`
+- **Current RVA**: `0x0000ad80` (Baseline: `0x0000ad80`, Delta: `+0x0`)
+- **Current VA**: `0x18000ad80`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B D9 48 8B 89`
+- **Description**: Reconstructed CInputSystem::UpdateCaptureOnFocusChange in inputsystem.dll (build 27045800).
+
+### CInputSystem::EnableMouseCapture (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__enablemousecapture`
+- **Current RVA**: `0x0000ae60` (Baseline: `0x0000ae60`, Delta: `+0x0`)
+- **Current VA**: `0x18000ae60`
+- **IDA / Ghidra Pattern**: `48 89 74 24 10 57 48 83 EC 20 48 8D B1 40`
+- **Description**: Reconstructed CInputSystem::EnableMouseCapture in inputsystem.dll (build 27045800).
+
+### CInputSystem::SetRelativeMouseMode (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__setrelativemousemode`
+- **Current RVA**: `0x0000af90` (Baseline: `0x0000af90`, Delta: `+0x0`)
+- **Current VA**: `0x18000af90`
+- **IDA / Ghidra Pattern**: `48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 20 0F`
+- **Description**: Reconstructed CInputSystem::SetRelativeMouseMode in inputsystem.dll (build 27045800).
+
+### CInputSystem::UpdateCursorClipOnFocusChange (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__updatecursorcliponfocuschange`
+- **Current RVA**: `0x0000b030` (Baseline: `0x0000b030`, Delta: `+0x0`)
+- **Current VA**: `0x18000b030`
+- **IDA / Ghidra Pattern**: `40 57 48 83 EC 40 48 83 B9 48 26 00`
+- **Description**: Reconstructed CInputSystem::UpdateCursorClipOnFocusChange in inputsystem.dll (build 27045800).
+
+### CInputSystem::SetCursorClip (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__setcursorclip`
+- **Current RVA**: `0x0000b140` (Baseline: `0x0000b140`, Delta: `+0x0`)
+- **Current VA**: `0x18000b140`
+- **IDA / Ghidra Pattern**: `40 53 56 57 48 83 EC 50 80 79 4F 00`
+- **Description**: Reconstructed CInputSystem::SetCursorClip in inputsystem.dll (build 27045800).
+
+### CInputSystem::SpewCursorState (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__spewcursorstate`
+- **Current RVA**: `0x0000b330` (Baseline: `0x0000b330`, Delta: `+0x0`)
+- **Current VA**: `0x18000b330`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 81 EC 40 04`
+- **Description**: Reconstructed CInputSystem::SpewCursorState in inputsystem.dll (build 27045800).
+
+### CInputSystem::SDLKeyCodeToButtonCode (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__sdlkeycodetobuttoncode`
+- **Current RVA**: `0x0000b520` (Baseline: `0x0000b520`, Delta: `+0x0`)
+- **Current VA**: `0x18000b520`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 89 54 24 38 48 8D 54 24`
+- **Description**: Reconstructed CInputSystem::SDLKeyCodeToButtonCode in inputsystem.dll (build 27045800).
+
+### CInputSystem::GetKeyNameFromKeyCode (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__getkeynamefromkeycode`
+- **Current RVA**: `0x0000b5a0` (Baseline: `0x0000b5a0`, Delta: `+0x0`)
+- **Current VA**: `0x18000b5a0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B DA FF 15 22 30`
+- **Description**: Reconstructed CInputSystem::GetKeyNameFromKeyCode in inputsystem.dll (build 27045800).
+
+### CInputSystem::GetKeyCodeFromName (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__getkeycodefromname`
+- **Current RVA**: `0x0000b5c0` (Baseline: `0x0000b5c0`, Delta: `+0x0`)
+- **Current VA**: `0x18000b5c0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B DA FF 15 01`
+- **Description**: Reconstructed CInputSystem::GetKeyCodeFromName in inputsystem.dll (build 27045800).
+
+### CInputSystem::RefreshLocalizedButtonNames (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__refreshlocalizedbuttonnames`
+- **Current RVA**: `0x0000b640` (Baseline: `0x0000b640`, Delta: `+0x0`)
+- **Current VA**: `0x18000b640`
+- **IDA / Ghidra Pattern**: `41 57 48 81 EC A0 00 00 00 4C 8B F9`
+- **Description**: Reconstructed CInputSystem::RefreshLocalizedButtonNames in inputsystem.dll (build 27045800).
+
+### CInputSystem::SetButtonCodeMode (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__setbuttoncodemode`
+- **Current RVA**: `0x0000b800` (Baseline: `0x0000b800`, Delta: `+0x0`)
+- **Current VA**: `0x18000b800`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B D9 3A 51 50`
+- **Description**: Reconstructed CInputSystem::SetButtonCodeMode in inputsystem.dll (build 27045800).
+
+### CInputSystem::UpdateCursorScaleForWindow (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__updatecursorscaleforwindow`
+- **Current RVA**: `0x0000b8c0` (Baseline: `0x0000b8c0`, Delta: `+0x0`)
+- **Current VA**: `0x18000b8c0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 40 80 B9 6D 28 00 00`
+- **Description**: Reconstructed CInputSystem::UpdateCursorScaleForWindow in inputsystem.dll (build 27045800).
+
+### CInputSystem::SetTextInputRect (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__settextinputrect`
+- **Current RVA**: `0x0000bad0` (Baseline: `0x0000bad0`, Delta: `+0x0`)
+- **Current VA**: `0x18000bad0`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 30 80 79 52 00 48 8B`
+- **Description**: Reconstructed CInputSystem::SetTextInputRect in inputsystem.dll (build 27045800).
+
+### CInputSystem::ResetTextInput (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__resettextinput`
+- **Current RVA**: `0x0000bb60` (Baseline: `0x0000bb60`, Delta: `+0x0`)
+- **Current VA**: `0x18000bb60`
+- **IDA / Ghidra Pattern**: `41 56 48 83 EC 30 80 79 52 00 4C 8B`
+- **Description**: Reconstructed CInputSystem::ResetTextInput in inputsystem.dll (build 27045800).
+
+### CBufferString::AppendFormat (inputsystem.dll)
+- **ID**: `inputsystem_cbufferstring__appendformat`
+- **Current RVA**: `0x0000bdb0` (Baseline: `0x0000bdb0`, Delta: `+0x0`)
+- **Current VA**: `0x18000bdb0`
+- **IDA / Ghidra Pattern**: `48 89 54 24 10 4C 89 44 24 18 4C 89 4C 24 20 53 48 83`
+- **Description**: Reconstructed CBufferString::AppendFormat in inputsystem.dll (build 27045800).
+
+### CBufferString::Format (inputsystem.dll)
+- **ID**: `inputsystem_cbufferstring__format`
+- **Current RVA**: `0x0000bde0` (Baseline: `0x0000bde0`, Delta: `+0x0`)
+- **Current VA**: `0x18000bde0`
+- **IDA / Ghidra Pattern**: `48 89 54 24 10 4C 89 44 24 18 4C 89 4C 24 20 53 57 48`
+- **Description**: Reconstructed CBufferString::Format in inputsystem.dll (build 27045800).
+
+### V_vsnprintf_32 (inputsystem.dll)
+- **ID**: `inputsystem_v_vsnprintf_32`
+- **Current RVA**: `0x0000be70` (Baseline: `0x0000be70`, Delta: `+0x0`)
+- **Current VA**: `0x18000be70`
+- **IDA / Ghidra Pattern**: `48 89 54 24 10 4C 89 44 24 18 4C 89 4C 24 20 48`
+- **Description**: Reconstructed V_vsnprintf_32 in inputsystem.dll (build 27045800).
+
+### CUtlVector_InputEvent_EnsureCapacity (inputsystem.dll)
+- **ID**: `inputsystem_cutlvector_inputevent_ensurecapacity`
+- **Current RVA**: `0x0000bea0` (Baseline: `0x0000bea0`, Delta: `+0x0`)
+- **Current VA**: `0x18000bea0`
+- **IDA / Ghidra Pattern**: `85 D2 0F 8E D1 00 00 00 48 89 5C 24 10 56 48 83 EC 20 F7 41 14 00 00 00 40 48 8B F1 48 63 DA 0F 85 AA 00 00 00 48 63 49 10 48 89 7C 24 30 48 8D 14 0B 48 81 FA FF FF FF 7F 7E 08 8B D3 FF 15 BD`
+- **Description**: Reconstructed CUtlVector_InputEvent_EnsureCapacity in inputsystem.dll (build 27045800).
+
+### CUtlVector_CursorEntry_InsertMultipleBefore (inputsystem.dll)
+- **ID**: `inputsystem_cutlvector_cursorentry_insertmultiplebefore`
+- **Current RVA**: `0x0000bf80` (Baseline: `0x0000bf80`, Delta: `+0x0`)
+- **Current VA**: `0x18000bf80`
+- **IDA / Ghidra Pattern**: `40 57 41 56 41 57 48 83 EC 20 4C 63`
+- **Description**: Reconstructed CUtlVector_CursorEntry_InsertMultipleBefore in inputsystem.dll (build 27045800).
+
+### CInputSystem::DisconnectSDLJoystick (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__disconnectsdljoystick`
+- **Current RVA**: `0x0000c0d0` (Baseline: `0x0000c0d0`, Delta: `+0x0`)
+- **Current VA**: `0x18000c0d0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 20 8B EA`
+- **Description**: Reconstructed CInputSystem::DisconnectSDLJoystick in inputsystem.dll (build 27045800).
+
+### CInputSystem::DispatchJoystickButtonEvents (inputsystem.dll)
+- **ID**: `inputsystem_cinputsystem__dispatchjoystickbuttonevents`
+- **Current RVA**: `0x0000c2e0` (Baseline: `0x0000c2e0`, Delta: `+0x0`)
+- **Current VA**: `0x18000c2e0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 48 89 6C 24 20 57 41`
+- **Description**: Reconstructed CInputSystem::DispatchJoystickButtonEvents in inputsystem.dll (build 27045800).
+
+### InitUSKeyboardLayoutMapping (inputsystem.dll)
+- **ID**: `inputsystem_inituskeyboardlayoutmapping`
+- **Current RVA**: `0x0000d290` (Baseline: `0x0000d290`, Delta: `+0x0`)
+- **Current VA**: `0x18000d290`
+- **IDA / Ghidra Pattern**: `40 55 41 54 41 55 41 56 41 57 48 83 EC 20`
+- **Description**: Reconstructed InitUSKeyboardLayoutMapping in inputsystem.dll (build 27045800).
+
+### LookupLocalKeyNameToButtonCode (inputsystem.dll)
+- **ID**: `inputsystem_lookuplocalkeynametobuttoncode`
+- **Current RVA**: `0x00014ed0` (Baseline: `0x00014ed0`, Delta: `+0x0`)
+- **Current VA**: `0x180014ed0`
+- **IDA / Ghidra Pattern**: `88 54 24 10 53 55 56 57 41 56 48 83`
+- **Description**: Reconstructed LookupLocalKeyNameToButtonCode in inputsystem.dll (build 27045800).
+
+### CUtlRBTree::NextInorder (inputsystem.dll)
+- **ID**: `inputsystem_cutlrbtree__nextinorder`
+- **Current RVA**: `0x00015070` (Baseline: `0x00015070`, Delta: `+0x0`)
+- **Current VA**: `0x180015070`
+- **IDA / Ghidra Pattern**: `48 83 EC 08 4C 63 C2 44 3B 01 0F 83`
+- **Description**: Reconstructed CUtlRBTree::NextInorder in inputsystem.dll (build 27045800).
+
+### CUtlRBTree_KeyCode::FindInsertionPosition (inputsystem.dll)
+- **ID**: `inputsystem_cutlrbtree_keycode__findinsertionposition`
+- **Current RVA**: `0x000151e0` (Baseline: `0x000151e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800151e0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 4C`
+- **Description**: Reconstructed CUtlRBTree_KeyCode::FindInsertionPosition in inputsystem.dll (build 27045800).
+
+### CUtlRBTree::Purge (inputsystem.dll)
+- **ID**: `inputsystem_cutlrbtree__purge`
+- **Current RVA**: `0x00015350` (Baseline: `0x00015350`, Delta: `+0x0`)
+- **Current VA**: `0x180015350`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B D9`
+- **Description**: Reconstructed CUtlRBTree::Purge in inputsystem.dll (build 27045800).
+
+### CUtlRBTree_KeyCode::InsertOrUpdate (inputsystem.dll)
+- **ID**: `inputsystem_cutlrbtree_keycode__insertorupdate`
+- **Current RVA**: `0x00015440` (Baseline: `0x00015440`, Delta: `+0x0`)
+- **Current VA**: `0x180015440`
+- **IDA / Ghidra Pattern**: `48 89 74 24 20 57 41 54 41 57 48 83`
+- **Description**: Reconstructed CUtlRBTree_KeyCode::InsertOrUpdate in inputsystem.dll (build 27045800).
+
+### CUtlRBTree_KeyCode::Find (inputsystem.dll)
+- **ID**: `inputsystem_cutlrbtree_keycode__find`
+- **Current RVA**: `0x000155a0` (Baseline: `0x000155a0`, Delta: `+0x0`)
+- **Current VA**: `0x1800155a0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 55`
+- **Description**: Reconstructed CUtlRBTree_KeyCode::Find in inputsystem.dll (build 27045800).
+
+### CUtlRBTree::EnsureCapacity (inputsystem.dll)
+- **ID**: `inputsystem_cutlrbtree__ensurecapacity`
+- **Current RVA**: `0x000156f0` (Baseline: `0x000156f0`, Delta: `+0x0`)
+- **Current VA**: `0x1800156f0`
+- **IDA / Ghidra Pattern**: `40 53 56 41 56 48 83 EC 20 44 8B 49 04 41`
+- **Description**: Reconstructed CUtlRBTree::EnsureCapacity in inputsystem.dll (build 27045800).
+
+### CUtlRBTree::LinkNode (inputsystem.dll)
+- **ID**: `inputsystem_cutlrbtree__linknode`
+- **Current RVA**: `0x00015860` (Baseline: `0x00015860`, Delta: `+0x0`)
+- **Current VA**: `0x180015860`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 8B 41 04 4D 8B D8`
+- **Description**: Reconstructed CUtlRBTree::LinkNode in inputsystem.dll (build 27045800).
+
+### CUtlRBTree::InsertRebalance (inputsystem.dll)
+- **ID**: `inputsystem_cutlrbtree__insertrebalance`
+- **Current RVA**: `0x000159b0` (Baseline: `0x000159b0`, Delta: `+0x0`)
+- **Current VA**: `0x1800159b0`
+- **IDA / Ghidra Pattern**: `40 53 57 48 83 EC 28 44 8B 41 10 33`
+- **Description**: Reconstructed CUtlRBTree::InsertRebalance in inputsystem.dll (build 27045800).
+
+### CUtlRBTree_RotateLeft (inputsystem.dll)
+- **ID**: `inputsystem_cutlrbtree_rotateleft`
+- **Current RVA**: `0x00015df0` (Baseline: `0x00015df0`, Delta: `+0x0`)
+- **Current VA**: `0x180015df0`
+- **IDA / Ghidra Pattern**: `40 55 41 57 48 89 5C 24 18 45 33 C9 48 89 74 24 20 BB FF FF FF FF 4C 63 D2 4C 8B C1 8B 49 04 48 89 7C 24 28 4C 89 74 24 30 44 3B D3 74 43`
+- **Description**: Reconstructed CUtlRBTree_RotateLeft in inputsystem.dll (build 27045800).
+
+### CUtlRBTree_RotateRight (inputsystem.dll)
+- **ID**: `inputsystem_cutlrbtree_rotateright`
+- **Current RVA**: `0x00016030` (Baseline: `0x00016030`, Delta: `+0x0`)
+- **Current VA**: `0x180016030`
+- **IDA / Ghidra Pattern**: `40 55 41 57 48 89 5C 24 18 45 33 C9 48 89 74 24 20 BB FF FF FF FF 4C 63 D2 4C 8B C1 8B 49 04 48 89 7C 24 28 4C 89 74 24 30 44 3B D3 74 45`
+- **Description**: Reconstructed CUtlRBTree_RotateRight in inputsystem.dll (build 27045800).
+
+### _purecall (inputsystem.dll)
+- **ID**: `inputsystem_purecall`
+- **Current RVA**: `0x00016330` (Baseline: `0x00016330`, Delta: `+0x0`)
+- **Current VA**: `0x180016330`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 E8 67 23 00 00 90 48 83`
+- **Description**: Reconstructed _purecall in inputsystem.dll (build 27045800).
+
+### _invalid_parameter_noinfo (inputsystem.dll)
+- **ID**: `inputsystem_invalid_parameter_noinfo`
+- **Current RVA**: `0x00016340` (Baseline: `0x00016340`, Delta: `+0x0`)
+- **Current VA**: `0x180016340`
+- **IDA / Ghidra Pattern**: `44 89 4C 24 20 4C 89 44 24 18 48 89 54 24`
+- **Description**: Reconstructed _invalid_parameter_noinfo in inputsystem.dll (build 27045800).
+
+### __report_gsfailure (inputsystem.dll)
+- **ID**: `inputsystem_report_gsfailure`
+- **Current RVA**: `0x00016370` (Baseline: `0x00016370`, Delta: `+0x0`)
+- **Current VA**: `0x180016370`
+- **IDA / Ghidra Pattern**: `48 89 4C 24 08 48 83 EC 28 48 8D 0D`
+- **Description**: Reconstructed __report_gsfailure in inputsystem.dll (build 27045800).
+
+### __report_rangecheckfailure (inputsystem.dll)
+- **ID**: `inputsystem_report_rangecheckfailure`
+- **Current RVA**: `0x00016390` (Baseline: `0x00016390`, Delta: `+0x0`)
+- **Current VA**: `0x180016390`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 E8 97 23 00 00 90 48 83`
+- **Description**: Reconstructed __report_rangecheckfailure in inputsystem.dll (build 27045800).
+
+### Win32_DelayLoadSystemLibrary (inputsystem.dll)
+- **ID**: `inputsystem_win32_delayloadsystemlibrary`
+- **Current RVA**: `0x000163a0` (Baseline: `0x000163a0`, Delta: `+0x0`)
+- **Current VA**: `0x1800163a0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 48 8D`
+- **Description**: Reconstructed Win32_DelayLoadSystemLibrary in inputsystem.dll (build 27045800).
+
+### Win32_InitializeCriticalSectionEx (inputsystem.dll)
+- **ID**: `inputsystem_win32_initializecriticalsectionex`
+- **Current RVA**: `0x00016500` (Baseline: `0x00016500`, Delta: `+0x0`)
+- **Current VA**: `0x180016500`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B F9 41 8B`
+- **Description**: Reconstructed Win32_InitializeCriticalSectionEx in inputsystem.dll (build 27045800).
+
+### V_calloc (inputsystem.dll)
+- **ID**: `inputsystem_v_calloc`
+- **Current RVA**: `0x000165f0` (Baseline: `0x000165f0`, Delta: `+0x0`)
+- **Current VA**: `0x1800165f0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 48 8B 05 97`
+- **Description**: Reconstructed V_calloc in inputsystem.dll (build 27045800).
+
+### V_recalloc (inputsystem.dll)
+- **ID**: `inputsystem_v_recalloc`
+- **Current RVA**: `0x00016640` (Baseline: `0x00016640`, Delta: `+0x0`)
+- **Current VA**: `0x180016640`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 05 42 7F`
+- **Description**: Reconstructed V_recalloc in inputsystem.dll (build 27045800).
+
+### V_StripPathToSrc (inputsystem.dll)
+- **ID**: `inputsystem_v_strippathtosrc`
+- **Current RVA**: `0x00016890` (Baseline: `0x00016890`, Delta: `+0x0`)
+- **Current VA**: `0x180016890`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 40 48 8B DA 48 8B F9 FF 15`
+- **Description**: Reconstructed V_StripPathToSrc in inputsystem.dll (build 27045800).
+
+### ConVar_Register (inputsystem.dll)
+- **ID**: `inputsystem_convar_register`
+- **Current RVA**: `0x000169e0` (Baseline: `0x000169e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800169e0`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 8C E9 02 00 00`
+- **Description**: Reconstructed ConVar_Register in inputsystem.dll (build 27045800).
+
+### RunInterfaceInitCallbacks (inputsystem.dll)
+- **ID**: `inputsystem_runinterfaceinitcallbacks`
+- **Current RVA**: `0x00016a70` (Baseline: `0x00016a70`, Delta: `+0x0`)
+- **Current VA**: `0x180016a70`
+- **IDA / Ghidra Pattern**: `40 55 48 83 EC 30 48 8D 6C 24 30 48`
+- **Description**: Reconstructed RunInterfaceInitCallbacks in inputsystem.dll (build 27045800).
+
+### ReconnectInterface (inputsystem.dll)
+- **ID**: `inputsystem_reconnectinterface`
+- **Current RVA**: `0x00016df0` (Baseline: `0x00016df0`, Delta: `+0x0`)
+- **Current VA**: `0x180016df0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 48 8B EA 48`
+- **Description**: Reconstructed ReconnectInterface in inputsystem.dll (build 27045800).
+
+### ConVarRef_Init (inputsystem.dll)
+- **ID**: `inputsystem_convarref_init`
+- **Current RVA**: `0x00016f60` (Baseline: `0x00016f60`, Delta: `+0x0`)
+- **Current VA**: `0x180016f60`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 B8`
+- **Description**: Reconstructed ConVarRef_Init in inputsystem.dll (build 27045800).
+
+### ConVar_ClampVector (inputsystem.dll)
+- **ID**: `inputsystem_convar_clampvector`
+- **Current RVA**: `0x00017290` (Baseline: `0x00017290`, Delta: `+0x0`)
+- **Current VA**: `0x180017290`
+- **IDA / Ghidra Pattern**: `48 83 EC 18 48 85 D2 74 32 F2 0F 10`
+- **Description**: Reconstructed ConVar_ClampVector in inputsystem.dll (build 27045800).
+
+### ConVar_ClampVector4D (inputsystem.dll)
+- **ID**: `inputsystem_convar_clampvector4d`
+- **Current RVA**: `0x00017310` (Baseline: `0x00017310`, Delta: `+0x0`)
+- **Current VA**: `0x180017310`
+- **IDA / Ghidra Pattern**: `48 83 EC 18 48 85 D2 74 45 F3 0F 10`
+- **Description**: Reconstructed ConVar_ClampVector4D in inputsystem.dll (build 27045800).
+
+### ConVar_ClampColor (inputsystem.dll)
+- **ID**: `inputsystem_convar_clampcolor`
+- **Current RVA**: `0x000173c0` (Baseline: `0x000173c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800173c0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 7C 24 10 4C 8B`
+- **Description**: Reconstructed ConVar_ClampColor in inputsystem.dll (build 27045800).
+
+### CConVarBase_Init (inputsystem.dll)
+- **ID**: `inputsystem_cconvarbase_init`
+- **Current RVA**: `0x000175a0` (Baseline: `0x000175a0`, Delta: `+0x0`)
+- **Current VA**: `0x1800175a0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 81`
+- **Description**: Reconstructed CConVarBase_Init in inputsystem.dll (build 27045800).
+
+### ConVar_StringToInt16 (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtoint16`
+- **Current RVA**: `0x000178c0` (Baseline: `0x000178c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800178c0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B DA 4C 8D 44 24 48 33 D2 45 33 C9 48 89 54 24 28 C7 44 24 20 02 00 00 00 FF 15 0A 6B`
+- **Description**: Reconstructed ConVar_StringToInt16 in inputsystem.dll (build 27045800).
+
+### ConVar_StringToUint16 (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtouint16`
+- **Current RVA**: `0x00017900` (Baseline: `0x00017900`, Delta: `+0x0`)
+- **Current VA**: `0x180017900`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B DA 4C 8D 44 24 48 33 D2 45 33 C9 48 89 54 24 28 C7 44 24 20 02 00 00 00 FF 15 D2 6A`
+- **Description**: Reconstructed ConVar_StringToUint16 in inputsystem.dll (build 27045800).
+
+### ConVar_StringToInt32 (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtoint32`
+- **Current RVA**: `0x00017940` (Baseline: `0x00017940`, Delta: `+0x0`)
+- **Current VA**: `0x180017940`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B DA 48 C7 44 24 28 00 00 00 00 33 D2 C7 44 24 20 02 00 00 00 45 33 C9 4C 8D 44 24 48 FF 15 96 6A`
+- **Description**: Reconstructed ConVar_StringToInt32 in inputsystem.dll (build 27045800).
+
+### ConVar_StringToUint32 (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtouint32`
+- **Current RVA**: `0x00017980` (Baseline: `0x00017980`, Delta: `+0x0`)
+- **Current VA**: `0x180017980`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B DA 48 C7 44 24 28 00 00 00 00 33 D2 C7 44 24 20 02 00 00 00 45 33 C9 4C 8D 44 24 48 FF 15 5E 6A`
+- **Description**: Reconstructed ConVar_StringToUint32 in inputsystem.dll (build 27045800).
+
+### ConVar_StringToFloat32 (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtofloat32`
+- **Current RVA**: `0x000179c0` (Baseline: `0x000179c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800179c0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 C7 44 24 28 00 00 00 00 4C 8D 44 24 48 45 33 C9 C7 44 24 20 02 00 00 00 0F 57 C9 48 8B DA FF 15 35`
+- **Description**: Reconstructed ConVar_StringToFloat32 in inputsystem.dll (build 27045800).
+
+### ConVar_StringToFloat64 (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtofloat64`
+- **Current RVA**: `0x00017a00` (Baseline: `0x00017a00`, Delta: `+0x0`)
+- **Current VA**: `0x180017a00`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 C7 44 24 28 00 00 00 00 4C 8D 44 24 48 45 33 C9 C7 44 24 20 02 00 00 00 0F 57 C9 48 8B DA FF 15 FD`
+- **Description**: Reconstructed ConVar_StringToFloat64 in inputsystem.dll (build 27045800).
+
+### ConVar_StringToVector2D (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtovector2d`
+- **Current RVA**: `0x00017a40` (Baseline: `0x00017a40`, Delta: `+0x0`)
+- **Current VA**: `0x180017a40`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 48 C7 44 24 28 00 00 00 00 4C 8D 44 24 50 45 33 C9 C7 44 24 20 02 00 00 00 FF 15 CD`
+- **Description**: Reconstructed ConVar_StringToVector2D in inputsystem.dll (build 27045800).
+
+### ConVar_StringToVector (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtovector`
+- **Current RVA**: `0x00017a70` (Baseline: `0x00017a70`, Delta: `+0x0`)
+- **Current VA**: `0x180017a70`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 48 C7 44 24 28 00 00 00 00 4C 8D 44 24 50 45 33 C9 C7 44 24 20 02 00 00 00 FF 15 A5`
+- **Description**: Reconstructed ConVar_StringToVector in inputsystem.dll (build 27045800).
+
+### ConVar_StringToVector4D (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtovector4d`
+- **Current RVA**: `0x00017aa0` (Baseline: `0x00017aa0`, Delta: `+0x0`)
+- **Current VA**: `0x180017aa0`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 48 C7 44 24 28 00 00 00 00 4C 8D 44 24 50 45 33 C9 C7 44 24 20 02 00 00 00 FF 15 7D`
+- **Description**: Reconstructed ConVar_StringToVector4D in inputsystem.dll (build 27045800).
+
+### ConVar_StringToUtlString (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtoutlstring`
+- **Current RVA**: `0x00017ad0` (Baseline: `0x00017ad0`, Delta: `+0x0`)
+- **Current VA**: `0x180017ad0`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 48 8B C2 48 8B D1 48 8B`
+- **Description**: Reconstructed ConVar_StringToUtlString in inputsystem.dll (build 27045800).
+
+### ConVar_StringToColor (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtocolor`
+- **Current RVA**: `0x00017af0` (Baseline: `0x00017af0`, Delta: `+0x0`)
+- **Current VA**: `0x180017af0`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 48 C7 44 24 28 00 00 00 00 4C 8D 44 24 50 45 33 C9 C7 44 24 20 02 00 00 00 FF 15 45`
+- **Description**: Reconstructed ConVar_StringToColor in inputsystem.dll (build 27045800).
+
+### ConVar_StringToQAngle (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtoqangle`
+- **Current RVA**: `0x00017b20` (Baseline: `0x00017b20`, Delta: `+0x0`)
+- **Current VA**: `0x180017b20`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 48 C7 44 24 28 00 00 00 00 4C 8D 44 24 50 45 33 C9 C7 44 24 20 02 00 00 00 FF 15 0D`
+- **Description**: Reconstructed ConVar_StringToQAngle in inputsystem.dll (build 27045800).
+
+### ConVar_StringToVectorWS (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtovectorws`
+- **Current RVA**: `0x00017b50` (Baseline: `0x00017b50`, Delta: `+0x0`)
+- **Current VA**: `0x180017b50`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 48 C7 44 24 28 00 00 00 00 4C 8D 44 24 50 45 33 C9 C7 44 24 20 02 00 00 00 FF 15 D5`
+- **Description**: Reconstructed ConVar_StringToVectorWS in inputsystem.dll (build 27045800).
+
+### ConVar_StringToInt64 (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtoint64`
+- **Current RVA**: `0x00017b80` (Baseline: `0x00017b80`, Delta: `+0x0`)
+- **Current VA**: `0x180017b80`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B DA 48 C7 44 24 28 00 00 00 00 33 D2 C7 44 24 20 02 00 00 00 45 33 C9 4C 8D 44 24 48 FF 15 66 68`
+- **Description**: Reconstructed ConVar_StringToInt64 in inputsystem.dll (build 27045800).
+
+### ConVar_StringToUint64 (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtouint64`
+- **Current RVA**: `0x00017bc0` (Baseline: `0x00017bc0`, Delta: `+0x0`)
+- **Current VA**: `0x180017bc0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B DA 48 C7 44 24 28 00 00 00 00 33 D2 C7 44 24 20 02 00 00 00 45 33 C9 4C 8D 44 24 48 FF 15 2E 68`
+- **Description**: Reconstructed ConVar_StringToUint64 in inputsystem.dll (build 27045800).
+
+### ConVar_StringToBool (inputsystem.dll)
+- **ID**: `inputsystem_convar_stringtobool`
+- **Current RVA**: `0x00017c00` (Baseline: `0x00017c00`, Delta: `+0x0`)
+- **Current VA**: `0x180017c00`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B DA 48 C7 44 24 28 00 00 00 00 33 D2 C7 44 24 20 02 00 00 00 45 33 C9 4C 8D 44 24 48 FF 15 BE 67`
+- **Description**: Reconstructed ConVar_StringToBool in inputsystem.dll (build 27045800).
+
+### ConVar_FlushDeferredRegistrations (inputsystem.dll)
+- **ID**: `inputsystem_convar_flushdeferredregistrations`
+- **Current RVA**: `0x00017c40` (Baseline: `0x00017c40`, Delta: `+0x0`)
+- **Current VA**: `0x180017c40`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 80 3D 55 E2 02 00 00 0F`
+- **Description**: Reconstructed ConVar_FlushDeferredRegistrations in inputsystem.dll (build 27045800).
+
+### ConVarRef_Unregister (inputsystem.dll)
+- **ID**: `inputsystem_convarref_unregister`
+- **Current RVA**: `0x00017d60` (Baseline: `0x00017d60`, Delta: `+0x0`)
+- **Current VA**: `0x180017d60`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 BF FF`
+- **Description**: Reconstructed ConVarRef_Unregister in inputsystem.dll (build 27045800).
+
+### ConVar_Float32ToString (inputsystem.dll)
+- **ID**: `inputsystem_convar_float32tostring`
+- **Current RVA**: `0x00017e70` (Baseline: `0x00017e70`, Delta: `+0x0`)
+- **Current VA**: `0x180017e70`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 40 F3 0F 10 01 48 8B`
+- **Description**: Reconstructed ConVar_Float32ToString in inputsystem.dll (build 27045800).
+
+### ConVar_Float64ToString (inputsystem.dll)
+- **ID**: `inputsystem_convar_float64tostring`
+- **Current RVA**: `0x00017eb0` (Baseline: `0x00017eb0`, Delta: `+0x0`)
+- **Current VA**: `0x180017eb0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 40 F2 0F 10 01 48 8B`
+- **Description**: Reconstructed ConVar_Float64ToString in inputsystem.dll (build 27045800).
+
+### ConVar_Vector2DToString (inputsystem.dll)
+- **ID**: `inputsystem_convar_vector2dtostring`
+- **Current RVA**: `0x00017ef0` (Baseline: `0x00017ef0`, Delta: `+0x0`)
+- **Current VA**: `0x180017ef0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 60 F3 0F`
+- **Description**: Reconstructed ConVar_Vector2DToString in inputsystem.dll (build 27045800).
+
+### ConVar_VectorToString (inputsystem.dll)
+- **ID**: `inputsystem_convar_vectortostring`
+- **Current RVA**: `0x00017f50` (Baseline: `0x00017f50`, Delta: `+0x0`)
+- **Current VA**: `0x180017f50`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 81 EC 90 00 00`
+- **Description**: Reconstructed ConVar_VectorToString in inputsystem.dll (build 27045800).
+
+### ConVar_Vector4DToString (inputsystem.dll)
+- **ID**: `inputsystem_convar_vector4dtostring`
+- **Current RVA**: `0x00017fd0` (Baseline: `0x00017fd0`, Delta: `+0x0`)
+- **Current VA**: `0x180017fd0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 81 EC A0 00 00`
+- **Description**: Reconstructed ConVar_Vector4DToString in inputsystem.dll (build 27045800).
+
+### ConVar_CStringPtrToString (inputsystem.dll)
+- **ID**: `inputsystem_convar_cstringptrtostring`
+- **Current RVA**: `0x00018070` (Baseline: `0x00018070`, Delta: `+0x0`)
+- **Current VA**: `0x180018070`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 48 8B 01 4C 8D 05 82 F9`
+- **Description**: Reconstructed ConVar_CStringPtrToString in inputsystem.dll (build 27045800).
+
+### ConVar_ColorToString (inputsystem.dll)
+- **ID**: `inputsystem_convar_colortostring`
+- **Current RVA**: `0x000180d0` (Baseline: `0x000180d0`, Delta: `+0x0`)
+- **Current VA**: `0x1800180d0`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 44 0F B6 41 01 4C 8B D2`
+- **Description**: Reconstructed ConVar_ColorToString in inputsystem.dll (build 27045800).
+
+### ConVar_BoolToString (inputsystem.dll)
+- **ID**: `inputsystem_convar_booltostring`
+- **Current RVA**: `0x00018170` (Baseline: `0x00018170`, Delta: `+0x0`)
+- **Current VA**: `0x180018170`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 80 39 00 4C 8D 05 26 79`
+- **Description**: Reconstructed ConVar_BoolToString in inputsystem.dll (build 27045800).
+
+### ConCommand_Init (inputsystem.dll)
+- **ID**: `inputsystem_concommand_init`
+- **Current RVA**: `0x000181e0` (Baseline: `0x000181e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800181e0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 60`
+- **Description**: Reconstructed ConCommand_Init in inputsystem.dll (build 27045800).
+
+### ConCommand_Unregister (inputsystem.dll)
+- **ID**: `inputsystem_concommand_unregister`
+- **Current RVA**: `0x000183f0` (Baseline: `0x000183f0`, Delta: `+0x0`)
+- **Current VA**: `0x1800183f0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 81 39 FF FF 00`
+- **Description**: Reconstructed ConCommand_Unregister in inputsystem.dll (build 27045800).
+
+### ConCommand_FlushDeferredRegistrations (inputsystem.dll)
+- **ID**: `inputsystem_concommand_flushdeferredregistrations`
+- **Current RVA**: `0x00018430` (Baseline: `0x00018430`, Delta: `+0x0`)
+- **Current VA**: `0x180018430`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 80 3D 75 DA 02 00 00 0F`
+- **Description**: Reconstructed ConCommand_FlushDeferredRegistrations in inputsystem.dll (build 27045800).
+
+### ReportInvalidParameter (inputsystem.dll)
+- **ID**: `inputsystem_reportinvalidparameter`
+- **Current RVA**: `0x00018590` (Baseline: `0x00018590`, Delta: `+0x0`)
+- **Current VA**: `0x180018590`
+- **IDA / Ghidra Pattern**: `48 81 EC C8 00 00 00 33 C9 FF 15 D1`
+- **Description**: Reconstructed ReportInvalidParameter in inputsystem.dll (build 27045800).
+
+### ReportFatalMiniDump (inputsystem.dll)
+- **ID**: `inputsystem_reportfatalminidump`
+- **Current RVA**: `0x00018620` (Baseline: `0x00018620`, Delta: `+0x0`)
+- **Current VA**: `0x180018620`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 81 EC C0 00`
+- **Description**: Reconstructed ReportFatalMiniDump in inputsystem.dll (build 27045800).
+
+### ReportPureCall (inputsystem.dll)
+- **ID**: `inputsystem_reportpurecall`
+- **Current RVA**: `0x000186a0` (Baseline: `0x000186a0`, Delta: `+0x0`)
+- **Current VA**: `0x1800186a0`
+- **IDA / Ghidra Pattern**: `48 81 EC C8 00 00 00 33 C9 FF 15 C1`
+- **Description**: Reconstructed ReportPureCall in inputsystem.dll (build 27045800).
+
+### ReportRangeCheckFailure (inputsystem.dll)
+- **ID**: `inputsystem_reportrangecheckfailure`
+- **Current RVA**: `0x00018730` (Baseline: `0x00018730`, Delta: `+0x0`)
+- **Current VA**: `0x180018730`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 BA 29 02 00 C0 48 8D 0D`
+- **Description**: Reconstructed ReportRangeCheckFailure in inputsystem.dll (build 27045800).
+
+### ReportStackBufferOverrun (inputsystem.dll)
+- **ID**: `inputsystem_reportstackbufferoverrun`
+- **Current RVA**: `0x00018750` (Baseline: `0x00018750`, Delta: `+0x0`)
+- **Current VA**: `0x180018750`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 BA 09 04 00 C0 E8 C2 FE`
+- **Description**: Reconstructed ReportStackBufferOverrun in inputsystem.dll (build 27045800).
+
+### RunTier0EarlyInitOrShutdown (inputsystem.dll)
+- **ID**: `inputsystem_runtier0earlyinitorshutdown`
+- **Current RVA**: `0x00018760` (Baseline: `0x00018760`, Delta: `+0x0`)
+- **Current VA**: `0x180018760`
+- **IDA / Ghidra Pattern**: `40 57 48 83 EC 20 49 8B F8 84 C9 74`
+- **Description**: Reconstructed RunTier0EarlyInitOrShutdown in inputsystem.dll (build 27045800).
+
+### Tier0_CheckPlatTime (inputsystem.dll)
+- **ID**: `inputsystem_tier0_checkplattime`
+- **Current RVA**: `0x000187c0` (Baseline: `0x000187c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800187c0`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 FF 15 BE 5C 01 00 48 85`
+- **Description**: Reconstructed Tier0_CheckPlatTime in inputsystem.dll (build 27045800).
+
+### CUtlMemoryPool_AllocBlock_64 (inputsystem.dll)
+- **ID**: `inputsystem_cutlmemorypool_allocblock_64`
+- **Current RVA**: `0x000187f0` (Baseline: `0x000187f0`, Delta: `+0x0`)
+- **Current VA**: `0x1800187f0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 05 92 5D`
+- **Description**: Reconstructed CUtlMemoryPool_AllocBlock_64 in inputsystem.dll (build 27045800).
+
+### CUtlMemoryPool_AllocBlock_16 (inputsystem.dll)
+- **ID**: `inputsystem_cutlmemorypool_allocblock_16`
+- **Current RVA**: `0x000188d0` (Baseline: `0x000188d0`, Delta: `+0x0`)
+- **Current VA**: `0x1800188d0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 20 48 8B 05 A7`
+- **Description**: Reconstructed CUtlMemoryPool_AllocBlock_16 in inputsystem.dll (build 27045800).
+
+### CUtlMemoryPool_AllocBlock_192 (inputsystem.dll)
+- **ID**: `inputsystem_cutlmemorypool_allocblock_192`
+- **Current RVA**: `0x000189c0` (Baseline: `0x000189c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800189c0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 05 C2 5B`
+- **Description**: Reconstructed CUtlMemoryPool_AllocBlock_192 in inputsystem.dll (build 27045800).
+
+### CUtlMemoryPool_192_AllocElem (inputsystem.dll)
+- **ID**: `inputsystem_cutlmemorypool_192_allocelem`
+- **Current RVA**: `0x00018aa0` (Baseline: `0x00018aa0`, Delta: `+0x0`)
+- **Current VA**: `0x180018aa0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 4C 8B 12 49 8B C1`
+- **Description**: Reconstructed CUtlMemoryPool_192_AllocElem in inputsystem.dll (build 27045800).
+
+### CUtlLeanHash_Insert_IntKey (inputsystem.dll)
+- **ID**: `inputsystem_cutlleanhash_insert_intkey`
+- **Current RVA**: `0x00018c00` (Baseline: `0x00018c00`, Delta: `+0x0`)
+- **Current VA**: `0x180018c00`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 20 4C`
+- **Description**: Reconstructed CUtlLeanHash_Insert_IntKey in inputsystem.dll (build 27045800).
+
+### CUtlSymbolTable_FindSlot (inputsystem.dll)
+- **ID**: `inputsystem_cutlsymboltable_findslot`
+- **Current RVA**: `0x00018dd0` (Baseline: `0x00018dd0`, Delta: `+0x0`)
+- **Current VA**: `0x180018dd0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 4C 89 4C 24 20 44 89`
+- **Description**: Reconstructed CUtlSymbolTable_FindSlot in inputsystem.dll (build 27045800).
+
+### CUtlSymbolTable_FindString (inputsystem.dll)
+- **ID**: `inputsystem_cutlsymboltable_findstring`
+- **Current RVA**: `0x00018fb0` (Baseline: `0x00018fb0`, Delta: `+0x0`)
+- **Current VA**: `0x180018fb0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 83 79`
+- **Description**: Reconstructed CUtlSymbolTable_FindString in inputsystem.dll (build 27045800).
+
+### CKV3Context_FreeArrayClusterNode (inputsystem.dll)
+- **ID**: `inputsystem_ckv3context_freearrayclusternode`
+- **Current RVA**: `0x000190f0` (Baseline: `0x000190f0`, Delta: `+0x0`)
+- **Current VA**: `0x1800190f0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 48 63 02 33 ED 4D 8B F9 49 8B F0 48 8B FA 83 F8 FF 75 0F 8B DD BA 14 00 00 00 41 BE 10 00 00 00 EB 16`
+- **Description**: Reconstructed CKV3Context_FreeArrayClusterNode in inputsystem.dll (build 27045800).
+
+### CKV3Context_FreeKV3ClusterNode (inputsystem.dll)
+- **ID**: `inputsystem_ckv3context_freekv3clusternode`
+- **Current RVA**: `0x00019280` (Baseline: `0x00019280`, Delta: `+0x0`)
+- **Current VA**: `0x180019280`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 48 8B 02 33`
+- **Description**: Reconstructed CKV3Context_FreeKV3ClusterNode in inputsystem.dll (build 27045800).
+
+### CKV3Context_FreeTableClusterNode (inputsystem.dll)
+- **ID**: `inputsystem_ckv3context_freetableclusternode`
+- **Current RVA**: `0x000193e0` (Baseline: `0x000193e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800193e0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 48 63 02 33 ED 4D 8B F9 49 8B F0 48 8B FA 83 F8 FF 75 0F 8B DD BA 14 00 00 00 41 BE 10 00 00 00 EB 1A`
+- **Description**: Reconstructed CKV3Context_FreeTableClusterNode in inputsystem.dll (build 27045800).
+
+### KeyValues3_SetFromInt16Array (inputsystem.dll)
+- **ID**: `inputsystem_keyvalues3_setfromint16array`
+- **Current RVA**: `0x00019570` (Baseline: `0x00019570`, Delta: `+0x0`)
+- **Current VA**: `0x180019570`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 30`
+- **Description**: Reconstructed KeyValues3_SetFromInt16Array in inputsystem.dll (build 27045800).
+
+### CKV3Table_SortKeys (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_sortkeys`
+- **Current RVA**: `0x00019670` (Baseline: `0x00019670`, Delta: `+0x0`)
+- **Current VA**: `0x180019670`
+- **IDA / Ghidra Pattern**: `48 8B C4 55 57 48 8D A8 A8 FE FF FF`
+- **Description**: Reconstructed CKV3Table_SortKeys in inputsystem.dll (build 27045800).
+
+### CKV3Table_SortMed3 (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_sortmed3`
+- **Current RVA**: `0x00019960` (Baseline: `0x00019960`, Delta: `+0x0`)
+- **Current VA**: `0x180019960`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 4D 8B`
+- **Description**: Reconstructed CKV3Table_SortMed3 in inputsystem.dll (build 27045800).
+
+### CKV3Table_SortPartition (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_sortpartition`
+- **Current RVA**: `0x00019a70` (Baseline: `0x00019a70`, Delta: `+0x0`)
+- **Current VA**: `0x180019a70`
+- **IDA / Ghidra Pattern**: `4C 89 44 24 18 48 89 54 24 10 48 89 4C 24 08 53`
+- **Description**: Reconstructed CKV3Table_SortPartition in inputsystem.dll (build 27045800).
+
+### CKV3Table_SortHeapify (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_sortheapify`
+- **Current RVA**: `0x00019ec0` (Baseline: `0x00019ec0`, Delta: `+0x0`)
+- **Current VA**: `0x180019ec0`
+- **IDA / Ghidra Pattern**: `4C 89 4C 24 20 4C 89 44 24 18 53 55`
+- **Description**: Reconstructed CKV3Table_SortHeapify in inputsystem.dll (build 27045800).
+
+### CKV3Table_Introsort (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_introsort`
+- **Current RVA**: `0x0001a050` (Baseline: `0x0001a050`, Delta: `+0x0`)
+- **Current VA**: `0x18001a050`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 48 89 54 24 10 48 89 4C 24 08 55 56 57 41 54 41 55 41 56 41 57 48 83 EC 60`
+- **Description**: Reconstructed CKV3Table_Introsort in inputsystem.dll (build 27045800).
+
+### KeyValues3_Init (inputsystem.dll)
+- **ID**: `inputsystem_keyvalues3_init`
+- **Current RVA**: `0x0001a450` (Baseline: `0x0001a450`, Delta: `+0x0`)
+- **Current VA**: `0x18001a450`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 80 FA 06 0F B6 C2`
+- **Description**: Reconstructed KeyValues3_Init in inputsystem.dll (build 27045800).
+
+### CKV3Table_AddMember (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_addmember`
+- **Current RVA**: `0x0001a500` (Baseline: `0x0001a500`, Delta: `+0x0`)
+- **Current VA**: `0x18001a500`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 44 88 4C 24 20 55 56`
+- **Description**: Reconstructed CKV3Table_AddMember in inputsystem.dll (build 27045800).
+
+### CUtlMemoryBlockAllocator_AllocBlock (inputsystem.dll)
+- **ID**: `inputsystem_cutlmemoryblockallocator_allocblock`
+- **Current RVA**: `0x0001a730` (Baseline: `0x0001a730`, Delta: `+0x0`)
+- **Current VA**: `0x18001a730`
+- **IDA / Ghidra Pattern**: `40 53 56 57 41 55 48 83 EC 38 48 63`
+- **Description**: Reconstructed CUtlMemoryBlockAllocator_AllocBlock in inputsystem.dll (build 27045800).
+
+### CUtlSymbolTableLarge_AddString (inputsystem.dll)
+- **ID**: `inputsystem_cutlsymboltablelarge_addstring`
+- **Current RVA**: `0x0001a9d0` (Baseline: `0x0001a9d0`, Delta: `+0x0`)
+- **Current VA**: `0x18001a9d0`
+- **IDA / Ghidra Pattern**: `40 53 55 57 48 83 EC 40 41 8B E8 48`
+- **Description**: Reconstructed CUtlSymbolTableLarge_AddString in inputsystem.dll (build 27045800).
+
+### CUtlMemoryBlockAllocator_Alloc (inputsystem.dll)
+- **ID**: `inputsystem_cutlmemoryblockallocator_alloc`
+- **Current RVA**: `0x0001abc0` (Baseline: `0x0001abc0`, Delta: `+0x0`)
+- **Current VA**: `0x18001abc0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 20 55 48 83 EC 20 80 79`
+- **Description**: Reconstructed CUtlMemoryBlockAllocator_Alloc in inputsystem.dll (build 27045800).
+
+### CUtlSymbolTableLarge_AllocString (inputsystem.dll)
+- **ID**: `inputsystem_cutlsymboltablelarge_allocstring`
+- **Current RVA**: `0x0001acf0` (Baseline: `0x0001acf0`, Delta: `+0x0`)
+- **Current VA**: `0x18001acf0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 49 63`
+- **Description**: Reconstructed CUtlSymbolTableLarge_AllocString in inputsystem.dll (build 27045800).
+
+### CKV3Context_AllocArray (inputsystem.dll)
+- **ID**: `inputsystem_ckv3context_allocarray`
+- **Current RVA**: `0x0001adb0` (Baseline: `0x0001adb0`, Delta: `+0x0`)
+- **Current VA**: `0x18001adb0`
+- **IDA / Ghidra Pattern**: `40 55 56 41 55 41 56 41 57 48 83 EC`
+- **Description**: Reconstructed CKV3Context_AllocArray in inputsystem.dll (build 27045800).
+
+### CKV3Context_AllocKV3 (inputsystem.dll)
+- **ID**: `inputsystem_ckv3context_allockv3`
+- **Current RVA**: `0x0001b100` (Baseline: `0x0001b100`, Delta: `+0x0`)
+- **Current VA**: `0x18001b100`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 20 48 8B 99 48`
+- **Description**: Reconstructed CKV3Context_AllocKV3 in inputsystem.dll (build 27045800).
+
+### CKV3Table_SetMemberKeyName (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_setmemberkeyname`
+- **Current RVA**: `0x0001b210` (Baseline: `0x0001b210`, Delta: `+0x0`)
+- **Current VA**: `0x18001b210`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 56 57 41 54 41 56 41`
+- **Description**: Reconstructed CKV3Table_SetMemberKeyName in inputsystem.dll (build 27045800).
+
+### CKV3Context_AllocTable (inputsystem.dll)
+- **ID**: `inputsystem_ckv3context_alloctable`
+- **Current RVA**: `0x0001b470` (Baseline: `0x0001b470`, Delta: `+0x0`)
+- **Current VA**: `0x18001b470`
+- **IDA / Ghidra Pattern**: `40 55 56 41 54 41 55 41 56 48 83 EC`
+- **Description**: Reconstructed CKV3Context_AllocTable in inputsystem.dll (build 27045800).
+
+### CKV3Cluster_PopKV3 (inputsystem.dll)
+- **ID**: `inputsystem_ckv3cluster_popkv3`
+- **Current RVA**: `0x0001b6d0` (Baseline: `0x0001b6d0`, Delta: `+0x0`)
+- **Current VA**: `0x18001b6d0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B 59 08 44 0F`
+- **Description**: Reconstructed CKV3Cluster_PopKV3 in inputsystem.dll (build 27045800).
+
+### CKV3Table_Clear (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_clear`
+- **Current RVA**: `0x0001b790` (Baseline: `0x0001b790`, Delta: `+0x0`)
+- **Current VA**: `0x18001b790`
+- **IDA / Ghidra Pattern**: `48 89 6C 24 20 57 48 83 EC 20 48 89`
+- **Description**: Reconstructed CKV3Table_Clear in inputsystem.dll (build 27045800).
+
+### KeyValues3_ArrayAppend (inputsystem.dll)
+- **ID**: `inputsystem_keyvalues3_arrayappend`
+- **Current RVA**: `0x0001b890` (Baseline: `0x0001b890`, Delta: `+0x0`)
+- **Current VA**: `0x18001b890`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 40 0F B6`
+- **Description**: Reconstructed KeyValues3_ArrayAppend in inputsystem.dll (build 27045800).
+
+### CUtlLeanHashMap8_RemoveAt (inputsystem.dll)
+- **ID**: `inputsystem_cutlleanhashmap8_removeat`
+- **Current RVA**: `0x0001b980` (Baseline: `0x0001b980`, Delta: `+0x0`)
+- **Current VA**: `0x18001b980`
+- **IDA / Ghidra Pattern**: `41 57 48 83 EC 10 48 89 5C 24 20 45`
+- **Description**: Reconstructed CUtlLeanHashMap8_RemoveAt in inputsystem.dll (build 27045800).
+
+### CUtlLeanHashMap12_RemoveAt (inputsystem.dll)
+- **ID**: `inputsystem_cutlleanhashmap12_removeat`
+- **Current RVA**: `0x0001bab0` (Baseline: `0x0001bab0`, Delta: `+0x0`)
+- **Current VA**: `0x18001bab0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 41`
+- **Description**: Reconstructed CUtlLeanHashMap12_RemoveAt in inputsystem.dll (build 27045800).
+
+### CKV3Table_RebuildHashMap (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_rebuildhashmap`
+- **Current RVA**: `0x0001bbd0` (Baseline: `0x0001bbd0`, Delta: `+0x0`)
+- **Current VA**: `0x18001bbd0`
+- **IDA / Ghidra Pattern**: `41 54 41 55 41 57 48 83 EC 30 4C 8B`
+- **Description**: Reconstructed CKV3Table_RebuildHashMap in inputsystem.dll (build 27045800).
+
+### CUtlLeanHashMap8_Rehash (inputsystem.dll)
+- **ID**: `inputsystem_cutlleanhashmap8_rehash`
+- **Current RVA**: `0x0001be50` (Baseline: `0x0001be50`, Delta: `+0x0`)
+- **Current VA**: `0x18001be50`
+- **IDA / Ghidra Pattern**: `40 55 53 56 57 41 54 41 55 41 56 41 57 48 83 EC`
+- **Description**: Reconstructed CUtlLeanHashMap8_Rehash in inputsystem.dll (build 27045800).
+
+### CUtlLeanHashMap12_Rehash (inputsystem.dll)
+- **ID**: `inputsystem_cutlleanhashmap12_rehash`
+- **Current RVA**: `0x0001c1c0` (Baseline: `0x0001c1c0`, Delta: `+0x0`)
+- **Current VA**: `0x18001c1c0`
+- **IDA / Ghidra Pattern**: `40 55 56 57 41 54 41 55 41 56 41 57`
+- **Description**: Reconstructed CUtlLeanHashMap12_Rehash in inputsystem.dll (build 27045800).
+
+### CUtlVector4_EnsureCapacity (inputsystem.dll)
+- **ID**: `inputsystem_cutlvector4_ensurecapacity`
+- **Current RVA**: `0x0001c4d0` (Baseline: `0x0001c4d0`, Delta: `+0x0`)
+- **Current VA**: `0x18001c4d0`
+- **IDA / Ghidra Pattern**: `40 53 55 41 56 48 83 EC 20 44 8B 49 04 BD FF FF FF 7F 41 8B D9 4C 8B F1 23 DD 41 8B C8 45 85 C0 74 22 83 E9 01 74 1D 83 F9 01 0F 85 25 01`
+- **Description**: Reconstructed CUtlVector4_EnsureCapacity in inputsystem.dll (build 27045800).
+
+### CUtlVector40_EnsureCapacity (inputsystem.dll)
+- **ID**: `inputsystem_cutlvector40_ensurecapacity`
+- **Current RVA**: `0x0001c630` (Baseline: `0x0001c630`, Delta: `+0x0`)
+- **Current VA**: `0x18001c630`
+- **IDA / Ghidra Pattern**: `40 53 56 41 56 48 83 EC 20 44 8B 49 04 BE FF FF FF 7F 41 8B D9 4C 8B F1 23 DE 41 8B C8 45 85 C0 74 22 83 E9 01 74 1D 83 F9 01 0F 85 45 01 00 00 3B D3 0F 84 3D 01 00 00 41 3B 16 7D 14 41 89 16 8B DA EB 36 3B D3 0F 8E 29 01 00 00 45 85 C0 74 04 8B DA EB 25 B9 01 00`
+- **Description**: Reconstructed CUtlVector40_EnsureCapacity in inputsystem.dll (build 27045800).
+
+### CUtlVector16_EnsureCapacity (inputsystem.dll)
+- **ID**: `inputsystem_cutlvector16_ensurecapacity`
+- **Current RVA**: `0x0001c7b0` (Baseline: `0x0001c7b0`, Delta: `+0x0`)
+- **Current VA**: `0x18001c7b0`
+- **IDA / Ghidra Pattern**: `40 53 55 41 56 48 83 EC 20 44 8B 49 04 BD FF FF FF 7F 41 8B D9 4C 8B F1 23 DD 41 8B C8 45 85 C0 74 22 83 E9 01 74 1D 83 F9 01 0F 85 21 01`
+- **Description**: Reconstructed CUtlVector16_EnsureCapacity in inputsystem.dll (build 27045800).
+
+### CUtlVector12_EnsureCapacity (inputsystem.dll)
+- **ID**: `inputsystem_cutlvector12_ensurecapacity`
+- **Current RVA**: `0x0001c910` (Baseline: `0x0001c910`, Delta: `+0x0`)
+- **Current VA**: `0x18001c910`
+- **IDA / Ghidra Pattern**: `40 53 56 41 56 48 83 EC 20 44 8B 49 04 BE FF FF FF 7F 41 8B D9 4C 8B F1 23 DE 41 8B C8 45 85 C0 74 22 83 E9 01 74 1D 83 F9 01 0F 85 45 01 00 00 3B D3 0F 84 3D 01 00 00 41 3B 16 7D 14 41 89 16 8B DA EB 36 3B D3 0F 8E 29 01 00 00 45 85 C0 74 04 8B DA EB 25 B9 03 00`
+- **Description**: Reconstructed CUtlVector12_EnsureCapacity in inputsystem.dll (build 27045800).
+
+### CKV3Array_EnsureCapacity (inputsystem.dll)
+- **ID**: `inputsystem_ckv3array_ensurecapacity`
+- **Current RVA**: `0x0001ca90` (Baseline: `0x0001ca90`, Delta: `+0x0`)
+- **Current VA**: `0x18001ca90`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 18 57 48 83 EC 20 8B 59`
+- **Description**: Reconstructed CKV3Array_EnsureCapacity in inputsystem.dll (build 27045800).
+
+### CKV3Table_EnsureCapacity (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_ensurecapacity`
+- **Current RVA**: `0x0001cb80` (Baseline: `0x0001cb80`, Delta: `+0x0`)
+- **Current VA**: `0x18001cb80`
+- **IDA / Ghidra Pattern**: `40 53 57 48 83 EC 28 8B 59 04 48 8B`
+- **Description**: Reconstructed CKV3Table_EnsureCapacity in inputsystem.dll (build 27045800).
+
+### CKV3Table_FindMember (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_findmember`
+- **Current RVA**: `0x0001cde0` (Baseline: `0x0001cde0`, Delta: `+0x0`)
+- **Current VA**: `0x18001cde0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 20 48 8B 41 08`
+- **Description**: Reconstructed CKV3Table_FindMember in inputsystem.dll (build 27045800).
+
+### KeyValues3_FindOrCreateMember (inputsystem.dll)
+- **ID**: `inputsystem_keyvalues3_findorcreatemember`
+- **Current RVA**: `0x0001cf60` (Baseline: `0x0001cf60`, Delta: `+0x0`)
+- **Current VA**: `0x18001cf60`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 56 57 41 54 41 56 41 57 48 83 EC 50`
+- **Description**: Reconstructed KeyValues3_FindOrCreateMember in inputsystem.dll (build 27045800).
+
+### CKV3Table_FreeMembers (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_freemembers`
+- **Current RVA**: `0x0001d090` (Baseline: `0x0001d090`, Delta: `+0x0`)
+- **Current VA**: `0x18001d090`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 20 8B 69`
+- **Description**: Reconstructed CKV3Table_FreeMembers in inputsystem.dll (build 27045800).
+
+### CKV3Context_DestroyKV3 (inputsystem.dll)
+- **ID**: `inputsystem_ckv3context_destroykv3`
+- **Current RVA**: `0x0001d240` (Baseline: `0x0001d240`, Delta: `+0x0`)
+- **Current VA**: `0x18001d240`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 57 48 83 EC 30 48 8B`
+- **Description**: Reconstructed CKV3Context_DestroyKV3 in inputsystem.dll (build 27045800).
+
+### CKV3Cluster_DestroyArrayMeta (inputsystem.dll)
+- **ID**: `inputsystem_ckv3cluster_destroyarraymeta`
+- **Current RVA**: `0x0001d350` (Baseline: `0x0001d350`, Delta: `+0x0`)
+- **Current VA**: `0x18001d350`
+- **IDA / Ghidra Pattern**: `40 55 41 56 48 83 EC 28 48 8B 69 28`
+- **Description**: Reconstructed CKV3Cluster_DestroyArrayMeta in inputsystem.dll (build 27045800).
+
+### CKV3Array_InsertElements (inputsystem.dll)
+- **ID**: `inputsystem_ckv3array_insertelements`
+- **Current RVA**: `0x0001d560` (Baseline: `0x0001d560`, Delta: `+0x0`)
+- **Current VA**: `0x18001d560`
+- **IDA / Ghidra Pattern**: `48 89 4C 24 08 53 55 57 41 56 41 57`
+- **Description**: Reconstructed CKV3Array_InsertElements in inputsystem.dll (build 27045800).
+
+### KeyValues3_UnpackPackedArray (inputsystem.dll)
+- **ID**: `inputsystem_keyvalues3_unpackpackedarray`
+- **Current RVA**: `0x0001d710` (Baseline: `0x0001d710`, Delta: `+0x0`)
+- **Current VA**: `0x18001d710`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 40 48 8B 11 48 8B F1`
+- **Description**: Reconstructed KeyValues3_UnpackPackedArray in inputsystem.dll (build 27045800).
+
+### KeyValues3_Clear (inputsystem.dll)
+- **ID**: `inputsystem_keyvalues3_clear`
+- **Current RVA**: `0x0001de10` (Baseline: `0x0001de10`, Delta: `+0x0`)
+- **Current VA**: `0x18001de10`
+- **IDA / Ghidra Pattern**: `40 53 41 57 48 83 EC 38 4C 8B 01 44`
+- **Description**: Reconstructed KeyValues3_Clear in inputsystem.dll (build 27045800).
+
+### KeyValues3_AllocStorage (inputsystem.dll)
+- **ID**: `inputsystem_keyvalues3_allocstorage`
+- **Current RVA**: `0x0001e2c0` (Baseline: `0x0001e2c0`, Delta: `+0x0`)
+- **Current VA**: `0x18001e2c0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 8B DA 45 8B`
+- **Description**: Reconstructed KeyValues3_AllocStorage in inputsystem.dll (build 27045800).
+
+### KeyValues3_SetType (inputsystem.dll)
+- **ID**: `inputsystem_keyvalues3_settype`
+- **Current RVA**: `0x0001e670` (Baseline: `0x0001e670`, Delta: `+0x0`)
+- **Current VA**: `0x18001e670`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 40 4C 8B 11 48 8B D9`
+- **Description**: Reconstructed KeyValues3_SetType in inputsystem.dll (build 27045800).
+
+### CKV3Table_GetMemberKeyName (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_getmemberkeyname`
+- **Current RVA**: `0x0001ed30` (Baseline: `0x0001ed30`, Delta: `+0x0`)
+- **Current VA**: `0x18001ed30`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 7C 24 10 0F B6 59 15`
+- **Description**: Reconstructed CKV3Table_GetMemberKeyName in inputsystem.dll (build 27045800).
+
+### CUtlHashMap40_Clear (inputsystem.dll)
+- **ID**: `inputsystem_cutlhashmap40_clear`
+- **Current RVA**: `0x0001ee40` (Baseline: `0x0001ee40`, Delta: `+0x0`)
+- **Current VA**: `0x18001ee40`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 01 48 8B D9 85`
+- **Description**: Reconstructed CUtlHashMap40_Clear in inputsystem.dll (build 27045800).
+
+### CKV3Array_Resize (inputsystem.dll)
+- **ID**: `inputsystem_ckv3array_resize`
+- **Current RVA**: `0x0001ef10` (Baseline: `0x0001ef10`, Delta: `+0x0`)
+- **Current VA**: `0x18001ef10`
+- **IDA / Ghidra Pattern**: `44 88 4C 24 20 44 89 44 24 18 48 89`
+- **Description**: Reconstructed CKV3Array_Resize in inputsystem.dll (build 27045800).
+
+### KeyValues3_SetMemberInt32 (inputsystem.dll)
+- **ID**: `inputsystem_keyvalues3_setmemberint32`
+- **Current RVA**: `0x0001f2a0` (Baseline: `0x0001f2a0`, Delta: `+0x0`)
+- **Current VA**: `0x18001f2a0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 20 57`
+- **Description**: Reconstructed KeyValues3_SetMemberInt32 in inputsystem.dll (build 27045800).
+
+### KeyValues3_SetMemberString (inputsystem.dll)
+- **ID**: `inputsystem_keyvalues3_setmemberstring`
+- **Current RVA**: `0x0001f3f0` (Baseline: `0x0001f3f0`, Delta: `+0x0`)
+- **Current VA**: `0x18001f3f0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 41 54`
+- **Description**: Reconstructed KeyValues3_SetMemberString in inputsystem.dll (build 27045800).
+
+### CKV3Cluster_SetArrayMetaAllocated (inputsystem.dll)
+- **ID**: `inputsystem_ckv3cluster_setarraymetaallocated`
+- **Current RVA**: `0x0001f590` (Baseline: `0x0001f590`, Delta: `+0x0`)
+- **Current VA**: `0x18001f590`
+- **IDA / Ghidra Pattern**: `40 55 48 83 EC 30 48 8B E9 84 D2 0F`
+- **Description**: Reconstructed CKV3Cluster_SetArrayMetaAllocated in inputsystem.dll (build 27045800).
+
+### KeyValues3_SetString (inputsystem.dll)
+- **ID**: `inputsystem_keyvalues3_setstring`
+- **Current RVA**: `0x0001f690` (Baseline: `0x0001f690`, Delta: `+0x0`)
+- **Current VA**: `0x18001f690`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 40 48 85`
+- **Description**: Reconstructed KeyValues3_SetString in inputsystem.dll (build 27045800).
+
+### KeyValues3_SortTableKeys (inputsystem.dll)
+- **ID**: `inputsystem_keyvalues3_sorttablekeys`
+- **Current RVA**: `0x0001f730` (Baseline: `0x0001f730`, Delta: `+0x0`)
+- **Current VA**: `0x18001f730`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 0F B6 01 48 8B D1 C0 E8`
+- **Description**: Reconstructed KeyValues3_SortTableKeys in inputsystem.dll (build 27045800).
+
+### CKV3Table_SwapEntries (inputsystem.dll)
+- **ID**: `inputsystem_ckv3table_swapentries`
+- **Current RVA**: `0x0001f760` (Baseline: `0x0001f760`, Delta: `+0x0`)
+- **Current VA**: `0x18001f760`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 7C 24 10 80 79`
+- **Description**: Reconstructed CKV3Table_SwapEntries in inputsystem.dll (build 27045800).
+
+### CheckSchemaBindings (inputsystem.dll)
+- **ID**: `inputsystem_checkschemabindings`
+- **Current RVA**: `0x0001f840` (Baseline: `0x0001f840`, Delta: `+0x0`)
+- **Current VA**: `0x18001f840`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 48 8B 0D F5 5B 02 00 48`
+- **Description**: Reconstructed CheckSchemaBindings in inputsystem.dll (build 27045800).
+
+### RegisterResourceManifests (inputsystem.dll)
+- **ID**: `inputsystem_registerresourcemanifests`
+- **Current RVA**: `0x0001f880` (Baseline: `0x0001f880`, Delta: `+0x0`)
+- **Current VA**: `0x18001f880`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 48 8B 0D D5 5B 02 00 48`
+- **Description**: Reconstructed RegisterResourceManifests in inputsystem.dll (build 27045800).
+
+### UnregisterResourceManifests (inputsystem.dll)
+- **ID**: `inputsystem_unregisterresourcemanifests`
+- **Current RVA**: `0x0001f8c0` (Baseline: `0x0001f8c0`, Delta: `+0x0`)
+- **Current VA**: `0x18001f8c0`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 83 2D 25 66 02 00 01 75`
+- **Description**: Reconstructed UnregisterResourceManifests in inputsystem.dll (build 27045800).
+
+### SerializeResourceManifestsKV3 (inputsystem.dll)
+- **ID**: `inputsystem_serializeresourcemanifestskv3`
+- **Current RVA**: `0x0001f920` (Baseline: `0x0001f920`, Delta: `+0x0`)
+- **Current VA**: `0x18001f920`
+- **IDA / Ghidra Pattern**: `4C 8B DC 55 41 57 49 8D 6B A1 48 81`
+- **Description**: Reconstructed SerializeResourceManifestsKV3 in inputsystem.dll (build 27045800).
+
+### DispatchResourceManifestRegistrations (inputsystem.dll)
+- **ID**: `inputsystem_dispatchresourcemanifestregistrations`
+- **Current RVA**: `0x0001fb80` (Baseline: `0x0001fb80`, Delta: `+0x0`)
+- **Current VA**: `0x18001fb80`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B 1D 6B 63 02`
+- **Description**: Reconstructed DispatchResourceManifestRegistrations in inputsystem.dll (build 27045800).
+
+### DispatchResourceManifestUnregistrations (inputsystem.dll)
+- **ID**: `inputsystem_dispatchresourcemanifestunregistrations`
+- **Current RVA**: `0x0001fc00` (Baseline: `0x0001fc00`, Delta: `+0x0`)
+- **Current VA**: `0x18001fc00`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B 1D EB 62 02`
+- **Description**: Reconstructed DispatchResourceManifestUnregistrations in inputsystem.dll (build 27045800).
+
+### UnregisterResourceManifestList (inputsystem.dll)
+- **ID**: `inputsystem_unregisterresourcemanifestlist`
+- **Current RVA**: `0x0001fc80` (Baseline: `0x0001fc80`, Delta: `+0x0`)
+- **Current VA**: `0x18001fc80`
+- **IDA / Ghidra Pattern**: `85 D2 7E 58 48 89 74 24 18 41 56 48`
+- **Description**: Reconstructed UnregisterResourceManifestList in inputsystem.dll (build 27045800).
+
+### GetResourceManifests (inputsystem.dll)
+- **ID**: `inputsystem_getresourcemanifests`
+- **Current RVA**: `0x0001fcf0` (Baseline: `0x0001fcf0`, Delta: `+0x0`)
+- **Current VA**: `0x18001fcf0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 48 8B`
+- **Description**: Reconstructed GetResourceManifests in inputsystem.dll (build 27045800).
+
+### EnsureSchemaBindingsInstalled (inputsystem.dll)
+- **ID**: `inputsystem_ensureschemabindingsinstalled`
+- **Current RVA**: `0x0001fd90` (Baseline: `0x0001fd90`, Delta: `+0x0`)
+- **Current VA**: `0x18001fd90`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 48 8B 0D A5 56 02 00 48`
+- **Description**: Reconstructed EnsureSchemaBindingsInstalled in inputsystem.dll (build 27045800).
+
+### RegisterSchemaBindingPasses (inputsystem.dll)
+- **ID**: `inputsystem_registerschemabindingpasses`
+- **Current RVA**: `0x0001fdc0` (Baseline: `0x0001fdc0`, Delta: `+0x0`)
+- **Current VA**: `0x18001fdc0`
+- **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 08 48 89 68 10 48 89 70 18 48 89 78 20 41 54 41 56 41 57 48 83 EC 40 45`
+- **Description**: Reconstructed RegisterSchemaBindingPasses in inputsystem.dll (build 27045800).
 
 ================================================================================
 # SECTION 2: CANONICAL VIRTUAL METHOD TABLES / VTABLES (8 TABLES)
