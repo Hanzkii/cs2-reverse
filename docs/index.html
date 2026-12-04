@@ -1276,17 +1276,17 @@
     // ========================================================================
     // 1. Data Store Initialization
     // ========================================================================
-    const DOCS = window.CS2_DOCS_BUNDLE || [];
-    const BINARIES_DATA = window.CS2_BINARIES_DETAIL || [];
-    const SIMULATORS_DATA = window.CS2_SIMULATORS_DATA || [];
-    const TOOLS_DATA = window.CS2_TOOLS_DATA || [];
-    const VERSIONS_DATA = window.CS2_VERSIONS_DATA || [];
-    const DIFFS_DATA = window.CS2_DIFFS_DATA || [];
+    let DOCS = [];
+    let BINARIES_DATA = [];
+    let SIMULATORS_DATA = [];
+    let TOOLS_DATA = [];
+    let VERSIONS_DATA = [];
+    let DIFFS_DATA = [];
 
-    const SIGNATURES_DATA = window.CS2_SIGNATURES_DATA || [];
+    let SIGNATURES_DATA = [];
     let currentSigBinary = "all";
 
-    const CONVARS_DATA = window.CS2_CONVARS_DATA || [];
+    let CONVARS_DATA = [];
     let currentConvarCategory = "all";
     let currentConvarBinary = "all";
     let currentConvarFlag = "all";
@@ -1294,7 +1294,7 @@
     let currentConvarPage = 1;
     const CONVARS_PER_PAGE = 40;
 
-    let currentDocId = DOCS.length > 0 ? DOCS[0].id : null;
+    let currentDocId = null;
     let renderedDocId = null;
     let currentDocCategory = "all";
     let inDocMatches = [];
@@ -10796,6 +10796,16 @@
     // 9. Startup
     // ========================================================================
     document.addEventListener('DOMContentLoaded', () => {
+      DOCS = window.CS2_DOCS_BUNDLE || [];
+      BINARIES_DATA = window.CS2_BINARIES_DETAIL || [];
+      SIMULATORS_DATA = window.CS2_SIMULATORS_DATA || [];
+      TOOLS_DATA = window.CS2_TOOLS_DATA || [];
+      VERSIONS_DATA = window.CS2_VERSIONS_DATA || [];
+      DIFFS_DATA = window.CS2_DIFFS_DATA || [];
+      SIGNATURES_DATA = window.CS2_SIGNATURES_DATA || [];
+      CONVARS_DATA = window.CS2_CONVARS_DATA || [];
+      if (!currentDocId && DOCS.length > 0) currentDocId = DOCS[0].id;
+
       // Scroll listener for floating scroll-to-top button
       const docMain = document.getElementById('docContentMain');
       if (docMain) {
