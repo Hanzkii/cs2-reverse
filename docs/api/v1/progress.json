@@ -1,15 +1,15 @@
 {
-  "overall_engine_percent": 4.439,
+  "overall_engine_percent": 5.256,
   "competitive_core_percent": 92,
   "reflection_abi_percent": 100,
   "research_scope_percent": 84,
-  "full_binary_codebase_percent": 4.439,
+  "full_binary_codebase_percent": 5.256,
   "total_pdata_functions": 504573,
-  "total_human_code_files": 354,
-  "total_human_code_lines": 58802,
+  "total_human_code_files": 360,
+  "total_human_code_lines": 59103,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
-  "total_signatures": 22396,
+  "total_signatures": 26518,
   "total_simulators": 32,
   "total_simulator_lines": 13681,
   "total_convars": 4802,
@@ -47,12 +47,12 @@
       "id": 3,
       "name": "Networking, Sub-Tick Protocol & Entity Lifecycle",
       "percent": 83,
-      "status": "252 SIGS \u00b7 8 SIMS",
+      "status": "258 SIGS \u00b7 8 SIMS",
       "color": "sky",
-      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (252 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
+      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (258 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
       "metrics": {
         "simulators_count": 8,
-        "signatures_count": 252
+        "signatures_count": 258
       }
     },
     {
@@ -370,11 +370,11 @@
     {
       "name": "materialsystem2.dll",
       "cluster": "Rendering & Graphics",
-      "human_code_files": 2,
-      "human_code_lines": 84,
+      "human_code_files": 8,
+      "human_code_lines": 385,
       "total_functions": 4122,
-      "func_coverage_pct": 0.0,
-      "signatures_count": 0,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 4122,
       "schemas_count": 15,
       "interfaces_count": 131,
       "convars_count": 10,

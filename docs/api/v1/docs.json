@@ -1,5 +1,5 @@
 {
-  "count": 55,
+  "count": 56,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -280,6 +280,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/37_host_architecture.md",
       "size_bytes": 1864,
       "lines": 42
+    },
+    {
+      "filename": "38_materialsystem2_architecture.md",
+      "title": "Material System 2 Architecture (`materialsystem2.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/38_materialsystem2_architecture.md",
+      "size_bytes": 1997,
+      "lines": 40
     },
     {
       "filename": "ballistic_penetration_physics.md",

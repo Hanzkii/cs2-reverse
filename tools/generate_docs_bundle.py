@@ -329,6 +329,13 @@ metadata_map = {
         "category": "Engine Core",
         "badge": "Host001",
         "order": 46
+    },
+    "38_materialsystem2_architecture.md": {
+        "id": "materialsystem2-architecture",
+        "title": "Material System 2, .vmat_c & HDR Tonemapping (materialsystem2.dll)",
+        "category": "Rendering & Graphics",
+        "badge": "VMaterialSystem2_001",
+        "order": 47
     }
 }
 
