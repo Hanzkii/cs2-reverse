@@ -294,6 +294,13 @@ metadata_map = {
         "category": "Engine Core",
         "badge": "Launcher & Trust",
         "order": 41
+    },
+    "33_resourcesystem_architecture.md": {
+        "id": "resourcesystem-architecture",
+        "title": "Resource System, Sharded SwissTables & Async Streaming (resourcesystem.dll)",
+        "category": "Engine Core",
+        "badge": "ResourceSystem013",
+        "order": 42
     }
 }
 
