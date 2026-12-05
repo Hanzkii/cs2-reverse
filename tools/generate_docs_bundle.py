@@ -301,6 +301,13 @@ metadata_map = {
         "category": "Engine Core",
         "badge": "ResourceSystem013",
         "order": 42
+    },
+    "34_vscript_architecture.md": {
+        "id": "vscript-architecture",
+        "title": "VScript & Embedded LuaJIT 2.x Runtime (vscript.dll)",
+        "category": "Engine Core",
+        "badge": "VScript / LuaJIT",
+        "order": 43
     }
 }
 
