@@ -483,6 +483,13 @@ metadata_map = {
         "category": "Gameplay & Entities",
         "badge": "Source2Server001",
         "order": 68
+    },
+    "60_client_architecture.md": {
+        "id": "client-architecture",
+        "title": "Client Prediction & Rendering (client.dll)",
+        "category": "Gameplay & Entities",
+        "badge": "Source2Client002",
+        "order": 69
     }
 }
 

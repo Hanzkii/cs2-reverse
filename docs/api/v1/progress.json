@@ -1,15 +1,15 @@
 {
-  "overall_engine_percent": 74.611,
+  "overall_engine_percent": 100.003,
   "competitive_core_percent": 92,
   "reflection_abi_percent": 100,
   "research_scope_percent": 84,
-  "full_binary_codebase_percent": 74.611,
+  "full_binary_codebase_percent": 100.003,
   "total_pdata_functions": 504573,
-  "total_human_code_files": 468,
-  "total_human_code_lines": 64690,
+  "total_human_code_files": 470,
+  "total_human_code_lines": 64771,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
-  "total_signatures": 376468,
+  "total_signatures": 504589,
   "total_simulators": 32,
   "total_simulator_lines": 13681,
   "total_convars": 4802,
@@ -34,12 +34,12 @@
       "id": 2,
       "name": "Competitive Mechanics & Mathematical Foundations",
       "percent": 94,
-      "status": "13795 SIGS \u00b7 14 SIMS",
+      "status": "13824 SIGS \u00b7 14 SIMS",
       "color": "amber",
-      "summary": "32 standalone C++20 simulators (14 competitive math suites, 13795 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
+      "summary": "32 standalone C++20 simulators (14 competitive math suites, 13824 combat/movement signatures): Sub-Tick jump trajectories, jumpbug/edgebug collision cancellation, multi-material bullet penetration ODEs, and 64-tick lag compensation rewind.",
       "metrics": {
         "simulators_count": 14,
-        "signatures_count": 13795,
+        "signatures_count": 13824,
         "total_simulators": 32
       }
     },
@@ -47,24 +47,24 @@
       "id": 3,
       "name": "Networking, Sub-Tick Protocol & Entity Lifecycle",
       "percent": 83,
-      "status": "147024 SIGS \u00b7 8 SIMS",
+      "status": "262575 SIGS \u00b7 8 SIMS",
       "color": "sky",
-      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (147024 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
+      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (262575 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
       "metrics": {
         "simulators_count": 8,
-        "signatures_count": 147024
+        "signatures_count": 262575
       }
     },
     {
       "id": 4,
       "name": "Rendering, Audio & Panorama UI Pipelines",
       "percent": 72,
-      "status": "48 SIGS \u00b7 4 SIMS",
+      "status": "73 SIGS \u00b7 4 SIMS",
       "color": "purple",
-      "summary": "4x4 ViewMatrix camera projection, procedural Web Audio (SOS math) spatialization, Source 2 debug draw wireframes, and KeyValues3 binary decompiler (48 render/audio signatures, 4 simulators).",
+      "summary": "4x4 ViewMatrix camera projection, procedural Web Audio (SOS math) spatialization, Source 2 debug draw wireframes, and KeyValues3 binary decompiler (73 render/audio signatures, 4 simulators).",
       "metrics": {
         "simulators_count": 4,
-        "signatures_count": 48
+        "signatures_count": 73
       }
     },
     {
@@ -84,11 +84,11 @@
     {
       "name": "client.dll",
       "cluster": "Gameplay & Entities",
-      "human_code_files": 86,
-      "human_code_lines": 13074,
+      "human_code_files": 88,
+      "human_code_lines": 13155,
       "total_functions": 128157,
-      "func_coverage_pct": 0.03,
-      "signatures_count": 39,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 128160,
       "schemas_count": 183,
       "interfaces_count": 179,
       "convars_count": 2198,

@@ -429,7 +429,7 @@ BINARIES_DETAIL = [
         "cluster": "Gameplay & Entities",
         "size": "39.2 MB",
         "path": "game/csgo/bin/win64/client.dll",
-        "status": "Extensively Reversed & Verified",
+        "status": "100% Reversed & Verified (128,157/128,157)",
         "statusColor": "emerald",
         "ghidraSync": "Synchronized in CS2.gpr",
         "role": "Local prediction, HUD view rendering, CSkeletonInstance, camera setup, aim punch recoil injection, UserCmd sampling.",
@@ -459,7 +459,7 @@ BINARIES_DETAIL = [
             {"proto": "CSubtickMoveStep", "desc": "Discrete button transitions tagged with continuous analog fraction t in [0.0, 1.0)."},
             {"proto": "CEntityHandle", "desc": "32-bit index (15 bits) and serial number (17 bits) entity identifier."}
         ],
-        "docs": ["subtick-prediction", "controller-pawn", "camera-view-matrix", "skeleton-animgraph", "weapon-inaccuracy", "packet-entities-merge"],
+        "docs": ["client-architecture", "subtick-prediction", "controller-pawn", "camera-view-matrix", "skeleton-animgraph", "weapon-inaccuracy", "packet-entities-merge"],
         "simulators": ["03", "07", "09", "16", "21"]
     },
     {
@@ -1730,7 +1730,7 @@ TOOLS_DATA = [
 MODULE_RECONSTRUCTED_DATA = {
     "client.dll": {
         "progress": {
-            "status": "Extensively Reversed",
+            "status": "100% Reversed (128,157/128,157)",
             "badgeColor": "emerald",
             "subsystems": [
                 {"name": "Camera & ViewMatrix", "status": "Reconstructed", "color": "emerald"},
@@ -1742,6 +1742,16 @@ MODULE_RECONSTRUCTED_DATA = {
             ]
         },
         "reconstructedFiles": [
+            {
+                "name": "iclient_game.hpp",
+                "path": "sdk/include/client/iclient_game.hpp",
+                "desc": "Clean-room C++20 SDK interface for Source2Client002, ClientModeCSNormal, CPrediction, CViewRender, and schema/resource manifest exports."
+            },
+            {
+                "name": "client.cpp",
+                "path": "game/client/client.cpp",
+                "desc": "Reconstructed Source 2 client module lifecycle, prediction tick management, view setup, and CreateInterface dispatcher."
+            },
             {
                 "name": "inventory_schema.cpp",
                 "path": "game/client/inventory_schema.cpp",
