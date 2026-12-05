@@ -462,6 +462,13 @@ metadata_map = {
         "category": "Rendering & Graphics",
         "badge": "SceneSystem_002",
         "order": 65
+    },
+    "57_engine2_architecture.md": {
+        "id": "engine2-architecture",
+        "title": "Engine2 Master Executive & Tick Loop (engine2.dll)",
+        "category": "Engine Core",
+        "badge": "Source2Main",
+        "order": 66
     }
 }
 
