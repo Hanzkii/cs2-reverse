@@ -1,5 +1,5 @@
 {
-  "count": 57,
+  "count": 58,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -294,6 +294,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/39_meshsystem_architecture.md",
       "size_bytes": 1890,
       "lines": 38
+    },
+    {
+      "filename": "40_filesystem_stdio_architecture.md",
+      "title": "Virtual File System & VPK Mounts (`filesystem_stdio.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/40_filesystem_stdio_architecture.md",
+      "size_bytes": 2130,
+      "lines": 42
     },
     {
       "filename": "ballistic_penetration_physics.md",

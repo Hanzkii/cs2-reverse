@@ -343,6 +343,13 @@ metadata_map = {
         "category": "Rendering & Graphics",
         "badge": "MeshSystem001",
         "order": 48
+    },
+    "40_filesystem_stdio_architecture.md": {
+        "id": "filesystem-stdio-architecture",
+        "title": "Virtual File System & VPK Mounts (filesystem_stdio.dll)",
+        "category": "Engine Core",
+        "badge": "VFileSystem017",
+        "order": 49
     }
 }
 
