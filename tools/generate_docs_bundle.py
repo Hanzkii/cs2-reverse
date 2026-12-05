@@ -266,6 +266,13 @@ metadata_map = {
         "category": "Architecture & Tools",
         "badge": "Ghidra Toolkit",
         "order": 37
+    },
+    "29_v8system_architecture.md": {
+        "id": "v8system-architecture",
+        "title": "V8 JavaScript Runtime & Resource Loader (v8system.dll)",
+        "category": "Engine Core",
+        "badge": "V8 Scripting",
+        "order": 38
     }
 }
 

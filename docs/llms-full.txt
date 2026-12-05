@@ -3,17 +3,17 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 1719 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 46 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 1719 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 47 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~92% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
 - [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 1719 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
-- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 32 modules.
+- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 34 modules.
 - [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,276 classes.
 - [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 32 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
-- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 46 reverse engineering reports.
+- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 47 reverse engineering reports.
 - [Latest Patch Diff Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/latest_diff.json): Differential RVA shifts, schema offset drifts, and newly added ConVars.
 
 ## Post-Patch Self-Recovery Protocol (If CS2 Updates Before GitHub Is Updated)
@@ -75,6 +75,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **sdk::scenesystem** (`sdk/include/scenesystem/`): `shadow_atlas.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/scenesystem)
 - **sdk::server** (`sdk/include/server/`): `baseentity.hpp`, `player_controller.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/server)
 - **sdk::soundsystem** (`sdk/include/soundsystem/`): `steamaudio_occlusion.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/soundsystem)
+- **sdk::v8system** (`sdk/include/v8system/`): `iv8system.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/v8system)
 - **animationsystem.dll** (`game/animationsystem/`): `animgraph_blender.cpp`, `animgraph_blender.h`, `two_bone_ik.cpp`, `two_bone_ik.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/animationsystem)
 - **client.dll** (`game/client/`): `bone_setup.cpp`, `bone_setup.h`, `camera_services.cpp`, `camera_services.h`, `damage_prediction.cpp`, `damage_prediction.h`, `entity_system.cpp`, `entity_system.h`, `fire_environment.cpp`, `fire_environment.h`, `gpu_culling.h`, `inventory_schema.cpp`, `inventory_schema.h`, `movement.cpp`, `movement.h`, `scene_node.cpp`, `scene_node.h`, `subtick_prediction.cpp`, `subtick_prediction.h`, `usercmd_wire.cpp`, `usercmd_wire.h`, `viewmatrix.cpp`, `viewmatrix.h`, `weapon_accuracy.cpp`, `weapon_accuracy.h`, `weapon_services.cpp`, `weapon_services.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/client)
 - **engine.dll** (`game/engine/`): `clock_drift.cpp`, `clock_drift.h`, `parallel_snapshot.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine)
@@ -95,6 +96,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **shared** (`game/shared/`): `entity_handle.h`, `hitbox.h`, `math_types.h`, `ray_trace.h`, `schema_classes/CBaseAnimGraph.h`, `schema_classes/CBaseEntity.h`, `schema_classes/CBaseModelEntity.h`, `schema_classes/CBasePlayerController.h`, `schema_classes/CCSPlayerController.h`, `schema_classes/CEntityInstance.h`, `schema_classes/CGameSceneNode.h`, `schema_classes/C_BaseCSGrenadeProjectile.h`, `schema_classes/C_BaseCombatCharacter.h`, `schema_classes/C_BaseEntity.h`, `schema_classes/C_BaseGrenade.h`, `schema_classes/C_BaseModelEntity.h`, `schema_classes/C_BasePlayerPawn.h`, `schema_classes/C_BasePlayerWeapon.h`, `schema_classes/C_CSPlayerPawn.h`, `schema_classes/C_CSPlayerPawnBase.h`, `schema_classes/C_CSWeaponBase.h`, `schema_classes/C_EconEntity.h`, `schema_classes/C_PlantedC4.h`, `schema_classes/C_SmokeGrenadeProjectile.h`, `schema_classes/schema_classes.h`, `schema_classes/schema_types.h`, `skeleton.h`, `usercmd.h`, `weapon_vdata.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/shared)
 - **soundsystem.dll** (`game/soundsystem/`): `sound_ops.cpp`, `sound_ops.h`, `steamaudio_occlusion.cpp`, `steamaudio_occlusion.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/soundsystem)
 - **tier0.dll** (`game/tier0/`): `memalloc.cpp`, `memalloc.h`, `utl_string_token.h`, `utl_vector.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/tier0)
+- **v8system.dll** (`game/v8system/`): `v8system.cpp`, `v8system.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/v8system)
 - **vphysics2.dll** (`game/vphysics2/`): `rubikon_collision.cpp`, `rubikon_collision.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vphysics2)
 
 ## Verified Function Signatures Summary (Latest Build 27045800)
@@ -1820,7 +1822,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `v8system.dll` | `CRT::qsort::__unwind_1ec6b` | `0x0001ec6b` | `0x18001ec6b` | CRT & Runtime |
 | `v8system.dll` | `CRT::qsort::__unwind_1f000` | `0x0001f000` | `0x18001f000` | CRT & Runtime |
 
-## Architecture Documentation Reports (46 Documents in `docs/*.md`)
+## Architecture Documentation Reports (47 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)
 - [01_network_framing.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/01_network_framing.md)
 - [02_flattened_serializers.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/02_flattened_serializers.md)
@@ -1852,6 +1854,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [25_entity_and_pawn_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/25_entity_and_pawn_architecture.md)
 - [26_shadow_atlas_and_light_binner.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/26_shadow_atlas_and_light_binner.md)
 - [27_client_scene_camera_weapon_services.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/27_client_scene_camera_weapon_services.md)
+- [29_v8system_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/29_v8system_architecture.md)
 - [ballistic_penetration_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ballistic_penetration_physics.md)
 - [ghidra_mcp_extensions.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ghidra_mcp_extensions.md)
 - [inferno_combustion_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/inferno_combustion_physics.md)
@@ -13983,7 +13986,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | 12 | `MergeBitStreams()` | `0x00044300` | Overlays delta bitstream over baseline bits directly in arena memory |
 
 ================================================================================
-# SECTION 3: CLEAN-ROOM C++20 SDK HEADERS (32 MODULES ACROSS `sdk/` & `game/`)
+# SECTION 3: CLEAN-ROOM C++20 SDK HEADERS (34 MODULES ACROSS `sdk/` & `game/`)
 ================================================================================
 
 ### File: `sdk/client_classes.hpp` (cs2_sdk)
@@ -22217,6 +22220,79 @@ namespace cs2::sdk::server {
 #pragma once
 // Clean-room SDK facade for steamaudio.dll CSteamAudioBakedOcclusionData
 #include "../../../game/soundsystem/steamaudio_occlusion.h"
+```
+
+### File: `sdk/include/v8system/iv8system.hpp` (sdk::v8system)
+```cpp
+#pragma once
+
+#include <cstdint>
+#include <cstddef>
+
+namespace cs2::v8system {
+
+// Exported AppSystem interface identifier in v8system.dll
+inline constexpr const char* V8SYSTEM_INTERFACE_VERSION = "V8System001";
+
+// Source 2 compiled resource FourCC tags (little-endian)
+inline constexpr uint32_t FOURCC_DATA = 0x41544144u; // "DATA"
+inline constexpr uint32_t FOURCC_STAT = 0x54415453u; // "STAT"
+inline constexpr uint32_t FOURCC_VTS  = 0x00737476u; // "vts" (Panorama/V8 script text+stats)
+inline constexpr uint32_t FOURCC_VJS  = 0x00736a76u; // "vjs" (Compiled V8 JavaScript)
+
+// ConVar defaults observed in v8system.dll (build 27045800)
+struct V8SystemConfig_t {
+    bool     m_bJitless{false};              // v8_jitless
+    int32_t  m_nStackSizeKB{384};            // v8_stack_size (default: 384 kB)
+    int32_t  m_nMaximumHeapSizeMB{512};      // v8_maximum_heap_size_mb (default: 512 MB)
+};
+
+// Descriptor delivered by CV8ResourceLoader::LoadResourceDataAndStats (0x20 bytes)
+struct V8ResourceDataStats_t {
+    char*    m_pData{nullptr};               // +0x00: null-terminated script payload
+    uint32_t m_nDataSize{0};                 // +0x08: payload byte count
+    uint32_t m_nPad{0};                      // +0x0C
+    void*    m_pKV3Stats{nullptr};           // +0x10: parsed KeyValues3 STAT metadata
+    uint64_t m_nReserved{0};                 // +0x18
+};
+static_assert(sizeof(V8ResourceDataStats_t) == 0x20);
+
+// Descriptor delivered by CV8ResourceLoader::LoadCompiledScriptData (0x10 bytes)
+struct V8CompiledScriptData_t {
+    char*    m_pData{nullptr};               // +0x00: decoded script payload
+    uint32_t m_nDataSize{0};                 // +0x08: payload byte count
+    uint32_t m_nPad{0};                      // +0x0C
+};
+static_assert(sizeof(V8CompiledScriptData_t) == 0x10);
+
+struct V8HeapStatistics_t {
+    size_t m_nTotalHeapSize{0};
+    size_t m_nTotalHeapSizeExecutable{0};
+    size_t m_nTotalPhysicalSize{0};
+    size_t m_nTotalAvailableSize{0};
+    size_t m_nUsedHeapSize{0};
+    size_t m_nHeapSizeLimit{0};
+    size_t m_nMallocedMemory{0};
+    size_t m_nPeakMallocedMemory{0};
+    size_t m_nExternalMemory{0};
+};
+
+using V8PromiseRejectCallback_t = void(*)(const void* pPromiseRejectMessage);
+
+class IV8System {
+public:
+    virtual ~IV8System() = default;
+    virtual bool Connect(void* (*factory)(const char*, int*)) = 0;
+    virtual void Disconnect() = 0;
+    virtual int  Init() = 0;
+    virtual void Shutdown() = 0;
+
+    virtual void* GetIsolate() const = 0;
+    virtual void  DumpHeapStatistics() = 0;
+    virtual void  AddPromiseRejectCallback(V8PromiseRejectCallback_t pfnCallback) = 0;
+};
+
+} // namespace cs2::v8system
 ```
 
 ### File: `game/animationsystem/animgraph_blender.h` (animationsystem.dll)
@@ -34916,6 +34992,92 @@ private:
 #endif // CS2_TIER0_UTL_VECTOR_H
 ```
 
+### File: `game/v8system/v8system.hpp` (v8system.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/v8system/iv8system.hpp"
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace cs2::v8system {
+
+struct CompiledResourceHeader_t {
+    uint32_t m_nFileSize{0};
+    uint16_t m_nHeaderVersion{0};
+    uint16_t m_nResourceVersion{0}; // +0x06: version 2 (vts), 3 or 4 (vjs)
+};
+
+class CV8ResourceLoader {
+public:
+    // 0x180001980: Extracts DATA + STAT blocks from compiled .vts resource (version 2)
+    static V8ResourceDataStats_t* LoadResourceDataAndStats(
+        const CompiledResourceHeader_t* pResource,
+        const void* pDataBlock,
+        uint32_t nDataSize,
+        const void* pStatBlock,
+        uint32_t nStatSize);
+
+    // 0x180001af0: Frees V8ResourceDataStats_t and its DATA buffer
+    static void FreeResourceDataAndStats(V8ResourceDataStats_t* pResource);
+
+    // 0x180001b30: Decodes DATA block from compiled .vjs resource (versions 3 & 4)
+    static V8CompiledScriptData_t* LoadCompiledScriptData(
+        const CompiledResourceHeader_t* pResource,
+        const void* pDataBlock,
+        uint32_t nDataSize);
+
+    // 0x180001db0: Frees V8CompiledScriptData_t and its script buffer
+    static void FreeCompiledScriptData(V8CompiledScriptData_t* pScript);
+};
+
+class CV8System final : public IV8System {
+public:
+    CV8System() = default;
+    ~CV8System() override = default;
+
+    // AppSystem lifecycle (0x180002ad0, 0x180002a40, 0x1800026a0, 0x180002900)
+    bool Connect(void* (*factory)(const char*, int*)) override;
+    void Disconnect() override;
+    int  Init() override;
+    void Shutdown() override;
+
+    void* GetIsolate() const override { return m_pIsolate; }
+
+    // 0x180001df0: Logs v8::Isolate::GetHeapStatistics & per-space stats
+    void DumpHeapStatistics() override;
+
+    // 0x1800023c0: Registers promise rejection callback on active v8::Isolate
+    void AddPromiseRejectCallback(V8PromiseRejectCallback_t pfnCallback) override;
+
+    // 0x180002520: Near-heap-limit callback (doubles limit up to v8_maximum_heap_size_mb, else minidump)
+    size_t NearHeapLimitCallback(size_t currentHeapLimit, size_t initialHeapLimit);
+
+    // 0x1800022c0: Fatal error handler (assert + debugbreak)
+    static void FatalErrorHandler(const char* pszLocation, const char* pszMessage);
+
+    // 0x180002320: Enters current isolate context within HandleScope to inspect value as UTF-8
+    static void InspectV8ValueInCurrentContext(const void* pPromiseRejectMessage);
+
+    // 0x180003130: Normalizes path slashes and strips absolute prefix
+    static std::string NormalizeRelativePath(const std::string& inputPath);
+
+    const V8SystemConfig_t& GetConfig() const { return m_Config; }
+    void SetConfig(const V8SystemConfig_t& cfg) { m_Config = cfg; }
+
+private:
+    void* (*m_pFactory)(const char*, int*){nullptr};
+    void* m_pIsolate{nullptr};                             // Binary offset +0x28
+    std::vector<V8PromiseRejectCallback_t> m_PromiseRejectCallbacks; // Binary offset +0x38
+    V8SystemConfig_t m_Config{};
+    bool m_bMinidumpTriggered{false};
+    bool m_bInitialized{false};
+};
+
+} // namespace cs2::v8system
+```
+
 ### File: `game/vphysics2/rubikon_collision.h` (vphysics2.dll)
 ```cpp
 #ifndef CS2_RUBIKON_COLLISION_H
@@ -36934,7 +37096,7 @@ public:
 - `+0x1ffc` (8188): `void* m_hSwitchToWeaponAfterThrow`
 
 ================================================================================
-# SECTION 5: ARCHITECTURAL REVERSE ENGINEERING REPORTS (46 DOCS)
+# SECTION 5: ARCHITECTURAL REVERSE ENGINEERING REPORTS (47 DOCS)
 ================================================================================
 
 ## Document: 00_tooling_and_methodology.md
@@ -42886,6 +43048,74 @@ flowchart TD
 | `CCSPlayer_WeaponServices::SwitchToNextBestWeapon` | `0x1809148f0` | Scores `m_hMyWeapons` (`+0x48/+0x50`) by VData weight (`+0x700/+0x704`) & ammo |
 | `CCSPlayer_WeaponServices::SetActiveWeapon` | `0x180914370` | Encodes `m_hActiveWeapon` (`+0x60`) `CHandle` bitfield |
 | `CCSPlayer_WeaponServices::SyncNextAttackTime` | `0x180914850` | VTable[9] syncs `m_flNextAttack` (`+0xd0`) with pawn simulation time |
+
+--------------------------------------------------------------------------------
+
+## Document: 29_v8system_architecture.md
+# V8 JavaScript Runtime & Resource Loader (`v8system.dll`)
+
+> **Binary**: `game/bin/win64/v8system.dll` (Build `27045800` · `233,624` bytes · `737 / 737` `.pdata` functions reversed)  
+> **SDK Header**: [`sdk/include/v8system/iv8system.hpp`](../sdk/include/v8system/iv8system.hpp)  
+> **C++20 Reconstruction**: [`game/v8system/v8system.hpp`](../game/v8system/v8system.hpp) · [`game/v8system/v8system.cpp`](../game/v8system/v8system.cpp)
+
+---
+
+## 1. Architectural Overview
+
+`v8system.dll` hosts Source 2's embedded **V8 JavaScript engine**, bridging Panorama UI / VScript execution, compiled script resource loading (`.vjs` / `.vts`), heap limit enforcement, and KeyValues3 metadata serialization.
+
+```mermaid
+flowchart LR
+    RS["ResourceSystem (g_pResourceSystem)"] -->|FourCC 'vts' (0x737476)| VTS["CV8ResourceLoader::LoadResourceDataAndStats"]
+    RS -->|FourCC 'vjs' (0x736a76)| VJS["CV8ResourceLoader::LoadCompiledScriptData"]
+    INIT["CV8System::Init (0x1800026a0)"] -->|SetFlagsFromString| V8["v8::V8::InitializePlatform / Initialize"]
+    V8 --> ISO["v8::Isolate (+0x28)"]
+    ISO -->|NearHeapLimit| OOM["CV8System::NearHeapLimitCallback (0x180002520)"]
+    OOM -->|limit == max_mb << 20| DMP["InvokeMiniDumpHandler"]
+    OOM -->|else| DBL["Double Limit <= max_mb"]
+    ISO -->|PromiseReject| PRJ["CV8System::InspectV8ValueInCurrentContext (0x180002320)"]
+```
+
+---
+
+## 2. ConVars & ConCommands
+
+| Name | Default | Address | Purpose |
+| :--- | :--- | :--- | :--- |
+| `v8_jitless` | `false` | `0x180001090` | Appends `--jitless` to `v8::V8::SetFlagsFromString` during `CV8System::Init`. |
+| `v8_stack_size` | `384` kB | `0x180001140` | Configures V8 isolate stack size flag (`--stack-size=<kB>`). |
+| `v8_maximum_heap_size_mb` | `512` MB | `0x1800011f0` | Hard heap limit (`MB << 20`) enforced by `NearHeapLimitCallback`. |
+| `v8_dump_heap_snapshot` | Command | `0x1800012a0` | Captures a V8 heap snapshot from the active isolate. |
+| `v8_write_heap_stats` | Command | `0x180001310` | Invokes `CV8System::DumpHeapStatistics` to the `V8System` logging channel. |
+
+---
+
+## 3. Compiled Resource Loaders (`CV8ResourceLoader`)
+
+### 3.1 `.vts` Text & Stats (`LoadResourceDataAndStats`, `0x180001980`)
+- Registered under FourCC `0x737476` (`"vts"`).
+- Extracts `DATA` (`0x41544144`) and `STAT` (`0x54415453`) blocks when `resourceVersion == 2`.
+- Parses `STAT` as **KeyValues3** and returns a `0x20`-byte `V8ResourceDataStats_t` (`{ m_pData, m_nDataSize, m_pKV3Stats }`).
+
+### 3.2 `.vjs` Compiled Script (`LoadCompiledScriptData`, `0x180001b30`)
+- Registered under FourCC `0x736a76` (`"vjs"`).
+- Extracts `DATA` (`0x41544144`) supporting two resource versions:
+  - **Version 4**: Raw null-terminated script payload.
+  - **Version 3**: Wraps `DATA` in `CUtlBuffer`, advances past the 6-byte (`uint32` + `uint16`) header, and copies the remaining script payload.
+- Returns a `0x10`-byte `V8CompiledScriptData_t` (`{ m_pData, m_nDataSize }`).
+
+---
+
+## 4. Isolate Lifecycle & Heap Protection
+
+1. **Initialization (`CV8System::Init`, `0x1800026a0`)**:
+   - Flushes deferred ConVars, registers `"vts"` and `"vjs"` resource loaders, applies V8 flags (`v8_stack_size`, `v8_jitless`), initializes `v8::platform::NewDefaultPlatform(1)`, and creates `m_pIsolate` (`this + 0x28`).
+   - Attaches `FatalErrorHandler` (`0x1800022c0`), `NearHeapLimitCallback` (`0x180002520`), and stack-trace capture (`10` frames, flags `0xf`), then enters the isolate.
+2. **Near-Heap-Limit (`CV8System::NearHeapLimitCallback`, `0x180002520`)**:
+   - Logs full `v8::HeapStatistics` and per-space `v8::HeapSpaceStatistics` via `DumpHeapStatistics` (`0x180001df0`).
+   - Doubles the current heap limit up to `v8_maximum_heap_size_mb << 20`; if already at the hard limit, triggers `InvokeMiniDumpHandler` once.
+3. **Teardown (`CV8System::Shutdown`, `0x180002900`)**:
+   - Clears `m_PromiseRejectCallbacks` (`this + 0x38`), exits and disposes `m_pIsolate`, calls `v8::V8::Dispose()` / `DisposePlatform()`, and unregisters `"vjs"` / `"vts"` loaders.
 
 --------------------------------------------------------------------------------
 
