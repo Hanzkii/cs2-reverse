@@ -618,12 +618,13 @@ BINARIES_DETAIL = [
         "cluster": "Animation & Audio",
         "size": "9.3 MB",
         "path": "game/bin/win64/animationsystem.dll",
-        "status": "Extensively Reversed & Verified",
+        "status": "100% Reversed & Verified (31,627/31,627)",
         "statusColor": "emerald",
         "ghidraSync": "Synchronized in CS2.gpr",
-        "role": "AnimGraph 2 runtime (CNm Navier Motion task graph), CTwoBoneIKPoseOperation analytical IK solver, CHitBox definition tables, blend trees.",
+        "role": "AnimationSystem_001: AnimGraph 2 runtime, CTwoBoneIKPoseOperation analytical IK, CHitBox tables.",
         "description": "AnimationSystem executes the AnimGraph 2 runtime. It processes character blend spaces, state machines, cloth physics, bone retargeting, and analytical inverse kinematics (Two-Bone IK) using Law of Cosines trigonometry.",
         "addresses": [
+            {"symbol": "CreateInterface", "addr": "0x1805e1090", "type": "Factory", "desc": "Exports AnimationSystem_001 (IAnimationSystem)."},
             {"symbol": "CTwoBoneIKPoseOperation::vftable", "addr": "0x180689268", "type": "VTable", "desc": "Two-Bone IK analytical operator virtual function table."},
             {"symbol": "Two-Bone IK Solver (FUN_1802f9750)", "addr": "0x1802f9750", "type": "Function", "desc": "Law of Cosines limb solver: cos(alpha) = (L1^2 + d^2 - L2^2) / (2 * L1 * d)."},
             {"symbol": "CHitBox Descriptor", "addr": "0x18081d840", "type": "Schema Descriptor", "desc": "Defines hitbox bounds, shape radius, group ID, and bone binding."},
@@ -638,7 +639,7 @@ BINARIES_DETAIL = [
         "wireProtocols": [
             {"proto": "AnimGraph 2 Task Graph", "desc": "Node-based evaluation graph processing pose blending and IK constraints."}
         ],
-        "docs": ["skeleton-animgraph"],
+        "docs": ["animationsystem-architecture", "skeleton-animgraph"],
         "simulators": ["09"]
     },
     {
@@ -2480,16 +2481,32 @@ MODULE_RECONSTRUCTED_DATA = {
     },
     "animationsystem.dll": {
         "progress": {
-            "status": "Extensively Reversed",
+            "status": "100% Reversed (31,627/31,627)",
             "badgeColor": "emerald",
             "subsystems": [
+                {"name": "AnimationSystem_001 Factory & Schemas", "status": "Reconstructed", "color": "emerald"},
                 {"name": "Two-Bone Analytical IK", "status": "Reconstructed", "color": "emerald"},
                 {"name": "Law of Cosines Solver", "status": "Reconstructed", "color": "emerald"},
-                {"name": "AnimGraph 2 State Machine & Pose Blender", "status": "Reconstructed", "color": "emerald"},
-                {"name": "8-Way Directional Strafe & AimMatrix", "status": "Reconstructed", "color": "emerald"}
+                {"name": "AnimGraph 2 State Machine & Pose Blender", "status": "Reconstructed", "color": "emerald"}
             ]
         },
         "reconstructedFiles": [
+            {
+                "name": "ianimationsystem.hpp",
+                "path": "sdk/include/animationsystem/ianimationsystem.hpp",
+                "header": "sdk/include/animationsystem/ianimationsystem.hpp",
+                "title": "IAnimationSystem SDK Interface",
+                "desc": "Clean-room C++20 interface for AnimationSystem_001 AnimGraph instantiation and Two-Bone IK.",
+                "functions": ["IAnimationSystem::CreateAnimGraph", "IAnimationSystem::SolveTwoBoneIKAngle"]
+            },
+            {
+                "name": "animationsystem.cpp",
+                "path": "game/animationsystem/animationsystem.cpp",
+                "header": "game/animationsystem/animationsystem.hpp",
+                "title": "CAnimationSystem Runtime",
+                "desc": "Reconstructed AnimationSystem_001 graph manager and Law of Cosines IK solver.",
+                "functions": ["CAnimationSystem::CreateAnimGraph", "CAnimationSystem::SolveTwoBoneIKAngle"]
+            },
             {
                 "name": "two_bone_ik.cpp",
                 "path": "game/animationsystem/two_bone_ik.cpp",

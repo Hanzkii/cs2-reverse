@@ -1,5 +1,5 @@
 {
-  "count": 75,
+  "count": 76,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -420,6 +420,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/57_engine2_architecture.md",
       "size_bytes": 1828,
       "lines": 37
+    },
+    {
+      "filename": "58_animationsystem_architecture.md",
+      "title": "Animation System & AnimGraph 2 Runtime (`animationsystem.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/58_animationsystem_architecture.md",
+      "size_bytes": 2087,
+      "lines": 38
     },
     {
       "filename": "ballistic_penetration_physics.md",

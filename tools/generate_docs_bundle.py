@@ -469,6 +469,13 @@ metadata_map = {
         "category": "Engine Core",
         "badge": "Source2Main",
         "order": 66
+    },
+    "58_animationsystem_architecture.md": {
+        "id": "animationsystem-architecture",
+        "title": "Animation System & AnimGraph 2 Runtime (animationsystem.dll)",
+        "category": "Animation & Audio",
+        "badge": "AnimationSystem_001",
+        "order": 67
     }
 }
 
