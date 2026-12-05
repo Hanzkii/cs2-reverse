@@ -3,13 +3,13 @@
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey.svg)](#)
 [![C++20](https://img.shields.io/badge/standard-C%2B%2B20-blue.svg?logo=c%2B%2B)](#)
-[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-brightgreen.svg)](https://hanzkii.github.io/cs2-reverse/)
-[![Static API](https://img.shields.io/badge/API-Static%20JSON%20v1-blueviolet.svg)](https://hanzkii.github.io/cs2-reverse/api/v1/sdk.json)
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-brightgreen.svg)](https://hanzkii.github.io/cs2-reverse/docs/)
+[![Static API](https://img.shields.io/badge/API-Static%20JSON%20v1-blueviolet.svg)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json)
 
 Static binary analysis, clean-room **C++20** engine reconstructions, canonical byte signatures, and interactive visualizers for Valve's **Source 2** engine in Counter-Strike 2.
 
-- **Portal & Visualizers**: https://hanzkii.github.io/cs2-reverse/
-- **Static JSON API**: `docs/api/v1/` (`llms.txt`, `llms-full.txt`)
+- **Portal & Visualizers**: https://hanzkii.github.io/cs2-reverse/docs/
+- **Static JSON API**: [docs/api/v1/sdk.json](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json) ([`llms.txt`](https://hanzkii.github.io/cs2-reverse/docs/llms.txt))
 
 ---
 
