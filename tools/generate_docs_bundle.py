@@ -378,6 +378,13 @@ metadata_map = {
         "category": "Rendering & Graphics",
         "badge": "RenderDeviceMgr001",
         "order": 53
+    },
+    "45_panorama_text_pango_architecture.md": {
+        "id": "panorama-text-pango-architecture",
+        "title": "Panorama Text Layout & Pango Shaping (panorama_text_pango.dll)",
+        "category": "Panorama UI",
+        "badge": "PanoramaTextServices001",
+        "order": 54
     }
 }
 

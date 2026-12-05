@@ -1,5 +1,5 @@
 {
-  "count": 62,
+  "count": 63,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -329,6 +329,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/44_rendersystemdx11_architecture.md",
       "size_bytes": 2145,
       "lines": 42
+    },
+    {
+      "filename": "45_panorama_text_pango_architecture.md",
+      "title": "Panorama Text Layout & Pango Shaping (`panorama_text_pango.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/45_panorama_text_pango_architecture.md",
+      "size_bytes": 2082,
+      "lines": 39
     },
     {
       "filename": "ballistic_penetration_physics.md",
