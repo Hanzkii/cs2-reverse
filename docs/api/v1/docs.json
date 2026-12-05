@@ -1,5 +1,5 @@
 {
-  "count": 53,
+  "count": 54,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -266,6 +266,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/35_navsystem_architecture.md",
       "size_bytes": 3354,
       "lines": 55
+    },
+    {
+      "filename": "36_scenefilecache_architecture.md",
+      "title": "Scene File Cache Architecture (`scenefilecache.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/36_scenefilecache_architecture.md",
+      "size_bytes": 1985,
+      "lines": 40
     },
     {
       "filename": "ballistic_penetration_physics.md",

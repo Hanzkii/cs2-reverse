@@ -315,6 +315,13 @@ metadata_map = {
         "category": "Navigation & AI",
         "badge": "NavSystem_001",
         "order": 44
+    },
+    "36_scenefilecache_architecture.md": {
+        "id": "scenefilecache-architecture",
+        "title": "Scene File Cache & Choreography (.vcd_c) Pipeline (scenefilecache.dll)",
+        "category": "Animation & Audio",
+        "badge": "SceneFileCache002",
+        "order": 45
     }
 }
 
