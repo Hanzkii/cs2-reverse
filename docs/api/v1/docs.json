@@ -1,5 +1,5 @@
 {
-  "count": 66,
+  "count": 67,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -356,6 +356,13 @@
       "title": "Panorama UI Client Bridge (`panoramauiclient.dll`)",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/48_panoramauiclient_architecture.md",
       "size_bytes": 2026,
+      "lines": 39
+    },
+    {
+      "filename": "49_rendersystemvulkan_architecture.md",
+      "title": "Vulkan Render System (`rendersystemvulkan.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/49_rendersystemvulkan_architecture.md",
+      "size_bytes": 1945,
       "lines": 39
     },
     {

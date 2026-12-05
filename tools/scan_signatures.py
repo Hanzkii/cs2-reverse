@@ -372,6 +372,12 @@ def main():
         pe = PEBinary(args.dll)
         with open(args.db, "r", encoding="utf-8") as f:
             sigs = json.load(f)
+        shard_path = os.path.join(os.path.dirname(args.db), "signatures", f"{os.path.basename(args.dll)}.json")
+        if os.path.exists(shard_path):
+            with open(shard_path, "r", encoding="utf-8") as f:
+                shard_sigs = json.load(f)
+            seen_ids = {s.get("id") for s in sigs if isinstance(s, dict)}
+            sigs.extend(s for s in shard_sigs if s.get("id") not in seen_ids)
         results = scan_binary_for_signatures(pe, sigs)
         report = {
             "source_dir": os.path.dirname(args.dll),

@@ -406,6 +406,13 @@ metadata_map = {
         "category": "Panorama UI",
         "badge": "PanoramaUIEngine001",
         "order": 57
+    },
+    "49_rendersystemvulkan_architecture.md": {
+        "id": "rendersystemvulkan-architecture",
+        "title": "Vulkan Render System, FSR2 & NGX (rendersystemvulkan.dll)",
+        "category": "Rendering & Graphics",
+        "badge": "RenderDeviceMgr001",
+        "order": 58
     }
 }
 
