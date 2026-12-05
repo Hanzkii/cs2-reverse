@@ -1,5 +1,5 @@
 {
-  "count": 64,
+  "count": 65,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -343,6 +343,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/46_networksystem_architecture.md",
       "size_bytes": 2042,
       "lines": 39
+    },
+    {
+      "filename": "47_steamaudio_architecture.md",
+      "title": "Steam Audio Spatial Acoustics (`steamaudio.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/47_steamaudio_architecture.md",
+      "size_bytes": 1918,
+      "lines": 38
     },
     {
       "filename": "ballistic_penetration_physics.md",

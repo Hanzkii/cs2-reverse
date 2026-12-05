@@ -392,6 +392,13 @@ metadata_map = {
         "category": "Networking",
         "badge": "NetworkSystemVersion001",
         "order": 55
+    },
+    "47_steamaudio_architecture.md": {
+        "id": "steamaudio-architecture",
+        "title": "Steam Audio Spatial Acoustics & Occlusion (steamaudio.dll)",
+        "category": "Audio & Acoustics",
+        "badge": "SteamAudio001",
+        "order": 56
     }
 }
 
