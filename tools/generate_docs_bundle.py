@@ -434,6 +434,13 @@ metadata_map = {
         "category": "Volumetric & Particles",
         "badge": "ParticleSystemMgr003",
         "order": 61
+    },
+    "53_vphysics2_architecture.md": {
+        "id": "vphysics2-architecture",
+        "title": "VPhysics2 & Rubikon Collision Engine (vphysics2.dll)",
+        "category": "Physics & Collision",
+        "badge": "VPhysics2_Interface_001",
+        "order": 62
     }
 }
 

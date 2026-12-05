@@ -1,5 +1,5 @@
 {
-  "count": 70,
+  "count": 71,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -385,6 +385,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/52_particles_architecture.md",
       "size_bytes": 1990,
       "lines": 38
+    },
+    {
+      "filename": "53_vphysics2_architecture.md",
+      "title": "VPhysics2 & Rubikon Collision Engine (`vphysics2.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/53_vphysics2_architecture.md",
+      "size_bytes": 2074,
+      "lines": 41
     },
     {
       "filename": "ballistic_penetration_physics.md",

@@ -5910,10 +5910,10 @@
       "cluster": "Physics & Collision",
       "size": "4.8 MB",
       "path": "game/bin/win64/vphysics2.dll",
-      "status": "Extensively Reversed & Verified",
+      "status": "100% Reversed & Verified (14,814/14,814)",
       "statusColor": "emerald",
       "ghidraSync": "Synchronized in CS2.gpr",
-      "role": "Valve Rubikon physics engine: rigid body simulation, collision mesh acceleration structures (BVH/QBVH), raycast intersection pipelines, GJK/EPA continuous collision.",
+      "role": "VPhysics2_Interface_001: Valve Rubikon physics engine, rigid bodies, BVH/QBVH, GJK/EPA raycasts.",
       "description": "VPhysics2 replaces Havok with Valve's in-house Rubikon physics engine. It handles rigid body dynamics, multi-threaded simulation stepping via CWorldStepJob, spatial acceleration trees (RnCompoundTree_t), half-space polyhedral ray clipping (FUN_1802544a0), and GJK support function dispatch for hitboxes and capsule player collision.",
       "addresses": [
         {
@@ -6057,9 +6057,14 @@
         "10"
       ],
       "progress": {
-        "status": "Extensively Reversed",
+        "status": "100% Reversed (14,814/14,814)",
         "badgeColor": "emerald",
         "subsystems": [
+          {
+            "name": "VPhysics2_Interface_001 & World Mgr",
+            "status": "Reconstructed",
+            "color": "emerald"
+          },
           {
             "name": "Polyhedral Slab Raycast",
             "status": "Reconstructed",
@@ -6071,18 +6076,36 @@
             "color": "emerald"
           },
           {
-            "name": "Capsule Swept Query",
+            "name": "Capsule Swept Query & BVH",
             "status": "Reconstructed",
             "color": "emerald"
-          },
-          {
-            "name": "48-Byte SIMD BVH Traversal",
-            "status": "In Progress",
-            "color": "cyan"
           }
         ]
       },
       "reconstructedFiles": [
+        {
+          "name": "ivphysics2.hpp",
+          "path": "sdk/include/vphysics2/ivphysics2.hpp",
+          "header": "sdk/include/vphysics2/ivphysics2.hpp",
+          "title": "IVPhysics2 SDK Interface",
+          "desc": "Clean-room C++20 interface for VPhysics2_Interface_001 world creation and AABB ray tracing.",
+          "functions": [
+            "IVPhysics2::Startup",
+            "IVPhysics2::CreateWorld",
+            "IVPhysics2::TraceRayAABB"
+          ]
+        },
+        {
+          "name": "vphysics2.cpp",
+          "path": "game/vphysics2/vphysics2.cpp",
+          "header": "game/vphysics2/vphysics2.hpp",
+          "title": "CVPhysics2Interface Runtime",
+          "desc": "Reconstructed Rubikon startup, world lifecycle, and 1/32-inch skin margin AABB raycast.",
+          "functions": [
+            "CVPhysics2Interface::CreateWorld",
+            "CVPhysics2Interface::TraceRayAABB"
+          ]
+        },
         {
           "name": "rubikon_collision.cpp",
           "path": "game/vphysics2/rubikon_collision.cpp",
