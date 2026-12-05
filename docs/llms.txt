@@ -3,17 +3,17 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 1719 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 47 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 2615 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 48 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~92% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 1719 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 2615 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
-- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 34 modules.
+- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 36 modules.
 - [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,276 classes.
 - [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 32 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
-- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 47 reverse engineering reports.
+- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 48 reverse engineering reports.
 - [Latest Patch Diff Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/latest_diff.json): Differential RVA shifts, schema offset drifts, and newly added ConVars.
 
 ## Post-Patch Self-Recovery Protocol (If CS2 Updates Before GitHub Is Updated)
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 1719 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 2615 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 1719 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 2615 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -76,6 +76,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **sdk::server** (`sdk/include/server/`): `baseentity.hpp`, `player_controller.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/server)
 - **sdk::soundsystem** (`sdk/include/soundsystem/`): `steamaudio_occlusion.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/soundsystem)
 - **sdk::v8system** (`sdk/include/v8system/`): `iv8system.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/v8system)
+- **sdk::vconcomm** (`sdk/include/vconcomm/`): `ivconcomm.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/vconcomm)
 - **animationsystem.dll** (`game/animationsystem/`): `animgraph_blender.cpp`, `animgraph_blender.h`, `two_bone_ik.cpp`, `two_bone_ik.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/animationsystem)
 - **client.dll** (`game/client/`): `bone_setup.cpp`, `bone_setup.h`, `camera_services.cpp`, `camera_services.h`, `damage_prediction.cpp`, `damage_prediction.h`, `entity_system.cpp`, `entity_system.h`, `fire_environment.cpp`, `fire_environment.h`, `gpu_culling.h`, `inventory_schema.cpp`, `inventory_schema.h`, `movement.cpp`, `movement.h`, `scene_node.cpp`, `scene_node.h`, `subtick_prediction.cpp`, `subtick_prediction.h`, `usercmd_wire.cpp`, `usercmd_wire.h`, `viewmatrix.cpp`, `viewmatrix.h`, `weapon_accuracy.cpp`, `weapon_accuracy.h`, `weapon_services.cpp`, `weapon_services.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/client)
 - **engine.dll** (`game/engine/`): `clock_drift.cpp`, `clock_drift.h`, `parallel_snapshot.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine)
@@ -97,6 +98,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **soundsystem.dll** (`game/soundsystem/`): `sound_ops.cpp`, `sound_ops.h`, `steamaudio_occlusion.cpp`, `steamaudio_occlusion.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/soundsystem)
 - **tier0.dll** (`game/tier0/`): `memalloc.cpp`, `memalloc.h`, `utl_string_token.h`, `utl_vector.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/tier0)
 - **v8system.dll** (`game/v8system/`): `v8system.cpp`, `v8system.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/v8system)
+- **vconcomm.dll** (`game/vconcomm/`): `vconcomm.cpp`, `vconcomm.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vconcomm)
 - **vphysics2.dll** (`game/vphysics2/`): `rubikon_collision.cpp`, `rubikon_collision.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vphysics2)
 
 ## Verified Function Signatures Summary (Latest Build 27045800)
@@ -1821,8 +1823,904 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `v8system.dll` | `ResourceSystem::UnregisterManifestArray::__unwind_1467c` | `0x0001467c` | `0x18001467c` | Engine Interface |
 | `v8system.dll` | `CRT::qsort::__unwind_1ec6b` | `0x0001ec6b` | `0x18001ec6b` | CRT & Runtime |
 | `v8system.dll` | `CRT::qsort::__unwind_1f000` | `0x0001f000` | `0x18001f000` | CRT & Runtime |
+| `vconcomm.dll` | `ExtractModuleMetadata` | `0x0000daf0` | `0x18000daf0` | Engine Interface |
+| `vconcomm.dll` | `GetResourceManifests` | `0x00018e90` | `0x180018e90` | Engine Interface |
+| `vconcomm.dll` | `InstallSchemaBindings` | `0x000190e0` | `0x1800190e0` | Engine Interface |
+| `vconcomm.dll` | `entry` | `0x00019948` | `0x180019948` | CRT & Runtime |
+| `vconcomm.dll` | `_guard_dispatch_icall` | `0x00025920` | `0x180025920` | CRT & Runtime |
+| `vconcomm.dll` | `RegisterVConCommLoggingChannel` | `0x00001020` | `0x180001020` | VConComm & Telemetry |
+| `vconcomm.dll` | `_dynamic_initializer_for__g_VConComm__` | `0x00001060` | `0x180001060` | CRT & Runtime |
+| `vconcomm.dll` | `_dynamic_initializer_for__g_bVConDebugSession__` | `0x000010b0` | `0x1800010b0` | VConComm & Telemetry |
+| `vconcomm.dll` | `_dynamic_initializer_for__s_Tier0Init__` | `0x00001100` | `0x180001100` | CRT & Runtime |
+| `vconcomm.dll` | `_dynamic_initializer_for__g_VConCommConVarRef__` | `0x00001150` | `0x180001150` | ConVar & Configuration |
+| `vconcomm.dll` | `_dynamic_initializer_for__LOG_VScript__` | `0x000011a0` | `0x1800011a0` | VConComm & Telemetry |
+| `vconcomm.dll` | `_dynamic_initializer_for__LOG_VScriptDbg__` | `0x000011e0` | `0x1800011e0` | VConComm & Telemetry |
+| `vconcomm.dll` | `_dynamic_initializer_for__g_VConResourceManifest__` | `0x00001220` | `0x180001220` | Engine Interface |
+| `vconcomm.dll` | `_dynamic_initializer_for__g_VConSchemaBindings__` | `0x00001250` | `0x180001250` | Engine Interface |
+| `vconcomm.dll` | `CVConSocketThread::CVConSocketThread` | `0x00001280` | `0x180001280` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConSocketThread::~CVConSocketThread` | `0x000013c0` | `0x1800013c0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConSocketThread::ShutdownAndDrain` | `0x00001430` | `0x180001430` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConSocketThread::DrainQueues` | `0x00001520` | `0x180001520` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConSocketThread::EnqueueSendPacket` | `0x00001600` | `0x180001600` | VConComm & Telemetry |
+| `vconcomm.dll` | `CTSQueue::Push` | `0x000018f0` | `0x1800018f0` | Tier0 & Containers |
+| `vconcomm.dll` | `CTSQueue::Purge` | `0x00001a60` | `0x180001a60` | Tier0 & Containers |
+| `vconcomm.dll` | `CTSQueue::Pop` | `0x00001c10` | `0x180001c10` | Tier0 & Containers |
+| `vconcomm.dll` | `CVConCommSocketThread::~CVConCommSocketThread` | `0x00001d30` | `0x180001d30` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::Run` | `0x00001e00` | `0x180001e00` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConPacket::BuildAppInfo` | `0x00002020` | `0x180002020` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConPacket::BuildAddonList` | `0x00002250` | `0x180002250` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConPacket::BuildChannels` | `0x000023d0` | `0x1800023d0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConConVarEntry::InitFromConVar` | `0x00002710` | `0x180002710` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConPacket::BuildModuleMapping` | `0x00002a60` | `0x180002a60` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConPacket::BuildScriptVMInfo` | `0x00002bd0` | `0x180002bd0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::RecvAndDispatchPackets` | `0x00002ce0` | `0x180002ce0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::FlushSendQueue` | `0x00002fb0` | `0x180002fb0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::PumpIO` | `0x00003110` | `0x180003110` | VConComm & Telemetry |
+| `vconcomm.dll` | `CKV3ParserContext::CKV3ParserContext` | `0x00003460` | `0x180003460` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3ParserContext::Reset` | `0x00003810` | `0x180003810` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Writer::LogFormattedError` | `0x00003880` | `0x180003880` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CVConConVarEntry::SaveToKV3` | `0x00003920` | `0x180003920` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConConVarEnumEntry::SaveToKV3` | `0x00004110` | `0x180004110` | ConVar & Configuration |
+| `vconcomm.dll` | `VCon_AppendPortOwnerDetails` | `0x00004330` | `0x180004330` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConPingHandler::OnPacket` | `0x000045b0` | `0x1800045b0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConFocusHandler::OnPacket` | `0x00004670` | `0x180004670` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConUserNameHandler::OnPacket` | `0x000046b0` | `0x1800046b0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConChannelHandler::OnPacket` | `0x000047c0` | `0x1800047c0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConBackdoorLoggingListener::Log` | `0x00004850` | `0x180004850` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConChannelListener::OnChannelRegistered` | `0x00004bf0` | `0x180004bf0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConModuleMappingListener::OnModuleLoaded` | `0x00004ce0` | `0x180004ce0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConVMEncoderListener::OnEncoderRegistered` | `0x00004db0` | `0x180004db0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConVMEncoderListener::OnEncodingIndex` | `0x00004f00` | `0x180004f00` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommMessagePumpThread::~CVConCommMessagePumpThread` | `0x00004ff0` | `0x180004ff0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommMessagePumpThread::Run` | `0x00005070` | `0x180005070` | VConComm & Telemetry |
+| `vconcomm.dll` | `EnumVConsoleWindowProc` | `0x00005180` | `0x180005180` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::CVConComm` | `0x000052f0` | `0x1800052f0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::~CVConComm_scalar_deleting` | `0x00005590` | `0x180005590` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::~CVConComm` | `0x000055d0` | `0x1800055d0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::Init` | `0x00005800` | `0x180005800` | AppSystem |
+| `vconcomm.dll` | `CVConComm::Shutdown` | `0x00005e20` | `0x180005e20` | AppSystem |
+| `vconcomm.dll` | `CVConComm::WaitForConnection` | `0x000060a0` | `0x1800060a0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetThreadedMessagePump` | `0x000061e0` | `0x1800061e0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::IsVConsoleFocused` | `0x00006380` | `0x180006380` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::MakeVConsoleForeground` | `0x000063b0` | `0x1800063b0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::IsVConsoleWindowOpen` | `0x00006500` | `0x180006500` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::LaunchVConsole` | `0x00006530` | `0x180006530` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::OpenOrFocusVConsoleWithArgs` | `0x000068b0` | `0x1800068b0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CKV3ParserContext::~CKV3ParserContext` | `0x00006a60` | `0x180006a60` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CVConComm::ActivateOrLaunchVConsole` | `0x00006c40` | `0x180006c40` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetAppInfo` | `0x00006ee0` | `0x180006ee0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetReturnToWindow` | `0x00007060` | `0x180007060` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetAddonList` | `0x00007190` | `0x180007190` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::Pump` | `0x00007280` | `0x180007280` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::PollConnections` | `0x00007350` | `0x180007350` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::DispatchPacket` | `0x00007870` | `0x180007870` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SendClientHandshake` | `0x00007bd0` | `0x180007bd0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::FlushBufferedLogsToClient` | `0x00007e70` | `0x180007e70` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::ClearLogBuffer` | `0x000083a0` | `0x1800083a0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::RegisterPacketHandler` | `0x00008530` | `0x180008530` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::UnregisterPacketHandler` | `0x000087c0` | `0x1800087c0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::BroadcastPacket` | `0x00008900` | `0x180008900` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SendClearCommand` | `0x00009130` | `0x180009130` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SendExitCommand` | `0x000091e0` | `0x1800091e0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::GetClientInfo` | `0x000092a0` | `0x1800092a0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::Cmd_VConClients` | `0x000093b0` | `0x1800093b0` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConComm::Cmd_VConClearBuffer` | `0x00009650` | `0x180009650` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConComm::SendAllConVarsKV3` | `0x00009750` | `0x180009750` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConComm::OnConVarCreated` | `0x00009e20` | `0x180009e20` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConComm::OnConCommandCreated` | `0x0000a0f0` | `0x18000a0f0` | ConVar & Configuration |
+| `vconcomm.dll` | `VCon_EnumLoadedModulesCallback` | `0x0000a430` | `0x18000a430` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::SendVMEncoderPacket` | `0x0000a4d0` | `0x18000a4d0` | VConComm & Telemetry |
+| `vconcomm.dll` | `VCon_EnumVMEncodingIndicesCallback` | `0x0000a5e0` | `0x18000a5e0` | VConComm & Telemetry |
+| `vconcomm.dll` | `VCon_EnumVMEncodersCallback` | `0x0000a690` | `0x18000a690` | VConComm & Telemetry |
+| `vconcomm.dll` | `CBufferString::FormatConstruct` | `0x0000a750` | `0x18000a750` | Tier0 & Containers |
+| `vconcomm.dll` | `CAppSystemListener::InvokeCallback` | `0x0000a790` | `0x18000a790` | AppSystem |
+| `vconcomm.dll` | `VCon_DisconnectAppSystems` | `0x0000a7c0` | `0x18000a7c0` | AppSystem |
+| `vconcomm.dll` | `VCon_ConnectAppSystems` | `0x0000a810` | `0x18000a810` | AppSystem |
+| `vconcomm.dll` | `VCon_InitAppSystems` | `0x0000a850` | `0x18000a850` | AppSystem |
+| `vconcomm.dll` | `CUtlVector<CUtlString>::CopyArray` | `0x0000a8a0` | `0x18000a8a0` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<CUtlString>::EnsureCapacity` | `0x0000a9e0` | `0x18000a9e0` | Tier0 & Containers |
+| `vconcomm.dll` | `CVConConVarEntry::SaveEnumToKV3` | `0x0000aaf0` | `0x18000aaf0` | ConVar & Configuration |
+| `vconcomm.dll` | `CUtlVector<CVConConVarEntry>::PurgeAndDestruct` | `0x0000ace0` | `0x18000ace0` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConConVarEntry::SaveArrayToKV3` | `0x0000ae20` | `0x18000ae20` | ConVar & Configuration |
+| `vconcomm.dll` | `CKV3SerializationContext::~CKV3SerializationContext` | `0x0000b010` | `0x18000b010` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CUtlMemory<void*>::EnsureCapacity` | `0x0000b160` | `0x18000b160` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, void*>::FindInsertionPosition` | `0x0000b2c0` | `0x18000b2c0` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, void*>::Purge` | `0x0000b430` | `0x18000b430` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::Unlink` | `0x0000b520` | `0x18000b520` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, void*>::InsertOrUpdate` | `0x0000b930` | `0x18000b930` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, CUtlString>::InsertOrUpdate` | `0x0000ba80` | `0x18000ba80` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, void*>::Find` | `0x0000bc20` | `0x18000bc20` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<RBNode_t>::EnsureCapacity` | `0x0000bd80` | `0x18000bd80` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<char>::InsertMultipleBefore` | `0x0000bee0` | `0x18000bee0` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<void*>::InsertMultipleBefore` | `0x0000c020` | `0x18000c020` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RemoveRebalance` | `0x0000c170` | `0x18000c170` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::LinkNode` | `0x0000c860` | `0x18000c860` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, CUtlString>::Purge` | `0x0000c9b0` | `0x18000c9b0` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, CUtlString>::LinkNode` | `0x0000cab0` | `0x18000cab0` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<CVConConVarEnumEntry>::PurgeAndDestruct` | `0x0000cc20` | `0x18000cc20` | ConVar & Configuration |
+| `vconcomm.dll` | `CUtlRBTree::RotateLeft` | `0x0000cd10` | `0x18000cd10` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateRight` | `0x0000cf50` | `0x18000cf50` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::InsertRebalance` | `0x0000d1a0` | `0x18000d1a0` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<void*>::Grow` | `0x0000d5c0` | `0x18000d5c0` | Tier0 & Containers |
+| `vconcomm.dll` | `_atexit_Tier0_Cleanup1` | `0x0000d760` | `0x18000d760` | CRT & Runtime |
+| `vconcomm.dll` | `_atexit_Tier0_Cleanup2` | `0x0000d770` | `0x18000d770` | CRT & Runtime |
+| `vconcomm.dll` | `VCon_ReportFatalError` | `0x0000d7a0` | `0x18000d7a0` | CRT & Runtime |
+| `vconcomm.dll` | `VCon_RuntimeStub` | `0x0000d7c0` | `0x18000d7c0` | CRT & Runtime |
+| `vconcomm.dll` | `CRT_LoadSystemLibrary` | `0x0000d7d0` | `0x18000d7d0` | CRT & Runtime |
+| `vconcomm.dll` | `CRT_InitializeCriticalSectionEx` | `0x0000d930` | `0x18000d930` | CRT & Runtime |
+| `vconcomm.dll` | `CRT_calloc` | `0x0000da20` | `0x18000da20` | CRT & Runtime |
+| `vconcomm.dll` | `CRT_recalloc` | `0x0000da70` | `0x18000da70` | CRT & Runtime |
+| `vconcomm.dll` | `VCon_MakeRelativePath` | `0x0000dcc0` | `0x18000dcc0` | Tier0 & Containers |
+| `vconcomm.dll` | `CVConConVarDetails::FindDetailValue` | `0x0000de10` | `0x18000de10` | ConVar & Configuration |
+| `vconcomm.dll` | `CNetSocket::~CNetSocket` | `0x0000deb0` | `0x18000deb0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CNetSocket::IsReadable` | `0x0000df50` | `0x18000df50` | VConComm & Telemetry |
+| `vconcomm.dll` | `CNetSocket::IsWritable` | `0x0000e030` | `0x18000e030` | VConComm & Telemetry |
+| `vconcomm.dll` | `CNetSocket::CloseAll` | `0x0000e110` | `0x18000e110` | VConComm & Telemetry |
+| `vconcomm.dll` | `CNetSocket::CreateSocket` | `0x0000e270` | `0x18000e270` | VConComm & Telemetry |
+| `vconcomm.dll` | `CNetSocket::Init` | `0x0000e490` | `0x18000e490` | VConComm & Telemetry |
+| `vconcomm.dll` | `CUtlVector<SocketSlot_t>::InsertMultipleBefore` | `0x0000e510` | `0x18000e510` | Tier0 & Containers |
+| `vconcomm.dll` | `CNetSocket::Listen` | `0x0000e680` | `0x18000e680` | VConComm & Telemetry |
+| `vconcomm.dll` | `CNetSocket::Recv` | `0x0000e8a0` | `0x18000e8a0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CNetSocket::CloseClientSocket` | `0x0000e980` | `0x18000e980` | VConComm & Telemetry |
+| `vconcomm.dll` | `CNetSocket::InitWinsock` | `0x0000ea80` | `0x18000ea80` | VConComm & Telemetry |
+| `vconcomm.dll` | `CNetSocket::ShutdownWinsock` | `0x0000eac0` | `0x18000eac0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CNetSocket::Accept` | `0x0000eae0` | `0x18000eae0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CNetSocket::Send` | `0x0000ebf0` | `0x18000ebf0` | VConComm & Telemetry |
+| `vconcomm.dll` | `ConCommandBase_RegisterAll` | `0x0000ed40` | `0x18000ed40` | ConVar & Configuration |
+| `vconcomm.dll` | `AppSystem_ConnectAndRegisterConVars` | `0x0000eec0` | `0x18000eec0` | AppSystem |
+| `vconcomm.dll` | `AppSystem_ConnectInterfaces` | `0x0000f0c0` | `0x18000f0c0` | AppSystem |
+| `vconcomm.dll` | `CVConConVarHandle::Init` | `0x0000f1b0` | `0x18000f1b0` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarTraits::ClampVector` | `0x0000f4f0` | `0x18000f4f0` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarTraits::ClampVector4D` | `0x0000f570` | `0x18000f570` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarTraits::ClampColor` | `0x0000f620` | `0x18000f620` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConConVarHandle::GetDefaultString` | `0x0000f820` | `0x18000f820` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarRef::ValueToString` | `0x0000f890` | `0x18000f890` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarRef::GetValueAsStringBySlot` | `0x0000f900` | `0x18000f900` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseInt16` | `0x0000fa20` | `0x18000fa20` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseUint16` | `0x0000fa60` | `0x18000fa60` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseInt32` | `0x0000faa0` | `0x18000faa0` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseUint32` | `0x0000fae0` | `0x18000fae0` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseFloat32` | `0x0000fb20` | `0x18000fb20` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseFloat64` | `0x0000fb60` | `0x18000fb60` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseVector2D` | `0x0000fba0` | `0x18000fba0` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseVector3D` | `0x0000fbd0` | `0x18000fbd0` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseVector4D` | `0x0000fc00` | `0x18000fc00` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseString` | `0x0000fc30` | `0x18000fc30` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseColor` | `0x0000fc50` | `0x18000fc50` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseQAngle` | `0x0000fc80` | `0x18000fc80` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseVectorWS` | `0x0000fcb0` | `0x18000fcb0` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseInt64` | `0x0000fce0` | `0x18000fce0` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseUint64` | `0x0000fd20` | `0x18000fd20` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::ParseBool` | `0x0000fd60` | `0x18000fd60` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVar_RegisterPendingConVars` | `0x0000fda0` | `0x18000fda0` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::FormatFloat32` | `0x0000ff40` | `0x18000ff40` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::FormatFloat64` | `0x0000ff80` | `0x18000ff80` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::FormatVector2D` | `0x0000ffc0` | `0x18000ffc0` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::FormatVector3D` | `0x00010020` | `0x180010020` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::FormatVector4D` | `0x000100a0` | `0x1800100a0` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::FormatString` | `0x00010140` | `0x180010140` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::FormatColor` | `0x000101a0` | `0x1800101a0` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVarType::FormatBool` | `0x00010240` | `0x180010240` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVar_Register` | `0x000102a0` | `0x1800102a0` | ConVar & Configuration |
+| `vconcomm.dll` | `CLogFormatter::CLogFormatter` | `0x000102f0` | `0x1800102f0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CUtlVector<void*>::GrowOrResizeMemory` | `0x000103e0` | `0x1800103e0` | Tier0 & Containers |
+| `vconcomm.dll` | `CLogFormatter::FormatPrefix` | `0x00010550` | `0x180010550` | VConComm & Telemetry |
+| `vconcomm.dll` | `CLogFormatter::AppendLine` | `0x000106c0` | `0x1800106c0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::HandleKV3StateMessage` | `0x00010810` | `0x180010810` | VConComm & Telemetry |
+| `vconcomm.dll` | `CUtlVector<void*>::AddToTailWithLast` | `0x00010900` | `0x180010900` | Tier0 & Containers |
+| `vconcomm.dll` | `ConCommand::Create` | `0x00010960` | `0x180010960` | ConVar & Configuration |
+| `vconcomm.dll` | `ConCommand::Destroy` | `0x00010b70` | `0x180010b70` | ConVar & Configuration |
+| `vconcomm.dll` | `ConCommand_RegisterPending` | `0x00010bb0` | `0x180010bb0` | ConVar & Configuration |
+| `vconcomm.dll` | `CCommand::Tokenize` | `0x00010ca0` | `0x180010ca0` | ConVar & Configuration |
+| `vconcomm.dll` | `CKeyValues3Pool::AllocChunk64` | `0x00011040` | `0x180011040` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::AllocKV3Chunk` | `0x00011120` | `0x180011120` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::AllocTableChunk` | `0x00011210` | `0x180011210` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::AllocTable` | `0x000112f0` | `0x1800112f0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3SymbolHash::Insert` | `0x00011450` | `0x180011450` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3StringTableHash::FindByIndex` | `0x00011620` | `0x180011620` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3StringTableHash::FindByString` | `0x00011800` | `0x180011800` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::FreeArrayNode` | `0x00011940` | `0x180011940` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::FreeKV3` | `0x00011ad0` | `0x180011ad0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::FreeTableNode` | `0x00011c30` | `0x180011c30` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::UnpackInt16Array` | `0x00011dc0` | `0x180011dc0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::SortKeys` | `0x00011ec0` | `0x180011ec0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::MedianOfThree` | `0x000121b0` | `0x1800121b0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::PartitionByKey` | `0x000122c0` | `0x1800122c0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::SiftHeapByKey` | `0x00012710` | `0x180012710` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::IntrosortKeys` | `0x000128a0` | `0x1800128a0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::InitType` | `0x00012ca0` | `0x180012ca0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::AddMember` | `0x00012d50` | `0x180012d50` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CUtlBlockAllocator::AllocBlock` | `0x00012f80` | `0x180012f80` | Tier0 & Containers |
+| `vconcomm.dll` | `CKV3StringTable::InternString` | `0x00013220` | `0x180013220` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CUtlBlockAllocator::AllocBytes` | `0x00013410` | `0x180013410` | Tier0 & Containers |
+| `vconcomm.dll` | `CKV3StringTable::StoreStringData` | `0x00013540` | `0x180013540` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Context::AllocArrayNode` | `0x00013600` | `0x180013600` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Context::AllocKV3` | `0x00013950` | `0x180013950` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::SetMemberKey` | `0x00013a60` | `0x180013a60` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Context::AllocTableNode` | `0x00013cc0` | `0x180013cc0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::PopAndInitKV3` | `0x00013f20` | `0x180013f20` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::Reset` | `0x00013fe0` | `0x180013fe0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::AddArrayElement` | `0x000140e0` | `0x1800140e0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CUtlHashtable8::ClearBucket` | `0x000141d0` | `0x1800141d0` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlHashtable12::ClearBucket` | `0x00014300` | `0x180014300` | Tier0 & Containers |
+| `vconcomm.dll` | `CKV3Table::ClearAndReserve` | `0x00014420` | `0x180014420` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::BuildHashIndex` | `0x00014760` | `0x180014760` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CUtlHashtable8::Rehash` | `0x000149e0` | `0x1800149e0` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlHashtable12::Rehash` | `0x00014d50` | `0x180014d50` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<int32>::GrowOrResizeMemory` | `0x00015060` | `0x180015060` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<CBufferStringEntry>::GrowOrResizeMemory` | `0x000151c0` | `0x1800151c0` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<BlockDesc>::GrowOrResizeMemory` | `0x00015340` | `0x180015340` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<HashBucket12>::GrowOrResizeMemory` | `0x000154a0` | `0x1800154a0` | Tier0 & Containers |
+| `vconcomm.dll` | `CKV3Array::EnsureCapacity` | `0x00015620` | `0x180015620` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::EnsureCapacity` | `0x00015710` | `0x180015710` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::FindMember` | `0x00015970` | `0x180015970` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::FindMemberIndex` | `0x00015a20` | `0x180015a20` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::FindOrCreateMember` | `0x00015ba0` | `0x180015ba0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::DestroyMembers` | `0x00015cd0` | `0x180015cd0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::Free` | `0x00015e80` | `0x180015e80` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::FreeClusterData` | `0x00015f90` | `0x180015f90` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Array::InsertElements` | `0x000161d0` | `0x1800161d0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::UnpackTypedArray` | `0x00016380` | `0x180016380` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::DestroyValue` | `0x00016a80` | `0x180016a80` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::GetArrayElements` | `0x00016f30` | `0x180016f30` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::AllocStorage` | `0x00016f70` | `0x180016f70` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetType` | `0x00017320` | `0x180017320` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::GetMemberKey` | `0x000179e0` | `0x1800179e0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::PurgeClusterStrings` | `0x00017af0` | `0x180017af0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Array::SetCount` | `0x00017bc0` | `0x180017bc0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetArrayCount` | `0x00017f50` | `0x180017f50` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetMemberInt32` | `0x00017fe0` | `0x180017fe0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetMemberString` | `0x00018130` | `0x180018130` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetMemberNull` | `0x000182d0` | `0x1800182d0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::SetClusterEnabled` | `0x00018410` | `0x180018410` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::ClearTable` | `0x00018510` | `0x180018510` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetString` | `0x00018550` | `0x180018550` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SortTableKeys` | `0x000185f0` | `0x1800185f0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::SwapMembers` | `0x00018620` | `0x180018620` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CRT::InvalidParameterHandler` | `0x00018780` | `0x180018780` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::InvokeFatalMiniDump` | `0x00018810` | `0x180018810` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::PureCallHandler` | `0x00018890` | `0x180018890` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::FatalRuntimeError` | `0x00018920` | `0x180018920` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::ReportSecurityFailure` | `0x00018940` | `0x180018940` | CRT & Runtime |
+| `vconcomm.dll` | `Tier0_InitOrShutdownCallbacks` | `0x00018950` | `0x180018950` | Tier0 & Containers |
+| `vconcomm.dll` | `Tier0_ValidatePlatformTime` | `0x000189b0` | `0x1800189b0` | Tier0 & Containers |
+| `vconcomm.dll` | `AppSystem_CheckAndInitSchema` | `0x000189e0` | `0x1800189e0` | AppSystem |
+| `vconcomm.dll` | `AppSystem_RegisterTelemetryChannels` | `0x00018a20` | `0x180018a20` | AppSystem |
+| `vconcomm.dll` | `AppSystem_UnregisterTelemetryChannels` | `0x00018a60` | `0x180018a60` | AppSystem |
+| `vconcomm.dll` | `CVConComm::SerializeDescriptorsToKV3` | `0x00018ac0` | `0x180018ac0` | VConComm & Telemetry |
+| `vconcomm.dll` | `AppSystem_ActivateRegisteredDescriptors` | `0x00018d20` | `0x180018d20` | AppSystem |
+| `vconcomm.dll` | `AppSystem_DeactivateRegisteredDescriptors` | `0x00018da0` | `0x180018da0` | AppSystem |
+| `vconcomm.dll` | `AppSystem_DeactivateDescriptorArray` | `0x00018e20` | `0x180018e20` | AppSystem |
+| `vconcomm.dll` | `SchemaSystem_InitBindingsOnce` | `0x00018f30` | `0x180018f30` | Engine Interface |
+| `vconcomm.dll` | `SchemaSystem_ResolveTypeBindings` | `0x00018f60` | `0x180018f60` | Engine Interface |
+| `vconcomm.dll` | `CRT::std_exception::std_exception` | `0x0001912c` | `0x18001912c` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::std_exception::scalar_deleting_destructor` | `0x00019160` | `0x180019160` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::std_bad_alloc::scalar_deleting_destructor` | `0x000191b8` | `0x1800191b8` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::_Init_thread_footer` | `0x000191e4` | `0x1800191e4` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::_Init_thread_header` | `0x00019250` | `0x180019250` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_acquire_startup_lock` | `0x000192c8` | `0x1800192c8` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_initialize_crt` | `0x00019304` | `0x180019304` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_initialize_default_onexit_tables` | `0x00019338` | `0x180019338` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_thread_attach` | `0x00019350` | `0x180019350` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_thread_detach` | `0x00019378` | `0x180019378` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_dllmain_exception_filter` | `0x00019390` | `0x180019390` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_dllmain_uninitialize_c` | `0x000193f0` | `0x1800193f0` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_dllmain_uninitialize_critical` | `0x00019420` | `0x180019420` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_dllmain_before_initialize_c` | `0x00019434` | `0x180019434` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_initialize_onexit_tables` | `0x00019470` | `0x180019470` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_is_nonwritable_in_current_image` | `0x000194fc` | `0x1800194fc` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_release_startup_lock` | `0x00019594` | `0x180019594` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__scrt_uninitialize_crt` | `0x000195b8` | `0x1800195b8` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::_onexit` | `0x000195e4` | `0x1800195e4` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::atexit` | `0x00019620` | `0x180019620` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::dllmain_crt_dispatch` | `0x00019638` | `0x180019638` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::dllmain_crt_process_attach` | `0x00019688` | `0x180019688` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::dllmain_crt_process_detach` | `0x000197a0` | `0x1800197a0` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::dllmain_dispatch` | `0x00019820` | `0x180019820` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__chkstk` | `0x000199a0` | `0x1800199a0` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__isa_available_init` | `0x000199f0` | `0x1800199f0` | CRT & Runtime |
+| `vconcomm.dll` | `CRT::__report_gsfailure` | `0x00019cd8` | `0x180019cd8` | CRT & Runtime |
+| `vconcomm.dll` | `__security_init_cookie` | `0x00019e20` | `0x180019e20` | CRT & Runtime |
+| `vconcomm.dll` | `__scrt_initialize_default_local_stdio_options` | `0x00019ef8` | `0x180019ef8` | CRT & Runtime |
+| `vconcomm.dll` | `__crt_initterm_xca` | `0x00019f1c` | `0x180019f1c` | CRT & Runtime |
+| `vconcomm.dll` | `__crt_initterm_xcz` | `0x00019f58` | `0x180019f58` | CRT & Runtime |
+| `vconcomm.dll` | `std::terminate` | `0x00019fac` | `0x180019fac` | CRT & Runtime |
+| `vconcomm.dll` | `strstr` | `0x00019fd4` | `0x180019fd4` | CRT & Runtime |
+| `vconcomm.dll` | `__std_exception_copy` | `0x0001a1c0` | `0x18001a1c0` | CRT & Runtime |
+| `vconcomm.dll` | `__std_exception_destroy` | `0x0001a250` | `0x18001a250` | CRT & Runtime |
+| `vconcomm.dll` | `_CxxThrowException` | `0x0001a278` | `0x18001a278` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_initialize` | `0x0001a320` | `0x18001a320` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_thread_attach` | `0x0001a348` | `0x18001a348` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_thread_detach` | `0x0001a35c` | `0x18001a35c` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_uninitialize` | `0x0001a36c` | `0x18001a36c` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_uninitialize_critical` | `0x0001a388` | `0x18001a388` | CRT & Runtime |
+| `vconcomm.dll` | `__C_specific_handler` | `0x0001a398` | `0x18001a398` | CRT & Runtime |
+| `vconcomm.dll` | `_DestructExceptionObject` | `0x0001a5b0` | `0x18001a5b0` | CRT & Runtime |
+| `vconcomm.dll` | `_IsExceptionObjectToBeDestroyed` | `0x0001a624` | `0x18001a624` | CRT & Runtime |
+| `vconcomm.dll` | `__cxx_seh_exception_filter` | `0x0001a678` | `0x18001a678` | CRT & Runtime |
+| `vconcomm.dll` | `_CallTerminate` | `0x0001a6e0` | `0x18001a6e0` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_flush_and_free_slist` | `0x0001a714` | `0x18001a714` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_freefls` | `0x0001a740` | `0x18001a740` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_freeptd` | `0x0001a760` | `0x18001a760` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_getptd` | `0x0001a7a8` | `0x18001a7a8` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_getptd_noexit` | `0x0001a7c4` | `0x18001a7c4` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_initialize_ptd` | `0x0001a884` | `0x18001a884` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_uninitialize_ptd` | `0x0001a8cc` | `0x18001a8cc` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_initialize_locks` | `0x0001a8f0` | `0x18001a8f0` | CRT & Runtime |
+| `vconcomm.dll` | `__vcrt_uninitialize_locks` | `0x0001a938` | `0x18001a938` | CRT & Runtime |
+| `vconcomm.dll` | `_NLG_Notify` | `0x0001a9a0` | `0x18001a9a0` | CRT & Runtime |
+| `vconcomm.dll` | `_NLG_Return2` | `0x0001a9c0` | `0x18001a9c0` | CRT & Runtime |
+| `vconcomm.dll` | `_NLG_Dispatch2` | `0x0001a9d0` | `0x18001a9d0` | CRT & Runtime |
+| `vconcomm.dll` | `_CallSETranslator` | `0x0001aa0c` | `0x18001aa0c` | CRT & Runtime |
+| `vconcomm.dll` | `__FindTryBlockEntry` | `0x0001aa60` | `0x18001aa60` | CRT & Runtime |
+| `vconcomm.dll` | `__IsInTryBlock` | `0x0001aac4` | `0x18001aac4` | CRT & Runtime |
+| `vconcomm.dll` | `__FrameUnwindToEmptyState` | `0x0001aaf0` | `0x18001aaf0` | CRT & Runtime |
+| `vconcomm.dll` | `_GetEstablisherFrame` | `0x0001ab54` | `0x18001ab54` | CRT & Runtime |
+| `vconcomm.dll` | `_GetRangeOfTrysToCheck` | `0x0001ac24` | `0x18001ac24` | CRT & Runtime |
+| `vconcomm.dll` | `_UnwindNestedFrames` | `0x0001ad58` | `0x18001ad58` | CRT & Runtime |
+| `vconcomm.dll` | `_CreateFrameInfo` | `0x0001ae5c` | `0x18001ae5c` | CRT & Runtime |
+| `vconcomm.dll` | `_FindAndUnlinkFrame` | `0x0001ae98` | `0x18001ae98` | CRT & Runtime |
+| `vconcomm.dll` | `_GetImageBase` | `0x0001aeec` | `0x18001aeec` | CRT & Runtime |
+| `vconcomm.dll` | `_GetThrowImageBase` | `0x0001af00` | `0x18001af00` | CRT & Runtime |
+| `vconcomm.dll` | `_SetImageBase` | `0x0001af14` | `0x18001af14` | CRT & Runtime |
+| `vconcomm.dll` | `_SetThrowImageBase` | `0x0001af2c` | `0x18001af2c` | CRT & Runtime |
+| `vconcomm.dll` | `__CxxFrameHandler3` | `0x0001af44` | `0x18001af44` | CRT & Runtime |
+| `vconcomm.dll` | `__GetCurrentState` | `0x0001afcc` | `0x18001afcc` | CRT & Runtime |
+| `vconcomm.dll` | `__GetUnwindTryBlock` | `0x0001aff4` | `0x18001aff4` | CRT & Runtime |
+| `vconcomm.dll` | `__SetUnwindTryBlock` | `0x0001b02c` | `0x18001b02c` | CRT & Runtime |
+| `vconcomm.dll` | `__StateFromIp` | `0x0001b070` | `0x18001b070` | CRT & Runtime |
+| `vconcomm.dll` | `__BuildCatchObjectHelper` | `0x0001b0d8` | `0x18001b0d8` | CRT & Runtime |
+| `vconcomm.dll` | `__BuildCatchObject` | `0x0001b2d8` | `0x18001b2d8` | CRT & Runtime |
+| `vconcomm.dll` | `_CatchIt` | `0x0001b398` | `0x18001b398` | CRT & Runtime |
+| `vconcomm.dll` | `_FindHandler` | `0x0001b46c` | `0x18001b46c` | CRT & Runtime |
+| `vconcomm.dll` | `_FindHandlerForForeignException` | `0x0001b93c` | `0x18001b93c` | CRT & Runtime |
+| `vconcomm.dll` | `_TypeMatch` | `0x0001bbac` | `0x18001bbac` | CRT & Runtime |
+| `vconcomm.dll` | `__InternalCxxFrameHandler` | `0x0001bcec` | `0x18001bcec` | CRT & Runtime |
+| `vconcomm.dll` | `std::exception::exception_copy` | `0x0001bf2c` | `0x18001bf2c` | CRT & Runtime |
+| `vconcomm.dll` | `_CallCatchBlock` | `0x0001bf9c` | `0x18001bf9c` | CRT & Runtime |
+| `vconcomm.dll` | `__ExFilterRethrow` | `0x0001c188` | `0x18001c188` | CRT & Runtime |
+| `vconcomm.dll` | `__FrameUnwindToState` | `0x0001c20c` | `0x18001c20c` | CRT & Runtime |
+| `vconcomm.dll` | `__GetCurrentStateEx` | `0x0001c398` | `0x18001c398` | CRT & Runtime |
+| `vconcomm.dll` | `_IsInExceptionSpec` | `0x0001c430` | `0x18001c430` | CRT & Runtime |
+| `vconcomm.dll` | `_Is_bad_exception_allowed` | `0x0001c520` | `0x18001c520` | CRT & Runtime |
+| `vconcomm.dll` | `_CallSettingFrame` | `0x0001c610` | `0x18001c610` | CRT & Runtime |
+| `vconcomm.dll` | `__crt_cached_ptd_host::force_get_ptd` | `0x0001c650` | `0x18001c650` | CRT & Runtime |
+| `vconcomm.dll` | `__crt_cached_ptd_host::get_ptd_noexit` | `0x0001c6b8` | `0x18001c6b8` | CRT & Runtime |
+| `vconcomm.dll` | `__crt_cached_ptd_host::get_raw_ptd_slot` | `0x0001c724` | `0x18001c724` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_call_reportfault` | `0x0001c770` | `0x18001c770` | CRT & Runtime |
+| `vconcomm.dll` | `_invalid_parameter_internal` | `0x0001c8d4` | `0x18001c8d4` | CRT & Runtime |
+| `vconcomm.dll` | `_invalid_parameter` | `0x0001c970` | `0x18001c970` | CRT & Runtime |
+| `vconcomm.dll` | `_invalid_parameter_noinfo` | `0x0001ca40` | `0x18001ca40` | CRT & Runtime |
+| `vconcomm.dll` | `_invoke_watson` | `0x0001ca60` | `0x18001ca60` | CRT & Runtime |
+| `vconcomm.dll` | `_dosmaperr` | `0x0001cb50` | `0x18001cb50` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_errno_map_os_error_ptd` | `0x0001cb98` | `0x18001cb98` | CRT & Runtime |
+| `vconcomm.dll` | `__doserrno` | `0x0001cbbc` | `0x18001cbbc` | CRT & Runtime |
+| `vconcomm.dll` | `_errno` | `0x0001cbdc` | `0x18001cbdc` | CRT & Runtime |
+| `vconcomm.dll` | `strcmp` | `0x0001cc10` | `0x18001cc10` | CRT & Runtime |
+| `vconcomm.dll` | `_XcptFilter` | `0x0001cc8c` | `0x18001cc8c` | CRT & Runtime |
+| `vconcomm.dll` | `common_exit_cleanup_locked` | `0x0001ce10` | `0x18001ce10` | CRT & Runtime |
+| `vconcomm.dll` | `common_exit_cleanup` | `0x0001ce48` | `0x18001ce48` | CRT & Runtime |
+| `vconcomm.dll` | `common_exit` | `0x0001cf14` | `0x18001cf14` | CRT & Runtime |
+| `vconcomm.dll` | `exit_or_terminate_process` | `0x0001cfdc` | `0x18001cfdc` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_should_terminate_process` | `0x0001d010` | `0x18001d010` | CRT & Runtime |
+| `vconcomm.dll` | `try_cor_exit_process` | `0x0001d040` | `0x18001d040` | CRT & Runtime |
+| `vconcomm.dll` | `parse_command_line<char>` | `0x0001d0dc` | `0x18001d0dc` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_allocate_argv_buffer` | `0x0001d29c` | `0x18001d29c` | CRT & Runtime |
+| `vconcomm.dll` | `_configure_narrow_argv` | `0x0001d2fc` | `0x18001d2fc` | CRT & Runtime |
+| `vconcomm.dll` | `_initialize_narrow_environment` | `0x0001d484` | `0x18001d484` | CRT & Runtime |
+| `vconcomm.dll` | `create_environment<char>` | `0x0001d4f8` | `0x18001d4f8` | CRT & Runtime |
+| `vconcomm.dll` | `free_environment<char>` | `0x0001d608` | `0x18001d608` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_uninitialize_narrow_environment` | `0x0001d64c` | `0x18001d64c` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_uninitialize_wide_environment` | `0x0001d668` | `0x18001d668` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_uninitialize_environment` | `0x0001d684` | `0x18001d684` | CRT & Runtime |
+| `vconcomm.dll` | `_register_onexit_function_locked` | `0x0001d6d0` | `0x18001d6d0` | CRT & Runtime |
+| `vconcomm.dll` | `_execute_onexit_table_locked` | `0x0001d70c` | `0x18001d70c` | CRT & Runtime |
+| `vconcomm.dll` | `_register_onexit_function_unlocked` | `0x0001d748` | `0x18001d748` | CRT & Runtime |
+| `vconcomm.dll` | `_execute_onexit_table_unlocked` | `0x0001d8f8` | `0x18001d8f8` | CRT & Runtime |
+| `vconcomm.dll` | `_execute_onexit_table` | `0x0001da28` | `0x18001da28` | CRT & Runtime |
+| `vconcomm.dll` | `_register_onexit_function` | `0x0001da94` | `0x18001da94` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_initialize_onexit_tables` | `0x0001daf0` | `0x18001daf0` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_uninitialize_environment_stub` | `0x0001db14` | `0x18001db14` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_initialize_winapi_thunks` | `0x0001db24` | `0x18001db24` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_uninitialize_locale` | `0x0001db6c` | `0x18001db6c` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_uninitialize_command_line` | `0x0001dbac` | `0x18001dbac` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_thread_attach` | `0x0001dc1c` | `0x18001dc1c` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_thread_detach` | `0x0001dc30` | `0x18001dc30` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_uninitialize` | `0x0001dc40` | `0x18001dc40` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_uninitialize_ptd_wrapper` | `0x0001dc78` | `0x18001dc78` | CRT & Runtime |
+| `vconcomm.dll` | `_initterm` | `0x0001dc88` | `0x18001dc88` | CRT & Runtime |
+| `vconcomm.dll` | `_initterm_e` | `0x0001dccc` | `0x18001dccc` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_raise_sigabrt_and_abort` | `0x0001dd14` | `0x18001dd14` | CRT & Runtime |
+| `vconcomm.dll` | `abort` | `0x0001dd40` | `0x18001dd40` | CRT & Runtime |
+| `vconcomm.dll` | `strcpy_s` | `0x0001dd98` | `0x18001dd98` | CRT & Runtime |
+| `vconcomm.dll` | `_LocaleUpdate::_LocaleUpdate` | `0x0001de00` | `0x18001de00` | CRT & Runtime |
+| `vconcomm.dll` | `strncmp` | `0x0001de90` | `0x18001de90` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_add_locale_ref` | `0x0001df10` | `0x18001df10` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_clear_ptd_mbcinfo` | `0x0001df50` | `0x18001df50` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_update_ptd_mbcinfo` | `0x0001df90` | `0x18001df90` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_release_locale_ref` | `0x0001dfd8` | `0x18001dfd8` | CRT & Runtime |
+| `vconcomm.dll` | `construct_ptd` | `0x0001e038` | `0x18001e038` | CRT & Runtime |
+| `vconcomm.dll` | `destroy_fls` | `0x0001e108` | `0x18001e108` | CRT & Runtime |
+| `vconcomm.dll` | `destroy_ptd` | `0x0001e128` | `0x18001e128` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_update_multibyte_info` | `0x0001e220` | `0x18001e220` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_freeptd` | `0x0001e288` | `0x18001e288` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_getptd` | `0x0001e2cc` | `0x18001e2cc` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_getptd_fast` | `0x0001e3a0` | `0x18001e3a0` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_getptd_noexit` | `0x0001e444` | `0x18001e444` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_getptd_noexit_offset` | `0x0001e50c` | `0x18001e50c` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_initialize_ptd` | `0x0001e5cc` | `0x18001e5cc` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_uninitialize_ptd` | `0x0001e608` | `0x18001e608` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_uninitialize_mbcinfo_locked` | `0x0001e62c` | `0x18001e62c` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_uninitialize_mbcinfo` | `0x0001e6a8` | `0x18001e6a8` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_initialize_locks` | `0x0001e6d8` | `0x18001e6d8` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_uninitialize_locks` | `0x0001e73c` | `0x18001e73c` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_is_packaged_app` | `0x0001e790` | `0x18001e790` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_mbs_to_wcs_cp<__crt_win32_buffer_internal_dynamic_resizing>` | `0x0001e7e0` | `0x18001e7e0` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_wcs_to_mbs_cp<__crt_win32_buffer_internal_dynamic_resizing>` | `0x0001e95c` | `0x18001e95c` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_expand_narrow_argv_wildcards` | `0x0001eae8` | `0x18001eae8` | CRT & Runtime |
+| `vconcomm.dll` | `expand_argument_wildcards_append<char>` | `0x0001ed2c` | `0x18001ed2c` | CRT & Runtime |
+| `vconcomm.dll` | `expand_argument_wildcards<char>` | `0x0001eeb4` | `0x18001eeb4` | CRT & Runtime |
+| `vconcomm.dll` | `_LocaleUpdate::_LocaleUpdate_ex` | `0x0001f204` | `0x18001f204` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_wcs_to_mbs_cp<__crt_win32_buffer_no_resizing>` | `0x0001f2a8` | `0x18001f2a8` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_get_module_file_name_a` | `0x0001f3c4` | `0x18001f3c4` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_update_thread_locale_data` | `0x0001f4e8` | `0x18001f4e8` | CRT & Runtime |
+| `vconcomm.dll` | `getSystemCP` | `0x0001f6b8` | `0x18001f6b8` | CRT & Runtime |
+| `vconcomm.dll` | `__acrt_initialize_multibyte_c_locale` | `0x0001f738` | `0x18001f738` | CRT & Runtime |
+| `vconcomm.dll` | `__init_ctype_codepage_tables` | `0x0001f7d0` | `0x18001f7d0` | CRT & Runtime |
+| `vconcomm.dll` | `_setmbcp` | `0x0001f9b8` | `0x18001f9b8` | CRT & Runtime |
+| `vconcomm.dll` | `__updatetmbcinfo` | `0x0001fc28` | `0x18001fc28` | CRT & Runtime |
+| `vconcomm.dll` | `__initmbctable` | `0x0001fce0` | `0x18001fce0` | CRT & Runtime |
+| `vconcomm.dll` | `__updatetmbcinfo_current_thread` | `0x0001fd40` | `0x18001fd40` | CRT & Runtime |
+| `vconcomm.dll` | `_setmbcp_nolock` | `0x0001fd5c` | `0x18001fd5c` | CRT & Runtime |
+| `vconcomm.dll` | `_ismbbtype_l` | `0x0002001c` | `0x18002001c` | CRT & Runtime |
+| `vconcomm.dll` | `__crtInitCommandLines` | `0x000200a4` | `0x1800200a4` | CRT & Runtime |
+| `vconcomm.dll` | `__crtWideCharToMultiByte` | `0x00020128` | `0x180020128` | CRT & Runtime |
+| `vconcomm.dll` | `__crtGetEnvironmentStringsA` | `0x000201d8` | `0x1800201d8` | CRT & Runtime |
+| `vconcomm.dll` | `__crtResolveWinApi` | `0x000202e8` | `0x1800202e8` | CRT & Runtime |
+| `vconcomm.dll` | `__crt_winapi_thunk_slot18` | `0x000204a8` | `0x1800204a8` | CRT & Runtime |
+| `vconcomm.dll` | `__crt_winapi_thunk_slot00` | `0x00020500` | `0x180020500` | CRT & Runtime |
+| `vconcomm.dll` | `__crtInitializeCriticalSectionEx` | `0x00020564` | `0x180020564` | CRT & Runtime |
+| `vconcomm.dll` | `__crtLCMapStringEx` | `0x000205d4` | `0x1800205d4` | CRT & Runtime |
+| `vconcomm.dll` | `__crtLocaleNameToLCID` | `0x000206c0` | `0x1800206c0` | CRT & Runtime |
+| `vconcomm.dll` | `__crtInitWinApiCache` | `0x00020720` | `0x180020720` | CRT & Runtime |
+| `vconcomm.dll` | `__crtFreeWinApiModules` | `0x00020744` | `0x180020744` | CRT & Runtime |
+| `vconcomm.dll` | `_heap_init` | `0x00020788` | `0x180020788` | CRT & Runtime |
+| `vconcomm.dll` | `_ioinit_inherited_handles` | `0x000207b0` | `0x1800207b0` | CRT & Runtime |
+| `vconcomm.dll` | `_ioinit_std_handles` | `0x000208a0` | `0x1800208a0` | CRT & Runtime |
+| `vconcomm.dll` | `_ioinit` | `0x000209a8` | `0x1800209a8` | CRT & Runtime |
+| `vconcomm.dll` | `_ioterm` | `0x000209e4` | `0x1800209e4` | CRT & Runtime |
+| `vconcomm.dll` | `_initterm_e` | `0x00020a24` | `0x180020a24` | CRT & Runtime |
+| `vconcomm.dll` | `_initterm_e_cleanup` | `0x00020ab8` | `0x180020ab8` | CRT & Runtime |
+| `vconcomm.dll` | `__get_sigabrt_handler` | `0x00020b08` | `0x180020b08` | CRT & Runtime |
+| `vconcomm.dll` | `__get_sigabrt_handler_locked` | `0x00020b50` | `0x180020b50` | CRT & Runtime |
+| `vconcomm.dll` | `raise` | `0x00020ba0` | `0x180020ba0` | CRT & Runtime |
+| `vconcomm.dll` | `_flsall_single_stream` | `0x00020e80` | `0x180020e80` | CRT & Runtime |
+| `vconcomm.dll` | `_flsall_locked` | `0x00020f1c` | `0x180020f1c` | CRT & Runtime |
+| `vconcomm.dll` | `_flsall` | `0x00020ffc` | `0x180020ffc` | CRT & Runtime |
+| `vconcomm.dll` | `_flush` | `0x0002105c` | `0x18002105c` | CRT & Runtime |
+| `vconcomm.dll` | `_fflush_nolock` | `0x000210e8` | `0x1800210e8` | CRT & Runtime |
+| `vconcomm.dll` | `__initstdio` | `0x000211c4` | `0x1800211c4` | CRT & Runtime |
+| `vconcomm.dll` | `__endstdio` | `0x000212e4` | `0x1800212e4` | CRT & Runtime |
+| `vconcomm.dll` | `_LocaleUpdate_SyncLocInfo` | `0x00021358` | `0x180021358` | CRT & Runtime |
+| `vconcomm.dll` | `_LocaleUpdate_SyncLocInfoIndexed` | `0x0002138c` | `0x18002138c` | CRT & Runtime |
+| `vconcomm.dll` | `_LocaleUpdate_SyncMbcInfo` | `0x000213c4` | `0x1800213c4` | CRT & Runtime |
+| `vconcomm.dll` | `_LocaleUpdate_SyncMbcInfoIndexed` | `0x000213f8` | `0x1800213f8` | CRT & Runtime |
+| `vconcomm.dll` | `_mbtowc_l` | `0x00021430` | `0x180021430` | CRT & Runtime |
+| `vconcomm.dll` | `_fileno` | `0x000215a8` | `0x1800215a8` | CRT & Runtime |
+| `vconcomm.dll` | `__freetlocinfo` | `0x0002165c` | `0x18002165c` | CRT & Runtime |
+| `vconcomm.dll` | `__free_lconv` | `0x000217fc` | `0x1800217fc` | CRT & Runtime |
+| `vconcomm.dll` | `__removelocaleref` | `0x0002185c` | `0x18002185c` | CRT & Runtime |
+| `vconcomm.dll` | `__updatetlocinfo` | `0x00021904` | `0x180021904` | CRT & Runtime |
+| `vconcomm.dll` | `_updatetlocinfoEx_nolock` | `0x00021974` | `0x180021974` | CRT & Runtime |
+| `vconcomm.dll` | `__free_lconv_num_and_mon_ext` | `0x000219dc` | `0x1800219dc` | CRT & Runtime |
+| `vconcomm.dll` | `__free_lconv_mon` | `0x00021ae8` | `0x180021ae8` | CRT & Runtime |
+| `vconcomm.dll` | `__free_string_array` | `0x00021b54` | `0x180021b54` | CRT & Runtime |
+| `vconcomm.dll` | `__free_lc_time` | `0x00021b88` | `0x180021b88` | CRT & Runtime |
+| `vconcomm.dll` | `__crtGetStringTypeA` | `0x00021c90` | `0x180021c90` | CRT & Runtime |
+| `vconcomm.dll` | `qsort` | `0x00021e30` | `0x180021e30` | CRT & Runtime |
+| `vconcomm.dll` | `strncpy_s` | `0x00022240` | `0x180022240` | CRT & Runtime |
+| `vconcomm.dll` | `strpbrk_bitmap_fallback` | `0x00022330` | `0x180022330` | CRT & Runtime |
+| `vconcomm.dll` | `strpbrk` | `0x000223d0` | `0x1800223d0` | CRT & Runtime |
+| `vconcomm.dll` | `_mbsdec_l` | `0x000227a0` | `0x1800227a0` | CRT & Runtime |
+| `vconcomm.dll` | `__crtLCMapStringA_stat` | `0x00022834` | `0x180022834` | CRT & Runtime |
+| `vconcomm.dll` | `__crtLCMapStringA` | `0x00022b54` | `0x180022b54` | CRT & Runtime |
+| `vconcomm.dll` | `__initmbctable_wrapper` | `0x00022bec` | `0x180022bec` | CRT & Runtime |
+| `vconcomm.dll` | `__crtDownlevelLocaleNameToLCID` | `0x00022c04` | `0x180022c04` | CRT & Runtime |
+| `vconcomm.dll` | `__alloc_pioinfo_block` | `0x00022cac` | `0x180022cac` | CRT & Runtime |
+| `vconcomm.dll` | `__free_pioinfo_block` | `0x00022d54` | `0x180022d54` | CRT & Runtime |
+| `vconcomm.dll` | `__ensure_pioinfo_capacity` | `0x00022da4` | `0x180022da4` | CRT & Runtime |
+| `vconcomm.dll` | `_free_osfhnd` | `0x00022e9c` | `0x180022e9c` | CRT & Runtime |
+| `vconcomm.dll` | `_get_osfhandle` | `0x00022f58` | `0x180022f58` | CRT & Runtime |
+| `vconcomm.dll` | `_commit_locked` | `0x00022fd0` | `0x180022fd0` | CRT & Runtime |
+| `vconcomm.dll` | `_commit` | `0x0002305c` | `0x18002305c` | CRT & Runtime |
+| `vconcomm.dll` | `_write_console_text` | `0x000230f0` | `0x1800230f0` | CRT & Runtime |
+| `vconcomm.dll` | `_write_text_ansi` | `0x0002357c` | `0x18002357c` | CRT & Runtime |
+| `vconcomm.dll` | `_write_text_utf16` | `0x00023680` | `0x180023680` | CRT & Runtime |
+| `vconcomm.dll` | `_write_text_utf8_from_utf16` | `0x0002379c` | `0x18002379c` | CRT & Runtime |
+| `vconcomm.dll` | `_write` | `0x0002390c` | `0x18002390c` | CRT & Runtime |
+| `vconcomm.dll` | `_write_nolock` | `0x00023a34` | `0x180023a34` | CRT & Runtime |
+| `vconcomm.dll` | `_fcloseall` | `0x00023d44` | `0x180023d44` | CRT & Runtime |
+| `vconcomm.dll` | `_freebuf` | `0x00023df8` | `0x180023df8` | CRT & Runtime |
+| `vconcomm.dll` | `_isatty` | `0x00023e38` | `0x180023e38` | CRT & Runtime |
+| `vconcomm.dll` | `__mbtowc_utf8` | `0x00023e98` | `0x180023e98` | CRT & Runtime |
+| `vconcomm.dll` | `__mbstowcs_utf8` | `0x00023edc` | `0x180023edc` | CRT & Runtime |
+| `vconcomm.dll` | `_lseeki64_nolock` | `0x000240ec` | `0x1800240ec` | CRT & Runtime |
+| `vconcomm.dll` | `_putwch_nolock` | `0x000241a0` | `0x1800241a0` | CRT & Runtime |
+| `vconcomm.dll` | `fclose` | `0x000241dc` | `0x1800241dc` | CRT & Runtime |
+| `vconcomm.dll` | `_fclose_nolock` | `0x00024258` | `0x180024258` | CRT & Runtime |
+| `vconcomm.dll` | `fclose_wrapper` | `0x000242fc` | `0x1800242fc` | CRT & Runtime |
+| `vconcomm.dll` | `log10` | `0x000243a0` | `0x1800243a0` | CRT & Runtime |
+| `vconcomm.dll` | `__mbrtowc_utf8` | `0x00024968` | `0x180024968` | CRT & Runtime |
+| `vconcomm.dll` | `__initconout` | `0x00024b44` | `0x180024b44` | CRT & Runtime |
+| `vconcomm.dll` | `__termconout` | `0x00024b98` | `0x180024b98` | CRT & Runtime |
+| `vconcomm.dll` | `__write_console_w_retry` | `0x00024bb4` | `0x180024bb4` | CRT & Runtime |
+| `vconcomm.dll` | `_close_locked` | `0x00024c74` | `0x180024c74` | CRT & Runtime |
+| `vconcomm.dll` | `_close` | `0x00024cec` | `0x180024cec` | CRT & Runtime |
+| `vconcomm.dll` | `_close_nolock` | `0x00024db0` | `0x180024db0` | CRT & Runtime |
+| `vconcomm.dll` | `_handle_matherr` | `0x00024e9c` | `0x180024e9c` | CRT & Runtime |
+| `vconcomm.dll` | `_fpieee_check_unmasked_exceptions` | `0x00024f04` | `0x180024f04` | CRT & Runtime |
+| `vconcomm.dll` | `_raise_exc_ex` | `0x00024fc0` | `0x180024fc0` | CRT & Runtime |
+| `vconcomm.dll` | `__isa_available_init_avx` | `0x000250f0` | `0x1800250f0` | CRT & Runtime |
+| `vconcomm.dll` | `__crt_math_error_thunk` | `0x00025160` | `0x180025160` | CRT & Runtime |
+| `vconcomm.dll` | `__crt_math_error_dispatch` | `0x00025180` | `0x180025180` | CRT & Runtime |
+| `vconcomm.dll` | `_get_mxcsr` | `0x00025230` | `0x180025230` | CRT & Runtime |
+| `vconcomm.dll` | `_raise_exc_thunk` | `0x00025280` | `0x180025280` | CRT & Runtime |
+| `vconcomm.dll` | `_raise_exc` | `0x000252a8` | `0x1800252a8` | CRT & Runtime |
+| `vconcomm.dll` | `_set_math_errno` | `0x000255b8` | `0x1800255b8` | CRT & Runtime |
+| `vconcomm.dll` | `_clrfp` | `0x000255e8` | `0x1800255e8` | CRT & Runtime |
+| `vconcomm.dll` | `_ctrlfp` | `0x00025608` | `0x180025608` | CRT & Runtime |
+| `vconcomm.dll` | `_set_statfp` | `0x00025684` | `0x180025684` | CRT & Runtime |
+| `vconcomm.dll` | `_statfp` | `0x000256a4` | `0x1800256a4` | CRT & Runtime |
+| `vconcomm.dll` | `_IsNonwritableInCurrentImage` | `0x00025710` | `0x180025710` | CRT & Runtime |
+| `vconcomm.dll` | `__GSHandlerCheck` | `0x0002578c` | `0x18002578c` | CRT & Runtime |
+| `vconcomm.dll` | `__GSHandlerCheckCommon` | `0x000257ac` | `0x1800257ac` | CRT & Runtime |
+| `vconcomm.dll` | `__security_check_cookie` | `0x00025820` | `0x180025820` | CRT & Runtime |
+| `vconcomm.dll` | `__GSHandlerCheck_SEH` | `0x00025840` | `0x180025840` | CRT & Runtime |
+| `vconcomm.dll` | `__CxxUnhandledExceptionFilter` | `0x000258c0` | `0x1800258c0` | CRT & Runtime |
+| `vconcomm.dll` | `_guard_dispatch_icall_nop` | `0x00025940` | `0x180025940` | CRT & Runtime |
+| `vconcomm.dll` | `memcpy_byte_loop` | `0x00025970` | `0x180025970` | CRT & Runtime |
+| `vconcomm.dll` | `memcpy_memmove` | `0x00025980` | `0x180025980` | CRT & Runtime |
+| `vconcomm.dll` | `memset_byte_loop` | `0x00026010` | `0x180026010` | CRT & Runtime |
+| `vconcomm.dll` | `memset` | `0x00026020` | `0x180026020` | CRT & Runtime |
+| `vconcomm.dll` | `memcmp` | `0x000263c0` | `0x1800263c0` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_filter_access_violation_0x26490` | `0x00026490` | `0x180026490` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_clear_lock_0x264a8` | `0x000264a8` | `0x1800264a8` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_0x264bf` | `0x000264bf` | `0x1800264bf` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_filter_0x264d8` | `0x000264d8` | `0x1800264d8` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_filter_xcpt_0x264ec` | `0x000264ec` | `0x1800264ec` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_filter_cxx_terminate_0x26522` | `0x00026522` | `0x180026522` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_filter_cxx_catch_0x265b8` | `0x000265b8` | `0x1800265b8` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_filter_cxx_unwind_0x26660` | `0x00026660` | `0x180026660` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_cxx_cleanup_0x26685` | `0x00026685` | `0x180026685` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_0x2670b` | `0x0002670b` | `0x18002670b` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_dec_processing_throw` | `0x00026721` | `0x180026721` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_crt_0x26744` | `0x00026744` | `0x180026744` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_filter_cxx_exc_0x2675e` | `0x0002675e` | `0x18002675e` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_crt_0x2678b` | `0x0002678b` | `0x18002678b` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_crt_0x267a5` | `0x000267a5` | `0x1800267a5` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_crt_lock5` | `0x000267bf` | `0x1800267bf` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_crt_lock7` | `0x000267d8` | `0x1800267d8` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_crt_lock3_cond` | `0x000267f1` | `0x1800267f1` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_file_0x26812` | `0x00026812` | `0x180026812` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_crt_0x2682d` | `0x0002682d` | `0x18002682d` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_crt_lock4` | `0x0002684a` | `0x18002684a` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_fd_0x26863` | `0x00026863` | `0x180026863` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_fd_0x2687d` | `0x0002687d` | `0x18002687d` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_crt_lock8` | `0x00026894` | `0x180026894` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_fin_unlock_file_0x268ad` | `0x000268ad` | `0x1800268ad` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_filter_av_or_illegal_insn` | `0x000268c5` | `0x1800268c5` | CRT & Runtime |
+| `vconcomm.dll` | `__seh_filter_access_violation_0x26900` | `0x00026900` | `0x180026900` | CRT & Runtime |
+| `vconcomm.dll` | `CUtlVector_GlobalCleanup_AtExit_180026930` | `0x00026930` | `0x180026930` | Tier0 & Containers |
+| `vconcomm.dll` | `CVConSocketThread::DrainQueues::__unwind_1526` | `0x00001526` | `0x180001526` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConSocketThread::DrainQueues::__unwind_1590` | `0x00001590` | `0x180001590` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConSocketThread::EnqueueSendPacket::__unwind_1697` | `0x00001697` | `0x180001697` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConSocketThread::EnqueueSendPacket::__unwind_169f` | `0x0000169f` | `0x18000169f` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConSocketThread::EnqueueSendPacket::__unwind_1749` | `0x00001749` | `0x180001749` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConSocketThread::EnqueueSendPacket::__unwind_17d8` | `0x000017d8` | `0x1800017d8` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::Run::__unwind_1e2c` | `0x00001e2c` | `0x180001e2c` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::Run::__unwind_1e38` | `0x00001e38` | `0x180001e38` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::Run::__unwind_1ebc` | `0x00001ebc` | `0x180001ebc` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::Run::__unwind_1ec1` | `0x00001ec1` | `0x180001ec1` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::Run::__unwind_1f9b` | `0x00001f9b` | `0x180001f9b` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::Run::__unwind_1fbc` | `0x00001fbc` | `0x180001fbc` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::Run::__unwind_1fd4` | `0x00001fd4` | `0x180001fd4` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::Run::__unwind_200b` | `0x0000200b` | `0x18000200b` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConPacket::BuildAddonList::__unwind_232f` | `0x0000232f` | `0x18000232f` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConPacket::BuildAddonList::__unwind_23b7` | `0x000023b7` | `0x1800023b7` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConPacket::BuildChannels::__unwind_23dd` | `0x000023dd` | `0x1800023dd` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConPacket::BuildChannels::__unwind_26dd` | `0x000026dd` | `0x1800026dd` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConConVarEntry::InitFromConVar::__unwind_286e` | `0x0000286e` | `0x18000286e` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConConVarEntry::InitFromConVar::__unwind_2897` | `0x00002897` | `0x180002897` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConConVarEntry::InitFromConVar::__unwind_2a1b` | `0x00002a1b` | `0x180002a1b` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConConVarEntry::InitFromConVar::__unwind_2a23` | `0x00002a23` | `0x180002a23` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConCommSocketThread::RecvAndDispatchPackets::__unwind_2d2b` | `0x00002d2b` | `0x180002d2b` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::RecvAndDispatchPackets::__unwind_2d94` | `0x00002d94` | `0x180002d94` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::RecvAndDispatchPackets::__unwind_2db1` | `0x00002db1` | `0x180002db1` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::RecvAndDispatchPackets::__unwind_2f37` | `0x00002f37` | `0x180002f37` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::RecvAndDispatchPackets::__unwind_2f5a` | `0x00002f5a` | `0x180002f5a` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::RecvAndDispatchPackets::__unwind_2f68` | `0x00002f68` | `0x180002f68` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::RecvAndDispatchPackets::__unwind_2f9f` | `0x00002f9f` | `0x180002f9f` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::FlushSendQueue::__unwind_2fef` | `0x00002fef` | `0x180002fef` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::FlushSendQueue::__unwind_30fc` | `0x000030fc` | `0x1800030fc` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::PumpIO::__unwind_311d` | `0x0000311d` | `0x18000311d` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::PumpIO::__unwind_329d` | `0x0000329d` | `0x18000329d` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::PumpIO::__unwind_33e7` | `0x000033e7` | `0x1800033e7` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommSocketThread::PumpIO::__unwind_341f` | `0x0000341f` | `0x18000341f` | VConComm & Telemetry |
+| `vconcomm.dll` | `VCon_AppendPortOwnerDetails::__unwind_437e` | `0x0000437e` | `0x18000437e` | VConComm & Telemetry |
+| `vconcomm.dll` | `VCon_AppendPortOwnerDetails::__unwind_43be` | `0x000043be` | `0x1800043be` | VConComm & Telemetry |
+| `vconcomm.dll` | `VCon_AppendPortOwnerDetails::__unwind_441e` | `0x0000441e` | `0x18000441e` | VConComm & Telemetry |
+| `vconcomm.dll` | `VCon_AppendPortOwnerDetails::__unwind_447c` | `0x0000447c` | `0x18000447c` | VConComm & Telemetry |
+| `vconcomm.dll` | `VCon_AppendPortOwnerDetails::__unwind_456b` | `0x0000456b` | `0x18000456b` | VConComm & Telemetry |
+| `vconcomm.dll` | `VCon_AppendPortOwnerDetails::__unwind_4586` | `0x00004586` | `0x180004586` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConPingHandler::OnPacket::__unwind_45d9` | `0x000045d9` | `0x1800045d9` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConPingHandler::OnPacket::__unwind_463a` | `0x0000463a` | `0x18000463a` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConUserNameHandler::OnPacket::__unwind_46d8` | `0x000046d8` | `0x1800046d8` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConUserNameHandler::OnPacket::__unwind_46e0` | `0x000046e0` | `0x1800046e0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConUserNameHandler::OnPacket::__unwind_4772` | `0x00004772` | `0x180004772` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConUserNameHandler::OnPacket::__unwind_479e` | `0x0000479e` | `0x18000479e` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConChannelHandler::OnPacket::__unwind_47f0` | `0x000047f0` | `0x1800047f0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConChannelHandler::OnPacket::__unwind_481f` | `0x0000481f` | `0x18000481f` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConChannelListener::OnChannelRegistered::__unwind_4c10` | `0x00004c10` | `0x180004c10` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConChannelListener::OnChannelRegistered::__unwind_4c93` | `0x00004c93` | `0x180004c93` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConModuleMappingListener::OnModuleLoaded::__unwind_4d08` | `0x00004d08` | `0x180004d08` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConModuleMappingListener::OnModuleLoaded::__unwind_4d94` | `0x00004d94` | `0x180004d94` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConVMEncoderListener::OnEncoderRegistered::__unwind_4dd5` | `0x00004dd5` | `0x180004dd5` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConVMEncoderListener::OnEncoderRegistered::__unwind_4eeb` | `0x00004eeb` | `0x180004eeb` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConVMEncoderListener::OnEncodingIndex::__unwind_4f22` | `0x00004f22` | `0x180004f22` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConVMEncoderListener::OnEncodingIndex::__unwind_4fde` | `0x00004fde` | `0x180004fde` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommMessagePumpThread::Run::__unwind_5084` | `0x00005084` | `0x180005084` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConCommMessagePumpThread::Run::__unwind_5172` | `0x00005172` | `0x180005172` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::Shutdown::__unwind_5e31` | `0x00005e31` | `0x180005e31` | AppSystem |
+| `vconcomm.dll` | `CVConComm::Shutdown::__unwind_5e36` | `0x00005e36` | `0x180005e36` | AppSystem |
+| `vconcomm.dll` | `CVConComm::Shutdown::__unwind_5fbc` | `0x00005fbc` | `0x180005fbc` | AppSystem |
+| `vconcomm.dll` | `CVConComm::Shutdown::__unwind_6002` | `0x00006002` | `0x180006002` | AppSystem |
+| `vconcomm.dll` | `CVConComm::Shutdown::__unwind_603d` | `0x0000603d` | `0x18000603d` | AppSystem |
+| `vconcomm.dll` | `CVConComm::Shutdown::__unwind_6084` | `0x00006084` | `0x180006084` | AppSystem |
+| `vconcomm.dll` | `CVConComm::WaitForConnection::__unwind_60d0` | `0x000060d0` | `0x1800060d0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::WaitForConnection::__unwind_619e` | `0x0000619e` | `0x18000619e` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetThreadedMessagePump::__unwind_6264` | `0x00006264` | `0x180006264` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetThreadedMessagePump::__unwind_62d0` | `0x000062d0` | `0x1800062d0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::OpenOrFocusVConsoleWithArgs::__unwind_694f` | `0x0000694f` | `0x18000694f` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::OpenOrFocusVConsoleWithArgs::__unwind_69ed` | `0x000069ed` | `0x1800069ed` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetAppInfo::__unwind_6f6d` | `0x00006f6d` | `0x180006f6d` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetAppInfo::__unwind_7047` | `0x00007047` | `0x180007047` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetReturnToWindow::__unwind_706e` | `0x0000706e` | `0x18000706e` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetReturnToWindow::__unwind_7095` | `0x00007095` | `0x180007095` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetReturnToWindow::__unwind_717c` | `0x0000717c` | `0x18000717c` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetReturnToWindow::__unwind_718b` | `0x0000718b` | `0x18000718b` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetAddonList::__unwind_71d5` | `0x000071d5` | `0x1800071d5` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SetAddonList::__unwind_7266` | `0x00007266` | `0x180007266` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::Pump::__unwind_72bb` | `0x000072bb` | `0x1800072bb` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::Pump::__unwind_733d` | `0x0000733d` | `0x18000733d` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::PollConnections::__unwind_7393` | `0x00007393` | `0x180007393` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::PollConnections::__unwind_7857` | `0x00007857` | `0x180007857` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::DispatchPacket::__unwind_7885` | `0x00007885` | `0x180007885` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::DispatchPacket::__unwind_7a92` | `0x00007a92` | `0x180007a92` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SendClientHandshake::__unwind_7bd8` | `0x00007bd8` | `0x180007bd8` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SendClientHandshake::__unwind_7be5` | `0x00007be5` | `0x180007be5` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SendClientHandshake::__unwind_7d92` | `0x00007d92` | `0x180007d92` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SendClientHandshake::__unwind_7dc6` | `0x00007dc6` | `0x180007dc6` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SendClientHandshake::__unwind_7e06` | `0x00007e06` | `0x180007e06` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::FlushBufferedLogsToClient::__unwind_7e86` | `0x00007e86` | `0x180007e86` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::FlushBufferedLogsToClient::__unwind_7ef0` | `0x00007ef0` | `0x180007ef0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::FlushBufferedLogsToClient::__unwind_8052` | `0x00008052` | `0x180008052` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::FlushBufferedLogsToClient::__unwind_8357` | `0x00008357` | `0x180008357` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::FlushBufferedLogsToClient::__unwind_8372` | `0x00008372` | `0x180008372` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::ClearLogBuffer::__unwind_83aa` | `0x000083aa` | `0x1800083aa` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::ClearLogBuffer::__unwind_8503` | `0x00008503` | `0x180008503` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::UnregisterPacketHandler::__unwind_87ca` | `0x000087ca` | `0x1800087ca` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::UnregisterPacketHandler::__unwind_883d` | `0x0000883d` | `0x18000883d` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::UnregisterPacketHandler::__unwind_88c5` | `0x000088c5` | `0x1800088c5` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::UnregisterPacketHandler::__unwind_88d5` | `0x000088d5` | `0x1800088d5` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::GetClientInfo::__unwind_92d1` | `0x000092d1` | `0x1800092d1` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::GetClientInfo::__unwind_92e0` | `0x000092e0` | `0x1800092e0` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::GetClientInfo::__unwind_932c` | `0x0000932c` | `0x18000932c` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::GetClientInfo::__unwind_933e` | `0x0000933e` | `0x18000933e` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::Cmd_VConClients::__unwind_940f` | `0x0000940f` | `0x18000940f` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConComm::Cmd_VConClients::__unwind_9641` | `0x00009641` | `0x180009641` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConComm::SendAllConVarsKV3::__unwind_978c` | `0x0000978c` | `0x18000978c` | ConVar & Configuration |
+| `vconcomm.dll` | `CVConComm::SendAllConVarsKV3::__unwind_9be5` | `0x00009be5` | `0x180009be5` | ConVar & Configuration |
+| `vconcomm.dll` | `VCon_EnumLoadedModulesCallback::__unwind_a478` | `0x0000a478` | `0x18000a478` | VConComm & Telemetry |
+| `vconcomm.dll` | `VCon_EnumLoadedModulesCallback::__unwind_a4ba` | `0x0000a4ba` | `0x18000a4ba` | VConComm & Telemetry |
+| `vconcomm.dll` | `VCon_EnumVMEncodingIndicesCallback::__unwind_a620` | `0x0000a620` | `0x18000a620` | VConComm & Telemetry |
+| `vconcomm.dll` | `VCon_EnumVMEncodingIndicesCallback::__unwind_a673` | `0x0000a673` | `0x18000a673` | VConComm & Telemetry |
+| `vconcomm.dll` | `CUtlVector<CUtlString>::CopyArray::__unwind_a8ae` | `0x0000a8ae` | `0x18000a8ae` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<CUtlString>::CopyArray::__unwind_a8ce` | `0x0000a8ce` | `0x18000a8ce` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<CUtlString>::CopyArray::__unwind_a911` | `0x0000a911` | `0x18000a911` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<CUtlString>::CopyArray::__unwind_a973` | `0x0000a973` | `0x18000a973` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<CUtlString>::CopyArray::__unwind_a989` | `0x0000a989` | `0x18000a989` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<CUtlString>::EnsureCapacity::__unwind_aa0a` | `0x0000aa0a` | `0x18000aa0a` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<CUtlString>::EnsureCapacity::__unwind_aae2` | `0x0000aae2` | `0x18000aae2` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<CVConConVarEntry>::PurgeAndDestruct::__unwind_acf0` | `0x0000acf0` | `0x18000acf0` | ConVar & Configuration |
+| `vconcomm.dll` | `CUtlVector<CVConConVarEntry>::PurgeAndDestruct::__unwind_ad09` | `0x0000ad09` | `0x18000ad09` | ConVar & Configuration |
+| `vconcomm.dll` | `CUtlVector<CVConConVarEntry>::PurgeAndDestruct::__unwind_adb7` | `0x0000adb7` | `0x18000adb7` | ConVar & Configuration |
+| `vconcomm.dll` | `CUtlVector<CVConConVarEntry>::PurgeAndDestruct::__unwind_adcf` | `0x0000adcf` | `0x18000adcf` | ConVar & Configuration |
+| `vconcomm.dll` | `CUtlMemory<void*>::EnsureCapacity::__unwind_b1e1` | `0x0000b1e1` | `0x18000b1e1` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<void*>::EnsureCapacity::__unwind_b234` | `0x0000b234` | `0x18000b234` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<void*>::EnsureCapacity::__unwind_b267` | `0x0000b267` | `0x18000b267` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<void*>::EnsureCapacity::__unwind_b2af` | `0x0000b2af` | `0x18000b2af` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::Unlink::__unwind_b53a` | `0x0000b53a` | `0x18000b53a` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::Unlink::__unwind_b545` | `0x0000b545` | `0x18000b545` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::Unlink::__unwind_b712` | `0x0000b712` | `0x18000b712` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::Unlink::__unwind_b908` | `0x0000b908` | `0x18000b908` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, void*>::InsertOrUpdate::__unwind_b995` | `0x0000b995` | `0x18000b995` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, void*>::InsertOrUpdate::__unwind_b9fa` | `0x0000b9fa` | `0x18000b9fa` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, CUtlString>::InsertOrUpdate::__unwind_bb27` | `0x0000bb27` | `0x18000bb27` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, CUtlString>::InsertOrUpdate::__unwind_bb8c` | `0x0000bb8c` | `0x18000bb8c` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<RBNode_t>::EnsureCapacity::__unwind_be01` | `0x0000be01` | `0x18000be01` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<RBNode_t>::EnsureCapacity::__unwind_be54` | `0x0000be54` | `0x18000be54` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<RBNode_t>::EnsureCapacity::__unwind_be87` | `0x0000be87` | `0x18000be87` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<RBNode_t>::EnsureCapacity::__unwind_becb` | `0x0000becb` | `0x18000becb` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<char>::InsertMultipleBefore::__unwind_beff` | `0x0000beff` | `0x18000beff` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<char>::InsertMultipleBefore::__unwind_bf11` | `0x0000bf11` | `0x18000bf11` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<char>::InsertMultipleBefore::__unwind_bf38` | `0x0000bf38` | `0x18000bf38` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<char>::InsertMultipleBefore::__unwind_bfbe` | `0x0000bfbe` | `0x18000bfbe` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<char>::InsertMultipleBefore::__unwind_bfce` | `0x0000bfce` | `0x18000bfce` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<char>::InsertMultipleBefore::__unwind_c00b` | `0x0000c00b` | `0x18000c00b` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<void*>::InsertMultipleBefore::__unwind_c03f` | `0x0000c03f` | `0x18000c03f` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<void*>::InsertMultipleBefore::__unwind_c051` | `0x0000c051` | `0x18000c051` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<void*>::InsertMultipleBefore::__unwind_c078` | `0x0000c078` | `0x18000c078` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<void*>::InsertMultipleBefore::__unwind_c106` | `0x0000c106` | `0x18000c106` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<void*>::InsertMultipleBefore::__unwind_c116` | `0x0000c116` | `0x18000c116` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<void*>::InsertMultipleBefore::__unwind_c158` | `0x0000c158` | `0x18000c158` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::LinkNode::__unwind_c880` | `0x0000c880` | `0x18000c880` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::LinkNode::__unwind_c8d1` | `0x0000c8d1` | `0x18000c8d1` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, CUtlString>::Purge::__unwind_c9c9` | `0x0000c9c9` | `0x18000c9c9` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, CUtlString>::Purge::__unwind_c9d6` | `0x0000c9d6` | `0x18000c9d6` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, CUtlString>::Purge::__unwind_ca5b` | `0x0000ca5b` | `0x18000ca5b` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, CUtlString>::Purge::__unwind_ca6a` | `0x0000ca6a` | `0x18000ca6a` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, CUtlString>::LinkNode::__unwind_cadf` | `0x0000cadf` | `0x18000cadf` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree<uint, CUtlString>::LinkNode::__unwind_cb87` | `0x0000cb87` | `0x18000cb87` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<CVConConVarEnumEntry>::PurgeAndDestruct::__unwind_cc34` | `0x0000cc34` | `0x18000cc34` | ConVar & Configuration |
+| `vconcomm.dll` | `CUtlVector<CVConConVarEnumEntry>::PurgeAndDestruct::__unwind_cc41` | `0x0000cc41` | `0x18000cc41` | ConVar & Configuration |
+| `vconcomm.dll` | `CUtlVector<CVConConVarEnumEntry>::PurgeAndDestruct::__unwind_cc9a` | `0x0000cc9a` | `0x18000cc9a` | ConVar & Configuration |
+| `vconcomm.dll` | `CUtlVector<CVConConVarEnumEntry>::PurgeAndDestruct::__unwind_ccae` | `0x0000ccae` | `0x18000ccae` | ConVar & Configuration |
+| `vconcomm.dll` | `CUtlRBTree::RotateLeft::__unwind_cd1e` | `0x0000cd1e` | `0x18000cd1e` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateLeft::__unwind_cd26` | `0x0000cd26` | `0x18000cd26` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateLeft::__unwind_cd33` | `0x0000cd33` | `0x18000cd33` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateLeft::__unwind_cdca` | `0x0000cdca` | `0x18000cdca` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateLeft::__unwind_ce61` | `0x0000ce61` | `0x18000ce61` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateLeft::__unwind_cf1e` | `0x0000cf1e` | `0x18000cf1e` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateLeft::__unwind_cf34` | `0x0000cf34` | `0x18000cf34` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateRight::__unwind_cf5e` | `0x0000cf5e` | `0x18000cf5e` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateRight::__unwind_cf66` | `0x0000cf66` | `0x18000cf66` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateRight::__unwind_cf73` | `0x0000cf73` | `0x18000cf73` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateRight::__unwind_d009` | `0x0000d009` | `0x18000d009` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateRight::__unwind_d0a2` | `0x0000d0a2` | `0x18000d0a2` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateRight::__unwind_d160` | `0x0000d160` | `0x18000d160` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::RotateRight::__unwind_d177` | `0x0000d177` | `0x18000d177` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::InsertRebalance::__unwind_d1ac` | `0x0000d1ac` | `0x18000d1ac` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::InsertRebalance::__unwind_d1bd` | `0x0000d1bd` | `0x18000d1bd` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::InsertRebalance::__unwind_d599` | `0x0000d599` | `0x18000d599` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlRBTree::InsertRebalance::__unwind_d5a7` | `0x0000d5a7` | `0x18000d5a7` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<void*>::Grow::__unwind_d5e9` | `0x0000d5e9` | `0x18000d5e9` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlMemory<void*>::Grow::__unwind_d684` | `0x0000d684` | `0x18000d684` | Tier0 & Containers |
+| `vconcomm.dll` | `ExtractModuleMetadata::__unwind_db08` | `0x0000db08` | `0x18000db08` | Engine Interface |
+| `vconcomm.dll` | `ExtractModuleMetadata::__unwind_db4d` | `0x0000db4d` | `0x18000db4d` | Engine Interface |
+| `vconcomm.dll` | `ExtractModuleMetadata::__unwind_db9c` | `0x0000db9c` | `0x18000db9c` | Engine Interface |
+| `vconcomm.dll` | `CUtlVector<SocketSlot_t>::InsertMultipleBefore::__unwind_e52f` | `0x0000e52f` | `0x18000e52f` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<SocketSlot_t>::InsertMultipleBefore::__unwind_e541` | `0x0000e541` | `0x18000e541` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<SocketSlot_t>::InsertMultipleBefore::__unwind_e568` | `0x0000e568` | `0x18000e568` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<SocketSlot_t>::InsertMultipleBefore::__unwind_e5f6` | `0x0000e5f6` | `0x18000e5f6` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<SocketSlot_t>::InsertMultipleBefore::__unwind_e606` | `0x0000e606` | `0x18000e606` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<SocketSlot_t>::InsertMultipleBefore::__unwind_e64a` | `0x0000e64a` | `0x18000e64a` | Tier0 & Containers |
+| `vconcomm.dll` | `AppSystem_ConnectAndRegisterConVars::__unwind_ef10` | `0x0000ef10` | `0x18000ef10` | AppSystem |
+| `vconcomm.dll` | `AppSystem_ConnectAndRegisterConVars::__unwind_ef8c` | `0x0000ef8c` | `0x18000ef8c` | AppSystem |
+| `vconcomm.dll` | `ConVar_RegisterPendingConVars::__unwind_fdc6` | `0x0000fdc6` | `0x18000fdc6` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVar_RegisterPendingConVars::__unwind_fea2` | `0x0000fea2` | `0x18000fea2` | ConVar & Configuration |
+| `vconcomm.dll` | `ConVar_RegisterPendingConVars::__unwind_fea7` | `0x0000fea7` | `0x18000fea7` | ConVar & Configuration |
+| `vconcomm.dll` | `CUtlVector<void*>::GrowOrResizeMemory::__unwind_10461` | `0x00010461` | `0x180010461` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<void*>::GrowOrResizeMemory::__unwind_10535` | `0x00010535` | `0x180010535` | Tier0 & Containers |
+| `vconcomm.dll` | `CLogFormatter::FormatPrefix::__unwind_10565` | `0x00010565` | `0x180010565` | VConComm & Telemetry |
+| `vconcomm.dll` | `CLogFormatter::FormatPrefix::__unwind_10656` | `0x00010656` | `0x180010656` | VConComm & Telemetry |
+| `vconcomm.dll` | `ConCommand_RegisterPending::__unwind_10bd1` | `0x00010bd1` | `0x180010bd1` | ConVar & Configuration |
+| `vconcomm.dll` | `ConCommand_RegisterPending::__unwind_10c93` | `0x00010c93` | `0x180010c93` | ConVar & Configuration |
+| `vconcomm.dll` | `CCommand::Tokenize::__unwind_10d60` | `0x00010d60` | `0x180010d60` | ConVar & Configuration |
+| `vconcomm.dll` | `CCommand::Tokenize::__unwind_10dba` | `0x00010dba` | `0x180010dba` | ConVar & Configuration |
+| `vconcomm.dll` | `CCommand::Tokenize::__unwind_10dcf` | `0x00010dcf` | `0x180010dcf` | ConVar & Configuration |
+| `vconcomm.dll` | `CCommand::Tokenize::__unwind_10ddc` | `0x00010ddc` | `0x180010ddc` | ConVar & Configuration |
+| `vconcomm.dll` | `CCommand::Tokenize::__unwind_10f84` | `0x00010f84` | `0x180010f84` | ConVar & Configuration |
+| `vconcomm.dll` | `CCommand::Tokenize::__unwind_10fa9` | `0x00010fa9` | `0x180010fa9` | ConVar & Configuration |
+| `vconcomm.dll` | `CCommand::Tokenize::__unwind_10fb5` | `0x00010fb5` | `0x180010fb5` | ConVar & Configuration |
+| `vconcomm.dll` | `CKV3Table::SortKeys::__unwind_11ed3` | `0x00011ed3` | `0x180011ed3` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::SortKeys::__unwind_11ee4` | `0x00011ee4` | `0x180011ee4` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::SortKeys::__unwind_120a1` | `0x000120a1` | `0x1800120a1` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::SortKeys::__unwind_1216f` | `0x0001216f` | `0x18001216f` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CUtlBlockAllocator::AllocBlock::__unwind_130ff` | `0x000130ff` | `0x1800130ff` | Tier0 & Containers |
+| `vconcomm.dll` | `CKV3StringTable::InternString::__unwind_1324c` | `0x0001324c` | `0x18001324c` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3StringTable::InternString::__unwind_132a2` | `0x000132a2` | `0x1800132a2` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3StringTable::InternString::__unwind_132d7` | `0x000132d7` | `0x1800132d7` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3StringTable::InternString::__unwind_132e9` | `0x000132e9` | `0x1800132e9` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3StringTable::InternString::__unwind_132ec` | `0x000132ec` | `0x1800132ec` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3StringTable::InternString::__unwind_133ff` | `0x000133ff` | `0x1800133ff` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CUtlBlockAllocator::AllocBytes::__unwind_13457` | `0x00013457` | `0x180013457` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlBlockAllocator::AllocBytes::__unwind_134bb` | `0x000134bb` | `0x1800134bb` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlBlockAllocator::AllocBytes::__unwind_134f1` | `0x000134f1` | `0x1800134f1` | Tier0 & Containers |
+| `vconcomm.dll` | `CKeyValues3Context::AllocArrayNode::__unwind_1365e` | `0x0001365e` | `0x18001365e` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Context::AllocArrayNode::__unwind_136a3` | `0x000136a3` | `0x1800136a3` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Context::AllocArrayNode::__unwind_13793` | `0x00013793` | `0x180013793` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Context::AllocArrayNode::__unwind_137a0` | `0x000137a0` | `0x1800137a0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Context::AllocArrayNode::__unwind_137f5` | `0x000137f5` | `0x1800137f5` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Context::AllocTableNode::__unwind_13d2d` | `0x00013d2d` | `0x180013d2d` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Context::AllocTableNode::__unwind_13d77` | `0x00013d77` | `0x180013d77` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Context::AllocTableNode::__unwind_13e6a` | `0x00013e6a` | `0x180013e6a` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Context::AllocTableNode::__unwind_13e77` | `0x00013e77` | `0x180013e77` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Context::AllocTableNode::__unwind_13ed5` | `0x00013ed5` | `0x180013ed5` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::Reset::__unwind_13fea` | `0x00013fea` | `0x180013fea` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::Reset::__unwind_1400e` | `0x0001400e` | `0x18001400e` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::Reset::__unwind_14095` | `0x00014095` | `0x180014095` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::Reset::__unwind_140ab` | `0x000140ab` | `0x1800140ab` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CUtlHashtable8::ClearBucket::__unwind_141d6` | `0x000141d6` | `0x1800141d6` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlHashtable8::ClearBucket::__unwind_14275` | `0x00014275` | `0x180014275` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlHashtable8::ClearBucket::__unwind_142b8` | `0x000142b8` | `0x1800142b8` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlHashtable8::ClearBucket::__unwind_142e0` | `0x000142e0` | `0x1800142e0` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlHashtable12::ClearBucket::__unwind_143a8` | `0x000143a8` | `0x1800143a8` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlHashtable12::ClearBucket::__unwind_143f0` | `0x000143f0` | `0x1800143f0` | Tier0 & Containers |
+| `vconcomm.dll` | `CKV3Table::ClearAndReserve::__unwind_14435` | `0x00014435` | `0x180014435` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::ClearAndReserve::__unwind_1449e` | `0x0001449e` | `0x18001449e` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::ClearAndReserve::__unwind_14613` | `0x00014613` | `0x180014613` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::ClearAndReserve::__unwind_1462a` | `0x0001462a` | `0x18001462a` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::ClearAndReserve::__unwind_14674` | `0x00014674` | `0x180014674` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::BuildHashIndex::__unwind_14828` | `0x00014828` | `0x180014828` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::BuildHashIndex::__unwind_149c6` | `0x000149c6` | `0x1800149c6` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CUtlVector<int32>::GrowOrResizeMemory::__unwind_150e1` | `0x000150e1` | `0x1800150e1` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<int32>::GrowOrResizeMemory::__unwind_151b5` | `0x000151b5` | `0x1800151b5` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<CBufferStringEntry>::GrowOrResizeMemory::__unwind_1523a` | `0x0001523a` | `0x18001523a` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<CBufferStringEntry>::GrowOrResizeMemory::__unwind_15246` | `0x00015246` | `0x180015246` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<CBufferStringEntry>::GrowOrResizeMemory::__unwind_15318` | `0x00015318` | `0x180015318` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<CBufferStringEntry>::GrowOrResizeMemory::__unwind_15335` | `0x00015335` | `0x180015335` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<BlockDesc>::GrowOrResizeMemory::__unwind_153c1` | `0x000153c1` | `0x1800153c1` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<BlockDesc>::GrowOrResizeMemory::__unwind_15491` | `0x00015491` | `0x180015491` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<HashBucket12>::GrowOrResizeMemory::__unwind_1551a` | `0x0001551a` | `0x18001551a` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<HashBucket12>::GrowOrResizeMemory::__unwind_15526` | `0x00015526` | `0x180015526` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<HashBucket12>::GrowOrResizeMemory::__unwind_155f8` | `0x000155f8` | `0x1800155f8` | Tier0 & Containers |
+| `vconcomm.dll` | `CUtlVector<HashBucket12>::GrowOrResizeMemory::__unwind_15615` | `0x00015615` | `0x180015615` | Tier0 & Containers |
+| `vconcomm.dll` | `CKV3Array::EnsureCapacity::__unwind_15657` | `0x00015657` | `0x180015657` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Array::EnsureCapacity::__unwind_15705` | `0x00015705` | `0x180015705` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::EnsureCapacity::__unwind_15744` | `0x00015744` | `0x180015744` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Table::EnsureCapacity::__unwind_15967` | `0x00015967` | `0x180015967` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::FreeClusterData::__unwind_15fa8` | `0x00015fa8` | `0x180015fa8` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::FreeClusterData::__unwind_15fbe` | `0x00015fbe` | `0x180015fbe` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::FreeClusterData::__unwind_1602e` | `0x0001602e` | `0x18001602e` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::FreeClusterData::__unwind_16051` | `0x00016051` | `0x180016051` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Array::InsertElements::__unwind_16229` | `0x00016229` | `0x180016229` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKV3Array::InsertElements::__unwind_16359` | `0x00016359` | `0x180016359` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::UnpackTypedArray::__unwind_163b9` | `0x000163b9` | `0x1800163b9` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::UnpackTypedArray::__unwind_165c6` | `0x000165c6` | `0x1800165c6` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::UnpackTypedArray::__unwind_165cc` | `0x000165cc` | `0x1800165cc` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::DestroyValue::__unwind_16aa9` | `0x00016aa9` | `0x180016aa9` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::DestroyValue::__unwind_16aff` | `0x00016aff` | `0x180016aff` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::DestroyValue::__unwind_16b40` | `0x00016b40` | `0x180016b40` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::DestroyValue::__unwind_16e3d` | `0x00016e3d` | `0x180016e3d` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetType::__unwind_1732c` | `0x0001732c` | `0x18001732c` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetType::__unwind_17437` | `0x00017437` | `0x180017437` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetType::__unwind_1743c` | `0x0001743c` | `0x18001743c` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetType::__unwind_17482` | `0x00017482` | `0x180017482` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetType::__unwind_174bc` | `0x000174bc` | `0x1800174bc` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetType::__unwind_17588` | `0x00017588` | `0x180017588` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetType::__unwind_175b8` | `0x000175b8` | `0x1800175b8` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetType::__unwind_175fa` | `0x000175fa` | `0x1800175fa` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `KeyValues3::SetType::__unwind_1780f` | `0x0001780f` | `0x18001780f` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::PurgeClusterStrings::__unwind_17b03` | `0x00017b03` | `0x180017b03` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::PurgeClusterStrings::__unwind_17b12` | `0x00017b12` | `0x180017b12` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::PurgeClusterStrings::__unwind_17ba7` | `0x00017ba7` | `0x180017ba7` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::PurgeClusterStrings::__unwind_17bba` | `0x00017bba` | `0x180017bba` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::SetClusterEnabled::__unwind_18433` | `0x00018433` | `0x180018433` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::SetClusterEnabled::__unwind_1847e` | `0x0001847e` | `0x18001847e` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::SetClusterEnabled::__unwind_184e0` | `0x000184e0` | `0x1800184e0` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CKeyValues3Pool::SetClusterEnabled::__unwind_184fe` | `0x000184fe` | `0x1800184fe` | KeyValues3 & Serialization |
+| `vconcomm.dll` | `CVConComm::SerializeDescriptorsToKV3::__unwind_18ae4` | `0x00018ae4` | `0x180018ae4` | VConComm & Telemetry |
+| `vconcomm.dll` | `CVConComm::SerializeDescriptorsToKV3::__unwind_18d0a` | `0x00018d0a` | `0x180018d0a` | VConComm & Telemetry |
+| `vconcomm.dll` | `AppSystem_ActivateRegisteredDescriptors::__unwind_18d32` | `0x00018d32` | `0x180018d32` | AppSystem |
+| `vconcomm.dll` | `AppSystem_ActivateRegisteredDescriptors::__unwind_18d8c` | `0x00018d8c` | `0x180018d8c` | AppSystem |
+| `vconcomm.dll` | `AppSystem_DeactivateRegisteredDescriptors::__unwind_18db2` | `0x00018db2` | `0x180018db2` | AppSystem |
+| `vconcomm.dll` | `AppSystem_DeactivateRegisteredDescriptors::__unwind_18e0e` | `0x00018e0e` | `0x180018e0e` | AppSystem |
+| `vconcomm.dll` | `AppSystem_DeactivateDescriptorArray::__unwind_18e2f` | `0x00018e2f` | `0x180018e2f` | AppSystem |
+| `vconcomm.dll` | `AppSystem_DeactivateDescriptorArray::__unwind_18e7c` | `0x00018e7c` | `0x180018e7c` | AppSystem |
+| `vconcomm.dll` | `qsort::__unwind_21e8b` | `0x00021e8b` | `0x180021e8b` | CRT & Runtime |
+| `vconcomm.dll` | `qsort::__unwind_22220` | `0x00022220` | `0x180022220` | CRT & Runtime |
 
-## Architecture Documentation Reports (47 Documents in `docs/*.md`)
+## Architecture Documentation Reports (48 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)
 - [01_network_framing.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/01_network_framing.md)
 - [02_flattened_serializers.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/02_flattened_serializers.md)
@@ -1855,6 +2753,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [26_shadow_atlas_and_light_binner.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/26_shadow_atlas_and_light_binner.md)
 - [27_client_scene_camera_weapon_services.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/27_client_scene_camera_weapon_services.md)
 - [29_v8system_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/29_v8system_architecture.md)
+- [30_vconcomm_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/30_vconcomm_architecture.md)
 - [ballistic_penetration_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ballistic_penetration_physics.md)
 - [ghidra_mcp_extensions.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ghidra_mcp_extensions.md)
 - [inferno_combustion_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/inferno_combustion_physics.md)

@@ -273,6 +273,13 @@ metadata_map = {
         "category": "Engine Core",
         "badge": "V8 Scripting",
         "order": 38
+    },
+    "30_vconcomm_architecture.md": {
+        "id": "vconcomm-architecture",
+        "title": "VConsole2 Communications & Remote Telemetry (vconcomm.dll)",
+        "category": "Engine Core",
+        "badge": "VConComm TCP",
+        "order": 39
     }
 }
 
