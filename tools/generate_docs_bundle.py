@@ -420,6 +420,13 @@ metadata_map = {
         "category": "Engine Core",
         "badge": "Tier0 / IMemAlloc",
         "order": 59
+    },
+    "51_steamnetworkingsockets_architecture.md": {
+        "id": "steamnetworkingsockets-architecture",
+        "title": "SteamNetworkingSockets & SDR Transport (steamnetworkingsockets.dll)",
+        "category": "Networking",
+        "badge": "SteamNetworkingSockets_LibV12",
+        "order": 60
     }
 }
 

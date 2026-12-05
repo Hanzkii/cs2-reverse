@@ -1,5 +1,5 @@
 {
-  "count": 68,
+  "count": 69,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -370,6 +370,13 @@
       "title": "Tier0 Core Runtime & Memory Foundation (`tier0.dll`)",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/50_tier0_architecture.md",
       "size_bytes": 1696,
+      "lines": 37
+    },
+    {
+      "filename": "51_steamnetworkingsockets_architecture.md",
+      "title": "SteamNetworkingSockets & SDR Transport (`steamnetworkingsockets.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/51_steamnetworkingsockets_architecture.md",
+      "size_bytes": 2027,
       "lines": 37
     },
     {
