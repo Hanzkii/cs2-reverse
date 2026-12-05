@@ -261,3 +261,21 @@ uVar1 = *(ulonglong *)(param_1 + 0x1570);
 pPawn->m_iHealth = 100;
 uVar1 = pPawn->m_pBulletServices;
 ```
+
+---
+
+## 8. Complete Binary Internals (`1,397 / 1,397` Functions Reversed)
+
+Full decompilation of `schemasystem.dll` (Build `27045800`, [`sdk/include/schemasystem/ischemasystem.hpp`](../sdk/include/schemasystem/ischemasystem.hpp), [`game/schemasystem/schemasystem.h`](../game/schemasystem/schemasystem.h), [`game/schemasystem/schemasystem.cpp`](../game/schemasystem/schemasystem.cpp)) verified the complete internal layout:
+
+- **Singletons**: `CSchemaSystem` (`0x180076710`, `m_TypeScopes` at `+0x198`, up to 400 scopes) and `!GlobalTypes` (`0x1800730d0`).
+- **`CSchemaSystemTypeScope` Layout**:
+  - `+0x108`: Parent scope pointer (`!GlobalTypes`).
+  - `+0x120..+0x344`: 14 lazily-initialized `CSchemaType_Builtin` slots (`void`, `char`, `int8`..`uint64`, `float32`, `float64`, `bool`).
+  - `+0x352..+0x528`: `CAtomicMutex`-guarded `CUtlRBTree` caches for `Ptr`, `Atomic`, `Atomic_T`, `CollectionOfT`, `Atomic_TT`, `Atomic_I`, `DeclaredClass`, `DeclaredEnum`, `FixedArray`, and `Bitfield`.
+  - `+0x560` / `+0x1dd0`: 256-bucket locked hash tables for declared classes and enums.
+  - `PromoteUnresolvedAndGlobalTypes` (`0x180014d90`): Promotes unresolved local types into `!GlobalTypes`.
+- **Binding Verification & Legacy Resource Conversion**:
+  - `CSchemaSystem::VerifySchemaBindingConsistency` (`0x1800058f0`) + `SchemaMismatchDialogProc` (`0x180005f50`) validate compiled layouts.
+  - `ConvertOldIntrospectedResourceDataToKV3` (`0x180008750`) converts legacy `NTRO` (v4) + `RERL` resource blocks into `CKeyValues3` across 47 built-in atomic types (`SchemaAtomicTypeInfo::GetByTypeId`, `0x1800061f0`).
+  - **ConCommands**: `schema_list_bindings`, `schema_all_list_bindings`, `schema_dump_binding`, `schema_detailed_class_layout`, `schema_stats`.

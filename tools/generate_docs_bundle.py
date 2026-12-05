@@ -280,6 +280,13 @@ metadata_map = {
         "category": "Engine Core",
         "badge": "VConComm TCP",
         "order": 39
+    },
+    "31_localize_architecture.md": {
+        "id": "localize-architecture",
+        "title": "Localization System, UTF-16LE/BOM & ICU MessageFormat (localize.dll)",
+        "category": "Engine Core",
+        "badge": "Localize ICU",
+        "order": 40
     }
 }
 
