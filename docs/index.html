@@ -402,45 +402,42 @@
 
     <!-- TAB 2: BINARY LIST -->
     <div id="tabBinariesView" class="hidden flex-1 overflow-y-auto overflow-x-hidden min-w-0 w-full bg-cs2-dark p-4 sm:p-6 lg:p-8">
-      <div class="max-w-6xl mx-auto space-y-6 w-full min-w-0">
+      <div class="max-w-7xl mx-auto space-y-5 w-full min-w-0">
 
         <!-- 3A: List View -->
-        <div id="binariesListView" class="space-y-6">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div id="binariesListView" class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h1 class="text-2xl font-bold text-white flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
-                Source 2 Binary List
+              <h1 class="text-xl font-bold text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                Source 2 Binaries
               </h1>
-              <p class="text-slate-400 text-sm mt-1">
-                Complete architectural registry of all 34 game engine binaries analyzed and synchronized in our Ghidra project (<code class="text-slate-300">CS2.gpr</code>). Click any binary to view reverse-engineered memory offsets, schemas, vtables, protocols, and documentation.
+              <p class="text-slate-400 text-xs mt-1">
+                34 core match execution DLLs analyzed in Ghidra. Select any module to inspect reversed functions, C++20 code, schemas, and interfaces.
               </p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold">34 Binaries Synchronized</span>
             </div>
           </div>
 
           <!-- Interactive Reverse Engineering Progress Card -->
-          <div class="bg-gradient-to-br from-[#111827] via-[#0d131f] to-[#111827] border border-cs2-border hover:border-emerald-500/40 rounded-2xl p-5 shadow-xl transition-all space-y-4">
+          <div class="bg-gradient-to-br from-[#111827] via-[#0d131f] to-[#111827] border border-cs2-border hover:border-emerald-500/40 rounded-2xl p-4 sm:p-5 shadow-xl transition-all space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-                  <svg class="w-5 h-5 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <h3 class="text-sm font-bold text-white flex flex-wrap items-center gap-2">
                     <span>Engine Reversal Progress</span>
-                    <span id="binProgressCompBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">0.04% Binary Funcs</span>
-                    <span id="binProgressEngineBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">100% Reflection &amp; ABI</span>
-                    <span id="binProgressFullBinBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">32 C++20 Simulators</span>
+                    <span id="binProgressCompBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 whitespace-nowrap">0.00% Binary</span>
+                    <span id="binProgressEngineBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap">100% Reflection</span>
+                    <span id="binProgressFullBinBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">C++20 SDK</span>
                   </h3>
-                  <p id="binProgressSubtitle" class="text-[11px] text-slate-400 mt-0.5">
-                    Ground-truth .pdata function coverage, C++20 reconstructions, and 100% static Schema/ConVar/Interface reflection across 34 match execution DLLs.
+                  <p id="binProgressSubtitle" class="text-[11px] text-slate-400 mt-0.5 truncate">
+                    Exact .pdata function coverage, clean-room C++20 code, and static reflection across 34 DLLs.
                   </p>
                 </div>
               </div>
-              <button onclick="openProgressModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors border border-slate-700 shrink-0 self-start sm:self-auto flex items-center gap-1.5 cursor-pointer">
+              <button onclick="openProgressModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors border border-slate-700 shrink-0 self-start sm:self-auto flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
                 <span>Detailed Matrix</span>
                 <span class="text-emerald-400 font-mono text-xs">&rarr;</span>
               </button>
@@ -448,59 +445,59 @@
 
             <!-- 5-Layer Progress Bar Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
-              <div onclick="openProgressModal(1);" title="View Layer 1: Reflection & Interface Mapping details" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/50 transition-all cursor-pointer group space-y-1.5">
-                <div class="flex items-center justify-between text-[11px] font-mono">
-                  <span class="text-slate-300 group-hover:text-emerald-400 font-semibold truncate">1. Reflection &amp; ABI</span>
-                  <span id="binProgressL1Pct" class="text-emerald-400 font-bold">100%</span>
-                </div>
+              <div onclick="openProgressModal(1);" title="View Layer 1: Reflection & Interface Mapping details" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/50 transition-all cursor-pointer group space-y-2 min-w-0">
+                <div class="text-[11px] font-mono text-slate-200 group-hover:text-emerald-400 font-semibold truncate">1. Reflection &amp; ABI</div>
                 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                   <div id="binProgressL1Bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 100%"></div>
                 </div>
-                <div class="text-[10px] text-slate-500 font-mono truncate">4,059 Interfaces &bull; 2,276 Schemas</div>
+                <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                  <span class="text-slate-500 truncate">4,059 Ifc &bull; 2,276 Sch</span>
+                  <span id="binProgressL1Pct" class="text-emerald-400 font-bold shrink-0 whitespace-nowrap">100%</span>
+                </div>
               </div>
 
-              <div onclick="openProgressModal(2);" title="View Layer 2: Competitive Math & Verification details" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/50 transition-all cursor-pointer group space-y-1.5">
-                <div class="flex items-center justify-between text-[11px] font-mono">
-                  <span class="text-slate-300 group-hover:text-amber-400 font-semibold truncate">2. Competitive Math</span>
-                  <span id="binProgressL2Pct" class="text-amber-400 font-bold">~81%</span>
-                </div>
+              <div onclick="openProgressModal(2);" title="View Layer 2: Competitive Math & Verification details" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/50 transition-all cursor-pointer group space-y-2 min-w-0">
+                <div class="text-[11px] font-mono text-slate-200 group-hover:text-amber-400 font-semibold truncate">2. Competitive Math</div>
                 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                   <div id="binProgressL2Bar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 81%"></div>
                 </div>
-                <div class="text-[10px] text-slate-500 font-mono truncate">27 C++ Simulators &bull; Jumpbug</div>
+                <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                  <span class="text-slate-500 truncate">Physics &amp; Ballistics</span>
+                  <span id="binProgressL2Pct" class="text-amber-400 font-bold shrink-0 whitespace-nowrap">0 sig</span>
+                </div>
               </div>
 
-              <div onclick="openProgressModal(3);" title="View Layer 3: Networking & Sub-Tick Protocol details" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-sky-500/50 transition-all cursor-pointer group space-y-1.5">
-                <div class="flex items-center justify-between text-[11px] font-mono">
-                  <span class="text-slate-300 group-hover:text-sky-400 font-semibold truncate">3. Net &amp; Sub-Tick</span>
-                  <span id="binProgressL3Pct" class="text-sky-400 font-bold">~65%</span>
-                </div>
+              <div onclick="openProgressModal(3);" title="View Layer 3: Networking & Sub-Tick Protocol details" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-sky-500/50 transition-all cursor-pointer group space-y-2 min-w-0">
+                <div class="text-[11px] font-mono text-slate-200 group-hover:text-sky-400 font-semibold truncate">3. Net &amp; Sub-Tick</div>
                 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                   <div id="binProgressL3Bar" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 65%"></div>
                 </div>
-                <div class="text-[10px] text-slate-500 font-mono truncate">UserCmd Wire &bull; Snapshot Merge</div>
+                <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                  <span class="text-slate-500 truncate">UserCmd &amp; Delta</span>
+                  <span id="binProgressL3Pct" class="text-sky-400 font-bold shrink-0 whitespace-nowrap">0 sig</span>
+                </div>
               </div>
 
-              <div onclick="openProgressModal(4);" title="View Layer 4: Rendering & Audio Pipeline details" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-purple-500/50 transition-all cursor-pointer group space-y-1.5">
-                <div class="flex items-center justify-between text-[11px] font-mono">
-                  <span class="text-slate-300 group-hover:text-purple-400 font-semibold truncate">4. Render &amp; Audio</span>
-                  <span id="binProgressL4Pct" class="text-purple-400 font-bold">~43%</span>
-                </div>
+              <div onclick="openProgressModal(4);" title="View Layer 4: Rendering & Audio Pipeline details" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-purple-500/50 transition-all cursor-pointer group space-y-2 min-w-0">
+                <div class="text-[11px] font-mono text-slate-200 group-hover:text-purple-400 font-semibold truncate">4. Render &amp; Audio</div>
                 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                   <div id="binProgressL4Bar" class="h-full bg-purple-500 rounded-full transition-all duration-500" style="width: 43%"></div>
                 </div>
-                <div class="text-[10px] text-slate-500 font-mono truncate">ViewMatrix &bull; SOS &bull; KV3</div>
+                <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                  <span class="text-slate-500 truncate">ViewMatrix &amp; SOS</span>
+                  <span id="binProgressL4Pct" class="text-purple-400 font-bold shrink-0 whitespace-nowrap">0 sig</span>
+                </div>
               </div>
 
-              <div onclick="openProgressModal(5);" title="View Layer 5: Auxiliary Subsystems & VM details" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/50 transition-all cursor-pointer group space-y-1.5">
-                <div class="flex items-center justify-between text-[11px] font-mono">
-                  <span class="text-slate-300 group-hover:text-rose-400 font-semibold truncate">5. Auxiliary &amp; VM</span>
-                  <span id="binProgressL5Pct" class="text-rose-400 font-bold">~27%</span>
-                </div>
+              <div onclick="openProgressModal(5);" title="View Layer 5: Auxiliary Subsystems & VM details" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/50 transition-all cursor-pointer group space-y-2 min-w-0">
+                <div class="text-[11px] font-mono text-slate-200 group-hover:text-rose-400 font-semibold truncate">5. Auxiliary &amp; VM</div>
                 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                   <div id="binProgressL5Bar" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 27%"></div>
                 </div>
-                <div class="text-[10px] text-slate-500 font-mono truncate">Pulse VM &bull; NavMesh &bull; VScript</div>
+                <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                  <span class="text-slate-500 truncate">Pulse, Nav &amp; V8</span>
+                  <span id="binProgressL5Pct" class="text-rose-400 font-bold shrink-0 whitespace-nowrap">0 sig</span>
+                </div>
               </div>
             </div>
           </div>
@@ -512,17 +509,16 @@
 
           <!-- Binaries Table -->
           <div class="rounded-xl border border-cs2-border overflow-x-auto cs2-scrollbar relative shadow-inner bg-[#111827] w-full min-w-0">
-            <table class="w-full text-left text-xs border-collapse min-w-[940px]">
+            <table class="w-full text-left text-xs border-collapse">
               <thead class="bg-slate-900 text-slate-400 font-mono">
                 <tr>
-                  <th class="p-3 w-40 min-w-[150px] border-b border-cs2-border">Module</th>
-                  <th class="p-3 w-40 min-w-[150px] border-b border-cs2-border">Reversal Status</th>
-                  <th class="p-3 w-28 min-w-[105px] border-b border-cs2-border">C++ SDK</th>
-                  <th class="p-3 w-36 min-w-[130px] border-b border-cs2-border">Cluster</th>
-                  <th class="p-3 w-20 min-w-[75px] border-b border-cs2-border">Size</th>
-                  <th class="p-3 hidden xl:table-cell min-w-[210px] max-w-[240px] border-b border-cs2-border">Disk Relative Path</th>
-                  <th class="p-3 min-w-[280px] border-b border-cs2-border">Engine Responsibilities</th>
-                  <th class="p-3 text-right pr-4 w-28 min-w-[110px] shrink-0 border-b border-cs2-border">Action</th>
+                  <th class="py-3 px-3 border-b border-cs2-border whitespace-nowrap">Module</th>
+                  <th class="py-3 px-3 border-b border-cs2-border whitespace-nowrap">Coverage</th>
+                  <th class="py-3 px-3 border-b border-cs2-border whitespace-nowrap hidden sm:table-cell">C++ SDK</th>
+                  <th class="py-3 px-3 border-b border-cs2-border whitespace-nowrap hidden md:table-cell">Cluster</th>
+                  <th class="py-3 px-3 border-b border-cs2-border whitespace-nowrap hidden md:table-cell">Size</th>
+                  <th class="py-3 px-3 border-b border-cs2-border hidden lg:table-cell">Responsibility</th>
+                  <th class="py-3 px-3 text-right border-b border-cs2-border whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody id="binariesTableBody">
@@ -703,17 +699,17 @@
 
     <!-- TAB: PATCH DIFFING & VERSION ARCHIVING -->
     <div id="tabDiffView" class="hidden flex-1 overflow-y-auto overflow-x-hidden min-w-0 w-full bg-cs2-dark p-4 sm:p-6 lg:p-8">
-      <div class="max-w-6xl mx-auto space-y-6 w-full min-w-0">
+      <div class="max-w-7xl mx-auto space-y-5 w-full min-w-0">
         
         <!-- Header -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-sky-400"></span>
-              CS2 Binary Patch Diffing &amp; Version Inspector
+            <h1 class="text-xl font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              Patch Diffing &amp; Version Inspector
             </h1>
-            <p class="text-slate-400 text-sm mt-1">
-              Automated PE reverse engineering and differential analysis across Counter-Strike 2 engine updates. Tracks binary section sizes, static SchemaSystem member offsets (<code class="text-amber-400 font-mono">+N bytes</code>), <code class="text-cyan-400 font-mono">CreateInterface</code> version bumps, and ConVars.
+            <p class="text-slate-400 text-xs mt-1">
+              Differential PE analysis across CS2 updates: section sizes, SchemaSystem offsets, <code class="text-cyan-400 font-mono">CreateInterface</code> versions, and ConVars.
             </p>
           </div>
         </div>
@@ -795,21 +791,21 @@
 
     <!-- TAB 4: ANALYSIS TOOLS CATALOG -->
     <div id="tabToolsView" class="hidden flex-1 overflow-y-auto overflow-x-hidden min-w-0 w-full bg-cs2-dark p-4 sm:p-6 lg:p-8">
-      <div class="max-w-6xl mx-auto space-y-6 w-full min-w-0">
+      <div class="max-w-7xl mx-auto space-y-5 w-full min-w-0">
         
         <!-- Header -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
-              Source 2 Analysis &amp; Reverse Engineering Tools
+            <h1 class="text-xl font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              Analysis &amp; Reverse-Engineering Tools
             </h1>
-            <p class="text-slate-400 text-sm mt-1">
-              Custom Python 3 and C++20 utilities developed to inspect PE headers, extract MSVC x64 RTTI, dump runtime schema reflection offsets, crawl virtual method tables, and automate documentation generation with zero external pip dependencies.
+            <p class="text-slate-400 text-xs mt-1">
+              Python 3 and C++20 utilities for PE inspection, RTTI/VTable crawling, schema extraction, and signature scanning.
             </p>
           </div>
           <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-mono font-bold">26 Standalone Utilities</span>
+            <span id="toolsTotalBadge" class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-mono font-bold">Utilities</span>
           </div>
         </div>
 
@@ -966,19 +962,19 @@
 
     <!-- TAB 6: FUNCTION SIGNATURES & OFFSETS -->
     <div id="tabSignaturesView" class="hidden flex-1 overflow-y-auto overflow-x-hidden min-w-0 w-full bg-cs2-dark p-4 sm:p-6 lg:p-8">
-      <div class="max-w-6xl mx-auto space-y-6 w-full min-w-0">
+      <div class="max-w-7xl mx-auto space-y-5 w-full min-w-0">
 
         <!-- 6A: Minimal Signatures List View -->
-        <div id="signaturesListView" class="space-y-6">
+        <div id="signaturesListView" class="space-y-5">
           <!-- Header -->
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h1 class="text-2xl font-bold text-white flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-rose-400"></span>
-                Source 2 Function Signatures &amp; RVAs Database
+              <h1 class="text-xl font-bold text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                Function Signatures &amp; RVAs
               </h1>
-              <p class="text-slate-400 text-sm mt-1">
-                Canonical IDA/Ghidra byte patterns and verified runtime RVAs across stripped Source 2 game engine binaries. Click any function to inspect its reverse-engineered C++ code and architectural behavior.
+              <p class="text-slate-400 text-xs mt-1">
+                Verified 100%-unique IDA/Ghidra byte patterns and runtime RVAs across Source 2 binaries.
               </p>
             </div>
             <div class="flex items-center gap-2">
@@ -1107,22 +1103,21 @@
 
     <!-- TAB 7: CONVARS & CONSOLE COMMANDS DATABASE -->
     <div id="tabConvarsView" class="hidden flex-1 overflow-y-auto overflow-x-hidden min-w-0 w-full bg-cs2-dark p-4 sm:p-6 lg:p-8">
-      <div class="max-w-6xl mx-auto space-y-6 w-full min-w-0">
+      <div class="max-w-7xl mx-auto space-y-5 w-full min-w-0">
 
         <!-- Header -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
-              Source 2 ConVars &amp; Console Commands Catalog
+            <h1 class="text-xl font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+              ConVars &amp; Console Commands
             </h1>
-            <p class="text-slate-400 text-sm mt-1">
-              Reverse-engineered database of 4,800+ console variables and commands across Source 2 binaries. Includes runtime FCVAR security flags, subsystem classifications, and functional impact explanations.
+            <p class="text-slate-400 text-xs mt-1">
+              4,800+ console variables and commands with FCVAR flags and subsystem classifications.
             </p>
           </div>
           <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 text-xs font-mono font-bold" id="convarsTotalBadge">4,800+ ConVars Cataloged</span>
-            <span class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-xs font-mono">Static PE &amp; Ghidra Analysis</span>
+            <span class="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 text-xs font-mono font-bold" id="convarsTotalBadge">4,800+ ConVars</span>
           </div>
         </div>
 
@@ -2486,44 +2481,59 @@
 
       const progByName = {};
       if (window.CS2_PROGRESS_DATA && Array.isArray(window.CS2_PROGRESS_DATA.per_dll)) {
-        window.CS2_PROGRESS_DATA.per_dll.forEach(p => { progByName[p.name] = p.total_functions || 0; });
+        window.CS2_PROGRESS_DATA.per_dll.forEach(p => { progByName[p.name] = p; });
       }
-      const sorted = [...list].sort((a, b) => (progByName[b.name] || b.total_functions || 0) - (progByName[a.name] || a.total_functions || 0));
+      const sorted = [...list].sort((a, b) => {
+        const pa = progByName[a.name] || {};
+        const pb = progByName[b.name] || {};
+        return (pb.total_functions || b.total_functions || 0) - (pa.total_functions || a.total_functions || 0);
+      });
 
       sorted.forEach(b => {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-800/40 transition-colors cursor-pointer group';
         tr.onclick = () => showBinaryDetail(b.name);
 
-        const isExtensive = (b.status || '').includes('Extensively');
-        const statusBadgeClass = isExtensive 
-          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' 
+        const prog = progByName[b.name];
+        const sigs = prog ? (prog.signatures_count || 0) : 0;
+        const totF = prog ? (prog.total_functions || 0) : 0;
+        const pct = prog && typeof prog.func_coverage_pct === 'number' ? Math.min(100, prog.func_coverage_pct) : 0;
+
+        const isFull = pct >= 100 || (b.status || '').includes('100%');
+        const isExtensive = isFull || b.statusColor === 'emerald' || (b.status || '').includes('Extensively');
+        const statusBadgeClass = isExtensive
+          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
           : 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30';
+
+        const statusLabel = isFull
+          ? '100% Reversed'
+          : (isExtensive ? 'Extensively Reversed' : 'Mapped');
+        const funcSub = totF > 0 ? `<div class="text-[10px] font-mono text-slate-500 mt-0.5 whitespace-nowrap">${sigs.toLocaleString()} / ${totF.toLocaleString()} funcs (${pct.toFixed(pct >= 10 ? 0 : 1)}%)</div>` : '';
 
         const hasRecon = b.reconstructedFiles && b.reconstructedFiles.length > 0;
         const reconBadge = hasRecon
-          ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-brand-500/10 text-brand-400 border border-brand-500/30 flex items-center gap-1 w-max">
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-brand-500/10 text-brand-400 border border-brand-500/30 inline-flex items-center gap-1 whitespace-nowrap">
               <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
               ${b.reconstructedFiles.length} C++ File${b.reconstructedFiles.length > 1 ? 's' : ''}
             </span>`
           : `<span class="text-slate-600 text-[10px] font-mono">--</span>`;
 
         tr.innerHTML = `
-          <td class="p-3 w-40 min-w-[150px] font-mono font-bold text-cyan-400 group-hover:text-cyan-300 border-b border-cs2-border">
+          <td class="py-3 px-3 font-mono font-bold text-cyan-400 group-hover:text-cyan-300 border-b border-cs2-border whitespace-nowrap">
             <span>${escapeHtml(b.name)}</span>
           </td>
-          <td class="p-3 w-40 min-w-[150px] border-b border-cs2-border">
-            <span class="px-2.5 py-1 rounded text-[11px] font-mono font-semibold border ${statusBadgeClass} whitespace-nowrap">
-              ${escapeHtml(b.status || 'Mapped')}
+          <td class="py-3 px-3 border-b border-cs2-border">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold border ${statusBadgeClass} whitespace-nowrap">
+              ${statusLabel}
             </span>
+            ${funcSub}
           </td>
-          <td class="p-3 w-28 min-w-[105px] border-b border-cs2-border">${reconBadge}</td>
-          <td class="p-3 w-36 min-w-[130px] text-slate-300 border-b border-cs2-border"><span class="px-2 py-0.5 rounded bg-slate-800 text-[11px] whitespace-nowrap">${escapeHtml(b.cluster)}</span></td>
-          <td class="p-3 w-20 min-w-[75px] font-mono text-slate-400 border-b border-cs2-border whitespace-nowrap">${escapeHtml(b.size)}</td>
-          <td class="p-3 font-mono text-slate-500 text-[11px] hidden xl:table-cell min-w-[210px] max-w-[240px] truncate border-b border-cs2-border" title="${escapeHtml(b.path)}">${escapeHtml(b.path)}</td>
-          <td class="p-3 min-w-[280px] text-slate-300 text-xs leading-relaxed border-b border-cs2-border">${escapeHtml(b.role)}</td>
-          <td class="p-3 text-right pr-4 w-28 min-w-[110px] shrink-0 border-b border-cs2-border">
-            <button class="px-2.5 py-1 rounded bg-slate-800 group-hover:bg-brand-500 group-hover:text-black font-semibold text-[11px] transition-colors text-slate-300 inline-flex items-center gap-1 shrink-0 ml-auto shadow-sm">
+          <td class="py-3 px-3 border-b border-cs2-border hidden sm:table-cell">${reconBadge}</td>
+          <td class="py-3 px-3 text-slate-300 border-b border-cs2-border hidden md:table-cell"><span class="px-2 py-0.5 rounded bg-slate-800 text-[11px] whitespace-nowrap">${escapeHtml(b.cluster)}</span></td>
+          <td class="py-3 px-3 font-mono text-slate-400 border-b border-cs2-border whitespace-nowrap hidden md:table-cell">${escapeHtml(b.size)}</td>
+          <td class="py-3 px-3 text-slate-300 text-xs leading-relaxed border-b border-cs2-border hidden lg:table-cell">${escapeHtml(b.role)}</td>
+          <td class="py-3 px-3 text-right border-b border-cs2-border whitespace-nowrap">
+            <button class="px-2.5 py-1 rounded bg-slate-800 group-hover:bg-brand-500 group-hover:text-black font-semibold text-[11px] transition-colors text-slate-300 inline-flex items-center gap-1 shadow-sm">
               <span>Inspect</span>
               <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
@@ -2811,6 +2821,11 @@
       const container = document.getElementById('toolsGrid');
       if (!container) return;
       container.innerHTML = '';
+
+      const toolsBadge = document.getElementById('toolsTotalBadge');
+      if (toolsBadge) toolsBadge.innerText = `${TOOLS_DATA.length} Utilities`;
+      const toolAll = document.getElementById('toolCat_all');
+      if (toolAll) toolAll.innerText = `All (${TOOLS_DATA.length})`;
 
       const q = filter.toLowerCase().trim();
       const filtered = TOOLS_DATA.filter(t => {
@@ -11348,11 +11363,11 @@
 
       // Binaries View Card
       const binCompBadge = document.getElementById('binProgressCompBadge');
-      if (binCompBadge) binCompBadge.textContent = `${fullBinStr} Binary (${totalSigs} / ${totalFuncs} funcs)`;
+      if (binCompBadge) binCompBadge.textContent = `${fullBinStr} (${totalSigs.toLocaleString()} / ${totalFuncs} funcs)`;
       const binEngineBadge = document.getElementById('binProgressEngineBadge');
-      if (binEngineBadge) binEngineBadge.textContent = `${refl}% Reflection & ABI`;
+      if (binEngineBadge) binEngineBadge.textContent = `${refl}% Reflection`;
       const binFullBinBadge = document.getElementById('binProgressFullBinBadge');
-      if (binFullBinBadge) binFullBinBadge.textContent = `${totalSims} C++20 Simulators · ${totalLines} L`;
+      if (binFullBinBadge) binFullBinBadge.textContent = `${totalLines} L C++20`;
 
       // Modal Gauges
       const mCompCircle = document.getElementById('modalCompCoreCircle');
@@ -11902,7 +11917,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py`;
               <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-sky-500/10 text-sky-400 border border-sky-500/30">~120 MB x64 Machine Code</span>
             </div>
             <p class="text-[11px] text-slate-400 leading-relaxed">
-              Full byte-for-byte decompilation of all 34 stripped PE binaries (~350,000+ .pdata functions including Vulkan render graph, cluster occlusion culling shaders, Panorama JavaScript engine, and Steam Audio DSP) represents ~50–100 engineer-years of commercial Valve engine development. We track exact .pdata function coverage alongside 100% static reflection and targeted C++20 simulators.
+              Tracks exact .pdata function coverage alongside 100% static SchemaSystem, ConVar, and CreateInterface reflection across 34 match execution DLLs.
             </p>
           </div>
           <div class="shrink-0 font-mono text-right bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
