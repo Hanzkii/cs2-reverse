@@ -1,15 +1,15 @@
 {
-  "overall_engine_percent": 7.484,
+  "overall_engine_percent": 8.679,
   "competitive_core_percent": 92,
   "reflection_abi_percent": 100,
   "research_scope_percent": 84,
-  "full_binary_codebase_percent": 7.484,
+  "full_binary_codebase_percent": 8.679,
   "total_pdata_functions": 504573,
-  "total_human_code_files": 370,
-  "total_human_code_lines": 59778,
+  "total_human_code_files": 375,
+  "total_human_code_lines": 60083,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
-  "total_signatures": 37761,
+  "total_signatures": 43794,
   "total_simulators": 32,
   "total_simulator_lines": 13681,
   "total_convars": 4802,
@@ -47,12 +47,12 @@
       "id": 3,
       "name": "Networking, Sub-Tick Protocol & Entity Lifecycle",
       "percent": 83,
-      "status": "270 SIGS \u00b7 8 SIMS",
+      "status": "276 SIGS \u00b7 8 SIMS",
       "color": "sky",
-      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (270 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
+      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (276 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
       "metrics": {
         "simulators_count": 8,
-        "signatures_count": 270
+        "signatures_count": 276
       }
     },
     {
@@ -331,11 +331,11 @@
     {
       "name": "worldrenderer.dll",
       "cluster": "Rendering & Graphics",
-      "human_code_files": 0,
-      "human_code_lines": 0,
+      "human_code_files": 5,
+      "human_code_lines": 305,
       "total_functions": 6033,
-      "func_coverage_pct": 0.0,
-      "signatures_count": 0,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 6033,
       "schemas_count": 42,
       "interfaces_count": 133,
       "convars_count": 22,

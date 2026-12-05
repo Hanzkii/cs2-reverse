@@ -1,5 +1,5 @@
 {
-  "count": 58,
+  "count": 59,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -301,6 +301,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/40_filesystem_stdio_architecture.md",
       "size_bytes": 2130,
       "lines": 42
+    },
+    {
+      "filename": "41_worldrenderer_architecture.md",
+      "title": "World Renderer Architecture (`worldrenderer.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/41_worldrenderer_architecture.md",
+      "size_bytes": 1958,
+      "lines": 39
     },
     {
       "filename": "ballistic_penetration_physics.md",

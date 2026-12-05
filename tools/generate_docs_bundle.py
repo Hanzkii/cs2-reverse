@@ -350,6 +350,13 @@ metadata_map = {
         "category": "Engine Core",
         "badge": "VFileSystem017",
         "order": 49
+    },
+    "41_worldrenderer_architecture.md": {
+        "id": "worldrenderer-architecture",
+        "title": "World Renderer, PVS Culling & Batching (worldrenderer.dll)",
+        "category": "Rendering & Graphics",
+        "badge": "WorldRenderer001",
+        "order": 50
     }
 }
 
