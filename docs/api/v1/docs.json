@@ -1,5 +1,5 @@
 {
-  "count": 54,
+  "count": 55,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -273,6 +273,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/36_scenefilecache_architecture.md",
       "size_bytes": 1985,
       "lines": 40
+    },
+    {
+      "filename": "37_host_architecture.md",
+      "title": "Host Scheduling & Engine Bridge Architecture (`host.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/37_host_architecture.md",
+      "size_bytes": 1864,
+      "lines": 42
     },
     {
       "filename": "ballistic_penetration_physics.md",

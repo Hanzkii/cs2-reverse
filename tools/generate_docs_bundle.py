@@ -322,6 +322,13 @@ metadata_map = {
         "category": "Animation & Audio",
         "badge": "SceneFileCache002",
         "order": 45
+    },
+    "37_host_architecture.md": {
+        "id": "host-architecture",
+        "title": "Host Scheduling & Engine Handoff Bridge (host.dll)",
+        "category": "Engine Core",
+        "badge": "Host001",
+        "order": 46
     }
 }
 
