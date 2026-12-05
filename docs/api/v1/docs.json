@@ -1,5 +1,5 @@
 {
-  "count": 69,
+  "count": 70,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -378,6 +378,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/51_steamnetworkingsockets_architecture.md",
       "size_bytes": 2027,
       "lines": 37
+    },
+    {
+      "filename": "52_particles_architecture.md",
+      "title": "Particle System & Volumetric Simulation (`particles.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/52_particles_architecture.md",
+      "size_bytes": 1990,
+      "lines": 38
     },
     {
       "filename": "ballistic_penetration_physics.md",

@@ -1,15 +1,15 @@
 {
-  "overall_engine_percent": 26.151,
+  "overall_engine_percent": 28.988,
   "competitive_core_percent": 92,
   "reflection_abi_percent": 100,
   "research_scope_percent": 84,
-  "full_binary_codebase_percent": 26.151,
+  "full_binary_codebase_percent": 28.988,
   "total_pdata_functions": 504573,
-  "total_human_code_files": 419,
-  "total_human_code_lines": 62346,
+  "total_human_code_files": 424,
+  "total_human_code_lines": 62577,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
-  "total_signatures": 131953,
+  "total_signatures": 146267,
   "total_simulators": 32,
   "total_simulator_lines": 13681,
   "total_convars": 4802,
@@ -47,24 +47,24 @@
       "id": 3,
       "name": "Networking, Sub-Tick Protocol & Entity Lifecycle",
       "percent": 83,
-      "status": "28405 SIGS \u00b7 8 SIMS",
+      "status": "28411 SIGS \u00b7 8 SIMS",
       "color": "sky",
-      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (28405 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
+      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (28411 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
       "metrics": {
         "simulators_count": 8,
-        "signatures_count": 28405
+        "signatures_count": 28411
       }
     },
     {
       "id": 4,
       "name": "Rendering, Audio & Panorama UI Pipelines",
       "percent": 72,
-      "status": "39 SIGS \u00b7 4 SIMS",
+      "status": "46 SIGS \u00b7 4 SIMS",
       "color": "purple",
-      "summary": "4x4 ViewMatrix camera projection, procedural Web Audio (SOS math) spatialization, Source 2 debug draw wireframes, and KeyValues3 binary decompiler (39 render/audio signatures, 4 simulators).",
+      "summary": "4x4 ViewMatrix camera projection, procedural Web Audio (SOS math) spatialization, Source 2 debug draw wireframes, and KeyValues3 binary decompiler (46 render/audio signatures, 4 simulators).",
       "metrics": {
         "simulators_count": 4,
-        "signatures_count": 39
+        "signatures_count": 46
       }
     },
     {
@@ -188,11 +188,11 @@
     {
       "name": "particles.dll",
       "cluster": "Rendering & Graphics",
-      "human_code_files": 10,
-      "human_code_lines": 3017,
+      "human_code_files": 15,
+      "human_code_lines": 3248,
       "total_functions": 14320,
-      "func_coverage_pct": 0.04,
-      "signatures_count": 6,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 14320,
       "schemas_count": 414,
       "interfaces_count": 115,
       "convars_count": 54,

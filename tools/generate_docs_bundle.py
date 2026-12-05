@@ -427,6 +427,13 @@ metadata_map = {
         "category": "Networking",
         "badge": "SteamNetworkingSockets_LibV12",
         "order": 60
+    },
+    "52_particles_architecture.md": {
+        "id": "particles-architecture",
+        "title": "Particle System & Volumetric Simulation (particles.dll)",
+        "category": "Volumetric & Particles",
+        "badge": "ParticleSystemMgr003",
+        "order": 61
     }
 }
 
