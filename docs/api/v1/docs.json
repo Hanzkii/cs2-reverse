@@ -1,5 +1,5 @@
 {
-  "count": 71,
+  "count": 72,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -392,6 +392,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/53_vphysics2_architecture.md",
       "size_bytes": 2074,
       "lines": 41
+    },
+    {
+      "filename": "54_soundsystem_architecture.md",
+      "title": "Sound System & Opus Voice Mixer (`soundsystem.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/54_soundsystem_architecture.md",
+      "size_bytes": 1794,
+      "lines": 36
     },
     {
       "filename": "ballistic_penetration_physics.md",

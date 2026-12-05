@@ -441,6 +441,13 @@ metadata_map = {
         "category": "Physics & Collision",
         "badge": "VPhysics2_Interface_001",
         "order": 62
+    },
+    "54_soundsystem_architecture.md": {
+        "id": "soundsystem-architecture",
+        "title": "Sound System & Opus Voice Mixer (soundsystem.dll)",
+        "category": "Audio & Acoustics",
+        "badge": "SoundSystem001",
+        "order": 63
     }
 }
 

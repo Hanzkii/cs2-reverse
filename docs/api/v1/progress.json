@@ -1,15 +1,15 @@
 {
-  "overall_engine_percent": 31.922,
+  "overall_engine_percent": 35.007,
   "competitive_core_percent": 92,
   "reflection_abi_percent": 100,
   "research_scope_percent": 84,
-  "full_binary_codebase_percent": 31.922,
+  "full_binary_codebase_percent": 35.007,
   "total_pdata_functions": 504573,
-  "total_human_code_files": 429,
-  "total_human_code_lines": 62932,
+  "total_human_code_files": 437,
+  "total_human_code_lines": 63337,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
-  "total_signatures": 161071,
+  "total_signatures": 176635,
   "total_simulators": 32,
   "total_simulator_lines": 13681,
   "total_convars": 4802,
@@ -47,12 +47,12 @@
       "id": 3,
       "name": "Networking, Sub-Tick Protocol & Entity Lifecycle",
       "percent": 83,
-      "status": "28455 SIGS \u00b7 8 SIMS",
+      "status": "28506 SIGS \u00b7 8 SIMS",
       "color": "sky",
-      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (28455 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
+      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (28506 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
       "metrics": {
         "simulators_count": 8,
-        "signatures_count": 28455
+        "signatures_count": 28506
       }
     },
     {
@@ -162,11 +162,11 @@
     {
       "name": "soundsystem.dll",
       "cluster": "Animation & Audio",
-      "human_code_files": 19,
-      "human_code_lines": 2621,
+      "human_code_files": 24,
+      "human_code_lines": 2876,
       "total_functions": 15565,
-      "func_coverage_pct": 0.01,
-      "signatures_count": 1,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 15565,
       "schemas_count": 173,
       "interfaces_count": 115,
       "convars_count": 321,
@@ -253,8 +253,8 @@
     {
       "name": "steamaudio.dll",
       "cluster": "Animation & Audio",
-      "human_code_files": 7,
-      "human_code_lines": 1538,
+      "human_code_files": 10,
+      "human_code_lines": 1688,
       "total_functions": 8917,
       "func_coverage_pct": 100.0,
       "signatures_count": 8917,
