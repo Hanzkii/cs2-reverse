@@ -1,5 +1,5 @@
 {
-  "count": 73,
+  "count": 74,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -405,6 +405,13 @@
       "title": "Panorama UI Core Runtime (`panorama.dll`)",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/55_panorama_architecture.md",
       "size_bytes": 1895,
+      "lines": 38
+    },
+    {
+      "filename": "56_scenesystem_architecture.md",
+      "title": "Scene System & Render Pass Orchestration (`scenesystem.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/56_scenesystem_architecture.md",
+      "size_bytes": 2028,
       "lines": 38
     },
     {

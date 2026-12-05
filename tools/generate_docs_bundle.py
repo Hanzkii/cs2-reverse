@@ -455,6 +455,13 @@ metadata_map = {
         "category": "Panorama UI",
         "badge": "PanoramaUIEngine001",
         "order": 64
+    },
+    "56_scenesystem_architecture.md": {
+        "id": "scenesystem-architecture",
+        "title": "Scene System & Render Pass Orchestration (scenesystem.dll)",
+        "category": "Rendering & Graphics",
+        "badge": "SceneSystem_002",
+        "order": 65
     }
 }
 
