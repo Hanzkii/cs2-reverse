@@ -3,17 +3,17 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 5177 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 49 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 5891 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 50 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~92% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 5177 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 5891 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
-- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 39 modules.
+- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 41 modules.
 - [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,276 classes.
 - [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 32 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
-- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 49 reverse engineering reports.
+- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 50 reverse engineering reports.
 - [Latest Patch Diff Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/latest_diff.json): Differential RVA shifts, schema offset drifts, and newly added ConVars.
 
 ## Post-Patch Self-Recovery Protocol (If CS2 Updates Before GitHub Is Updated)
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 5177 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 5891 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 5177 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 5891 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -66,6 +66,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 ## Reconstructed C++20 Modding SDK (`sdk/` & `game/`)
 - **cs2_sdk** (`sdk/`): `client_classes.hpp`, `cs2_sdk.hpp`, `entity_system.hpp`, `game_bridge.hpp`, `input_usercmd.hpp`, `interfaces_registry.hpp`, `item_schema.hpp`, `navmesh.hpp`, `netmessages.hpp`, `panorama.hpp`, `render_scene_material.hpp`, `schema_system.hpp`, `trace_events_aux.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk)
 - **sdk::client** (`sdk/include/client/`): `camera_services.hpp`, `damage_prediction.hpp`, `fire_environment.hpp`, `gpu_culling.hpp`, `scene_node.hpp`, `weapon_services.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/client)
+- **sdk::cs2_exe** (`sdk/include/cs2_exe/`): `ics2_launcher.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/cs2_exe)
 - **sdk::engine** (`sdk/include/engine/`): `clock_drift.hpp`, `parallel_snapshot.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/engine)
 - **sdk::inputsystem** (`sdk/include/inputsystem/`): `iinputsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/inputsystem)
 - **sdk::localize** (`sdk/include/localize/`): `ilocalize.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/localize)
@@ -81,6 +82,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **sdk::vconcomm** (`sdk/include/vconcomm/`): `ivconcomm.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/vconcomm)
 - **animationsystem.dll** (`game/animationsystem/`): `animgraph_blender.cpp`, `animgraph_blender.h`, `two_bone_ik.cpp`, `two_bone_ik.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/animationsystem)
 - **client.dll** (`game/client/`): `bone_setup.cpp`, `bone_setup.h`, `camera_services.cpp`, `camera_services.h`, `damage_prediction.cpp`, `damage_prediction.h`, `entity_system.cpp`, `entity_system.h`, `fire_environment.cpp`, `fire_environment.h`, `gpu_culling.h`, `inventory_schema.cpp`, `inventory_schema.h`, `movement.cpp`, `movement.h`, `scene_node.cpp`, `scene_node.h`, `subtick_prediction.cpp`, `subtick_prediction.h`, `usercmd_wire.cpp`, `usercmd_wire.h`, `viewmatrix.cpp`, `viewmatrix.h`, `weapon_accuracy.cpp`, `weapon_accuracy.h`, `weapon_services.cpp`, `weapon_services.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/client)
+- **cs2_exe.dll** (`game/cs2_exe/`): `cs2_launcher.cpp`, `cs2_launcher.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/cs2_exe)
 - **engine.dll** (`game/engine/`): `clock_drift.cpp`, `clock_drift.h`, `parallel_snapshot.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine)
 - **engine2.dll** (`game/engine2/`): `cvar_engine.cpp`, `cvar_engine.h`, `game_events.cpp`, `game_events.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine2)
 - **input.dll** (`game/input/`): `inputsystem.cpp`, `inputsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/input)
@@ -5284,8 +5286,722 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `schemasystem.dll` | `LoggingSystem_DeactivateChannelArray::__unwind_391ec` | `0x000391ec` | `0x1800391ec` | Tier0 & Containers |
 | `schemasystem.dll` | `qsort::__unwind_4607b` | `0x0004607b` | `0x18004607b` | CRT & Runtime |
 | `schemasystem.dll` | `qsort::__unwind_46410` | `0x00046410` | `0x180046410` | CRT & Runtime |
+| `cs2.exe` | `entry` | `0x0000ead0` | `0x14000ead0` | CRT & Runtime |
+| `cs2.exe` | `_guard_dispatch_icall` | `0x000292a0` | `0x1400292a0` | CRT & Runtime |
+| `cs2.exe` | `CModuleHookManager::InitMutex` | `0x00001040` | `0x140001040` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::InitHookTree` | `0x00001060` | `0x140001060` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::InitCriticalSection` | `0x000010a0` | `0x1400010a0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::InitPageTree` | `0x000010d0` | `0x1400010d0` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::MD5Transform` | `0x00001130` | `0x140001130` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::MD5Hash` | `0x00001920` | `0x140001920` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::SHA1Transform` | `0x00001aa0` | `0x140001aa0` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::SHA1Update` | `0x000031f0` | `0x1400031f0` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::SHA1Final` | `0x000032e0` | `0x1400032e0` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::CRC32Slice16` | `0x00003650` | `0x140003650` | Module Integrity & Trust |
+| `cs2.exe` | `Launcher::Vsnwprintf` | `0x00003b00` | `0x140003b00` | CRT & Runtime |
+| `cs2.exe` | `Launcher::Fprintf` | `0x00003b60` | `0x140003b60` | CRT & Runtime |
+| `cs2.exe` | `Launcher::Snprintf` | `0x00003bb0` | `0x140003bb0` | CRT & Runtime |
+| `cs2.exe` | `Platform::DetectCPUInfo` | `0x00003c10` | `0x140003c10` | Launcher & Entry |
+| `cs2.exe` | `Launcher::LoadTier0` | `0x00004290` | `0x140004290` | Launcher & Entry |
+| `cs2.exe` | `Crypto::CRC32Update` | `0x00004510` | `0x140004510` | Module Integrity & Trust |
+| `cs2.exe` | `Launcher::ReportError` | `0x00004550` | `0x140004550` | Launcher & Entry |
+| `cs2.exe` | `WinMain` | `0x000046c0` | `0x1400046c0` | Launcher & Entry |
+| `cs2.exe` | `CModuleTrustVerifier::StubBlockedModule` | `0x00004d00` | `0x140004d00` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::GetCompletedTrustCheckCount` | `0x00004fc0` | `0x140004fc0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::GetItemsToReportCount` | `0x00004ff0` | `0x140004ff0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::Initialize` | `0x00005050` | `0x140005050` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::IsSecureAllowed` | `0x00005820` | `0x140005820` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::ShutdownHooks` | `0x00005860` | `0x140005860` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::VectoredExceptionHandler` | `0x00005920` | `0x140005920` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::Hook_LoadLibraryExW` | `0x00005990` | `0x140005990` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::Hook_NtOpenFile` | `0x00005b70` | `0x140005b70` | Module Integrity & Trust |
+| `cs2.exe` | `std::vector<uintptr_t>::_Emplace_reallocate` | `0x00005c50` | `0x140005c50` | CRT & Runtime |
+| `cs2.exe` | `std::_Tree<uintptr_t>::_Erase_tree` | `0x00005e00` | `0x140005e00` | CRT & Runtime |
+| `cs2.exe` | `std::_Tree<HookEntry>::_Erase_tree` | `0x00005e60` | `0x140005e60` | CRT & Runtime |
+| `cs2.exe` | `std::bad_array_new_length::bad_array_new_length` | `0x00005ec0` | `0x140005ec0` | CRT & Runtime |
+| `cs2.exe` | `std::bad_alloc::bad_alloc` | `0x00005f00` | `0x140005f00` | CRT & Runtime |
+| `cs2.exe` | `std::exception::exception` | `0x00005f70` | `0x140005f70` | CRT & Runtime |
+| `cs2.exe` | `std::exception::~exception` | `0x00005fd0` | `0x140005fd0` | CRT & Runtime |
+| `cs2.exe` | `CModuleHookManager::AllocateTrampolinePage` | `0x00006020` | `0x140006020` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::IsExecutableRange` | `0x000063a0` | `0x1400063a0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::AcquireTrampolineSlot` | `0x00006440` | `0x140006440` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::CreateHook` | `0x000064f0` | `0x1400064f0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::InstallDetour` | `0x000065a0` | `0x1400065a0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::RemoveHook` | `0x00006c70` | `0x140006c70` | Module Integrity & Trust |
+| `cs2.exe` | `std::_Tree::_Extract` | `0x00006f80` | `0x140006f80` | CRT & Runtime |
+| `cs2.exe` | `std::_Throw_bad_array_new_length` | `0x000076e0` | `0x1400076e0` | CRT & Runtime |
+| `cs2.exe` | `std::_Xlength_error_tree` | `0x00007700` | `0x140007700` | CRT & Runtime |
+| `cs2.exe` | `std::_Xlength_error_vector` | `0x00007720` | `0x140007720` | CRT & Runtime |
+| `cs2.exe` | `std::_Deallocate` | `0x00007740` | `0x140007740` | CRT & Runtime |
+| `cs2.exe` | `CModuleTrustVerifier::CheckNoMSVCImports` | `0x000077b0` | `0x1400077b0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::HashAndCheckPE` | `0x000079c0` | `0x1400079c0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::FileExists` | `0x00007d00` | `0x140007d00` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::QueryCatalogInfo` | `0x00007d30` | `0x140007d30` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::InitCryptoAPIs` | `0x00007f00` | `0x140007f00` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::VerifyAuthenticode` | `0x000081e0` | `0x1400081e0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::ParseFilePath` | `0x00008800` | `0x140008800` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::InitFileEntryNames` | `0x00008910` | `0x140008910` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::OpenFileWithFallback` | `0x00008ad0` | `0x140008ad0` | Module Integrity & Trust |
+| `cs2.exe` | `PE::RvaToFileOffset` | `0x00008c20` | `0x140008c20` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::GetCertSubjectName` | `0x00008c90` | `0x140008c90` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::GetCertThumbprint` | `0x00008d70` | `0x140008d70` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::RegisterManifest` | `0x00008e30` | `0x140008e30` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::VerifyFileLoad` | `0x00008e90` | `0x140008e90` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::LookupForeignFile` | `0x00009430` | `0x140009430` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::PollWorkerThreads` | `0x00009550` | `0x140009550` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::UpdateManifestCRCs` | `0x000095e0` | `0x1400095e0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::SumReportableItems` | `0x00009640` | `0x140009640` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::LoadAllManifests` | `0x000096b0` | `0x1400096b0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::ProcessAsyncChecks` | `0x00009770` | `0x140009770` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::SumCompletedChecks` | `0x000098d0` | `0x1400098d0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::FormatSummaryTelemetry` | `0x00009950` | `0x140009950` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::FormatReport` | `0x00009ce0` | `0x140009ce0` | Module Integrity & Trust |
+| `cs2.exe` | `Launcher::SnprintfLegacy` | `0x00009d70` | `0x140009d70` | CRT & Runtime |
+| `cs2.exe` | `CSignatureManifest::CSignatureManifest` | `0x00009dd0` | `0x140009dd0` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::AddCheckedFile` | `0x00009e60` | `0x140009e60` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::FindCheckedFile` | `0x0000a020` | `0x14000a020` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::FindManifestEntry` | `0x0000a110` | `0x14000a110` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::IsInAllowedDirectory` | `0x0000a230` | `0x14000a230` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::MatchAnyDuplicateEntry` | `0x0000a2b0` | `0x14000a2b0` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::VerifyManifestFiles` | `0x0000a4d0` | `0x14000a4d0` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::ComputeBaseDirectories` | `0x0000a920` | `0x14000a920` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::ComputeCRC` | `0x0000ab80` | `0x14000ab80` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::CountReportableItems` | `0x0000abb0` | `0x14000abb0` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::PollAsyncWorker` | `0x0000acd0` | `0x14000acd0` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadAndVerify` | `0x0000aef0` | `0x14000aef0` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadManifestOnly` | `0x0000b000` | `0x14000b000` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadAndVerifySignature` | `0x0000b0d0` | `0x14000b0d0` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::ParseManifestBuffer` | `0x0000b300` | `0x14000b300` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::StartAsyncVerify` | `0x0000bac0` | `0x14000bac0` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::AsyncVerifyWorker` | `0x0000be00` | `0x14000be00` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::FormatEntriesReport` | `0x0000be60` | `0x14000be60` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::DecodeInstruction` | `0x0000c4b0` | `0x14000c4b0` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::FromUint32` | `0x0000c540` | `0x14000c540` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::AddShifted` | `0x0000c600` | `0x14000c600` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::ModReduce` | `0x0000c750` | `0x14000c750` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::ASN1ParseTLV` | `0x0000cce0` | `0x14000cce0` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::ParseRSAPublicKeyDER` | `0x0000cd90` | `0x14000cd90` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::Multiply` | `0x0000cfa0` | `0x14000cfa0` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::RSAVerifyPKCS1SHA1` | `0x0000d2b0` | `0x14000d2b0` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::VerifyRSASHA1Signature` | `0x0000df30` | `0x14000df30` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::FromBigEndianBytes` | `0x0000e160` | `0x14000e160` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::ReserveHelper` | `0x0000e2a0` | `0x14000e2a0` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::Resize` | `0x0000e380` | `0x14000e380` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::VerifyManifestRSASignature` | `0x0000e440` | `0x14000e440` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::SHA1CompressBlock` | `0x0000e470` | `0x14000e470` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::SHA1PadAndFinalize` | `0x0000e5a0` | `0x14000e5a0` | Module Integrity & Trust |
+| `cs2.exe` | `std::bad_alloc::bad_alloc_2` | `0x0000e794` | `0x14000e794` | CRT & Runtime |
+| `cs2.exe` | `std::bad_alloc::bad_alloc_msg` | `0x0000e7d0` | `0x14000e7d0` | CRT & Runtime |
+| `cs2.exe` | `std::bad_array_new_length::bad_array_new_length_2` | `0x0000e818` | `0x14000e818` | CRT & Runtime |
+| `cs2.exe` | `std::_Throw_bad_alloc_msg` | `0x0000e854` | `0x14000e854` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_common_main_seh` | `0x0000e878` | `0x14000e878` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_initialize_stdio_options` | `0x0000e930` | `0x14000e930` | CRT & Runtime |
+| `cs2.exe` | `CRT::_set_fmode_or_validate` | `0x0000e940` | `0x14000e940` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_common_main_seh_body` | `0x0000e95c` | `0x14000e95c` | CRT & Runtime |
+| `cs2.exe` | `CRT::operator_new` | `0x0000eae4` | `0x14000eae4` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_acquire_startup_lock` | `0x0000eb28` | `0x14000eb28` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_initialize_crt` | `0x0000eb64` | `0x14000eb64` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_initialize_onexit_tables` | `0x0000eba0` | `0x14000eba0` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_is_nonwritable_in_current_image` | `0x0000ec2c` | `0x14000ec2c` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_release_startup_lock` | `0x0000ecc4` | `0x14000ecc4` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_uninitialize_crt` | `0x0000ece8` | `0x14000ece8` | CRT & Runtime |
+| `cs2.exe` | `CRT::_onexit` | `0x0000ed14` | `0x14000ed14` | CRT & Runtime |
+| `cs2.exe` | `CRT::atexit` | `0x0000ed50` | `0x14000ed50` | CRT & Runtime |
+| `cs2.exe` | `CRT::type_info::~type_info` | `0x0000ed68` | `0x14000ed68` | CRT & Runtime |
+| `cs2.exe` | `CRT::__chkstk` | `0x0000edb0` | `0x14000edb0` | CRT & Runtime |
+| `cs2.exe` | `CRT::__security_init_cookie` | `0x0000ee08` | `0x14000ee08` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_initialize_default_local_stdio_options` | `0x0000eee4` | `0x14000eee4` | CRT & Runtime |
+| `cs2.exe` | `CRT::__report_gsfailure` | `0x0000ef24` | `0x14000ef24` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_get_show_window_mode` | `0x0000f06c` | `0x14000f06c` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_is_managed_app` | `0x0000f0b0` | `0x14000f0b0` | CRT & Runtime |
+| `cs2.exe` | `CRT::__CxxUnhandledExceptionFilter` | `0x0000f114` | `0x14000f114` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_run_init_table_1` | `0x0000f170` | `0x14000f170` | CRT & Runtime |
+| `cs2.exe` | `CRT::__scrt_run_term_table` | `0x0000f1ac` | `0x14000f1ac` | CRT & Runtime |
+| `cs2.exe` | `CRT::_Throw_bad_alloc` | `0x0000f1e8` | `0x14000f1e8` | CRT & Runtime |
+| `cs2.exe` | `CRT::__isa_available_init` | `0x0000f210` | `0x14000f210` | CRT & Runtime |
+| `cs2.exe` | `CRT::strstr` | `0x0000f4f0` | `0x14000f4f0` | CRT & Runtime |
+| `cs2.exe` | `CRT::__std_exception_copy` | `0x0000f790` | `0x14000f790` | CRT & Runtime |
+| `cs2.exe` | `CRT::__std_exception_destroy` | `0x0000f820` | `0x14000f820` | CRT & Runtime |
+| `cs2.exe` | `CRT::_CxxThrowException` | `0x0000f848` | `0x14000f848` | CRT & Runtime |
+| `cs2.exe` | `CRT::_CallCatchHandler` | `0x0000f8f0` | `0x14000f8f0` | CRT & Runtime |
+| `cs2.exe` | `CRT::_CallFrameFunclet` | `0x0000f944` | `0x14000f944` | CRT & Runtime |
+| `cs2.exe` | `CRT::FH4::FindTryBlock` | `0x0000f998` | `0x14000f998` | CRT & Runtime |
+| `cs2.exe` | `CRT::FH4::ReadHandlerType` | `0x0000f9fc` | `0x14000f9fc` | CRT & Runtime |
+| `cs2.exe` | `CRT::FH4::IsInTryBlock` | `0x0000fb34` | `0x14000fb34` | CRT & Runtime |
+| `cs2.exe` | `CRT::FH4::UnwindToTryBlock` | `0x0000fb68` | `0x14000fb68` | CRT & Runtime |
+| `cs2.exe` | `CRT::FH4::BuildCatchObjectHelper` | `0x0000fbcc` | `0x14000fbcc` | CRT & Runtime |
+| `cs2.exe` | `CRT::FH4::GetEstablisherFrame` | `0x0000fc00` | `0x14000fc00` | CRT & Runtime |
+| `cs2.exe` | `CRT::FH4::GetHandlerRange` | `0x0000fcf4` | `0x14000fcf4` | CRT & Runtime |
+| `cs2.exe` | `CRT::FH4::ReadUnwindMapRange` | `0x0000fe28` | `0x14000fe28` | CRT & Runtime |
+| `cs2.exe` | `CRT::FH4::UnwindNestedFrames` | `0x0000ff94` | `0x14000ff94` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler4::UnwindNestedFrames` | `0x00010098` | `0x140010098` | CRT & Runtime |
+| `cs2.exe` | `_CreateFrameInfo` | `0x0001037c` | `0x14001037c` | CRT & Runtime |
+| `cs2.exe` | `_FindAndUnlinkFrame` | `0x000103b8` | `0x1400103b8` | CRT & Runtime |
+| `cs2.exe` | `_GetImageBase` | `0x0001040c` | `0x14001040c` | CRT & Runtime |
+| `cs2.exe` | `_GetThrowImageBase` | `0x00010420` | `0x140010420` | CRT & Runtime |
+| `cs2.exe` | `_SetImageBase` | `0x00010434` | `0x140010434` | CRT & Runtime |
+| `cs2.exe` | `_SetThrowImageBase` | `0x0001044c` | `0x14001044c` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::CxxCallCatchBlock` | `0x00010464` | `0x140010464` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler4::CxxCallCatchBlock` | `0x000104ec` | `0x1400104ec` | CRT & Runtime |
+| `cs2.exe` | `wcsstr` | `0x00010624` | `0x140010624` | CRT & Runtime |
+| `cs2.exe` | `__C_specific_handler` | `0x00010830` | `0x140010830` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_initialize` | `0x00010a48` | `0x140010a48` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_uninitialize` | `0x00010a70` | `0x140010a70` | CRT & Runtime |
+| `cs2.exe` | `_DestructExceptionObject` | `0x00010ab4` | `0x140010ab4` | CRT & Runtime |
+| `cs2.exe` | `_IsExceptionObjectToBeDestroyed` | `0x00010b28` | `0x140010b28` | CRT & Runtime |
+| `cs2.exe` | `ExFilterRethrow` | `0x00010b7c` | `0x140010b7c` | CRT & Runtime |
+| `cs2.exe` | `__current_exception` | `0x00010be4` | `0x140010be4` | CRT & Runtime |
+| `cs2.exe` | `__current_exception_context` | `0x00010bf8` | `0x140010bf8` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_terminate_helper` | `0x00010c0c` | `0x140010c0c` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_freeptd` | `0x00010c18` | `0x140010c18` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_getptd` | `0x00010c38` | `0x140010c38` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_getptd_noexit` | `0x00010c54` | `0x140010c54` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_initialize_ptd` | `0x00010d14` | `0x140010d14` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_uninitialize_ptd` | `0x00010d5c` | `0x140010d5c` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::GetCurrentState` | `0x00010d80` | `0x140010d80` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::GetUnwindTryBlock` | `0x00010da8` | `0x140010da8` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::SetUnwindTryBlock` | `0x00010de0` | `0x140010de0` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::StateFromControlPc` | `0x00010e2c` | `0x140010e2c` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler4::StateFromControlPc` | `0x00010e94` | `0x140010e94` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::BuildCatchObjectHelper` | `0x00010f84` | `0x140010f84` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler4::BuildCatchObjectHelper` | `0x00011184` | `0x140011184` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::BuildCatchObject` | `0x00011388` | `0x140011388` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler4::BuildCatchObject` | `0x00011448` | `0x140011448` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::CatchIt` | `0x0001150c` | `0x14001150c` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler4::CatchIt` | `0x000115e0` | `0x1400115e0` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::FindHandler` | `0x000116b4` | `0x1400116b4` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler4::FindHandler` | `0x00011b84` | `0x140011b84` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::FindHandlerForForeignException` | `0x00012088` | `0x140012088` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler4::FindHandlerForForeignException` | `0x000122f8` | `0x1400122f8` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::TypeMatch` | `0x000125ec` | `0x1400125ec` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler4::TypeMatch` | `0x0001272c` | `0x14001272c` | CRT & Runtime |
+| `cs2.exe` | `__InternalCxxFrameHandler<__FrameHandler3>` | `0x00012878` | `0x140012878` | CRT & Runtime |
+| `cs2.exe` | `__InternalCxxFrameHandler<__FrameHandler4>` | `0x00012ab0` | `0x140012ab0` | CRT & Runtime |
+| `cs2.exe` | `__CxxFrameHandler4` | `0x00012d4c` | `0x140012d4c` | CRT & Runtime |
+| `cs2.exe` | `FH4::HandlerMap4::HandlerMap4` | `0x00012d98` | `0x140012d98` | CRT & Runtime |
+| `cs2.exe` | `std::bad_exception::bad_exception` | `0x00012f00` | `0x140012f00` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::CallCatchBlock` | `0x00012f5c` | `0x140012f5c` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler4::CallCatchBlock` | `0x00013148` | `0x140013148` | CRT & Runtime |
+| `cs2.exe` | `__CxxCheckRethrow` | `0x0001352c` | `0x14001352c` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler4::SetCatchState` | `0x000135b0` | `0x1400135b0` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::FrameUnwindToState` | `0x000135e0` | `0x1400135e0` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler4::FrameUnwindToState` | `0x0001376c` | `0x14001376c` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::GetHandlerSearchState` | `0x00013a74` | `0x140013a74` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::IsInExceptionSpec` | `0x00013b0c` | `0x140013b0c` | CRT & Runtime |
+| `cs2.exe` | `__FrameHandler3::IsBadExceptionInSpec` | `0x00013bfc` | `0x140013bfc` | CRT & Runtime |
+| `cs2.exe` | `FH4::UWMap4::getStartStop` | `0x00013d3c` | `0x140013d3c` | CRT & Runtime |
+| `cs2.exe` | `FH4::UWMap4::getStateFromIterators` | `0x00013e0c` | `0x140013e0c` | CRT & Runtime |
+| `cs2.exe` | `_NLG_Notify` | `0x00013ef0` | `0x140013ef0` | CRT & Runtime |
+| `cs2.exe` | `__NLG_Dispatch2` | `0x00013f10` | `0x140013f10` | CRT & Runtime |
+| `cs2.exe` | `_NLG_Return2` | `0x00013f20` | `0x140013f20` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_initialize_locks` | `0x00013f5c` | `0x140013f5c` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_uninitialize_locks` | `0x00013fa4` | `0x140013fa4` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_try_get_function` | `0x00013fdc` | `0x140013fdc` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_FlsAlloc` | `0x0001412c` | `0x14001412c` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_FlsFree` | `0x00014174` | `0x140014174` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_FlsGetValue` | `0x000141bc` | `0x1400141bc` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_FlsSetValue` | `0x00014204` | `0x140014204` | CRT & Runtime |
+| `cs2.exe` | `__vcrt_InitializeCriticalSectionEx` | `0x00014258` | `0x140014258` | CRT & Runtime |
+| `cs2.exe` | `_CallSettingFrame` | `0x00014300` | `0x140014300` | CRT & Runtime |
+| `cs2.exe` | `_CallSettingFrame_LookupContinuationIndex` | `0x00014340` | `0x140014340` | CRT & Runtime |
+| `cs2.exe` | `_CallSettingFrame_NotifyContinuationAddr` | `0x00014370` | `0x140014370` | CRT & Runtime |
+| `cs2.exe` | `_CallSettingFrameEncoded` | `0x000143a0` | `0x1400143a0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_initialize_stdio` | `0x000143e8` | `0x1400143e8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_uninitialize_stdio` | `0x0001451c` | `0x14001451c` | CRT & Runtime |
+| `cs2.exe` | `wcscat_s` | `0x00014590` | `0x140014590` | CRT & Runtime |
+| `cs2.exe` | `common_vfprintf_locked_call` | `0x00014614` | `0x140014614` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::formatting_buffer::ensure_buffer_is_big_enough<char>` | `0x00014654` | `0x140014654` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::formatting_buffer::ensure_buffer_is_big_enough<wchar_t>` | `0x000146fc` | `0x1400146fc` | CRT & Runtime |
+| `cs2.exe` | `__crt_strtox::parse_integer<unsigned long, char>` | `0x000147e8` | `0x1400147e8` | CRT & Runtime |
+| `cs2.exe` | `__crt_strtox::parse_integer<unsigned long, wchar_t>` | `0x00014a98` | `0x140014a98` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char>::type_case_integer<8>` | `0x000151f0` | `0x1400151f0` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<wchar_t>::type_case_integer<8>` | `0x000153d8` | `0x1400153d8` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char>::type_case_integer<10>` | `0x000155c4` | `0x1400155c4` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<wchar_t>::type_case_integer<10>` | `0x000157ac` | `0x1400157ac` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char>::type_case_integer<16>` | `0x00015998` | `0x140015998` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<wchar_t>::type_case_integer<16>` | `0x00015b80` | `0x140015b80` | CRT & Runtime |
+| `cs2.exe` | `common_vfprintf<char>` | `0x000164a0` | `0x1400164a0` | CRT & Runtime |
+| `cs2.exe` | `__crt_cached_ptd_host::force_synchronize_per_thread_data` | `0x00016630` | `0x140016630` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char>::parse_int_from_format_string` | `0x00016698` | `0x140016698` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<wchar_t>::parse_int_from_format_string` | `0x00016728` | `0x140016728` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char, stream_output_adapter<char>>::process` | `0x000167b8` | `0x1400167b8` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char, string_output_adapter<char>>::process` | `0x00016b44` | `0x140016b44` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<wchar_t, string_output_adapter<wchar_t>>::process` | `0x00016ec8` | `0x140016ec8` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char, stream_output_adapter<char>>::state_case_size` | `0x0001718c` | `0x14001718c` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char, string_output_adapter<char>>::state_case_size` | `0x00017310` | `0x140017310` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<wchar_t, string_output_adapter<wchar_t>>::state_case_size` | `0x00017494` | `0x140017494` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char, stream_output_adapter<char>>::state_case_type` | `0x00017640` | `0x140017640` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char, string_output_adapter<char>>::state_case_type` | `0x00017a74` | `0x140017a74` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<wchar_t, string_output_adapter<wchar_t>>::state_case_type` | `0x00017e40` | `0x140017e40` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<wchar_t>::type_case_Z` | `0x00018314` | `0x140018314` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char>::type_case_a` | `0x00018390` | `0x140018390` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<wchar_t>::type_case_a` | `0x000185dc` | `0x1400185dc` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char>::type_case_c_tchar` | `0x0001883c` | `0x14001883c` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<wchar_t>::type_case_c_tchar` | `0x00018900` | `0x140018900` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor_base::type_case_n` | `0x000189c4` | `0x1400189c4` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<char>::type_case_s` | `0x00018a78` | `0x140018a78` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<wchar_t>::type_case_s` | `0x00018b10` | `0x140018b10` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::output_processor<wchar_t>::type_case_s_compute_narrow_string_length` | `0x00018ba8` | `0x140018ba8` | CRT & Runtime |
+| `cs2.exe` | `__crt_cached_ptd_host::update_locale_slow` | `0x00018c20` | `0x140018c20` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::stream_output_adapter<char>::validate` | `0x00018c98` | `0x140018c98` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::string_output_adapter<char>::write_string` | `0x00018d34` | `0x140018d34` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::string_output_adapter<wchar_t>::write_string` | `0x00018dd8` | `0x140018dd8` | CRT & Runtime |
+| `cs2.exe` | `__crt_stdio_output::stream_output_adapter<char>::write_string` | `0x00018e80` | `0x140018e80` | CRT & Runtime |
+| `cs2.exe` | `__stdio_common_vfprintf` | `0x00018f4c` | `0x140018f4c` | CRT & Runtime |
+| `cs2.exe` | `__stdio_common_vsprintf` | `0x00019070` | `0x140019070` | CRT & Runtime |
+| `cs2.exe` | `__stdio_common_vswprintf` | `0x000192c4` | `0x1400192c4` | CRT & Runtime |
+| `cs2.exe` | `wcsncpy` | `0x00019520` | `0x140019520` | CRT & Runtime |
+| `cs2.exe` | `strncpy` | `0x00019580` | `0x140019580` | CRT & Runtime |
+| `cs2.exe` | `__crt_strtox::parse_integer<unsigned long, char>_skip_ws` | `0x00019714` | `0x140019714` | CRT & Runtime |
+| `cs2.exe` | `__crt_strtox::parse_integer<unsigned long long, char>_skip_ws` | `0x000199f4` | `0x1400199f4` | CRT & Runtime |
+| `cs2.exe` | `_isctype_l` | `0x00019cd0` | `0x140019cd0` | CRT & Runtime |
+| `cs2.exe` | `strtoull` | `0x00019d48` | `0x140019d48` | CRT & Runtime |
+| `cs2.exe` | `wcscpy_s` | `0x00019dfc` | `0x140019dfc` | CRT & Runtime |
+| `cs2.exe` | `atol` | `0x00019e64` | `0x140019e64` | CRT & Runtime |
+| `cs2.exe` | `__crt_cached_ptd_host::get_raw_ptd_noexit` | `0x00019f14` | `0x140019f14` | CRT & Runtime |
+| `cs2.exe` | `__crt_state_management::dual_state_global::value` | `0x00019f80` | `0x140019f80` | CRT & Runtime |
+| `cs2.exe` | `__acrt_call_reportfault` | `0x00019fcc` | `0x140019fcc` | CRT & Runtime |
+| `cs2.exe` | `_invalid_parameter_ptd_wrapper` | `0x0001a130` | `0x14001a130` | CRT & Runtime |
+| `cs2.exe` | `_invalid_parameter` | `0x0001a1cc` | `0x14001a1cc` | CRT & Runtime |
+| `cs2.exe` | `_invalid_parameter_noinfo` | `0x0001a29c` | `0x14001a29c` | CRT & Runtime |
+| `cs2.exe` | `_invalid_parameter_noinfo_noreturn` | `0x0001a2bc` | `0x14001a2bc` | CRT & Runtime |
+| `cs2.exe` | `_invoke_watson` | `0x0001a2ec` | `0x14001a2ec` | CRT & Runtime |
+| `cs2.exe` | `_seh_filter_exe` | `0x0001a350` | `0x14001a350` | CRT & Runtime |
+| `cs2.exe` | `parse_command_line<char>` | `0x0001a56c` | `0x14001a56c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_allocate_argv_buffer` | `0x0001a72c` | `0x14001a72c` | CRT & Runtime |
+| `cs2.exe` | `_configure_narrow_argv` | `0x0001a78c` | `0x14001a78c` | CRT & Runtime |
+| `cs2.exe` | `_initialize_narrow_environment` | `0x0001a914` | `0x14001a914` | CRT & Runtime |
+| `cs2.exe` | `_initialize_wide_environment` | `0x0001a988` | `0x14001a988` | CRT & Runtime |
+| `cs2.exe` | `create_environment<char>` | `0x0001a9f8` | `0x14001a9f8` | CRT & Runtime |
+| `cs2.exe` | `create_environment<wchar_t>` | `0x0001ab08` | `0x14001ab08` | CRT & Runtime |
+| `cs2.exe` | `free_environment` | `0x0001ac24` | `0x14001ac24` | CRT & Runtime |
+| `cs2.exe` | `convert_wide_to_narrow_environment` | `0x0001ac68` | `0x14001ac68` | CRT & Runtime |
+| `cs2.exe` | `convert_narrow_to_wide_environment` | `0x0001ad48` | `0x14001ad48` | CRT & Runtime |
+| `cs2.exe` | `uninitialize_environment_internal<char>` | `0x0001ae04` | `0x14001ae04` | CRT & Runtime |
+| `cs2.exe` | `uninitialize_environment_internal<wchar_t>` | `0x0001ae20` | `0x14001ae20` | CRT & Runtime |
+| `cs2.exe` | `get_or_create_narrow_environment` | `0x0001ae3c` | `0x14001ae3c` | CRT & Runtime |
+| `cs2.exe` | `__dcrt_get_or_create_wide_environment` | `0x0001ae78` | `0x14001ae78` | CRT & Runtime |
+| `cs2.exe` | `__acrt_uninitialize_environment` | `0x0001aeb4` | `0x14001aeb4` | CRT & Runtime |
+| `cs2.exe` | `_get_narrow_winmain_command_line` | `0x0001af00` | `0x14001af00` | CRT & Runtime |
+| `cs2.exe` | `_initterm` | `0x0001af70` | `0x14001af70` | CRT & Runtime |
+| `cs2.exe` | `_initterm_e` | `0x0001afb4` | `0x14001afb4` | CRT & Runtime |
+| `cs2.exe` | `common_exit_locked_call` | `0x0001affc` | `0x14001affc` | CRT & Runtime |
+| `cs2.exe` | `common_exit_internal` | `0x0001b034` | `0x14001b034` | CRT & Runtime |
+| `cs2.exe` | `common_exit` | `0x0001b100` | `0x14001b100` | CRT & Runtime |
+| `cs2.exe` | `exit_or_terminate_process` | `0x0001b1c8` | `0x14001b1c8` | CRT & Runtime |
+| `cs2.exe` | `should_call_terminate_process` | `0x0001b1fc` | `0x14001b1fc` | CRT & Runtime |
+| `cs2.exe` | `try_cor_exit_process` | `0x0001b22c` | `0x14001b22c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_set_exit_callback` | `0x0001b2d0` | `0x14001b2d0` | CRT & Runtime |
+| `cs2.exe` | `_set_fmode` | `0x0001b31c` | `0x14001b31c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_uninitialize_locale_locked` | `0x0001b35c` | `0x14001b35c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_uninitialize_locale` | `0x0001b3d8` | `0x14001b3d8` | CRT & Runtime |
+| `cs2.exe` | `_configthreadlocale` | `0x0001b408` | `0x14001b408` | CRT & Runtime |
+| `cs2.exe` | `_set_new_mode` | `0x0001b47c` | `0x14001b47c` | CRT & Runtime |
+| `cs2.exe` | `_callnewh` | `0x0001b4b8` | `0x14001b4b8` | CRT & Runtime |
+| `cs2.exe` | `_query_new_handler` | `0x0001b4f4` | `0x14001b4f4` | CRT & Runtime |
+| `cs2.exe` | `__crt_seh_guarded_call_register_onexit` | `0x0001b528` | `0x14001b528` | CRT & Runtime |
+| `cs2.exe` | `__crt_seh_guarded_call_execute_onexit` | `0x0001b564` | `0x14001b564` | CRT & Runtime |
+| `cs2.exe` | `_register_onexit_function_nolock` | `0x0001b5a0` | `0x14001b5a0` | CRT & Runtime |
+| `cs2.exe` | `_execute_onexit_table_nolock` | `0x0001b750` | `0x14001b750` | CRT & Runtime |
+| `cs2.exe` | `_execute_onexit_table` | `0x0001b880` | `0x14001b880` | CRT & Runtime |
+| `cs2.exe` | `_register_onexit_function` | `0x0001b8ec` | `0x14001b8ec` | CRT & Runtime |
+| `cs2.exe` | `__acrt_initialize_onexit_tables` | `0x0001b948` | `0x14001b948` | CRT & Runtime |
+| `cs2.exe` | `uninitialize_environment` | `0x0001b96c` | `0x14001b96c` | CRT & Runtime |
+| `cs2.exe` | `initialize_pointers` | `0x0001b97c` | `0x14001b97c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_uninitialize_multibyte` | `0x0001b9c4` | `0x14001b9c4` | CRT & Runtime |
+| `cs2.exe` | `__acrt_uninitialize_stdio_buffers` | `0x0001ba04` | `0x14001ba04` | CRT & Runtime |
+| `cs2.exe` | `__acrt_uninitialize_stdio` | `0x0001ba74` | `0x14001ba74` | CRT & Runtime |
+| `cs2.exe` | `abort` | `0x0001baac` | `0x14001baac` | CRT & Runtime |
+| `cs2.exe` | `common_putenv_narrow` | `0x0001bad8` | `0x14001bad8` | CRT & Runtime |
+| `cs2.exe` | `common_putenv_narrow_nolock` | `0x0001bb18` | `0x14001bb18` | CRT & Runtime |
+| `cs2.exe` | `create_environment_string_narrow` | `0x0001bbac` | `0x14001bbac` | CRT & Runtime |
+| `cs2.exe` | `sync_wide_environment_from_narrow` | `0x0001bcd8` | `0x14001bcd8` | CRT & Runtime |
+| `cs2.exe` | `_LocaleUpdate::_LocaleUpdate` | `0x0001be04` | `0x14001be04` | CRT & Runtime |
+| `cs2.exe` | `_wcsnicmp` | `0x0001beec` | `0x14001beec` | CRT & Runtime |
+| `cs2.exe` | `_wcsnicmp_l` | `0x0001bf34` | `0x14001bf34` | CRT & Runtime |
+| `cs2.exe` | `strcpy_s` | `0x0001c084` | `0x14001c084` | CRT & Runtime |
+| `cs2.exe` | `__acrt_abort` | `0x0001c0e4` | `0x14001c0e4` | CRT & Runtime |
+| `cs2.exe` | `strncmp` | `0x0001c160` | `0x14001c160` | CRT & Runtime |
+| `cs2.exe` | `_dosmaperr` | `0x0001c254` | `0x14001c254` | CRT & Runtime |
+| `cs2.exe` | `__crt_cached_ptd_host::set_errno_from_win32` | `0x0001c29c` | `0x14001c29c` | CRT & Runtime |
+| `cs2.exe` | `__doserrno` | `0x0001c2c0` | `0x14001c2c0` | CRT & Runtime |
+| `cs2.exe` | `_errno` | `0x0001c2e0` | `0x14001c2e0` | CRT & Runtime |
+| `cs2.exe` | `_calloc_base` | `0x0001c300` | `0x14001c300` | CRT & Runtime |
+| `cs2.exe` | `_free_base` | `0x0001c378` | `0x14001c378` | CRT & Runtime |
+| `cs2.exe` | `try_get_function` | `0x0001c3b4` | `0x14001c3b4` | CRT & Runtime |
+| `cs2.exe` | `__acrt_AppPolicyGetProcessTerminationMethodInternal` | `0x0001c574` | `0x14001c574` | CRT & Runtime |
+| `cs2.exe` | `__acrt_AreFileApisANSI` | `0x0001c5cc` | `0x14001c5cc` | CRT & Runtime |
+| `cs2.exe` | `__acrt_CompareStringEx` | `0x0001c610` | `0x14001c610` | CRT & Runtime |
+| `cs2.exe` | `__acrt_InitializeCriticalSectionEx` | `0x0001c71c` | `0x14001c71c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_LCMapStringEx` | `0x0001c78c` | `0x14001c78c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_LocaleNameToLCID` | `0x0001c878` | `0x14001c878` | CRT & Runtime |
+| `cs2.exe` | `__acrt_initialize_winapi_thunks` | `0x0001c8d8` | `0x14001c8d8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_uninitialize_winapi_thunks` | `0x0001c8fc` | `0x14001c8fc` | CRT & Runtime |
+| `cs2.exe` | `_fcloseall` | `0x0001c940` | `0x14001c940` | CRT & Runtime |
+| `cs2.exe` | `common_flush_all_stream_callback` | `0x0001c9f4` | `0x14001c9f4` | CRT & Runtime |
+| `cs2.exe` | `common_flush_all_locked` | `0x0001ca90` | `0x14001ca90` | CRT & Runtime |
+| `cs2.exe` | `common_flush_all` | `0x0001cb70` | `0x14001cb70` | CRT & Runtime |
+| `cs2.exe` | `__acrt_stdio_flush_nolock` | `0x0001cbd0` | `0x14001cbd0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_stdio_flush_and_commit_nolock` | `0x0001cc5c` | `0x14001cc5c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_stdio_free_buffer_nolock` | `0x0001cd38` | `0x14001cd38` | CRT & Runtime |
+| `cs2.exe` | `initialize_inherited_file_handles_nolock` | `0x0001cd78` | `0x14001cd78` | CRT & Runtime |
+| `cs2.exe` | `initialize_stdio_handles_nolock` | `0x0001ce68` | `0x14001ce68` | CRT & Runtime |
+| `cs2.exe` | `__acrt_initialize_lowio` | `0x0001cf70` | `0x14001cf70` | CRT & Runtime |
+| `cs2.exe` | `__acrt_uninitialize_lowio` | `0x0001cfac` | `0x14001cfac` | CRT & Runtime |
+| `cs2.exe` | `_malloc_base` | `0x0001cfec` | `0x14001cfec` | CRT & Runtime |
+| `cs2.exe` | `__acrt_update_thread_locale_data` | `0x0001d374` | `0x14001d374` | CRT & Runtime |
+| `cs2.exe` | `__acrt_update_thread_locale_data_ex` | `0x0001d3a8` | `0x14001d3a8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_update_thread_multibyte_data` | `0x0001d3e0` | `0x14001d3e0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_update_thread_multibyte_data_ex` | `0x0001d414` | `0x14001d414` | CRT & Runtime |
+| `cs2.exe` | `__acrt_fp_format_a` | `0x0001d44c` | `0x14001d44c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_fp_format_e` | `0x0001d800` | `0x14001d800` | CRT & Runtime |
+| `cs2.exe` | `__acrt_fp_format_e_aux` | `0x0001d8fc` | `0x14001d8fc` | CRT & Runtime |
+| `cs2.exe` | `__acrt_fp_format_f` | `0x0001dae0` | `0x14001dae0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_fp_format_f_aux` | `0x0001dbb8` | `0x14001dbb8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_fp_format_g` | `0x0001dd10` | `0x14001dd10` | CRT & Runtime |
+| `cs2.exe` | `should_round_up_hex_fp` | `0x0001de64` | `0x14001de64` | CRT & Runtime |
+| `cs2.exe` | `__acrt_fp_format` | `0x0001df7c` | `0x14001df7c` | CRT & Runtime |
+| `cs2.exe` | `_wctomb_s_l` | `0x0001e264` | `0x14001e264` | CRT & Runtime |
+| `cs2.exe` | `_mbtowc_l` | `0x0001e414` | `0x14001e414` | CRT & Runtime |
+| `cs2.exe` | `_fileno` | `0x0001e58c` | `0x14001e58c` | CRT & Runtime |
+| `cs2.exe` | `is_unbuffered_std_stream` | `0x0001e5e4` | `0x14001e5e4` | CRT & Runtime |
+| `cs2.exe` | `__acrt_stdio_begin_temporary_buffering_nolock` | `0x0001e62c` | `0x14001e62c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_stdio_end_temporary_buffering_nolock` | `0x0001e6f4` | `0x14001e6f4` | CRT & Runtime |
+| `cs2.exe` | `construct_ptd_multibyte_lock_callback` | `0x0001e730` | `0x14001e730` | CRT & Runtime |
+| `cs2.exe` | `destroy_ptd_locale_lock_callback` | `0x0001e770` | `0x14001e770` | CRT & Runtime |
+| `cs2.exe` | `construct_ptd_locale_lock_callback` | `0x0001e7b0` | `0x14001e7b0` | CRT & Runtime |
+| `cs2.exe` | `destroy_ptd_multibyte_lock_callback` | `0x0001e7f8` | `0x14001e7f8` | CRT & Runtime |
+| `cs2.exe` | `construct_ptd` | `0x0001e858` | `0x14001e858` | CRT & Runtime |
+| `cs2.exe` | `destroy_fls` | `0x0001e928` | `0x14001e928` | CRT & Runtime |
+| `cs2.exe` | `destroy_ptd` | `0x0001e948` | `0x14001e948` | CRT & Runtime |
+| `cs2.exe` | `replace_current_thread_locale_nolock` | `0x0001ea40` | `0x14001ea40` | CRT & Runtime |
+| `cs2.exe` | `__acrt_getptd` | `0x0001eaa8` | `0x14001eaa8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_getptd_fast` | `0x0001eb7c` | `0x14001eb7c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_getptd_noexit` | `0x0001ec20` | `0x14001ec20` | CRT & Runtime |
+| `cs2.exe` | `__acrt_getptd_noexit_indexed` | `0x0001ece8` | `0x14001ece8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_initialize_ptd` | `0x0001eda8` | `0x14001eda8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_uninitialize_ptd` | `0x0001ede4` | `0x14001ede4` | CRT & Runtime |
+| `cs2.exe` | `__acrt_get_current_locale_info` | `0x0001ee08` | `0x14001ee08` | CRT & Runtime |
+| `cs2.exe` | `_isctype_l` | `0x0001ee38` | `0x14001ee38` | CRT & Runtime |
+| `cs2.exe` | `__acrt_mbs_to_wcs_cp` | `0x0001ef54` | `0x14001ef54` | CRT & Runtime |
+| `cs2.exe` | `__acrt_wcs_to_mbs_cp` | `0x0001f0d0` | `0x14001f0d0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_expand_narrow_argv_wildcards` | `0x0001f25c` | `0x14001f25c` | CRT & Runtime |
+| `cs2.exe` | `append_expanded_arg_narrow` | `0x0001f4a0` | `0x14001f4a0` | CRT & Runtime |
+| `cs2.exe` | `expand_argument_wildcards_narrow` | `0x0001f628` | `0x14001f628` | CRT & Runtime |
+| `cs2.exe` | `__acrt_wcs_to_mbs_cp_fixed` | `0x0001f980` | `0x14001f980` | CRT & Runtime |
+| `cs2.exe` | `__acrt_GetModuleFileNameA` | `0x0001fa9c` | `0x14001fa9c` | CRT & Runtime |
+| `cs2.exe` | `update_global_mbc_info_locked` | `0x0001fbc0` | `0x14001fbc0` | CRT & Runtime |
+| `cs2.exe` | `get_mb_codepage` | `0x0001fd90` | `0x14001fd90` | CRT & Runtime |
+| `cs2.exe` | `set_c_locale_mbc_info` | `0x0001fe10` | `0x14001fe10` | CRT & Runtime |
+| `cs2.exe` | `set_mb_case_and_type_tables` | `0x0001fea8` | `0x14001fea8` | CRT & Runtime |
+| `cs2.exe` | `_setmbcp_internal` | `0x00020090` | `0x140020090` | CRT & Runtime |
+| `cs2.exe` | `update_thread_multibyte_data_internal` | `0x00020300` | `0x140020300` | CRT & Runtime |
+| `cs2.exe` | `__acrt_initialize_multibyte` | `0x000203b8` | `0x1400203b8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_update_multibyte_info` | `0x00020418` | `0x140020418` | CRT & Runtime |
+| `cs2.exe` | `initialize_mbc_info_for_codepage` | `0x00020434` | `0x140020434` | CRT & Runtime |
+| `cs2.exe` | `_x_ismbbtype_l` | `0x000206f4` | `0x1400206f4` | CRT & Runtime |
+| `cs2.exe` | `__acrt_initialize_command_line` | `0x0002077c` | `0x14002077c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_WideCharToMultiByte` | `0x00020800` | `0x140020800` | CRT & Runtime |
+| `cs2.exe` | `__dcrt_get_narrow_environment_from_os` | `0x000208b0` | `0x1400208b0` | CRT & Runtime |
+| `cs2.exe` | `__dcrt_get_wide_environment_from_os` | `0x000209c0` | `0x1400209c0` | CRT & Runtime |
+| `cs2.exe` | `__crt_setenv_narrow` | `0x00020a5c` | `0x140020a5c` | CRT & Runtime |
+| `cs2.exe` | `__crt_setenv_wide` | `0x00020db4` | `0x140020db4` | CRT & Runtime |
+| `cs2.exe` | `copy_environment_narrow` | `0x00021118` | `0x140021118` | CRT & Runtime |
+| `cs2.exe` | `copy_environment_wide` | `0x00021200` | `0x140021200` | CRT & Runtime |
+| `cs2.exe` | `__acrt_initialize_locks` | `0x00021300` | `0x140021300` | CRT & Runtime |
+| `cs2.exe` | `__acrt_uninitialize_locks` | `0x00021364` | `0x140021364` | CRT & Runtime |
+| `cs2.exe` | `__acrt_get_process_end_policy` | `0x000213b8` | `0x1400213b8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_lowio_create_handle_array` | `0x000213f4` | `0x1400213f4` | CRT & Runtime |
+| `cs2.exe` | `__acrt_lowio_destroy_handle_array` | `0x0002149c` | `0x14002149c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_lowio_ensure_fh_exists` | `0x000214ec` | `0x1400214ec` | CRT & Runtime |
+| `cs2.exe` | `_free_osfhnd` | `0x000215e4` | `0x1400215e4` | CRT & Runtime |
+| `cs2.exe` | `_get_osfhandle` | `0x000216a0` | `0x1400216a0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_locale_free_time` | `0x00021734` | `0x140021734` | CRT & Runtime |
+| `cs2.exe` | `__acrt_locale_free_numeric` | `0x00021840` | `0x140021840` | CRT & Runtime |
+| `cs2.exe` | `free_crt_string_array` | `0x000218ac` | `0x1400218ac` | CRT & Runtime |
+| `cs2.exe` | `free_lc_time_strings` | `0x000218e0` | `0x1400218e0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_GetStringTypeA` | `0x000219e8` | `0x1400219e8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_locale_free_data` | `0x00021c10` | `0x140021c10` | CRT & Runtime |
+| `cs2.exe` | `__acrt_locale_free_lc_time_if_unreferenced` | `0x00021db0` | `0x140021db0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_locale_release_data_refcount` | `0x00021e10` | `0x140021e10` | CRT & Runtime |
+| `cs2.exe` | `__acrt_update_locale_info` | `0x00021eb8` | `0x140021eb8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_locale_add_and_release_ref` | `0x00021f28` | `0x140021f28` | CRT & Runtime |
+| `cs2.exe` | `_recalloc_base` | `0x00021f90` | `0x140021f90` | CRT & Runtime |
+| `cs2.exe` | `__acrt_initialize_heap` | `0x00022028` | `0x140022028` | CRT & Runtime |
+| `cs2.exe` | `__acrt_execute_initializers` | `0x00022050` | `0x140022050` | CRT & Runtime |
+| `cs2.exe` | `__acrt_execute_uninitializers` | `0x000220e4` | `0x1400220e4` | CRT & Runtime |
+| `cs2.exe` | `__acrt_get_sigabrt_handler` | `0x0002212c` | `0x14002212c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_get_sigabrt_handler_locked` | `0x00022174` | `0x140022174` | CRT & Runtime |
+| `cs2.exe` | `raise` | `0x000221c4` | `0x1400221c4` | CRT & Runtime |
+| `cs2.exe` | `tolower` | `0x00022444` | `0x140022444` | CRT & Runtime |
+| `cs2.exe` | `__acrt_DownlevelLocaleNameToLCID` | `0x0002253c` | `0x14002253c` | CRT & Runtime |
+| `cs2.exe` | `_fclose_internal` | `0x000225e4` | `0x1400225e4` | CRT & Runtime |
+| `cs2.exe` | `_fclose_nolock_internal` | `0x00022660` | `0x140022660` | CRT & Runtime |
+| `cs2.exe` | `fclose` | `0x00022704` | `0x140022704` | CRT & Runtime |
+| `cs2.exe` | `_commit_internal` | `0x0002279c` | `0x14002279c` | CRT & Runtime |
+| `cs2.exe` | `_commit` | `0x00022828` | `0x140022828` | CRT & Runtime |
+| `cs2.exe` | `_write_nolock_ansi_console` | `0x000228bc` | `0x1400228bc` | CRT & Runtime |
+| `cs2.exe` | `write_text_ansi_nolock` | `0x00022d48` | `0x140022d48` | CRT & Runtime |
+| `cs2.exe` | `write_text_utf16le_nolock` | `0x00022e4c` | `0x140022e4c` | CRT & Runtime |
+| `cs2.exe` | `write_text_utf8_nolock` | `0x00022f68` | `0x140022f68` | CRT & Runtime |
+| `cs2.exe` | `_write_internal` | `0x000230d8` | `0x1400230d8` | CRT & Runtime |
+| `cs2.exe` | `_write_nolock` | `0x00023200` | `0x140023200` | CRT & Runtime |
+| `cs2.exe` | `__acrt_fp_format_digits` | `0x00023510` | `0x140023510` | CRT & Runtime |
+| `cs2.exe` | `__acrt_big_integer_divide` | `0x000236a0` | `0x1400236a0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_fltout` | `0x00023b2c` | `0x140023b2c` | CRT & Runtime |
+| `cs2.exe` | `memcpy_s` | `0x00024d6c` | `0x140024d6c` | CRT & Runtime |
+| `cs2.exe` | `fegetround` | `0x00024df4` | `0x140024df4` | CRT & Runtime |
+| `cs2.exe` | `mbrtoc16_internal` | `0x00024eac` | `0x140024eac` | CRT & Runtime |
+| `cs2.exe` | `__acrt_utf8_to_utf16` | `0x00024ef0` | `0x140024ef0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_stdio_flush_and_write_narrow` | `0x00025094` | `0x140025094` | CRT & Runtime |
+| `cs2.exe` | `__acrt_stdio_end_of_file` | `0x0002518c` | `0x14002518c` | CRT & Runtime |
+| `cs2.exe` | `_flsbuf` | `0x00025208` | `0x140025208` | CRT & Runtime |
+| `cs2.exe` | `_isatty` | `0x000252cc` | `0x1400252cc` | CRT & Runtime |
+| `cs2.exe` | `qsort` | `0x00025330` | `0x140025330` | CRT & Runtime |
+| `cs2.exe` | `strncpy_s` | `0x00025740` | `0x140025740` | CRT & Runtime |
+| `cs2.exe` | `strpbrk_bitmap` | `0x00025830` | `0x140025830` | CRT & Runtime |
+| `cs2.exe` | `strpbrk` | `0x000258d0` | `0x1400258d0` | CRT & Runtime |
+| `cs2.exe` | `_mbsdec_l` | `0x00025ca0` | `0x140025ca0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_LCMapStringA_stat` | `0x00025d34` | `0x140025d34` | CRT & Runtime |
+| `cs2.exe` | `__acrt_LCMapStringA` | `0x00026054` | `0x140026054` | CRT & Runtime |
+| `cs2.exe` | `__acrt_is_console_app` | `0x000260ec` | `0x1400260ec` | CRT & Runtime |
+| `cs2.exe` | `_wcsnicmp` | `0x00026104` | `0x140026104` | CRT & Runtime |
+| `cs2.exe` | `_wcsnicmp_l` | `0x00026154` | `0x140026154` | CRT & Runtime |
+| `cs2.exe` | `_strnicoll_l` | `0x0002625c` | `0x14002625c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_SetEnvironmentVariableA` | `0x0002635c` | `0x14002635c` | CRT & Runtime |
+| `cs2.exe` | `_msize_base` | `0x000264fc` | `0x1400264fc` | CRT & Runtime |
+| `cs2.exe` | `_realloc_base` | `0x00026538` | `0x140026538` | CRT & Runtime |
+| `cs2.exe` | `__acrt_LCMapStringW` | `0x000265b4` | `0x1400265b4` | CRT & Runtime |
+| `cs2.exe` | `_close_internal_locked` | `0x0002663c` | `0x14002663c` | CRT & Runtime |
+| `cs2.exe` | `_close` | `0x000266b4` | `0x1400266b4` | CRT & Runtime |
+| `cs2.exe` | `_close_nolock` | `0x00026778` | `0x140026778` | CRT & Runtime |
+| `cs2.exe` | `_lseeki64_internal` | `0x00026864` | `0x140026864` | CRT & Runtime |
+| `cs2.exe` | `_lseeki64_nolock` | `0x0002698c` | `0x14002698c` | CRT & Runtime |
+| `cs2.exe` | `_lseeki64` | `0x00026a38` | `0x140026a38` | CRT & Runtime |
+| `cs2.exe` | `_putwch_nolock` | `0x00026adc` | `0x140026adc` | CRT & Runtime |
+| `cs2.exe` | `_controlfp_s` | `0x00026b18` | `0x140026b18` | CRT & Runtime |
+| `cs2.exe` | `fegetenv` | `0x00026b7c` | `0x140026b7c` | CRT & Runtime |
+| `cs2.exe` | `fesetenv` | `0x00026b9c` | `0x140026b9c` | CRT & Runtime |
+| `cs2.exe` | `feholdexcept` | `0x00026be8` | `0x140026be8` | CRT & Runtime |
+| `cs2.exe` | `log10` | `0x00026d00` | `0x140026d00` | CRT & Runtime |
+| `cs2.exe` | `__acrt_mxcsr_to_control87` | `0x000272b8` | `0x1400272b8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_control87_to_mxcsr` | `0x000273f4` | `0x1400273f4` | CRT & Runtime |
+| `cs2.exe` | `mbrtoc32` | `0x000275c0` | `0x1400275c0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_stdio_allocate_buffer_nolock` | `0x0002779c` | `0x14002779c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_CompareStringW` | `0x00027820` | `0x140027820` | CRT & Runtime |
+| `cs2.exe` | `_strnicmp` | `0x0002792c` | `0x14002792c` | CRT & Runtime |
+| `cs2.exe` | `_strnicmp_l` | `0x0002797c` | `0x14002797c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_CompareStringA_stat` | `0x00027a2c` | `0x140027a2c` | CRT & Runtime |
+| `cs2.exe` | `__acrt_CompareStringA` | `0x00027dac` | `0x140027dac` | CRT & Runtime |
+| `cs2.exe` | `__dcrt_lowio_ensure_console_output_initialized` | `0x00027e38` | `0x140027e38` | CRT & Runtime |
+| `cs2.exe` | `__dcrt_terminate_console_output` | `0x00027e8c` | `0x140027e8c` | CRT & Runtime |
+| `cs2.exe` | `__dcrt_write_console` | `0x00027ea8` | `0x140027ea8` | CRT & Runtime |
+| `cs2.exe` | `_clearfp` | `0x00027f68` | `0x140027f68` | CRT & Runtime |
+| `cs2.exe` | `_control87` | `0x00027fe0` | `0x140027fe0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_handle_math_error` | `0x000282a0` | `0x1400282a0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_check_fp_exceptions` | `0x00028308` | `0x140028308` | CRT & Runtime |
+| `cs2.exe` | `__acrt_fp_except1` | `0x000283c4` | `0x1400283c4` | CRT & Runtime |
+| `cs2.exe` | `__acrt_initialize_avx_support` | `0x00028510` | `0x140028510` | CRT & Runtime |
+| `cs2.exe` | `__acrt_log10_error_wrapper` | `0x00028580` | `0x140028580` | CRT & Runtime |
+| `cs2.exe` | `__acrt_handle_qnan_or_math_error` | `0x000285a0` | `0x1400285a0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_get_mxcsr` | `0x00028650` | `0x140028650` | CRT & Runtime |
+| `cs2.exe` | `_raise_exc` | `0x000286a0` | `0x1400286a0` | CRT & Runtime |
+| `cs2.exe` | `_raise_exc_ex` | `0x000286c8` | `0x1400286c8` | CRT & Runtime |
+| `cs2.exe` | `__acrt_set_math_errno` | `0x000289d8` | `0x1400289d8` | CRT & Runtime |
+| `cs2.exe` | `_clrfp` | `0x00028a08` | `0x140028a08` | CRT & Runtime |
+| `cs2.exe` | `_ctrlfp` | `0x00028a28` | `0x140028a28` | CRT & Runtime |
+| `cs2.exe` | `__acrt_set_mxcsr_exception_flags` | `0x00028aa4` | `0x140028aa4` | CRT & Runtime |
+| `cs2.exe` | `_statfp` | `0x00028ac4` | `0x140028ac4` | CRT & Runtime |
+| `cs2.exe` | `__GSHandlerCheck` | `0x00028ad8` | `0x140028ad8` | CRT & Runtime |
+| `cs2.exe` | `__GSHandlerCheckCommon` | `0x00028af8` | `0x140028af8` | CRT & Runtime |
+| `cs2.exe` | `__security_check_cookie` | `0x00028b70` | `0x140028b70` | CRT & Runtime |
+| `cs2.exe` | `_IsNonwritableInCurrentImage` | `0x00028be0` | `0x140028be0` | CRT & Runtime |
+| `cs2.exe` | `__GSHandlerCheck_SEH` | `0x00028c5c` | `0x140028c5c` | CRT & Runtime |
+| `cs2.exe` | `__raise_securityfailure` | `0x00028ce4` | `0x140028ce4` | CRT & Runtime |
+| `cs2.exe` | `__report_gsfailure` | `0x00028d18` | `0x140028d18` | CRT & Runtime |
+| `cs2.exe` | `__report_rangecheckfailure` | `0x00028dec` | `0x140028dec` | CRT & Runtime |
+| `cs2.exe` | `__report_securityfailure` | `0x00028e00` | `0x140028e00` | CRT & Runtime |
+| `cs2.exe` | `__crt_capture_current_context` | `0x00028ea0` | `0x140028ea0` | CRT & Runtime |
+| `cs2.exe` | `__crt_capture_previous_context` | `0x00028f10` | `0x140028f10` | CRT & Runtime |
+| `cs2.exe` | `__GSHandlerCheck_EH` | `0x00028f84` | `0x140028f84` | CRT & Runtime |
+| `cs2.exe` | `__acrt_terminate_on_unhandled_cxx_exception` | `0x00029004` | `0x140029004` | CRT & Runtime |
+| `cs2.exe` | `strrchr` | `0x000290cc` | `0x1400290cc` | CRT & Runtime |
+| `cs2.exe` | `strcmp` | `0x00029220` | `0x140029220` | CRT & Runtime |
+| `cs2.exe` | `_guard_dispatch_icall` | `0x000292c0` | `0x1400292c0` | CRT & Runtime |
+| `cs2.exe` | `memcpy_byte_loop` | `0x000292f0` | `0x1400292f0` | CRT & Runtime |
+| `cs2.exe` | `memcpy` | `0x00029300` | `0x140029300` | CRT & Runtime |
+| `cs2.exe` | `memset_byte_loop` | `0x00029990` | `0x140029990` | CRT & Runtime |
+| `cs2.exe` | `memset` | `0x000299a0` | `0x1400299a0` | CRT & Runtime |
+| `cs2.exe` | `memcmp` | `0x00029d40` | `0x140029d40` | CRT & Runtime |
+| `cs2.exe` | `seh_filter_init_cleanup` | `0x00029e10` | `0x140029e10` | CRT & Runtime |
+| `cs2.exe` | `__scrt_unhandled_exception_filter_funclet` | `0x00029e41` | `0x140029e41` | CRT & Runtime |
+| `cs2.exe` | `seh_filter_access_violation` | `0x00029e5f` | `0x140029e5f` | CRT & Runtime |
+| `cs2.exe` | `__CxxCallCatchBlock_funclet_1` | `0x00029e77` | `0x140029e77` | CRT & Runtime |
+| `cs2.exe` | `__CxxCallCatchBlock_funclet_2` | `0x00029f1f` | `0x140029f1f` | CRT & Runtime |
+| `cs2.exe` | `__CxxExceptionObject_terminate_filter` | `0x00029fd5` | `0x140029fd5` | CRT & Runtime |
+| `cs2.exe` | `__Cxx_reset_eh_state_funclet` | `0x0002a06b` | `0x14002a06b` | CRT & Runtime |
+| `cs2.exe` | `__Cxx_eh_unwind_funclet_1` | `0x0002a087` | `0x14002a087` | CRT & Runtime |
+| `cs2.exe` | `__Cxx_catch_cleanup_finally_1` | `0x0002a0ac` | `0x14002a0ac` | CRT & Runtime |
+| `cs2.exe` | `__Cxx_eh_unwind_funclet_2` | `0x0002a132` | `0x14002a132` | CRT & Runtime |
+| `cs2.exe` | `__Cxx_catch_cleanup_finally_2` | `0x0002a161` | `0x14002a161` | CRT & Runtime |
+| `cs2.exe` | `__Cxx_eh_finally_helper_1` | `0x0002a1f2` | `0x14002a1f2` | CRT & Runtime |
+| `cs2.exe` | `__Cxx_dec_processing_throw_1` | `0x0002a208` | `0x14002a208` | CRT & Runtime |
+| `cs2.exe` | `__Cxx_eh_finally_helper_2` | `0x0002a22b` | `0x14002a22b` | CRT & Runtime |
+| `cs2.exe` | `__Cxx_dec_processing_throw_2` | `0x0002a241` | `0x14002a241` | CRT & Runtime |
+| `cs2.exe` | `__acrt_stdio_unlock_file_finally_1` | `0x0002a264` | `0x14002a264` | CRT & Runtime |
+| `cs2.exe` | `__acrt_unlock_crt_table_finally_1` | `0x0002a27f` | `0x14002a27f` | CRT & Runtime |
+| `cs2.exe` | `__Cxx_exception_filter` | `0x0002a299` | `0x14002a299` | CRT & Runtime |
+| `cs2.exe` | `__acrt_unlock_crt_table_finally_2` | `0x0002a2c6` | `0x14002a2c6` | CRT & Runtime |
+| `cs2.exe` | `__acrt_unlock_lock_0_finally` | `0x0002a2e0` | `0x14002a2e0` | CRT & Runtime |
+| `cs2.exe` | `__acrt_unlock_lock_11_finally` | `0x0002a2f6` | `0x14002a2f6` | CRT & Runtime |
+| `cs2.exe` | `__acrt_unlock_lock_8_finally` | `0x0002a30f` | `0x14002a30f` | CRT & Runtime |
+| `cs2.exe` | `__acrt_unlock_crt_table_finally_3` | `0x0002a328` | `0x14002a328` | CRT & Runtime |
+| `cs2.exe` | `__acrt_unlock_lock_7_finally` | `0x0002a345` | `0x14002a345` | CRT & Runtime |
+| `cs2.exe` | `__acrt_unlock_crt_table_finally_4` | `0x0002a35e` | `0x14002a35e` | CRT & Runtime |
+| `cs2.exe` | `__acrt_unlock_lock_5_finally` | `0x0002a378` | `0x14002a378` | CRT & Runtime |
+| `cs2.exe` | `__acrt_unlock_lock_4_finally` | `0x0002a391` | `0x14002a391` | CRT & Runtime |
+| `cs2.exe` | `__acrt_conditional_unlock_lock_3_finally` | `0x0002a3aa` | `0x14002a3aa` | CRT & Runtime |
+| `cs2.exe` | `__acrt_stdio_unlock_file_finally_2` | `0x0002a3cb` | `0x14002a3cb` | CRT & Runtime |
+| `cs2.exe` | `__acrt_lowio_unlock_fd_finally_1` | `0x0002a3e3` | `0x14002a3e3` | CRT & Runtime |
+| `cs2.exe` | `__acrt_lowio_unlock_fd_finally_2` | `0x0002a3fd` | `0x14002a3fd` | CRT & Runtime |
+| `cs2.exe` | `__acrt_filter_av_or_illegal_insn` | `0x0002a414` | `0x14002a414` | CRT & Runtime |
+| `cs2.exe` | `__acrt_filter_access_violation` | `0x0002a440` | `0x14002a440` | CRT & Runtime |
+| `cs2.exe` | `dynamic_atexit_destructor_for_tree_140218b48` | `0x0002a460` | `0x14002a460` | CRT & Runtime |
+| `cs2.exe` | `dynamic_atexit_destructor_for_tree_140218b58` | `0x0002a4e0` | `0x14002a4e0` | CRT & Runtime |
+| `cs2.exe` | `dynamic_atexit_destructor_for_vector_140218b98` | `0x0002a550` | `0x14002a550` | CRT & Runtime |
+| `cs2.exe` | `dynamic_atexit_destructor_for_vector_140218bb0` | `0x0002a5c0` | `0x14002a5c0` | CRT & Runtime |
+| `cs2.exe` | `Crypto::MD5Hash::__unwind_1932` | `0x00001932` | `0x140001932` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::MD5Hash::__unwind_1975` | `0x00001975` | `0x140001975` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::MD5Hash::__unwind_19c1` | `0x000019c1` | `0x1400019c1` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::MD5Hash::__unwind_1a06` | `0x00001a06` | `0x140001a06` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::SHA1Update::__unwind_324e` | `0x0000324e` | `0x14000324e` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::SHA1Update::__unwind_32a5` | `0x000032a5` | `0x1400032a5` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::CRC32Slice16::__unwind_3676` | `0x00003676` | `0x140003676` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::CRC32Slice16::__unwind_3abc` | `0x00003abc` | `0x140003abc` | Module Integrity & Trust |
+| `cs2.exe` | `Platform::DetectCPUInfo::__unwind_3c20` | `0x00003c20` | `0x140003c20` | Launcher & Entry |
+| `cs2.exe` | `Platform::DetectCPUInfo::__unwind_3c45` | `0x00003c45` | `0x140003c45` | Launcher & Entry |
+| `cs2.exe` | `Platform::DetectCPUInfo::__unwind_3c7d` | `0x00003c7d` | `0x140003c7d` | Launcher & Entry |
+| `cs2.exe` | `Platform::DetectCPUInfo::__unwind_3e06` | `0x00003e06` | `0x140003e06` | Launcher & Entry |
+| `cs2.exe` | `Platform::DetectCPUInfo::__unwind_40d1` | `0x000040d1` | `0x1400040d1` | Launcher & Entry |
+| `cs2.exe` | `Platform::DetectCPUInfo::__unwind_4148` | `0x00004148` | `0x140004148` | Launcher & Entry |
+| `cs2.exe` | `Platform::DetectCPUInfo::__unwind_420a` | `0x0000420a` | `0x14000420a` | Launcher & Entry |
+| `cs2.exe` | `WinMain::__unwind_4729` | `0x00004729` | `0x140004729` | Launcher & Entry |
+| `cs2.exe` | `WinMain::__unwind_4738` | `0x00004738` | `0x140004738` | Launcher & Entry |
+| `cs2.exe` | `WinMain::__unwind_4a60` | `0x00004a60` | `0x140004a60` | Launcher & Entry |
+| `cs2.exe` | `WinMain::__unwind_4c7e` | `0x00004c7e` | `0x140004c7e` | Launcher & Entry |
+| `cs2.exe` | `WinMain::__unwind_4c9a` | `0x00004c9a` | `0x140004c9a` | Launcher & Entry |
+| `cs2.exe` | `CModuleTrustVerifier::StubBlockedModule::__unwind_4e13` | `0x00004e13` | `0x140004e13` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::StubBlockedModule::__unwind_4f65` | `0x00004f65` | `0x140004f65` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::Initialize::__unwind_5075` | `0x00005075` | `0x140005075` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::Initialize::__unwind_5644` | `0x00005644` | `0x140005644` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::Hook_LoadLibraryExW::__unwind_5a30` | `0x00005a30` | `0x140005a30` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::Hook_LoadLibraryExW::__unwind_5b2a` | `0x00005b2a` | `0x140005b2a` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::Hook_LoadLibraryExW::__unwind_5b46` | `0x00005b46` | `0x140005b46` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::AllocateTrampolinePage::__unwind_6094` | `0x00006094` | `0x140006094` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::AllocateTrampolinePage::__unwind_6398` | `0x00006398` | `0x140006398` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::RemoveHook::__unwind_6ceb` | `0x00006ceb` | `0x140006ceb` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleHookManager::RemoveHook::__unwind_6f7f` | `0x00006f7f` | `0x140006f7f` | Module Integrity & Trust |
+| `cs2.exe` | `std::_Tree::_Extract::__unwind_7138` | `0x00007138` | `0x140007138` | CRT & Runtime |
+| `cs2.exe` | `std::_Tree::_Extract::__unwind_7453` | `0x00007453` | `0x140007453` | CRT & Runtime |
+| `cs2.exe` | `CModuleTrustVerifier::CheckNoMSVCImports::__unwind_77dd` | `0x000077dd` | `0x1400077dd` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::CheckNoMSVCImports::__unwind_78a5` | `0x000078a5` | `0x1400078a5` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::CheckNoMSVCImports::__unwind_78ef` | `0x000078ef` | `0x1400078ef` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::CheckNoMSVCImports::__unwind_7961` | `0x00007961` | `0x140007961` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::CheckNoMSVCImports::__unwind_796d` | `0x0000796d` | `0x14000796d` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::CheckNoMSVCImports::__unwind_798d` | `0x0000798d` | `0x14000798d` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::CheckNoMSVCImports::__unwind_79b0` | `0x000079b0` | `0x1400079b0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::HashAndCheckPE::__unwind_79fa` | `0x000079fa` | `0x1400079fa` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::HashAndCheckPE::__unwind_7a0a` | `0x00007a0a` | `0x140007a0a` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::HashAndCheckPE::__unwind_7c59` | `0x00007c59` | `0x140007c59` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::HashAndCheckPE::__unwind_7c87` | `0x00007c87` | `0x140007c87` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::QueryCatalogInfo::__unwind_7d91` | `0x00007d91` | `0x140007d91` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::QueryCatalogInfo::__unwind_7e90` | `0x00007e90` | `0x140007e90` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::InitCryptoAPIs::__unwind_7f15` | `0x00007f15` | `0x140007f15` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::InitCryptoAPIs::__unwind_81b5` | `0x000081b5` | `0x1400081b5` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::VerifyAuthenticode::__unwind_8210` | `0x00008210` | `0x140008210` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::VerifyAuthenticode::__unwind_8444` | `0x00008444` | `0x140008444` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::VerifyAuthenticode::__unwind_8583` | `0x00008583` | `0x140008583` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::VerifyAuthenticode::__unwind_8676` | `0x00008676` | `0x140008676` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::VerifyAuthenticode::__unwind_8765` | `0x00008765` | `0x140008765` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::VerifyAuthenticode::__unwind_879d` | `0x0000879d` | `0x14000879d` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::InitFileEntryNames::__unwind_8953` | `0x00008953` | `0x140008953` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::InitFileEntryNames::__unwind_8a45` | `0x00008a45` | `0x140008a45` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::InitFileEntryNames::__unwind_8a99` | `0x00008a99` | `0x140008a99` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::GetCertSubjectName::__unwind_8cd7` | `0x00008cd7` | `0x140008cd7` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustVerifier::GetCertSubjectName::__unwind_8d53` | `0x00008d53` | `0x140008d53` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::VerifyFileLoad::__unwind_8ec6` | `0x00008ec6` | `0x140008ec6` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::VerifyFileLoad::__unwind_8eec` | `0x00008eec` | `0x140008eec` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::VerifyFileLoad::__unwind_9384` | `0x00009384` | `0x140009384` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::VerifyFileLoad::__unwind_9420` | `0x00009420` | `0x140009420` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::PollWorkerThreads::__unwind_9567` | `0x00009567` | `0x140009567` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::PollWorkerThreads::__unwind_95d7` | `0x000095d7` | `0x1400095d7` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::UpdateManifestCRCs::__unwind_95f4` | `0x000095f4` | `0x1400095f4` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::UpdateManifestCRCs::__unwind_9633` | `0x00009633` | `0x140009633` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::SumReportableItems::__unwind_965b` | `0x0000965b` | `0x14000965b` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::SumReportableItems::__unwind_9681` | `0x00009681` | `0x140009681` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::ProcessAsyncChecks::__unwind_97a0` | `0x000097a0` | `0x1400097a0` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::ProcessAsyncChecks::__unwind_97bc` | `0x000097bc` | `0x1400097bc` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::ProcessAsyncChecks::__unwind_9818` | `0x00009818` | `0x140009818` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::ProcessAsyncChecks::__unwind_9880` | `0x00009880` | `0x140009880` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::ProcessAsyncChecks::__unwind_98be` | `0x000098be` | `0x1400098be` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::FormatSummaryTelemetry::__unwind_997e` | `0x0000997e` | `0x14000997e` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::FormatSummaryTelemetry::__unwind_9995` | `0x00009995` | `0x140009995` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::FormatSummaryTelemetry::__unwind_9c00` | `0x00009c00` | `0x140009c00` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::FormatSummaryTelemetry::__unwind_9c90` | `0x00009c90` | `0x140009c90` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::FormatReport::__unwind_9d09` | `0x00009d09` | `0x140009d09` | Module Integrity & Trust |
+| `cs2.exe` | `CModuleTrustManager::FormatReport::__unwind_9d4a` | `0x00009d4a` | `0x140009d4a` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::VerifyManifestFiles::__unwind_a50f` | `0x0000a50f` | `0x14000a50f` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::VerifyManifestFiles::__unwind_a8ba` | `0x0000a8ba` | `0x14000a8ba` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::VerifyManifestFiles::__unwind_a8d5` | `0x0000a8d5` | `0x14000a8d5` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::ComputeBaseDirectories::__unwind_a962` | `0x0000a962` | `0x14000a962` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::ComputeBaseDirectories::__unwind_aa5a` | `0x0000aa5a` | `0x14000aa5a` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::CountReportableItems::__unwind_abcb` | `0x0000abcb` | `0x14000abcb` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::CountReportableItems::__unwind_acbb` | `0x0000acbb` | `0x14000acbb` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::PollAsyncWorker::__unwind_ad30` | `0x0000ad30` | `0x14000ad30` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::PollAsyncWorker::__unwind_ad45` | `0x0000ad45` | `0x14000ad45` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::PollAsyncWorker::__unwind_aeb4` | `0x0000aeb4` | `0x14000aeb4` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::PollAsyncWorker::__unwind_aed2` | `0x0000aed2` | `0x14000aed2` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadAndVerify::__unwind_af04` | `0x0000af04` | `0x14000af04` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadAndVerify::__unwind_af34` | `0x0000af34` | `0x14000af34` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadAndVerify::__unwind_afad` | `0x0000afad` | `0x14000afad` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadAndVerify::__unwind_afba` | `0x0000afba` | `0x14000afba` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadManifestOnly::__unwind_b037` | `0x0000b037` | `0x14000b037` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadManifestOnly::__unwind_b0b0` | `0x0000b0b0` | `0x14000b0b0` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadAndVerifySignature::__unwind_b138` | `0x0000b138` | `0x14000b138` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadAndVerifySignature::__unwind_b159` | `0x0000b159` | `0x14000b159` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadAndVerifySignature::__unwind_b2c8` | `0x0000b2c8` | `0x14000b2c8` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::LoadAndVerifySignature::__unwind_b2eb` | `0x0000b2eb` | `0x14000b2eb` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::AsyncVerifyWorker::__unwind_be13` | `0x0000be13` | `0x14000be13` | Module Integrity & Trust |
+| `cs2.exe` | `CSignatureManifest::AsyncVerifyWorker::__unwind_be48` | `0x0000be48` | `0x14000be48` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::AddShifted::__unwind_c606` | `0x0000c606` | `0x14000c606` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::AddShifted::__unwind_c632` | `0x0000c632` | `0x14000c632` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::AddShifted::__unwind_c692` | `0x0000c692` | `0x14000c692` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::AddShifted::__unwind_c6e0` | `0x0000c6e0` | `0x14000c6e0` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::ModReduce::__unwind_c768` | `0x0000c768` | `0x14000c768` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::ModReduce::__unwind_c77b` | `0x0000c77b` | `0x14000c77b` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::ModReduce::__unwind_cbe6` | `0x0000cbe6` | `0x14000cbe6` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::ModReduce::__unwind_cbf0` | `0x0000cbf0` | `0x14000cbf0` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::Multiply::__unwind_cfbe` | `0x0000cfbe` | `0x14000cfbe` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::Multiply::__unwind_d0a0` | `0x0000d0a0` | `0x14000d0a0` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::Multiply::__unwind_d244` | `0x0000d244` | `0x14000d244` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::Multiply::__unwind_d252` | `0x0000d252` | `0x14000d252` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::RSAVerifyPKCS1SHA1::__unwind_d3cd` | `0x0000d3cd` | `0x14000d3cd` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::RSAVerifyPKCS1SHA1::__unwind_ddf4` | `0x0000ddf4` | `0x14000ddf4` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::FromBigEndianBytes::__unwind_e168` | `0x0000e168` | `0x14000e168` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::FromBigEndianBytes::__unwind_e192` | `0x0000e192` | `0x14000e192` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::FromBigEndianBytes::__unwind_e1f2` | `0x0000e1f2` | `0x14000e1f2` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::FromBigEndianBytes::__unwind_e230` | `0x0000e230` | `0x14000e230` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::FromBigEndianBytes::__unwind_e256` | `0x0000e256` | `0x14000e256` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::Resize::__unwind_e39e` | `0x0000e39e` | `0x14000e39e` | Module Integrity & Trust |
+| `cs2.exe` | `Crypto::BigInt::Resize::__unwind_e402` | `0x0000e402` | `0x14000e402` | Module Integrity & Trust |
+| `cs2.exe` | `__crt_cached_ptd_host::force_synchronize_per_thread_data::__unwind_1663f` | `0x0001663f` | `0x14001663f` | CRT & Runtime |
+| `cs2.exe` | `__crt_cached_ptd_host::force_synchronize_per_thread_data::__unwind_16688` | `0x00016688` | `0x140016688` | CRT & Runtime |
+| `cs2.exe` | `__acrt_big_integer_divide::__unwind_238eb` | `0x000238eb` | `0x1400238eb` | CRT & Runtime |
+| `cs2.exe` | `__acrt_big_integer_divide::__unwind_23ade` | `0x00023ade` | `0x140023ade` | CRT & Runtime |
+| `cs2.exe` | `qsort::__unwind_2538b` | `0x0002538b` | `0x14002538b` | CRT & Runtime |
+| `cs2.exe` | `qsort::__unwind_25720` | `0x00025720` | `0x140025720` | CRT & Runtime |
 
-## Architecture Documentation Reports (49 Documents in `docs/*.md`)
+## Architecture Documentation Reports (50 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)
 - [01_network_framing.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/01_network_framing.md)
 - [02_flattened_serializers.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/02_flattened_serializers.md)
@@ -5320,6 +6036,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [29_v8system_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/29_v8system_architecture.md)
 - [30_vconcomm_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/30_vconcomm_architecture.md)
 - [31_localize_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/31_localize_architecture.md)
+- [32_cs2_exe_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/32_cs2_exe_architecture.md)
 - [ballistic_penetration_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ballistic_penetration_physics.md)
 - [ghidra_mcp_extensions.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ghidra_mcp_extensions.md)
 - [inferno_combustion_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/inferno_combustion_physics.md)

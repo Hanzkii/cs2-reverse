@@ -26,15 +26,15 @@ Static binary analysis, clean-room **C++20** engine reconstructions, canonical b
 | 4. Rendering, Audio & Panorama UI Pipelines  | [██████████████░░░░░░] 27 sig /  4 sim |
 | 5. Auxiliary Subsystems (Pulse, Nav, V8)     | [███████████░░░░░░░░░]  6 sig /  1 sim |
 +-------------------------------------------------------------------------------+
-| FULL BINARY FUNCTION COVERAGE (.pdata)       | [░░░░░░░░░░░░░░░░░░░░] 1.03%  |
+| FULL BINARY FUNCTION COVERAGE (.pdata)       | [░░░░░░░░░░░░░░░░░░░░] 1.17%  |
 +-------------------------------------------------------------------------------+
 ```
 
-> **Note on Reversal Scope**: **5177 / 504,573 `.pdata` functions (1.03%)** have canonical signatures and C++20 reconstructions (55,081 lines across `game/` & `sdk/` + 32 standalone simulators). **100% Reflection** tracks full SchemaSystem tables, `CreateInterface` factories, and ConVars across 34 core DLLs.
+> **Note on Reversal Scope**: **5891 / 504,573 `.pdata` functions (1.17%)** have canonical signatures and C++20 reconstructions (55,319 lines across `game/` & `sdk/` + 32 standalone simulators). **100% Reflection** tracks full SchemaSystem tables, `CreateInterface` factories, and ConVars across 34 core DLLs.
 
 | Architectural Subsystem | Ground-Truth Coverage | Reconstructed Inventory |
 | :--- | :---: | :--- |
-| **Full Binary Function Coverage** | `5177 / 504,573` (`1.03%`) | 55,081 lines of C++20 (`game/` & `sdk/`) + 32 standalone simulators |
+| **Full Binary Function Coverage** | `5891 / 504,573` (`1.17%`) | 55,319 lines of C++20 (`game/` & `sdk/`) + 32 standalone simulators |
 | **Engine Reflection & Interfaces** | `100%` | 2,276 Schema classes, 15,409 field offsets, 4,802 ConVars, 4,059 `CreateInterface` tokens across 34 DLLs, 13,365 VTables |
 | **Competitive Mechanics & Math** | `297 sigs · 14 sims` | Sub-tick UserCmds, edgebug/jumpbug physics, bullet penetration ODEs, 64-tick lag compensation rewind |
 | **Networking & Sub-Tick Protocol** | `189 sigs · 8 sims` | Protobuf UserCmd wire codec, packet entities merge (`cl_packetentities_merge_before_decode`), tick pacing |

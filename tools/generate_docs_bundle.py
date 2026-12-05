@@ -287,6 +287,13 @@ metadata_map = {
         "category": "Engine Core",
         "badge": "Localize ICU",
         "order": 40
+    },
+    "32_cs2_exe_architecture.md": {
+        "id": "cs2-exe-architecture",
+        "title": "CS2 Launcher & Module Trust Verification (cs2.exe)",
+        "category": "Engine Core",
+        "badge": "Launcher & Trust",
+        "order": 41
     }
 }
 
