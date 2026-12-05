@@ -1,5 +1,5 @@
 {
-  "count": 76,
+  "count": 78,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -427,6 +427,20 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/58_animationsystem_architecture.md",
       "size_bytes": 2087,
       "lines": 38
+    },
+    {
+      "filename": "59_server_architecture.md",
+      "title": "Authoritative Server Simulation (`server.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/59_server_architecture.md",
+      "size_bytes": 2086,
+      "lines": 39
+    },
+    {
+      "filename": "60_client_architecture.md",
+      "title": "Client Prediction, View & Skeletons (`client.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/60_client_architecture.md",
+      "size_bytes": 2084,
+      "lines": 39
     },
     {
       "filename": "ballistic_penetration_physics.md",

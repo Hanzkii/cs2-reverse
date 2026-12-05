@@ -476,6 +476,13 @@ metadata_map = {
         "category": "Animation & Audio",
         "badge": "AnimationSystem_001",
         "order": 67
+    },
+    "59_server_architecture.md": {
+        "id": "server-architecture",
+        "title": "Authoritative Server Simulation (server.dll)",
+        "category": "Gameplay & Entities",
+        "badge": "Source2Server001",
+        "order": 68
     }
 }
 
