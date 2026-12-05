@@ -1,5 +1,5 @@
 {
-  "count": 72,
+  "count": 73,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -399,6 +399,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/54_soundsystem_architecture.md",
       "size_bytes": 1794,
       "lines": 36
+    },
+    {
+      "filename": "55_panorama_architecture.md",
+      "title": "Panorama UI Core Runtime (`panorama.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/55_panorama_architecture.md",
+      "size_bytes": 1895,
+      "lines": 38
     },
     {
       "filename": "ballistic_penetration_physics.md",

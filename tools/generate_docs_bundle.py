@@ -448,6 +448,13 @@ metadata_map = {
         "category": "Audio & Acoustics",
         "badge": "SoundSystem001",
         "order": 63
+    },
+    "55_panorama_architecture.md": {
+        "id": "panorama-architecture",
+        "title": "Panorama UI Core Runtime & DOM Engine (panorama.dll)",
+        "category": "Panorama UI",
+        "badge": "PanoramaUIEngine001",
+        "order": 64
     }
 }
 
