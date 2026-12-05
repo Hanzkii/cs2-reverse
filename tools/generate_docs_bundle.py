@@ -364,6 +364,13 @@ metadata_map = {
         "category": "Networking",
         "badge": "Matchmaking001",
         "order": 51
+    },
+    "43_pulse_system_architecture.md": {
+        "id": "pulse-system-architecture",
+        "title": "Pulse Visual Scripting & Bytecode VM (pulse_system.dll)",
+        "category": "Engine Core",
+        "badge": "IPulseSystem_001",
+        "order": 52
     }
 }
 

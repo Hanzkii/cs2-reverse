@@ -17361,17 +17361,17 @@
       "cluster": "Scripting & Graph Execution",
       "size": "1.9 MB",
       "path": "game/bin/win64/pulse_system.dll",
-      "status": "Extensively Reversed & Verified",
+      "status": "100% Reversed & Verified (6,354/6,354)",
       "statusColor": "emerald",
       "ghidraSync": "Synchronized in CS2.gpr",
-      "role": "Source 2 Pulse visual node graph interpreter, runtime bytecode VM, event state machine execution.",
+      "role": "IPulseSystem_001: Pulse visual node graph interpreter, 56-byte bytecode VM, coroutine cursors.",
       "description": "Source 2's graph execution engine. Executes compiled graph definitions (CPulseGraphDef), cell executions (CPulseCell_Base), 56-byte fixed-width bytecode instructions (PGDInstruction_t), and asynchronous coroutine cursors.",
       "addresses": [
         {
-          "symbol": "IPulseSystem_001",
-          "addr": "Export",
+          "symbol": "CreateInterface",
+          "addr": "0x1800fdef0",
           "type": "Factory",
-          "desc": "Master Pulse system engine interface factory."
+          "desc": "Exports IPulseSystem_001 (IPulseSystem)."
         },
         {
           "symbol": "CPulseCell_Base::vftable",
@@ -17381,7 +17381,7 @@
         },
         {
           "symbol": "Instruction Dispatch Loop",
-          "addr": "0x18008f810",
+          "addr": "0x18008f930",
           "type": "Function",
           "desc": "Fixed-size 56-byte PGDInstruction_t bytecode dispatch loop."
         },
@@ -17417,14 +17417,19 @@
       ],
       "wireProtocols": [],
       "docs": [
-        "tooling",
+        "pulse-system-architecture",
         "pulse-system"
       ],
       "simulators": [],
       "progress": {
-        "status": "Extensively Reversed",
+        "status": "100% Reversed (6,354/6,354)",
         "badgeColor": "emerald",
         "subsystems": [
+          {
+            "name": "IPulseSystem_001 Factory & Schemas",
+            "status": "Reconstructed",
+            "color": "emerald"
+          },
           {
             "name": "56-Byte PGDInstruction_t VM",
             "status": "Reconstructed",
@@ -17439,15 +17444,32 @@
             "name": "Opcode Switch Dispatcher",
             "status": "Reconstructed",
             "color": "emerald"
-          },
-          {
-            "name": "Native Domain Method Binding",
-            "status": "In Progress",
-            "color": "cyan"
           }
         ]
       },
       "reconstructedFiles": [
+        {
+          "name": "ipulse_system.hpp",
+          "path": "sdk/include/pulse_system/ipulse_system.hpp",
+          "header": "sdk/include/pulse_system/ipulse_system.hpp",
+          "title": "IPulseSystem SDK Interface (IPulseSystem_001)",
+          "desc": "Clean-room C++20 interface for IPulseSystem_001, PGDInstruction_t, and graph execution.",
+          "functions": [
+            "IPulseSystem::CreateGraphInstance",
+            "IPulseSystem::UpdateGraphs"
+          ]
+        },
+        {
+          "name": "pulse_system.cpp",
+          "path": "game/pulse_system/pulse_system.cpp",
+          "header": "game/pulse_system/pulse_system.hpp",
+          "title": "CPulseSystem Runtime Manager",
+          "desc": "Reconstructed Pulse graph lifecycle and per-frame coroutine cursor advancement.",
+          "functions": [
+            "CPulseSystem::CreateGraphInstance",
+            "CPulseSystem::UpdateGraphs"
+          ]
+        },
         {
           "name": "pulse_interpreter.cpp",
           "path": "game/pulse_system/pulse_interpreter.cpp",

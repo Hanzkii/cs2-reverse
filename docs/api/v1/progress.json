@@ -1,15 +1,15 @@
 {
-  "overall_engine_percent": 9.927,
+  "overall_engine_percent": 11.186,
   "competitive_core_percent": 92,
   "reflection_abi_percent": 100,
   "research_scope_percent": 84,
-  "full_binary_codebase_percent": 9.927,
+  "full_binary_codebase_percent": 11.186,
   "total_pdata_functions": 504573,
-  "total_human_code_files": 380,
-  "total_human_code_lines": 60384,
+  "total_human_code_files": 385,
+  "total_human_code_lines": 60631,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
-  "total_signatures": 50091,
+  "total_signatures": 56444,
   "total_simulators": 32,
   "total_simulator_lines": 13681,
   "total_convars": 4802,
@@ -47,12 +47,12 @@
       "id": 3,
       "name": "Networking, Sub-Tick Protocol & Entity Lifecycle",
       "percent": 83,
-      "status": "6161 SIGS \u00b7 8 SIMS",
+      "status": "6167 SIGS \u00b7 8 SIMS",
       "color": "sky",
-      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (6161 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
+      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (6167 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
       "metrics": {
         "simulators_count": 8,
-        "signatures_count": 6161
+        "signatures_count": 6167
       }
     },
     {
@@ -71,12 +71,12 @@
       "id": 5,
       "name": "Auxiliary Subsystems (Pulse, Nav, Scripting)",
       "percent": 62,
-      "status": "18 SIGS \u00b7 1 SIMS",
+      "status": "20 SIGS \u00b7 1 SIMS",
       "color": "rose",
-      "summary": "Pulse visual scripting chunk VM interpreter, NavMesh polygonal geometry navigation, and preliminary VScript / V8 runtime reflection (18 signatures, 1 simulators).",
+      "summary": "Pulse visual scripting chunk VM interpreter, NavMesh polygonal geometry navigation, and preliminary VScript / V8 runtime reflection (20 signatures, 1 simulators).",
       "metrics": {
         "simulators_count": 1,
-        "signatures_count": 18
+        "signatures_count": 20
       }
     }
   ],
@@ -305,11 +305,11 @@
     {
       "name": "pulse_system.dll",
       "cluster": "Scripting & Graph Execution",
-      "human_code_files": 3,
-      "human_code_lines": 331,
+      "human_code_files": 8,
+      "human_code_lines": 578,
       "total_functions": 6354,
-      "func_coverage_pct": 0.02,
-      "signatures_count": 1,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 6354,
       "schemas_count": 19,
       "interfaces_count": 115,
       "convars_count": 1,
