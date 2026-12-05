@@ -1,5 +1,5 @@
 {
-  "count": 59,
+  "count": 60,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -308,6 +308,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/41_worldrenderer_architecture.md",
       "size_bytes": 1958,
       "lines": 39
+    },
+    {
+      "filename": "42_matchmaking_architecture.md",
+      "title": "Matchmaking & Lobby Framework (`matchmaking.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/42_matchmaking_architecture.md",
+      "size_bytes": 1982,
+      "lines": 41
     },
     {
       "filename": "ballistic_penetration_physics.md",

@@ -357,6 +357,13 @@ metadata_map = {
         "category": "Rendering & Graphics",
         "badge": "WorldRenderer001",
         "order": 50
+    },
+    "42_matchmaking_architecture.md": {
+        "id": "matchmaking-architecture",
+        "title": "Matchmaking & Lobby Reservation Framework (matchmaking.dll)",
+        "category": "Networking",
+        "badge": "Matchmaking001",
+        "order": 51
     }
 }
 
