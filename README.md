@@ -30,11 +30,11 @@ Static binary analysis, clean-room **C++20** engine reconstructions, canonical b
 +-------------------------------------------------------------------------------+
 ```
 
-> **Note on Reversal Scope**: **2615 / 504,573 `.pdata` functions (0.52%)** have canonical signatures and C++20 reconstructions (53,738 lines across `game/` & `sdk/` + 32 standalone simulators). **100% Reflection** tracks full SchemaSystem tables, `CreateInterface` factories, and ConVars across 34 core DLLs.
+> **Note on Reversal Scope**: **2615 / 504,573 `.pdata` functions (0.52%)** have canonical signatures and C++20 reconstructions (54,171 lines across `game/` & `sdk/` + 32 standalone simulators). **100% Reflection** tracks full SchemaSystem tables, `CreateInterface` factories, and ConVars across 34 core DLLs.
 
 | Architectural Subsystem | Ground-Truth Coverage | Reconstructed Inventory |
 | :--- | :---: | :--- |
-| **Full Binary Function Coverage** | `2615 / 504,573` (`0.52%`) | 53,738 lines of C++20 (`game/` & `sdk/`) + 32 standalone simulators |
+| **Full Binary Function Coverage** | `2615 / 504,573` (`0.52%`) | 54,171 lines of C++20 (`game/` & `sdk/`) + 32 standalone simulators |
 | **Engine Reflection & Interfaces** | `100%` | 2,276 Schema classes, 15,409 field offsets, 4,802 ConVars, 4,059 `CreateInterface` tokens across 34 DLLs, 13,365 VTables |
 | **Competitive Mechanics & Math** | `297 sigs · 14 sims` | Sub-tick UserCmds, edgebug/jumpbug physics, bullet penetration ODEs, 64-tick lag compensation rewind |
 | **Networking & Sub-Tick Protocol** | `113 sigs · 8 sims` | Protobuf UserCmd wire codec, packet entities merge (`cl_packetentities_merge_before_decode`), tick pacing |
