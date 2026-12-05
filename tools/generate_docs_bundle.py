@@ -336,6 +336,13 @@ metadata_map = {
         "category": "Rendering & Graphics",
         "badge": "VMaterialSystem2_001",
         "order": 47
+    },
+    "39_meshsystem_architecture.md": {
+        "id": "meshsystem-architecture",
+        "title": "Mesh System, Vertex Streaming & Morph Targets (meshsystem.dll)",
+        "category": "Rendering & Graphics",
+        "badge": "MeshSystem001",
+        "order": 48
     }
 }
 

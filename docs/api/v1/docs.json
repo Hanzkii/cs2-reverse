@@ -1,5 +1,5 @@
 {
-  "count": 56,
+  "count": 57,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -287,6 +287,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/38_materialsystem2_architecture.md",
       "size_bytes": 1997,
       "lines": 40
+    },
+    {
+      "filename": "39_meshsystem_architecture.md",
+      "title": "Mesh System Architecture (`meshsystem.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/39_meshsystem_architecture.md",
+      "size_bytes": 1890,
+      "lines": 38
     },
     {
       "filename": "ballistic_penetration_physics.md",
