@@ -1,5 +1,5 @@
 {
-  "count": 67,
+  "count": 68,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -364,6 +364,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/49_rendersystemvulkan_architecture.md",
       "size_bytes": 1945,
       "lines": 39
+    },
+    {
+      "filename": "50_tier0_architecture.md",
+      "title": "Tier0 Core Runtime & Memory Foundation (`tier0.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/50_tier0_architecture.md",
+      "size_bytes": 1696,
+      "lines": 37
     },
     {
       "filename": "ballistic_penetration_physics.md",

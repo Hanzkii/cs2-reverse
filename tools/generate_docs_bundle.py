@@ -413,6 +413,13 @@ metadata_map = {
         "category": "Rendering & Graphics",
         "badge": "RenderDeviceMgr001",
         "order": 58
+    },
+    "50_tier0_architecture.md": {
+        "id": "tier0-architecture",
+        "title": "Tier0 Core Runtime & Memory Foundation (tier0.dll)",
+        "category": "Engine Core",
+        "badge": "Tier0 / IMemAlloc",
+        "order": 59
     }
 }
 
