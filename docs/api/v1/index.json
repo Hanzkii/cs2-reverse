@@ -6,19 +6,19 @@
     "build_id": "27045800",
     "date": "2026-12-03",
     "binaries_count": 34,
-    "signatures_count": 11038,
+    "signatures_count": 14627,
     "schema_classes_count": 2276,
     "curated_classes_count": 48,
     "convars_count": 4802,
     "interfaces_count": 4059,
-    "sdk_modules_count": 44,
+    "sdk_modules_count": 45,
     "simulators_count": 32,
-    "docs_count": 52,
+    "docs_count": 53,
     "vtables_count": 8,
     "competitive_core_progress": "~92%",
     "reflection_abi_progress": "100%",
     "full_binary_codebase_progress": "~3%",
-    "research_scope_progress": "~83%"
+    "research_scope_progress": "~84%"
   },
   "ai_context_files": {
     "llms_txt": "https://hanzkii.github.io/cs2-reverse/docs/llms.txt",

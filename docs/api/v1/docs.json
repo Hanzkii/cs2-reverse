@@ -1,5 +1,5 @@
 {
-  "count": 46,
+  "count": 53,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -33,8 +33,8 @@
       "filename": "04_schemasystem_runtime_reflection.md",
       "title": "Valve Source 2 (CS2) Schema System & Dynamic Runtime Reflection Architecture",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/04_schemasystem_runtime_reflection.md",
-      "size_bytes": 12522,
-      "lines": 263
+      "size_bytes": 14269,
+      "lines": 281
     },
     {
       "filename": "05_controller_vs_pawn_architecture.md",
@@ -219,10 +219,59 @@
       "lines": 42
     },
     {
+      "filename": "29_v8system_architecture.md",
+      "title": "V8 JavaScript Runtime & Resource Loader (`v8system.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/29_v8system_architecture.md",
+      "size_bytes": 4027,
+      "lines": 64
+    },
+    {
+      "filename": "30_vconcomm_architecture.md",
+      "title": "VConsole2 Communications & Remote Telemetry (`vconcomm.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/30_vconcomm_architecture.md",
+      "size_bytes": 3567,
+      "lines": 57
+    },
+    {
+      "filename": "31_localize_architecture.md",
+      "title": "Localization System, UTF-16LE/BOM & ICU MessageFormat (`localize.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/31_localize_architecture.md",
+      "size_bytes": 2881,
+      "lines": 46
+    },
+    {
+      "filename": "32_cs2_exe_architecture.md",
+      "title": "CS2 Launcher & Module Trust Verification (`cs2.exe`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/32_cs2_exe_architecture.md",
+      "size_bytes": 2400,
+      "lines": 37
+    },
+    {
+      "filename": "33_resourcesystem_architecture.md",
+      "title": "Resource System, Sharded SwissTables & Async Streaming (`resourcesystem.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/33_resourcesystem_architecture.md",
+      "size_bytes": 2564,
+      "lines": 30
+    },
+    {
+      "filename": "34_vscript_architecture.md",
+      "title": "VScript & Embedded LuaJIT 2.x Runtime (`vscript.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/34_vscript_architecture.md",
+      "size_bytes": 1853,
+      "lines": 28
+    },
+    {
+      "filename": "35_navsystem_architecture.md",
+      "title": "Navigation System Architecture (`navsystem.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/35_navsystem_architecture.md",
+      "size_bytes": 3354,
+      "lines": 55
+    },
+    {
       "filename": "ballistic_penetration_physics.md",
       "title": "Counter-Strike 2 (Source 2) - Ballistic Penetration & Multi-Surface Material Physics Architecture (`server.dll`)",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ballistic_penetration_physics.md",
-      "size_bytes": 21480,
+      "size_bytes": 21488,
       "lines": 380
     },
     {
@@ -264,14 +313,14 @@
       "filename": "net_packet_entities_pipeline.md",
       "title": "Source 2 (CS2) Network Packet Entities Pipeline & Delta Consolidation Architecture",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/net_packet_entities_pipeline.md",
-      "size_bytes": 15534,
+      "size_bytes": 15542,
       "lines": 261
     },
     {
       "filename": "network_entity_delta_codec.md",
       "title": "Source 2 (CS2) Network State Synchronization Engine & Entity Delta Codec",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/network_entity_delta_codec.md",
-      "size_bytes": 24579,
+      "size_bytes": 24583,
       "lines": 374
     },
     {

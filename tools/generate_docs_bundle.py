@@ -308,6 +308,13 @@ metadata_map = {
         "category": "Engine Core",
         "badge": "VScript / LuaJIT",
         "order": 43
+    },
+    "35_navsystem_architecture.md": {
+        "id": "navsystem-architecture",
+        "title": "Navigation System, CNavMesh & A* Solver (navsystem.dll)",
+        "category": "Navigation & AI",
+        "badge": "NavSystem_001",
+        "order": 44
     }
 }
 
