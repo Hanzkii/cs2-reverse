@@ -371,6 +371,13 @@ metadata_map = {
         "category": "Engine Core",
         "badge": "IPulseSystem_001",
         "order": 52
+    },
+    "44_rendersystemdx11_architecture.md": {
+        "id": "rendersystemdx11-architecture",
+        "title": "DirectX 11 Render System, FSR2 & NGX (rendersystemdx11.dll)",
+        "category": "Rendering & Graphics",
+        "badge": "RenderDeviceMgr001",
+        "order": 53
     }
 }
 
