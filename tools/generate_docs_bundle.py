@@ -385,6 +385,13 @@ metadata_map = {
         "category": "Panorama UI",
         "badge": "PanoramaTextServices001",
         "order": 54
+    },
+    "46_networksystem_architecture.md": {
+        "id": "networksystem-architecture",
+        "title": "Network System & Wire Codec Architecture (networksystem.dll)",
+        "category": "Networking",
+        "badge": "NetworkSystemVersion001",
+        "order": 55
     }
 }
 

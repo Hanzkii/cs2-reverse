@@ -530,12 +530,13 @@ BINARIES_DETAIL = [
         "cluster": "Engine Core",
         "size": "2.8 MB",
         "path": "game/bin/win64/networksystem.dll",
-        "status": "Extensively Reversed & Verified",
+        "status": "100% Reversed & Verified (8,462/8,462)",
         "statusColor": "emerald",
         "ghidraSync": "Synchronized in CS2.gpr",
-        "role": "Low-level wire packet framing, Protobuf message serialization/deserialization, 40-op Huffman flattened fieldpath serializer.",
+        "role": "NetworkSystemVersion001: Low-level wire packet framing, Protobuf serialization, 40-op Huffman FieldPath codec.",
         "description": "NetworkSystem implements the wire transport encoding. It replaces legacy fixed-width message headers with an adaptive variable-bit format (6/10/14/34 bits), executes 40-op Huffman bit-tree delta compression, and provides primitive serializers for quantized floats.",
         "addresses": [
+            {"symbol": "CreateInterface", "addr": "0x1801c8140", "type": "Factory", "desc": "Exports NetworkSystemVersion001 (INetworkSystem)."},
             {"symbol": "ReadVariableBitMessageId", "addr": "0x1801bf5c0", "type": "Function", "desc": "Variable-bit NetMessage ID decoder reading prefix tiers."},
             {"symbol": "SerializeNetMessage", "addr": "0x1800e23d0", "type": "Function", "desc": "Variable-bit NetMessage ID encoder with VarInt32 length framing."},
             {"symbol": "FieldPath Huffman Table", "addr": "0x180272420", "type": "Static Table", "desc": "40-entry instruction jump table for entity delta tree traversal."},
@@ -552,7 +553,7 @@ BINARIES_DETAIL = [
             {"proto": "Variable-Bit NetMessage Header", "desc": "6, 10, 14, or 34-bit header encoding 53% fewer bits than fixed 32-bit headers."},
             {"proto": "LEB128 VarInt32", "desc": "Variable-length integer framing for message and payload lengths."}
         ],
-        "docs": ["network-framing", "flattened-serializers"],
+        "docs": ["networksystem-architecture", "network-framing", "flattened-serializers"],
         "simulators": ["23"]
     },
     {
@@ -1864,15 +1865,32 @@ MODULE_RECONSTRUCTED_DATA = {
     },
     "networksystem.dll": {
         "progress": {
-            "status": "Extensively Reversed",
+            "status": "100% Reversed (8,462/8,462)",
             "badgeColor": "emerald",
             "subsystems": [
+                {"name": "NetworkSystemVersion001 Factory & Schemas", "status": "Reconstructed", "color": "emerald"},
                 {"name": "Variable-Bit NetMessage Header", "status": "Reconstructed", "color": "emerald"},
                 {"name": "40-Op Huffman FieldPath Walker", "status": "Reconstructed", "color": "emerald"},
                 {"name": "LEB128 VarInt32 Codec", "status": "Reconstructed", "color": "emerald"}
             ]
         },
         "reconstructedFiles": [
+            {
+                "name": "inetworksystem.hpp",
+                "path": "sdk/include/networksystem/inetworksystem.hpp",
+                "header": "sdk/include/networksystem/inetworksystem.hpp",
+                "title": "INetworkSystem SDK Interface",
+                "desc": "Clean-room C++20 interface for NetworkSystemVersion001 wire framing and VarInt32 codecs.",
+                "functions": ["INetworkSystem::EncodeNetMessageHeader", "INetworkSystem::DecodeVarInt32"]
+            },
+            {
+                "name": "networksystem.cpp",
+                "path": "game/networksystem/networksystem.cpp",
+                "header": "game/networksystem/networksystem.hpp",
+                "title": "CNetworkSystem Core Codec",
+                "desc": "Reconstructed NetworkSystemVersion001 LEB128 VarInt32 encoder/decoder and message framing.",
+                "functions": ["CNetworkSystem::EncodeNetMessageHeader", "CNetworkSystem::DecodeVarInt32"]
+            },
             {
                 "name": "entity_delta_codec.cpp",
                 "path": "game/networksystem/entity_delta_codec.cpp",

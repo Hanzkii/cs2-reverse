@@ -1,5 +1,5 @@
 {
-  "count": 63,
+  "count": 64,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -335,6 +335,13 @@
       "title": "Panorama Text Layout & Pango Shaping (`panorama_text_pango.dll`)",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/45_panorama_text_pango_architecture.md",
       "size_bytes": 2082,
+      "lines": 39
+    },
+    {
+      "filename": "46_networksystem_architecture.md",
+      "title": "Network System & Wire Codec Architecture (`networksystem.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/46_networksystem_architecture.md",
+      "size_bytes": 2042,
       "lines": 39
     },
     {

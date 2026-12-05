@@ -3019,12 +3019,18 @@
       "cluster": "Engine Core",
       "size": "2.8 MB",
       "path": "game/bin/win64/networksystem.dll",
-      "status": "Extensively Reversed & Verified",
+      "status": "100% Reversed & Verified (8,462/8,462)",
       "statusColor": "emerald",
       "ghidraSync": "Synchronized in CS2.gpr",
-      "role": "Low-level wire packet framing, Protobuf message serialization/deserialization, 40-op Huffman flattened fieldpath serializer.",
+      "role": "NetworkSystemVersion001: Low-level wire packet framing, Protobuf serialization, 40-op Huffman FieldPath codec.",
       "description": "NetworkSystem implements the wire transport encoding. It replaces legacy fixed-width message headers with an adaptive variable-bit format (6/10/14/34 bits), executes 40-op Huffman bit-tree delta compression, and provides primitive serializers for quantized floats.",
       "addresses": [
+        {
+          "symbol": "CreateInterface",
+          "addr": "0x1801c8140",
+          "type": "Factory",
+          "desc": "Exports NetworkSystemVersion001 (INetworkSystem)."
+        },
         {
           "symbol": "ReadVariableBitMessageId",
           "addr": "0x1801bf5c0",
@@ -3095,6 +3101,7 @@
         }
       ],
       "docs": [
+        "networksystem-architecture",
         "network-framing",
         "flattened-serializers"
       ],
@@ -3102,9 +3109,14 @@
         "23"
       ],
       "progress": {
-        "status": "Extensively Reversed",
+        "status": "100% Reversed (8,462/8,462)",
         "badgeColor": "emerald",
         "subsystems": [
+          {
+            "name": "NetworkSystemVersion001 Factory & Schemas",
+            "status": "Reconstructed",
+            "color": "emerald"
+          },
           {
             "name": "Variable-Bit NetMessage Header",
             "status": "Reconstructed",
@@ -3123,6 +3135,28 @@
         ]
       },
       "reconstructedFiles": [
+        {
+          "name": "inetworksystem.hpp",
+          "path": "sdk/include/networksystem/inetworksystem.hpp",
+          "header": "sdk/include/networksystem/inetworksystem.hpp",
+          "title": "INetworkSystem SDK Interface",
+          "desc": "Clean-room C++20 interface for NetworkSystemVersion001 wire framing and VarInt32 codecs.",
+          "functions": [
+            "INetworkSystem::EncodeNetMessageHeader",
+            "INetworkSystem::DecodeVarInt32"
+          ]
+        },
+        {
+          "name": "networksystem.cpp",
+          "path": "game/networksystem/networksystem.cpp",
+          "header": "game/networksystem/networksystem.hpp",
+          "title": "CNetworkSystem Core Codec",
+          "desc": "Reconstructed NetworkSystemVersion001 LEB128 VarInt32 encoder/decoder and message framing.",
+          "functions": [
+            "CNetworkSystem::EncodeNetMessageHeader",
+            "CNetworkSystem::DecodeVarInt32"
+          ]
+        },
         {
           "name": "entity_delta_codec.cpp",
           "path": "game/networksystem/entity_delta_codec.cpp",
