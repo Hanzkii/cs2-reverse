@@ -13,8 +13,8 @@
 ```mermaid
 flowchart LR
     VCON["vconsole2.exe (Client)"] <-->|"TCP :29000 (12B Big-Endian Header)"| SOCK["CVConCommSocketThread (+0x488)"]
-    SOCK -->|Lock-free CTSQueue (+0x70)| PUMP["CVConCommMessagePumpThread (+0x4a0)"]
-    PUMP -->|FourCC RBTree (+0x4b0)| DISP["Registered Packet Handlers"]
+    SOCK -->|"Lock-free CTSQueue (+0x70)"| PUMP["CVConCommMessagePumpThread (+0x4a0)"]
+    PUMP -->|"FourCC RBTree (+0x4b0)"| DISP["Registered Packet Handlers"]
     LOG["LoggingSystem ('VConComm')"] -->|"PRNT (0xc80000 ring cap)"| BUF["Buffered Print Queue (+0x4e8)"]
     BUF --> SOCK
 ```

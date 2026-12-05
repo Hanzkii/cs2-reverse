@@ -15,8 +15,8 @@ flowchart TD
     A["CSVCMsg_PacketEntities Ingress"] --> B["CNetworkGameClient::InternalProcessPacketEntities<br/>(engine2.dll @ 0x465ad)"]
     B --> C{"cl_parallel_readpacketentities<br/>Count >= Threshold (2)?"}
     
-    C -->|Yes: Parallel| D["CReadPacketEntities_ParallelProcessingController<br/>(engine2.dll @ 0x44abd)"]
-    C -->|No: Sequential| E["Single-Thread Network Context Fallback"]
+    C -->|"Yes: Parallel"| D["CReadPacketEntities_ParallelProcessingController<br/>(engine2.dll @ 0x44abd)"]
+    C -->|"No: Sequential"| E["Single-Thread Network Context Fallback"]
     
     D --> F["Chunk Work Items into Thread Slices<br/>(sizeof(ReadPacketEntitiesWorkItem_t) = 0xb0)"]
     F --> G["CJobThread Dispatcher Pool<br/>(ProcessReadPacketEntitiesWorkItems)"]
@@ -24,10 +24,10 @@ flowchart TD
     E --> H{"cl_packetentities_merge_before_decode?"}
     G --> H
     
-    H -->|True: Optimized| I["PreDecodeMergeDelta<br/>Baseline + Wire Delta Consolidated"]
+    H -->|"True: Optimized"| I["PreDecodeMergeDelta<br/>Baseline + Wire Delta Consolidated"]
     I --> J["Single-Pass Schema Deserialization<br/>(Direct to Target Entity Memory)"]
     
-    H -->|False: Legacy| K["Pass 1: Baseline Deserialization<br/>(Triggers Change Callbacks with Stale Values)"]
+    H -->|"False: Legacy"| K["Pass 1: Baseline Deserialization<br/>(Triggers Change Callbacks with Stale Values)"]
     K --> L["Pass 2: Wire Delta Deserialization<br/>(Overwrites Fields, Second Callback Pass)"]
     
     J --> M["Synchronization Barrier & PostDataUpdate"]

@@ -19,8 +19,8 @@ flowchart TD
     subgraph BallisticsPipeline ["Source 2 Authoritative Ballistics & Multi-Surface Physics Pipeline"]
         A["Raycast Initialization (Directional Ray Vector)"] --> B["CGamePhysicsQueryInterface::TraceLineIntervals"]
         B --> C{"Interval Classifier (flags & 1)"}
-        C -->|flags & 1 == 0: Air Interval| D["Evaluate Air Attenuation ODE pow(R, dist/500)"]
-        C -->|flags & 1 == 1: Solid Material| E["EvaluateBulletPenetration (0x180a90280)"]
+        C -->|"flags & 1 == 0: Air Interval"| D["Evaluate Air Attenuation ODE pow(R, dist/500)"]
+        C -->|"flags & 1 == 1: Solid Material"| E["EvaluateBulletPenetration (0x180a90280)"]
         E --> F["Rubikon Surface Descriptor Resolution (vphysics2.dll)"]
         F --> G{"Material & Distance Filter"}
         G -->|dist > 3000u OR penMod < 0.1| H["Dissipation Limit Reached (count = 0)"]
@@ -207,8 +207,8 @@ flowchart TD
     D --> E["flNewDamage = incomingDamage * flArmorRatio"]
     E --> F["flArmorDamage = (incomingDamage - flNewDamage) * flArmorBonus"]
     F --> G{"flArmorDamage > m_ArmorValue?"}
-    G -->|Yes: Exhaustion Overflow| H["flNewDamage = incoming - (m_ArmorValue / flArmorBonus)<br>flArmorDamage = m_ArmorValue<br>m_ArmorValue = 0"]
-    G -->|No: Sufficient Durability| I["m_ArmorValue -= (int)flArmorDamage"]
+    G -->|"Yes: Exhaustion Overflow"| H["flNewDamage = incoming - (m_ArmorValue / flArmorBonus)<br>flArmorDamage = m_ArmorValue<br>m_ArmorValue = 0"]
+    G -->|"No: Sufficient Durability"| I["m_ArmorValue -= (int)flArmorDamage"]
     H --> J["Update m_flDamage on CTakeDamageInfo & Mark State Changed"]
     I --> J
 ```

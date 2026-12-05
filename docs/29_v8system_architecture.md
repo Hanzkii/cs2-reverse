@@ -12,14 +12,14 @@
 
 ```mermaid
 flowchart LR
-    RS["ResourceSystem (g_pResourceSystem)"] -->|FourCC 'vts' (0x737476)| VTS["CV8ResourceLoader::LoadResourceDataAndStats"]
-    RS -->|FourCC 'vjs' (0x736a76)| VJS["CV8ResourceLoader::LoadCompiledScriptData"]
-    INIT["CV8System::Init (0x1800026a0)"] -->|SetFlagsFromString| V8["v8::V8::InitializePlatform / Initialize"]
+    RS["ResourceSystem (g_pResourceSystem)"] -->|"FourCC 'vts' (0x737476)"| VTS["CV8ResourceLoader::LoadResourceDataAndStats"]
+    RS -->|"FourCC 'vjs' (0x736a76)"| VJS["CV8ResourceLoader::LoadCompiledScriptData"]
+    INIT["CV8System::Init (0x1800026a0)"] -->|"SetFlagsFromString"| V8["v8::V8::InitializePlatform / Initialize"]
     V8 --> ISO["v8::Isolate (+0x28)"]
-    ISO -->|NearHeapLimit| OOM["CV8System::NearHeapLimitCallback (0x180002520)"]
-    OOM -->|limit == max_mb << 20| DMP["InvokeMiniDumpHandler"]
-    OOM -->|else| DBL["Double Limit <= max_mb"]
-    ISO -->|PromiseReject| PRJ["CV8System::InspectV8ValueInCurrentContext (0x180002320)"]
+    ISO -->|"NearHeapLimit"| OOM["CV8System::NearHeapLimitCallback (0x180002520)"]
+    OOM -->|"limit == max_mb << 20"| DMP["InvokeMiniDumpHandler"]
+    OOM -->|"else"| DBL["Double Limit <= max_mb"]
+    ISO -->|"PromiseReject"| PRJ["CV8System::InspectV8ValueInCurrentContext (0x180002320)"]
 ```
 
 ---

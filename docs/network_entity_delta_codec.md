@@ -30,8 +30,8 @@ flowchart TD
     subgraph Client_Ingress ["Client Packet Ingress & Decoding (client.dll / engine2.dll)"]
         G --> H["CSVCMsg_PacketEntities Ingress"]
         H --> I{"cl_packetentities_merge_before_decode?"}
-        I -->|Enabled: Single-Pass| J["PreDecodeMergeDelta<br/>Baseline + Wire Delta Scratch Buffer"]
-        I -->|Disabled: Two-Pass| K["Pass 1: Baseline Deserialization"]
+        I -->|"Enabled: Single-Pass"| J["PreDecodeMergeDelta<br/>Baseline + Wire Delta Scratch Buffer"]
+        I -->|"Disabled: Two-Pass"| K["Pass 1: Baseline Deserialization"]
         K --> L["Pass 2: Wire Delta Deserialization"]
         J --> M["FieldPath Huffman Decoder & Deserializer<br/>(DecodeFieldPaths @ 0x18007C813)"]
         L --> M

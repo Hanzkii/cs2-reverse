@@ -71225,14 +71225,14 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    RS["ResourceSystem (g_pResourceSystem)"] -->|FourCC 'vts' (0x737476)| VTS["CV8ResourceLoader::LoadResourceDataAndStats"]
-    RS -->|FourCC 'vjs' (0x736a76)| VJS["CV8ResourceLoader::LoadCompiledScriptData"]
-    INIT["CV8System::Init (0x1800026a0)"] -->|SetFlagsFromString| V8["v8::V8::InitializePlatform / Initialize"]
+    RS["ResourceSystem (g_pResourceSystem)"] -->|"FourCC 'vts' (0x737476)"| VTS["CV8ResourceLoader::LoadResourceDataAndStats"]
+    RS -->|"FourCC 'vjs' (0x736a76)"| VJS["CV8ResourceLoader::LoadCompiledScriptData"]
+    INIT["CV8System::Init (0x1800026a0)"] -->|"SetFlagsFromString"| V8["v8::V8::InitializePlatform / Initialize"]
     V8 --> ISO["v8::Isolate (+0x28)"]
-    ISO -->|NearHeapLimit| OOM["CV8System::NearHeapLimitCallback (0x180002520)"]
-    OOM -->|limit == max_mb << 20| DMP["InvokeMiniDumpHandler"]
-    OOM -->|else| DBL["Double Limit <= max_mb"]
-    ISO -->|PromiseReject| PRJ["CV8System::InspectV8ValueInCurrentContext (0x180002320)"]
+    ISO -->|"NearHeapLimit"| OOM["CV8System::NearHeapLimitCallback (0x180002520)"]
+    OOM -->|"limit == max_mb << 20"| DMP["InvokeMiniDumpHandler"]
+    OOM -->|"else"| DBL["Double Limit <= max_mb"]
+    ISO -->|"PromiseReject"| PRJ["CV8System::InspectV8ValueInCurrentContext (0x180002320)"]
 ```
 
 ---
@@ -71294,8 +71294,8 @@ flowchart LR
 ```mermaid
 flowchart LR
     VCON["vconsole2.exe (Client)"] <-->|"TCP :29000 (12B Big-Endian Header)"| SOCK["CVConCommSocketThread (+0x488)"]
-    SOCK -->|Lock-free CTSQueue (+0x70)| PUMP["CVConCommMessagePumpThread (+0x4a0)"]
-    PUMP -->|FourCC RBTree (+0x4b0)| DISP["Registered Packet Handlers"]
+    SOCK -->|"Lock-free CTSQueue (+0x70)"| PUMP["CVConCommMessagePumpThread (+0x4a0)"]
+    PUMP -->|"FourCC RBTree (+0x4b0)"| DISP["Registered Packet Handlers"]
     LOG["LoggingSystem ('VConComm')"] -->|"PRNT (0xc80000 ring cap)"| BUF["Buffered Print Queue (+0x4e8)"]
     BUF --> SOCK
 ```
@@ -71411,8 +71411,8 @@ flowchart TD
     subgraph BallisticsPipeline ["Source 2 Authoritative Ballistics & Multi-Surface Physics Pipeline"]
         A["Raycast Initialization (Directional Ray Vector)"] --> B["CGamePhysicsQueryInterface::TraceLineIntervals"]
         B --> C{"Interval Classifier (flags & 1)"}
-        C -->|flags & 1 == 0: Air Interval| D["Evaluate Air Attenuation ODE pow(R, dist/500)"]
-        C -->|flags & 1 == 1: Solid Material| E["EvaluateBulletPenetration (0x180a90280)"]
+        C -->|"flags & 1 == 0: Air Interval"| D["Evaluate Air Attenuation ODE pow(R, dist/500)"]
+        C -->|"flags & 1 == 1: Solid Material"| E["EvaluateBulletPenetration (0x180a90280)"]
         E --> F["Rubikon Surface Descriptor Resolution (vphysics2.dll)"]
         F --> G{"Material & Distance Filter"}
         G -->|dist > 3000u OR penMod < 0.1| H["Dissipation Limit Reached (count = 0)"]
@@ -71599,8 +71599,8 @@ flowchart TD
     D --> E["flNewDamage = incomingDamage * flArmorRatio"]
     E --> F["flArmorDamage = (incomingDamage - flNewDamage) * flArmorBonus"]
     F --> G{"flArmorDamage > m_ArmorValue?"}
-    G -->|Yes: Exhaustion Overflow| H["flNewDamage = incoming - (m_ArmorValue / flArmorBonus)<br>flArmorDamage = m_ArmorValue<br>m_ArmorValue = 0"]
-    G -->|No: Sufficient Durability| I["m_ArmorValue -= (int)flArmorDamage"]
+    G -->|"Yes: Exhaustion Overflow"| H["flNewDamage = incoming - (m_ArmorValue / flArmorBonus)<br>flArmorDamage = m_ArmorValue<br>m_ArmorValue = 0"]
+    G -->|"No: Sufficient Durability"| I["m_ArmorValue -= (int)flArmorDamage"]
     H --> J["Update m_flDamage on CTakeDamageInfo & Mark State Changed"]
     I --> J
 ```
@@ -73181,8 +73181,8 @@ flowchart TD
     A["CSVCMsg_PacketEntities Ingress"] --> B["CNetworkGameClient::InternalProcessPacketEntities<br/>(engine2.dll @ 0x465ad)"]
     B --> C{"cl_parallel_readpacketentities<br/>Count >= Threshold (2)?"}
     
-    C -->|Yes: Parallel| D["CReadPacketEntities_ParallelProcessingController<br/>(engine2.dll @ 0x44abd)"]
-    C -->|No: Sequential| E["Single-Thread Network Context Fallback"]
+    C -->|"Yes: Parallel"| D["CReadPacketEntities_ParallelProcessingController<br/>(engine2.dll @ 0x44abd)"]
+    C -->|"No: Sequential"| E["Single-Thread Network Context Fallback"]
     
     D --> F["Chunk Work Items into Thread Slices<br/>(sizeof(ReadPacketEntitiesWorkItem_t) = 0xb0)"]
     F --> G["CJobThread Dispatcher Pool<br/>(ProcessReadPacketEntitiesWorkItems)"]
@@ -73190,10 +73190,10 @@ flowchart TD
     E --> H{"cl_packetentities_merge_before_decode?"}
     G --> H
     
-    H -->|True: Optimized| I["PreDecodeMergeDelta<br/>Baseline + Wire Delta Consolidated"]
+    H -->|"True: Optimized"| I["PreDecodeMergeDelta<br/>Baseline + Wire Delta Consolidated"]
     I --> J["Single-Pass Schema Deserialization<br/>(Direct to Target Entity Memory)"]
     
-    H -->|False: Legacy| K["Pass 1: Baseline Deserialization<br/>(Triggers Change Callbacks with Stale Values)"]
+    H -->|"False: Legacy"| K["Pass 1: Baseline Deserialization<br/>(Triggers Change Callbacks with Stale Values)"]
     K --> L["Pass 2: Wire Delta Deserialization<br/>(Overwrites Fields, Second Callback Pass)"]
     
     J --> M["Synchronization Barrier & PostDataUpdate"]
@@ -73461,8 +73461,8 @@ flowchart TD
     subgraph Client_Ingress ["Client Packet Ingress & Decoding (client.dll / engine2.dll)"]
         G --> H["CSVCMsg_PacketEntities Ingress"]
         H --> I{"cl_packetentities_merge_before_decode?"}
-        I -->|Enabled: Single-Pass| J["PreDecodeMergeDelta<br/>Baseline + Wire Delta Scratch Buffer"]
-        I -->|Disabled: Two-Pass| K["Pass 1: Baseline Deserialization"]
+        I -->|"Enabled: Single-Pass"| J["PreDecodeMergeDelta<br/>Baseline + Wire Delta Scratch Buffer"]
+        I -->|"Disabled: Two-Pass"| K["Pass 1: Baseline Deserialization"]
         K --> L["Pass 2: Wire Delta Deserialization"]
         J --> M["FieldPath Huffman Decoder & Deserializer<br/>(DecodeFieldPaths @ 0x18007C813)"]
         L --> M
