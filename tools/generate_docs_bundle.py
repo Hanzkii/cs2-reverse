@@ -399,6 +399,13 @@ metadata_map = {
         "category": "Audio & Acoustics",
         "badge": "SteamAudio001",
         "order": 56
+    },
+    "48_panoramauiclient_architecture.md": {
+        "id": "panoramauiclient-architecture",
+        "title": "Panorama UI Client Bridge & HUD Routing (panoramauiclient.dll)",
+        "category": "Panorama UI",
+        "badge": "PanoramaUIEngine001",
+        "order": 57
     }
 }
 

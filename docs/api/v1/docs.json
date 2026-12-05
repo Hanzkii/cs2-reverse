@@ -1,5 +1,5 @@
 {
-  "count": 65,
+  "count": 66,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -350,6 +350,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/47_steamaudio_architecture.md",
       "size_bytes": 1918,
       "lines": 38
+    },
+    {
+      "filename": "48_panoramauiclient_architecture.md",
+      "title": "Panorama UI Client Bridge (`panoramauiclient.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/48_panoramauiclient_architecture.md",
+      "size_bytes": 2026,
+      "lines": 39
     },
     {
       "filename": "ballistic_penetration_physics.md",
