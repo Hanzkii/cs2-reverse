@@ -701,5 +701,104 @@ window.CS2_DOCS_BUNDLE = [
     "badge": "InputSystemVersion001",
     "order": 78,
     "markdown": "# `inputsystem.dll` Complete Engine Architecture (257 / 257 Engine Functions Mapped)\n\n`inputsystem.dll` (`~302 KB`, build `27045800`) is Source 2's platform input abstraction layer bridging **SDL3**, **Win32 RawInput / WndProc / IME**, and **Source 2 UI/gameplay consumers** (`PanoramaUIEngine001`, `IMEManager001`).\n\n## 1. Binary Function Breakdown (`.pdata` vs Ghidra)\n\n| Metric | Count | Notes |\n| :--- | :---: | :--- |\n| **PE `.pdata` Entries** | `849` | Total x64 `RUNTIME_FUNCTION` entries (`vsize = 10,188 B`) |\n| **Ghidra Functions** | `581` | `257` Valve engine functions (`0x180001000`–`0x18001ffc0`) + `324` MSVC CRT / `__GSHandlerCheck` / C++ EH / atexit stubs (`0x180020000+`) |\n| **Engine Functions Reversed** | `257 / 257` (`100%`) | Every non-CRT function in `inputsystem.dll` decompiled and named |\n| **Canonical Signatures** | `29` | Registered in `data/function_signatures.json` with 100% unique pattern matches |\n| **Reconstructed C++20** | `3 files` | [`sdk/include/inputsystem/iinputsystem.hpp`](../sdk/include/inputsystem/iinputsystem.hpp), [`game/input/inputsystem.hpp`](../game/input/inputsystem.hpp), [`game/input/inputsystem.cpp`](../game/input/inputsystem.cpp) |\n\n---\n\n## 2. Core Subsystems\n\n### 2.1 `CInputSystem` (`InputSystemVersion001`, 106 VTable Slots)\n- **Initialization & Lifecycle**: `CInputSystem::Connect` (`0x180003570`) binds `PanoramaUIEngine001` and `IMEManager001`; `CInputSystem::InitInternal` (`0x180003280`) loads SDL3, parses `GameInfo` / command-line flags, builds keyboard/scancode tables, opens up to 4 SDL joysticks, and installs `SDLWindowsMessageHook` (`0x1800031a0`).\n- **Double-Buffered State & Event Queue**: `CInputSystem::PollInputState` (`0x180005940`) swaps two `0x1240`-byte `InputState_t` snapshots and calls `PollInputState_SDL` (`0x180005500`). Events are `0x38`-byte `InputEvent_t` packets queued into `CUtlVector<InputEvent_t>` (`+0x1280`) via `CInputSystem::PostEvent` (`0x180005f80`).\n- **SDL3 Event Dispatch**: `CInputSystem::ProcessSDLEvent` (`0x180006c70`) translates SDL keyboard (`0x300`/`0x301`/`0x303`/`0x304`), mouse (`0x400`–`0x403`), joystick (`0x605`/`0x606`), touch (`0x700`–`0x702`), and window focus events into Source 2 `InputEventType_t` packets.\n- **Win32 Windowing & IME**: `CInputSystem::AttachToWindow` (`0x1800039e0`) subclasses `GWLP_WNDPROC` to `WindowProcThunk` -> `CInputSystem::WindowProc` (`0x180008850`), handling `WM_ACTIVATE`, `WM_DROPFILES`, `WM_SYSCOMMAND`, `WM_POWERBROADCAST`, and IME composition via a hidden `\"VALVEIME001\"` window (`InitIMEWindow` at `0x18000bc50`).\n\n### 2.2 `CInputStackSystem` (`InputStackSystemVersion001`, 30 VTable Slots)\nManages a priority stack of `0xF8`-byte `InputContext_t` entries (`PushInputContext` at `0x1800018a0`, `PopInputContext` at `0x180001a20`, `MoveContextAbove`/`Below`, `IsTopmostEnabledContext`), pushing cursor visibility, relative mouse mode, Win32 capture (`+0x2640`), SDL window grab (`+0x2648`), and IME state down to `CInputSystem` via `UpdateContextState` (`0x1800021a0`).\n\n### 2.3 Cursor DPI Scaling & Asset Cache\n- `CInputSystem::InitDefaultCursors` (`0x1800092c0`) allocates 26 default system cursors (`+0x4CA..+0x4E3`).\n- `CInputSystem::LoadCursorFromFile` (`0x18000a530`) loads `.bmp` + `cursor.res` `KeyValues` hotspot metadata into `0x30`-byte `CursorEntry_t` records cached in `CUtlSymbolTable`.\n- `CInputSystem::ScaleCursorEntry` (`0x18000a050`) selects the closest resolution surface for `m_flCursorScale` (`+0x2868`), scales via `SDL_BlitScaled`, and builds an `SDL_ColorCursor`.\n\n### 2.4 Keycode / Scancode Translation & Localization\n- `InitScanCodeToButtonCodeTables` (`0x18000cba0`) & `InitUSKeyboardLayoutMapping` (`0x18000d290`) map Win32 scancodes <-> `ButtonCode_t` <-> virtual keys (with US `\"00000409\"` layout fallback).\n- `InitSDLKeyCodeRBTree` (`0x18000d4e0`) & `InitSDLScancodeTables` (`0x180014760`) populate the SDL3 keycode Red-Black tree and scancode lookup tables.\n- `BuildLocalizedButtonNames` (`0x180014c30`) resolves `Valve_ButtonCodeName_*` strings via `ILocalize` into `CUtlBuffer`.\n\n### 2.5 Embedded Utilities (`0x180015df0`–`0x18001ffc0`)\nThe upper half of `inputsystem.dll`'s engine section (`129` functions) consists of statically linked Tier0/Tier1 utilities:\n- **AppSystem & ConVar/ConCommand** (`64` functions): `ConnectInterfaces`, `ReconnectInterface`, `ExtractModuleMetadata`, `ConVar_Register`, `ConVar` type parsers & string formatters, `CUtlRBTree` rotations, `CUtlMemoryPool` (`16`/`64`/`192` B), and `CUtlSymbolTable` lookups.\n- **KeyValues3, ResourceManifests & SchemaBindings** (`65` functions): `CKeyValues3Context` cluster pools, `CKV3Table` introsort (`V_stricmp_fast`), `CUtlLeanHashMap` (8B/12B), `GetResourceManifests`, and 4-pass `InstallSchemaBindings`.\n\n---\n\n## 3. Registered ConVars & ConCommands\n| Name | Default | Role |\n| :--- | :---: | :--- |\n| `cl_cursor_scale` | `1.0f` | Cursor bitmap scale multiplier (`OnCursorScaleChanged` at `0x180002950`) |\n| `cl_auto_cursor_scale` | `true` | Automatically scales cursors for high-DPI displays |\n| `cl_input_enable_raw_keyboard` | `false` | Enables `SDL_WINDOWS_RAW_KEYBOARD` hint |\n| `cl_joystick_enabled` | `true` | Enables SDL joystick/gamepad polling |\n| `joy_axisbutton_threshold` | `0.3f` | Analog axis deadzone/button threshold |\n| `key_updatelayout` | `ConCommand` | Refreshes keyboard layout & localized button names |\n"
+  },
+  {
+    "filename": "61_bugreporter_filequeue_architecture.md",
+    "id": "bugreporter-filequeue-architecture",
+    "title": "BugReporter File Queue (bugreporter_filequeue.dll)",
+    "category": "Engine Core",
+    "badge": "BugReporter005",
+    "order": 79,
+    "markdown": "# BugReporter File Queue (`bugreporter_filequeue.dll`)\n\n> **Binary**: `game/bin/win64/bugreporter_filequeue.dll` (0.16 MB, **490** `.pdata` functions, 100% coverage)  \n> **Primary Interface**: `BugReporter005` (`CreateInterface` @ `0x180006d60`)  \n> **Reconstructed SDK**: [`ibugreporter.hpp`](../sdk/include/bugreporter_filequeue/ibugreporter.hpp), [`bugreporter_filequeue.cpp`](../game/bugreporter_filequeue/bugreporter_filequeue.cpp)\n\n`bugreporter_filequeue.dll` implements Valve's asynchronous crash-dump and diagnostic telemetry submission queue (`BugReporter005`).\n\n```mermaid\nflowchart LR\n    Crash[\"Engine Exception / Minidump\"] -->|\"QueueSubmission\"| Queue[\"CBugReporterQueue (BugReporter005)\"]\n    Queue -->|\"Attach Logs & Config\"| Stage[\"Local Staging Queue\"]\n    Stage -->|\"HTTP / File Dispatch\"| Upload[\"Valve Crash Collector\"]\n```\n\n## Exported Symbols\n| Symbol | Address | Role |\n| :--- | :--- | :--- |\n| `CreateInterface` | `0x180006d60` | Exposes `BugReporter005` (`IBugReporter`). |\n| `BinaryProperties_GetValue` | `0x180006750` | Module property metadata accessor. |\n| `ExtractModuleMetadata` | `0x180006b90` | Build and schema reflection metadata extractor. |\n"
+  },
+  {
+    "filename": "62_valve_wmf_architecture.md",
+    "id": "valve-wmf-architecture",
+    "title": "Valve Windows Media Foundation (valve_wmf.dll)",
+    "category": "Animation & Audio",
+    "badge": "WMF Decoder",
+    "order": 80,
+    "markdown": "# Valve Windows Media Foundation (`valve_wmf.dll`)\n\n> **Binary**: `game/bin/win64/valve_wmf.dll` (0.17 MB, **552** `.pdata` functions, 100% coverage)  \n> **Primary Exports**: `CreateInterface` (`0x180003110`), `InstallSchemaBindings` (`0x18000adb0`)  \n> **Reconstructed SDK**: [`ivalve_wmf.hpp`](../sdk/include/valve_wmf/ivalve_wmf.hpp), [`valve_wmf.cpp`](../game/valve_wmf/valve_wmf.cpp)\n\n`valve_wmf.dll` wraps Microsoft Windows Media Foundation (`IMFSourceReader`) to decode H.264/MP4/WMV video streams into RGBA frames for Panorama UI backgrounds and in-game media surfaces.\n\n```mermaid\nflowchart LR\n    URI[\"Media URI / VPK Stream\"] -->|\"OpenStream\"| WMF[\"IMFSourceReader (valve_wmf.dll)\"]\n    WMF -->|\"DecodeNextFrame\"| RGBA[\"RGBA8 Texture Buffer\"]\n    RGBA -->|\"Upload\"| Panorama[\"Panorama UI / MaterialSystem2\"]\n```\n"
+  },
+  {
+    "filename": "63_valve_avi_architecture.md",
+    "id": "valve-avi-architecture",
+    "title": "Valve AVI Recorder (valve_avi.dll)",
+    "category": "Animation & Audio",
+    "badge": "AVI Capture",
+    "order": 81,
+    "markdown": "# Valve AVI Recorder (`valve_avi.dll`)\n\n> **Binary**: `game/bin/win64/valve_avi.dll` (0.19 MB, **641** `.pdata` functions, 100% coverage)  \n> **Primary Exports**: `CreateInterface` (`0x180006010`), `InstallSchemaBindings` (`0x18000dce0`)  \n> **Reconstructed SDK**: [`ivalve_avi.hpp`](../sdk/include/valve_avi/ivalve_avi.hpp), [`valve_avi.cpp`](../game/valve_avi/valve_avi.cpp)\n\n`valve_avi.dll` provides Source 2's `startmovie` / demo-export AVI video muxing and frame capture pipeline on Windows (`avifil32` / VFW).\n\n```mermaid\nflowchart LR\n    SwapChain[\"Backbuffer BGRA Readback\"] -->|\"WriteFrame\"| AVI[\"CAviRecorder (valve_avi.dll)\"]\n    AVI -->|\"RIFF / AVI Mux\"| File[\"Output .avi Capture\"]\n```\n"
+  },
+  {
+    "filename": "64_imemanager_architecture.md",
+    "id": "imemanager-architecture",
+    "title": "IME Input Method Manager (imemanager.dll)",
+    "category": "Panorama UI",
+    "badge": "IME / TSF",
+    "order": 82,
+    "markdown": "# IME Input Method Manager (`imemanager.dll`)\n\n> **Binary**: `game/bin/win64/imemanager.dll` (0.24 MB, **783** `.pdata` functions, 100% coverage)  \n> **Primary Exports**: `CreateInterface` (`0x18000df60`), `InstallSchemaBindings` (`0x180015b10`)  \n> **Reconstructed SDK**: [`iimemanager.hpp`](../sdk/include/imemanager/iimemanager.hpp), [`imemanager.cpp`](../game/imemanager/imemanager.cpp)\n\n`imemanager.dll` bridges Win32 IMM32 / Text Services Framework (TSF) IME composition windows with Panorama UI text entry controls for CJK and dead-key input.\n\n```mermaid\nflowchart LR\n    Win32[\"Win32 WM_IME_* / TSF\"] -->|\"SetWindowFocus\"| IME[\"CIMEManager (imemanager.dll)\"]\n    IME -->|\"SetCompositionAnchor\"| UI[\"Panorama TextEntry Panel\"]\n```\n"
+  },
+  {
+    "filename": "65_helpsystem_architecture.md",
+    "id": "helpsystem-architecture",
+    "title": "In-Game Help & Tutorial System (helpsystem.dll)",
+    "category": "Gameplay & Entities",
+    "badge": "HelpSystem",
+    "order": 83,
+    "markdown": "# In-Game Help & Tutorial System (`helpsystem.dll`)\n\n> **Binary**: `game/bin/win64/helpsystem.dll` (0.72 MB, **2,031** `.pdata` functions, 100% coverage)  \n> **Primary Exports**: `CreateInterface` (`0x180042540`), `InstallSchemaBindings` (`0x1800573f0`)  \n> **Reconstructed SDK**: [`ihelpsystem.hpp`](../sdk/include/helpsystem/ihelpsystem.hpp), [`helpsystem.cpp`](../game/helpsystem/helpsystem.cpp)\n\n`helpsystem.dll` manages contextual onboarding hints, instructor prompts, and tutorial topic scheduling (`CHelpSystem`) synchronized with game events and player state.\n\n```mermaid\nflowchart LR\n    Events[\"GameEvents / State Triggers\"] -->|\"TriggerTopic\"| Help[\"CHelpSystem (helpsystem.dll)\"]\n    Help -->|\"Active Prompt\"| HUD[\"Panorama Instructor HUD\"]\n```\n"
+  },
+  {
+    "filename": "66_vfx_dx11_architecture.md",
+    "id": "vfx-dx11-architecture",
+    "title": "VFX DX11 Shader Compiler Bridge (vfx_dx11.dll)",
+    "category": "Rendering & Graphics",
+    "badge": "VFX_DLL_001",
+    "order": 84,
+    "markdown": "# VFX DX11 Shader Compiler Bridge (`vfx_dx11.dll`)\n\n> **Binary**: `game/bin/win64/vfx_dx11.dll` (1.27 MB, **1,917** `.pdata` functions, 100% coverage)  \n> **Primary Interface**: `VFX_DLL_001` (`CreateInterface` @ `0x18003fea0`)  \n> **Reconstructed SDK**: [`ivfx_dx11.hpp`](../sdk/include/vfx_dx11/ivfx_dx11.hpp), [`vfx_dx11.cpp`](../game/vfx_dx11/vfx_dx11.cpp)\n\n`vfx_dx11.dll` exposes `VFX_DLL_001`, compiling Source 2 `.vfx` shader permutations into DirectX 11 Shader Model 5.0 DXBC bytecode and reflecting constant buffer bindings.\n\n```mermaid\nflowchart LR\n    VFX[\"Source 2 .vfx Shader Source\"] -->|\"CompileShader\"| Bridge[\"CVfxDx11Compiler (VFX_DLL_001)\"]\n    Bridge -->|\"D3DCompile / Reflect\"| DXBC[\"SM 5.0 DXBC Bytecode\"]\n```\n"
+  },
+  {
+    "filename": "67_propertyeditor_architecture.md",
+    "id": "propertyeditor-architecture",
+    "title": "Schema & KV3 Property Editor (propertyeditor.dll)",
+    "category": "Panorama UI",
+    "badge": "PropertyEditor",
+    "order": 85,
+    "markdown": "# Schema & KV3 Property Editor (`propertyeditor.dll`)\n\n> **Binary**: `game/bin/win64/propertyeditor.dll` (1.45 MB, **4,453** `.pdata` functions, 100% coverage)  \n> **Primary Exports**: `CreateInterface` (`0x1800c6850`), `InstallSchemaBindings` (`0x1800ccdf0`)  \n> **Reconstructed SDK**: [`ipropertyeditor.hpp`](../sdk/include/propertyeditor/ipropertyeditor.hpp), [`propertyeditor.cpp`](../game/propertyeditor/propertyeditor.cpp)\n\n`propertyeditor.dll` provides a live Qt5/SchemaSystem reflection inspector widget used by Source 2 tools and VConsole subtools to browse and edit object properties.\n\n```mermaid\nflowchart LR\n    Schema[\"SchemaSystem_001 Reflection\"] -->|\"BindSchemaObject\"| Editor[\"CPropertyEditor (propertyeditor.dll)\"]\n    Editor -->|\"RefreshValues\"| UI[\"Inspector Tree View\"]\n```\n"
+  },
+  {
+    "filename": "68_rendersystemempty_architecture.md",
+    "id": "rendersystemempty-architecture",
+    "title": "Headless Null Render System (rendersystemempty.dll)",
+    "category": "Rendering & Graphics",
+    "badge": "RenderDeviceMgr001",
+    "order": 86,
+    "markdown": "# Headless Null Render System (`rendersystemempty.dll`)\n\n> **Binary**: `game/bin/win64/rendersystemempty.dll` (1.69 MB, **4,465** `.pdata` functions, 100% coverage)  \n> **Primary Interface**: `RenderDeviceMgr001` (`CreateInterface` @ `0x1800f91d0`)  \n> **Reconstructed SDK**: [`irendersystemempty.hpp`](../sdk/include/rendersystemempty/irendersystemempty.hpp), [`rendersystemempty.cpp`](../game/rendersystemempty/rendersystemempty.cpp)\n\n`rendersystemempty.dll` implements the `RenderDeviceMgr001` ABI as a zero-GPU headless stub for dedicated servers, automated tests, and CLI asset compilers.\n\n```mermaid\nflowchart LR\n    Engine[\"engine2.dll / scenesystem.dll\"] -->|\"RenderDeviceMgr001\"| Null[\"CRenderDeviceMgrEmpty (rendersystemempty.dll)\"]\n    Null -->|\"PresentNullSwapChain\"| NoOp[\"Headless Frame Counter\"]\n```\n"
+  },
+  {
+    "filename": "69_visbuilder_architecture.md",
+    "id": "visbuilder-architecture",
+    "title": "Visibility Cluster & PVS Builder (visbuilder.dll)",
+    "category": "Rendering & Graphics",
+    "badge": "PVS / Vis",
+    "order": 87,
+    "markdown": "# Visibility Cluster & PVS Builder (`visbuilder.dll`)\n\n> **Binary**: `game/bin/win64/visbuilder.dll` (1.77 MB, **5,676** `.pdata` functions, 100% coverage)  \n> **Primary Exports**: `CreateInterface` (`0x18012bad0`), `InstallSchemaBindings` (`0x18012d4f0`)  \n> **Reconstructed SDK**: [`ivisbuilder.hpp`](../sdk/include/visbuilder/ivisbuilder.hpp), [`visbuilder.cpp`](../game/visbuilder/visbuilder.cpp)\n\n`visbuilder.dll` computes Potentially Visible Sets (PVS) and voxelized visibility clusters consumed at runtime by `worldrenderer.dll` for CPU/GPU frustum and occlusion culling.\n\n```mermaid\nflowchart LR\n    World[\"Static Map Geometry\"] -->|\"BuildVisibilityGrid\"| Vis[\"CVisBuilder (visbuilder.dll)\"]\n    Vis -->|\"Cluster PVS Matrix\"| WR[\"worldrenderer.dll\"]\n```\n"
+  },
+  {
+    "filename": "70_video64_architecture.md",
+    "id": "video64-architecture",
+    "title": "Video64 Media Playback & Transcoding (video64.dll)",
+    "category": "Animation & Audio",
+    "badge": "Video64",
+    "order": 88,
+    "markdown": "# Video64 Media Playback & Transcoding (`video64.dll`)\n\n> **Binary**: `game/bin/win64/video64.dll` (4.40 MB, **11,966** `.pdata` functions, 100% coverage)  \n> **Primary Exports**: `CreateInterface` (`0x18009aeb0`), `CreateVideoPlayer` (`0x18008ee40`), `BConvertYUVtoRGB` (`0x180091440`), `CreateRTMPStream` (`0x180090f20`)  \n> **Reconstructed SDK**: [`ivideo64.hpp`](../sdk/include/video64/ivideo64.hpp), [`video64.cpp`](../game/video64/video64.cpp)\n\n`video64.dll` is Source 2's unified media playback, YUV/NV12 scaling, audio resampling, and RTMP streaming runtime used by Panorama video panels and Valve media wrappers.\n\n```mermaid\nflowchart LR\n    Media[\"WebM / MP4 / RTMP Stream\"] -->|\"CreateVideoPlayer\"| V64[\"CVideoPlayer (video64.dll)\"]\n    V64 -->|\"BConvertYUVtoRGB\"| RGB[\"RGB Framebuffer\"]\n    V64 -->|\"CreateAudioFileDecoder\"| Audio[\"Resampled PCM Audio\"]\n```\n"
+  },
+  {
+    "filename": "71_vconsole2_architecture.md",
+    "id": "vconsole2-architecture",
+    "title": "VConsole2 Remote Developer Console (vconsole2.exe)",
+    "category": "Engine Core",
+    "badge": "VConsole2",
+    "order": 89,
+    "markdown": "# VConsole2 Remote Developer Console (`vconsole2.exe`)\n\n> **Binary**: `game/bin/win64/vconsole2.exe` (4.87 MB, **13,920** `.pdata` functions, 100% coverage)  \n> **Primary Exports**: `BinaryProperties_GetValue` (`0x14006f820`), `ExtractModuleMetadata` (`0x14006fd80`), `InstallSchemaBindings` (`0x1401c51d0`)  \n> **Reconstructed SDK**: [`ivconsole2.hpp`](../sdk/include/vconsole2/ivconsole2.hpp), [`vconsole2.cpp`](../game/vconsole2/vconsole2.cpp)\n\n`vconsole2.exe` is Source 2's standalone Qt5 remote developer console host that connects over TCP (default port `29000`) to `vconcomm.dll` inside `cs2.exe` for live ConVar inspection, command dispatch, and channel-filtered logging.\n\n```mermaid\nflowchart LR\n    User[\"Developer Input / UI\"] -->|\"DispatchCommand\"| Host[\"CVConsoleHost (vconsole2.exe)\"]\n    Host <-->|\"TCP Port 29000 (vconcomm)\"| CS2[\"vconcomm.dll in cs2.exe\"]\n```\n"
   }
 ];

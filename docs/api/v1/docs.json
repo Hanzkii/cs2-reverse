@@ -1,5 +1,5 @@
 {
-  "count": 78,
+  "count": 89,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -441,6 +441,83 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/60_client_architecture.md",
       "size_bytes": 2084,
       "lines": 39
+    },
+    {
+      "filename": "61_bugreporter_filequeue_architecture.md",
+      "title": "BugReporter File Queue (`bugreporter_filequeue.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/61_bugreporter_filequeue_architecture.md",
+      "size_bytes": 1179,
+      "lines": 21
+    },
+    {
+      "filename": "62_valve_wmf_architecture.md",
+      "title": "Valve Windows Media Foundation (`valve_wmf.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/62_valve_wmf_architecture.md",
+      "size_bytes": 823,
+      "lines": 14
+    },
+    {
+      "filename": "63_valve_avi_architecture.md",
+      "title": "Valve AVI Recorder (`valve_avi.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/63_valve_avi_architecture.md",
+      "size_bytes": 699,
+      "lines": 13
+    },
+    {
+      "filename": "64_imemanager_architecture.md",
+      "title": "IME Input Method Manager (`imemanager.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/64_imemanager_architecture.md",
+      "size_bytes": 738,
+      "lines": 13
+    },
+    {
+      "filename": "65_helpsystem_architecture.md",
+      "title": "In-Game Help & Tutorial System (`helpsystem.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/65_helpsystem_architecture.md",
+      "size_bytes": 757,
+      "lines": 13
+    },
+    {
+      "filename": "66_vfx_dx11_architecture.md",
+      "title": "VFX DX11 Shader Compiler Bridge (`vfx_dx11.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/66_vfx_dx11_architecture.md",
+      "size_bytes": 732,
+      "lines": 13
+    },
+    {
+      "filename": "67_propertyeditor_architecture.md",
+      "title": "Schema & KV3 Property Editor (`propertyeditor.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/67_propertyeditor_architecture.md",
+      "size_bytes": 795,
+      "lines": 13
+    },
+    {
+      "filename": "68_rendersystemempty_architecture.md",
+      "title": "Headless Null Render System (`rendersystemempty.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/68_rendersystemempty_architecture.md",
+      "size_bytes": 815,
+      "lines": 13
+    },
+    {
+      "filename": "69_visbuilder_architecture.md",
+      "title": "Visibility Cluster & PVS Builder (`visbuilder.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/69_visbuilder_architecture.md",
+      "size_bytes": 762,
+      "lines": 13
+    },
+    {
+      "filename": "70_video64_architecture.md",
+      "title": "Video64 Media Playback & Transcoding (`video64.dll`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/70_video64_architecture.md",
+      "size_bytes": 870,
+      "lines": 14
+    },
+    {
+      "filename": "71_vconsole2_architecture.md",
+      "title": "VConsole2 Remote Developer Console (`vconsole2.exe`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/71_vconsole2_architecture.md",
+      "size_bytes": 877,
+      "lines": 13
     },
     {
       "filename": "ballistic_penetration_physics.md",

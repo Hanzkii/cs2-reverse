@@ -4,12 +4,12 @@
   "reflection_abi_percent": 100,
   "research_scope_percent": 84,
   "full_binary_codebase_percent": 100.003,
-  "total_pdata_functions": 504573,
-  "total_human_code_files": 483,
-  "total_human_code_lines": 70265,
-  "total_binaries": 34,
+  "total_pdata_functions": 551467,
+  "total_human_code_files": 527,
+  "total_human_code_lines": 71391,
+  "total_binaries": 45,
   "total_shipping_binaries": 102,
-  "total_signatures": 504589,
+  "total_signatures": 551483,
   "total_simulators": 32,
   "total_simulator_lines": 13681,
   "total_convars": 4802,
@@ -21,7 +21,7 @@
       "percent": 100,
       "status": "100% COMPLETE",
       "color": "emerald",
-      "summary": "100% of SchemaSystem classes (2,276), field offsets (15,409), ConVars (4,802), VTables (13,365), and CreateInterface version tokens (4,059) across 34 profiled DLLs fully mapped.",
+      "summary": "100% of SchemaSystem classes (2,276), field offsets (15,409), ConVars (4,802), VTables (13,365), and CreateInterface version tokens (4,059) across 45 profiled DLLs fully mapped.",
       "metrics": {
         "schema_classes": 2276,
         "field_offsets": 15409,
@@ -47,12 +47,12 @@
       "id": 3,
       "name": "Networking, Sub-Tick Protocol & Entity Lifecycle",
       "percent": 83,
-      "status": "262575 SIGS \u00b7 8 SIMS",
+      "status": "271930 SIGS \u00b7 8 SIMS",
       "color": "sky",
-      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (262575 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
+      "summary": "Protobuf UserCmd bitstream codecs, NetMessage framing (271930 net signatures, 8 net simulators), cl_packetentities_merge_before_decode pre-merge pipelines, and CBasePlayerController/Pawn handle linking.",
       "metrics": {
         "simulators_count": 8,
-        "signatures_count": 262575
+        "signatures_count": 271930
       }
     },
     {
@@ -199,6 +199,32 @@
       "reflection_pct": 100
     },
     {
+      "name": "vconsole2.exe",
+      "cluster": "Engine Core",
+      "human_code_files": 4,
+      "human_code_lines": 96,
+      "total_functions": 13920,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 13920,
+      "schemas_count": 0,
+      "interfaces_count": 0,
+      "convars_count": 0,
+      "reflection_pct": 0
+    },
+    {
+      "name": "video64.dll",
+      "cluster": "Animation & Audio",
+      "human_code_files": 4,
+      "human_code_lines": 115,
+      "total_functions": 11966,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 11966,
+      "schemas_count": 0,
+      "interfaces_count": 0,
+      "convars_count": 0,
+      "reflection_pct": 0
+    },
+    {
       "name": "steamnetworkingsockets.dll",
       "cluster": "Input & Transport",
       "human_code_files": 5,
@@ -342,6 +368,19 @@
       "reflection_pct": 100
     },
     {
+      "name": "visbuilder.dll",
+      "cluster": "Rendering & Graphics",
+      "human_code_files": 4,
+      "human_code_lines": 87,
+      "total_functions": 5676,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 5676,
+      "schemas_count": 0,
+      "interfaces_count": 0,
+      "convars_count": 0,
+      "reflection_pct": 0
+    },
+    {
       "name": "filesystem_stdio.dll",
       "cluster": "Engine Core",
       "human_code_files": 5,
@@ -366,6 +405,32 @@
       "interfaces_count": 117,
       "convars_count": 1,
       "reflection_pct": 100
+    },
+    {
+      "name": "rendersystemempty.dll",
+      "cluster": "Rendering & Graphics",
+      "human_code_files": 4,
+      "human_code_lines": 98,
+      "total_functions": 4465,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 4465,
+      "schemas_count": 0,
+      "interfaces_count": 0,
+      "convars_count": 0,
+      "reflection_pct": 0
+    },
+    {
+      "name": "propertyeditor.dll",
+      "cluster": "Panorama UI",
+      "human_code_files": 4,
+      "human_code_lines": 86,
+      "total_functions": 4453,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 4453,
+      "schemas_count": 0,
+      "interfaces_count": 0,
+      "convars_count": 0,
+      "reflection_pct": 0
     },
     {
       "name": "materialsystem2.dll",
@@ -433,6 +498,32 @@
       "reflection_pct": 100
     },
     {
+      "name": "helpsystem.dll",
+      "cluster": "Gameplay & Entities",
+      "human_code_files": 4,
+      "human_code_lines": 104,
+      "total_functions": 2031,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 2031,
+      "schemas_count": 0,
+      "interfaces_count": 0,
+      "convars_count": 0,
+      "reflection_pct": 0
+    },
+    {
+      "name": "vfx_dx11.dll",
+      "cluster": "Rendering & Graphics",
+      "human_code_files": 4,
+      "human_code_lines": 111,
+      "total_functions": 1917,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 1917,
+      "schemas_count": 0,
+      "interfaces_count": 0,
+      "convars_count": 0,
+      "reflection_pct": 0
+    },
+    {
       "name": "resourcesystem.dll",
       "cluster": "Input & Transport",
       "human_code_files": 7,
@@ -498,6 +589,19 @@
       "reflection_pct": 100
     },
     {
+      "name": "imemanager.dll",
+      "cluster": "Panorama UI",
+      "human_code_files": 4,
+      "human_code_lines": 94,
+      "total_functions": 783,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 783,
+      "schemas_count": 0,
+      "interfaces_count": 0,
+      "convars_count": 0,
+      "reflection_pct": 0
+    },
+    {
       "name": "v8system.dll",
       "cluster": "Panorama UI",
       "human_code_files": 4,
@@ -518,6 +622,45 @@
       "total_functions": 714,
       "func_coverage_pct": 100.0,
       "signatures_count": 714,
+      "schemas_count": 0,
+      "interfaces_count": 0,
+      "convars_count": 0,
+      "reflection_pct": 0
+    },
+    {
+      "name": "valve_avi.dll",
+      "cluster": "Animation & Audio",
+      "human_code_files": 4,
+      "human_code_lines": 100,
+      "total_functions": 641,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 641,
+      "schemas_count": 0,
+      "interfaces_count": 0,
+      "convars_count": 0,
+      "reflection_pct": 0
+    },
+    {
+      "name": "valve_wmf.dll",
+      "cluster": "Animation & Audio",
+      "human_code_files": 4,
+      "human_code_lines": 100,
+      "total_functions": 552,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 552,
+      "schemas_count": 0,
+      "interfaces_count": 0,
+      "convars_count": 0,
+      "reflection_pct": 0
+    },
+    {
+      "name": "bugreporter_filequeue.dll",
+      "cluster": "Engine Core",
+      "human_code_files": 4,
+      "human_code_lines": 135,
+      "total_functions": 490,
+      "func_coverage_pct": 100.0,
+      "signatures_count": 490,
       "schemas_count": 0,
       "interfaces_count": 0,
       "convars_count": 0,

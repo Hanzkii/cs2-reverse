@@ -553,6 +553,83 @@ metadata_map = {
         "category": "Input & Transport",
         "badge": "InputSystemVersion001",
         "order": 78
+    },
+    "61_bugreporter_filequeue_architecture.md": {
+        "id": "bugreporter-filequeue-architecture",
+        "title": "BugReporter File Queue (bugreporter_filequeue.dll)",
+        "category": "Engine Core",
+        "badge": "BugReporter005",
+        "order": 79
+    },
+    "62_valve_wmf_architecture.md": {
+        "id": "valve-wmf-architecture",
+        "title": "Valve Windows Media Foundation (valve_wmf.dll)",
+        "category": "Animation & Audio",
+        "badge": "WMF Decoder",
+        "order": 80
+    },
+    "63_valve_avi_architecture.md": {
+        "id": "valve-avi-architecture",
+        "title": "Valve AVI Recorder (valve_avi.dll)",
+        "category": "Animation & Audio",
+        "badge": "AVI Capture",
+        "order": 81
+    },
+    "64_imemanager_architecture.md": {
+        "id": "imemanager-architecture",
+        "title": "IME Input Method Manager (imemanager.dll)",
+        "category": "Panorama UI",
+        "badge": "IME / TSF",
+        "order": 82
+    },
+    "65_helpsystem_architecture.md": {
+        "id": "helpsystem-architecture",
+        "title": "In-Game Help & Tutorial System (helpsystem.dll)",
+        "category": "Gameplay & Entities",
+        "badge": "HelpSystem",
+        "order": 83
+    },
+    "66_vfx_dx11_architecture.md": {
+        "id": "vfx-dx11-architecture",
+        "title": "VFX DX11 Shader Compiler Bridge (vfx_dx11.dll)",
+        "category": "Rendering & Graphics",
+        "badge": "VFX_DLL_001",
+        "order": 84
+    },
+    "67_propertyeditor_architecture.md": {
+        "id": "propertyeditor-architecture",
+        "title": "Schema & KV3 Property Editor (propertyeditor.dll)",
+        "category": "Panorama UI",
+        "badge": "PropertyEditor",
+        "order": 85
+    },
+    "68_rendersystemempty_architecture.md": {
+        "id": "rendersystemempty-architecture",
+        "title": "Headless Null Render System (rendersystemempty.dll)",
+        "category": "Rendering & Graphics",
+        "badge": "RenderDeviceMgr001",
+        "order": 86
+    },
+    "69_visbuilder_architecture.md": {
+        "id": "visbuilder-architecture",
+        "title": "Visibility Cluster & PVS Builder (visbuilder.dll)",
+        "category": "Rendering & Graphics",
+        "badge": "PVS / Vis",
+        "order": 87
+    },
+    "70_video64_architecture.md": {
+        "id": "video64-architecture",
+        "title": "Video64 Media Playback & Transcoding (video64.dll)",
+        "category": "Animation & Audio",
+        "badge": "Video64",
+        "order": 88
+    },
+    "71_vconsole2_architecture.md": {
+        "id": "vconsole2-architecture",
+        "title": "VConsole2 Remote Developer Console (vconsole2.exe)",
+        "category": "Engine Core",
+        "badge": "VConsole2",
+        "order": 89
     }
 }
 

@@ -3,17 +3,17 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91573 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 78 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91650 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 89 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~92% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 91573 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 91650 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
-- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 76 modules.
+- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 98 modules.
 - [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,276 classes.
 - [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 32 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
-- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 78 reverse engineering reports.
+- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 89 reverse engineering reports.
 - [Latest Patch Diff Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/latest_diff.json): Differential RVA shifts, schema offset drifts, and newly added ConVars.
 
 ## Post-Patch Self-Recovery Protocol (If CS2 Updates Before GitHub Is Updated)
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 91573 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 91650 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 91573 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 91650 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -65,13 +65,16 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ## Reconstructed C++20 Modding SDK (`sdk/` & `game/`)
 - **sdk::animationsystem** (`sdk/include/animationsystem/`): `ianimationsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/animationsystem)
+- **sdk::bugreporter_filequeue** (`sdk/include/bugreporter_filequeue/`): `ibugreporter.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/bugreporter_filequeue)
 - **sdk::client** (`sdk/include/client/`): `camera_services.hpp`, `client_classes.hpp`, `damage_prediction.hpp`, `fire_environment.hpp`, `gpu_culling.hpp`, `iclient_game.hpp`, `input_usercmd.hpp`, `item_schema.hpp`, `scene_node.hpp`, `weapon_services.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/client)
 - **sdk::core** (`sdk/include/core/`): `cs2_sdk.hpp`, `game_bridge.hpp`, `interfaces_registry.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/core)
 - **sdk::cs2_exe** (`sdk/include/cs2_exe/`): `ics2_launcher.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/cs2_exe)
 - **sdk::engine** (`sdk/include/engine/`): `clock_drift.hpp`, `entity_system.hpp`, `parallel_snapshot.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/engine)
 - **sdk::engine2** (`sdk/include/engine2/`): `iengine2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/engine2)
 - **sdk::filesystem_stdio** (`sdk/include/filesystem_stdio/`): `ifilesystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/filesystem_stdio)
+- **sdk::helpsystem** (`sdk/include/helpsystem/`): `ihelpsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/helpsystem)
 - **sdk::host** (`sdk/include/host/`): `ihost.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/host)
+- **sdk::imemanager** (`sdk/include/imemanager/`): `iimemanager.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/imemanager)
 - **sdk::inputsystem** (`sdk/include/inputsystem/`): `iinputsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/inputsystem)
 - **sdk::localize** (`sdk/include/localize/`): `ilocalize.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/localize)
 - **sdk::matchmaking** (`sdk/include/matchmaking/`): `imatchmaking.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/matchmaking)
@@ -85,8 +88,10 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **sdk::panoramauiclient** (`sdk/include/panoramauiclient/`): `ipanoramauiclient.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/panoramauiclient)
 - **sdk::particles** (`sdk/include/particles/`): `iparticles.hpp`, `particle_operators.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/particles)
 - **sdk::physics** (`sdk/include/physics/`): `rubikon_ccd.hpp`, `rubikon_gjk.hpp`, `trace_events_aux.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/physics)
+- **sdk::propertyeditor** (`sdk/include/propertyeditor/`): `ipropertyeditor.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/propertyeditor)
 - **sdk::pulse_system** (`sdk/include/pulse_system/`): `ipulse_system.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/pulse_system)
 - **sdk::rendersystemdx11** (`sdk/include/rendersystemdx11/`): `irendersystemdx11.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/rendersystemdx11)
+- **sdk::rendersystemempty** (`sdk/include/rendersystemempty/`): `irendersystemempty.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/rendersystemempty)
 - **sdk::rendersystemvulkan** (`sdk/include/rendersystemvulkan/`): `irendersystemvulkan.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/rendersystemvulkan)
 - **sdk::resourcesystem** (`sdk/include/resourcesystem/`): `iresourcesystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/resourcesystem)
 - **sdk::scenefilecache** (`sdk/include/scenefilecache/`): `iscenefilecache.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/scenefilecache)
@@ -98,17 +103,26 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **sdk::steamnetworkingsockets** (`sdk/include/steamnetworkingsockets/`): `isteamnetworkingsockets.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/steamnetworkingsockets)
 - **sdk::tier0** (`sdk/include/tier0/`): `itier0.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/tier0)
 - **sdk::v8system** (`sdk/include/v8system/`): `iv8system.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/v8system)
+- **sdk::valve_avi** (`sdk/include/valve_avi/`): `ivalve_avi.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/valve_avi)
+- **sdk::valve_wmf** (`sdk/include/valve_wmf/`): `ivalve_wmf.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/valve_wmf)
 - **sdk::vconcomm** (`sdk/include/vconcomm/`): `ivconcomm.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/vconcomm)
+- **sdk::vconsole2** (`sdk/include/vconsole2/`): `ivconsole2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/vconsole2)
+- **sdk::vfx_dx11** (`sdk/include/vfx_dx11/`): `ivfx_dx11.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/vfx_dx11)
+- **sdk::video64** (`sdk/include/video64/`): `ivideo64.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/video64)
+- **sdk::visbuilder** (`sdk/include/visbuilder/`): `ivisbuilder.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/visbuilder)
 - **sdk::vphysics2** (`sdk/include/vphysics2/`): `ivphysics2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/vphysics2)
 - **sdk::vscript** (`sdk/include/vscript/`): `ivscript.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/vscript)
 - **sdk::worldrenderer** (`sdk/include/worldrenderer/`): `iworldrenderer.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/worldrenderer)
 - **animationsystem.dll** (`game/animationsystem/`): `animationsystem.cpp`, `animationsystem.hpp`, `animgraph_blender.cpp`, `animgraph_blender.h`, `two_bone_ik.cpp`, `two_bone_ik.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/animationsystem)
+- **bugreporter_filequeue.dll** (`game/bugreporter_filequeue/`): `bugreporter_filequeue.cpp`, `bugreporter_filequeue.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/bugreporter_filequeue)
 - **client.dll** (`game/client/`): `bone_setup.cpp`, `bone_setup.h`, `camera_services.cpp`, `camera_services.h`, `client.cpp`, `client.hpp`, `damage_prediction.cpp`, `damage_prediction.h`, `entity_system.cpp`, `entity_system.h`, `fire_environment.cpp`, `fire_environment.h`, `gpu_culling.h`, `inventory_schema.cpp`, `inventory_schema.h`, `movement.cpp`, `movement.h`, `scene_node.cpp`, `scene_node.h`, `subtick_prediction.cpp`, `subtick_prediction.h`, `usercmd_wire.cpp`, `usercmd_wire.h`, `viewmatrix.cpp`, `viewmatrix.h`, `weapon_accuracy.cpp`, `weapon_accuracy.h`, `weapon_services.cpp`, `weapon_services.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/client)
 - **cs2_exe.dll** (`game/cs2_exe/`): `cs2_launcher.cpp`, `cs2_launcher.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/cs2_exe)
 - **engine.dll** (`game/engine/`): `clock_drift.cpp`, `clock_drift.h`, `parallel_snapshot.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine)
 - **engine2.dll** (`game/engine2/`): `cvar_engine.cpp`, `cvar_engine.h`, `engine2.cpp`, `engine2.hpp`, `game_events.cpp`, `game_events.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine2)
 - **filesystem_stdio.dll** (`game/filesystem_stdio/`): `filesystem_stdio.cpp`, `filesystem_stdio.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/filesystem_stdio)
+- **helpsystem.dll** (`game/helpsystem/`): `helpsystem.cpp`, `helpsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/helpsystem)
 - **host.dll** (`game/host/`): `host.cpp`, `host.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/host)
+- **imemanager.dll** (`game/imemanager/`): `imemanager.cpp`, `imemanager.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/imemanager)
 - **input.dll** (`game/input/`): `inputsystem.cpp`, `inputsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/input)
 - **interfaces** (`game/interfaces/`): `cvar.h`, `engine_client.h`, `file_system.h`, `game_event_manager.h`, `input_system.h`, `interfaces.h`, `memalloc.h`, `network_client_service.h`, `network_server_service.h`, `schema_interface.h`, `sound_system.h`, `source2_client.h`, `source2_server.h`, `trace_manager.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/interfaces)
 - **localize.dll** (`game/localize/`): `localize.cpp`, `localize.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/localize)
@@ -122,8 +136,10 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **panorama_text_pango.dll** (`game/panorama_text_pango/`): `panorama_text_pango.cpp`, `panorama_text_pango.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/panorama_text_pango)
 - **panoramauiclient.dll** (`game/panoramauiclient/`): `panoramauiclient.cpp`, `panoramauiclient.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/panoramauiclient)
 - **particles.dll** (`game/particles/`): `inferno_fire_grid.cpp`, `inferno_fire_grid.h`, `particle_operators.cpp`, `particle_operators.h`, `particle_system.cpp`, `particle_system.h`, `particles.cpp`, `particles.hpp`, `smoke_voxels.cpp`, `smoke_voxels.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/particles)
+- **propertyeditor.dll** (`game/propertyeditor/`): `propertyeditor.cpp`, `propertyeditor.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/propertyeditor)
 - **pulse_system.dll** (`game/pulse_system/`): `pulse_interpreter.cpp`, `pulse_interpreter.h`, `pulse_system.cpp`, `pulse_system.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/pulse_system)
 - **rendersystemdx11.dll** (`game/rendersystemdx11/`): `rendersystemdx11.cpp`, `rendersystemdx11.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/rendersystemdx11)
+- **rendersystemempty.dll** (`game/rendersystemempty/`): `rendersystemempty.cpp`, `rendersystemempty.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/rendersystemempty)
 - **rendersystemvulkan.dll** (`game/rendersystemvulkan/`): `rendersystemvulkan.cpp`, `rendersystemvulkan.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/rendersystemvulkan)
 - **resourcesystem.dll** (`game/resourcesystem/`): `kv3_parser.cpp`, `kv3_parser.h`, `resourcesystem.cpp`, `resourcesystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/resourcesystem)
 - **scenefilecache.dll** (`game/scenefilecache/`): `scenefilecache.cpp`, `scenefilecache.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/scenefilecache)
@@ -136,7 +152,13 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **steamnetworkingsockets.dll** (`game/steamnetworkingsockets/`): `steamnetworkingsockets.cpp`, `steamnetworkingsockets.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/steamnetworkingsockets)
 - **tier0.dll** (`game/tier0/`): `memalloc.cpp`, `memalloc.h`, `tier0.cpp`, `tier0.hpp`, `utl_string_token.h`, `utl_vector.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/tier0)
 - **v8system.dll** (`game/v8system/`): `v8system.cpp`, `v8system.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/v8system)
+- **valve_avi.dll** (`game/valve_avi/`): `valve_avi.cpp`, `valve_avi.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/valve_avi)
+- **valve_wmf.dll** (`game/valve_wmf/`): `valve_wmf.cpp`, `valve_wmf.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/valve_wmf)
 - **vconcomm.dll** (`game/vconcomm/`): `vconcomm.cpp`, `vconcomm.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vconcomm)
+- **vconsole2.dll** (`game/vconsole2/`): `vconsole2.cpp`, `vconsole2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vconsole2)
+- **vfx_dx11.dll** (`game/vfx_dx11/`): `vfx_dx11.cpp`, `vfx_dx11.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vfx_dx11)
+- **video64.dll** (`game/video64/`): `video64.cpp`, `video64.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/video64)
+- **visbuilder.dll** (`game/visbuilder/`): `visbuilder.cpp`, `visbuilder.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/visbuilder)
 - **vphysics2.dll** (`game/vphysics2/`): `rubikon_collision.cpp`, `rubikon_collision.h`, `vphysics2.cpp`, `vphysics2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vphysics2)
 - **vscript.dll** (`game/vscript/`): `vscript.cpp`, `vscript.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vscript)
 - **worldrenderer.dll** (`game/worldrenderer/`): `worldrenderer.cpp`, `worldrenderer.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/worldrenderer)
@@ -29182,6 +29204,8 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `animationsystem.dll` | `Tier0::Container_63e230` | `0x0063e230` | `0x18063e230` | Tier0 & Containers |
 | `animationsystem.dll` | `Tier0::Container_63e2d0` | `0x0063e2d0` | `0x18063e2d0` | Tier0 & Containers |
 | `animationsystem.dll` | `Tier0::Container_63e600` | `0x0063e600` | `0x18063e600` | Tier0 & Containers |
+| `bugreporter_filequeue.dll` | `ExtractModuleMetadata` | `0x00006b90` | `0x180006b90` | Engine Interface |
+| `bugreporter_filequeue.dll` | `entry` | `0x0000a478` | `0x18000a478` | Engine Interface |
 | `client.dll` | `Tier0::Container_3140` | `0x00003140` | `0x180003140` | Tier0 & Containers |
 | `client.dll` | `Client::CDllVerificationMonitor_4d8c0` | `0x0004d8c0` | `0x18004d8c0` | Gameplay & Entities |
 | `client.dll` | `Tier0::Container_4d940` | `0x0004d940` | `0x18004d940` | Tier0 & Containers |
@@ -54961,6 +54985,14 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `engine2.dll` | `Tier0::Container_50d630` | `0x0050d630` | `0x18050d630` | Tier0 & Containers |
 | `engine2.dll` | `Tier0::Container_50d960` | `0x0050d960` | `0x18050d960` | Tier0 & Containers |
 | `engine2.dll` | `Tier0::Container_50da10` | `0x0050da10` | `0x18050da10` | Tier0 & Containers |
+| `helpsystem.dll` | `ExtractModuleMetadata` | `0x0000e690` | `0x18000e690` | Engine Interface |
+| `helpsystem.dll` | `GetResourceManifests` | `0x000571a0` | `0x1800571a0` | Engine Interface |
+| `helpsystem.dll` | `InstallSchemaBindings` | `0x000573f0` | `0x1800573f0` | Engine Interface |
+| `helpsystem.dll` | `entry` | `0x00057ce8` | `0x180057ce8` | Engine Interface |
+| `imemanager.dll` | `ExtractModuleMetadata` | `0x0000d3e0` | `0x18000d3e0` | Engine Interface |
+| `imemanager.dll` | `GetResourceManifests` | `0x000158c0` | `0x1800158c0` | Engine Interface |
+| `imemanager.dll` | `InstallSchemaBindings` | `0x00015b10` | `0x180015b10` | Engine Interface |
+| `imemanager.dll` | `entry` | `0x00016378` | `0x180016378` | Engine Interface |
 | `panorama.dll` | `Panorama::LogRoutine_48d90` | `0x00048d90` | `0x180048d90` | Panorama UI |
 | `panorama.dll` | `Panorama::LogRoutine_48dd0` | `0x00048dd0` | `0x180048dd0` | Panorama UI |
 | `panorama.dll` | `Panorama::mat_viewportscale_48e10` | `0x00048e10` | `0x180048e10` | Panorama UI |
@@ -60744,6 +60776,14 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `particles.dll` | `Tier0::Container_466770` | `0x00466770` | `0x180466770` | Tier0 & Containers |
 | `particles.dll` | `Tier0::Container_466890` | `0x00466890` | `0x180466890` | Tier0 & Containers |
 | `particles.dll` | `Tier0::Container_466940` | `0x00466940` | `0x180466940` | Tier0 & Containers |
+| `propertyeditor.dll` | `ExtractModuleMetadata` | `0x00042fe0` | `0x180042fe0` | Engine Interface |
+| `propertyeditor.dll` | `GetResourceManifests` | `0x000ccba0` | `0x1800ccba0` | Engine Interface |
+| `propertyeditor.dll` | `InstallSchemaBindings` | `0x000ccdf0` | `0x1800ccdf0` | Engine Interface |
+| `propertyeditor.dll` | `entry` | `0x000cf550` | `0x1800cf550` | Engine Interface |
+| `rendersystemempty.dll` | `ExtractModuleMetadata` | `0x0002bdd0` | `0x18002bdd0` | Engine Interface |
+| `rendersystemempty.dll` | `InstallSchemaBindings` | `0x00100720` | `0x180100720` | Engine Interface |
+| `rendersystemempty.dll` | `GetResourceManifests` | `0x00100b40` | `0x180100b40` | Engine Interface |
+| `rendersystemempty.dll` | `entry` | `0x0010e2f8` | `0x18010e2f8` | Engine Interface |
 | `scenesystem.dll` | `SceneSystem::SceneSystem_GPU_Profiler_1000` | `0x00001000` | `0x180001000` | Rendering & Graphics |
 | `scenesystem.dll` | `SceneSystem::SceneSystem_SceneObject_Brow_10e0` | `0x000010e0` | `0x1800010e0` | Rendering & Graphics |
 | `scenesystem.dll` | `SceneSystem::SceneSystem_Texture_Visualiz_1190` | `0x00001190` | `0x180001190` | Rendering & Graphics |
@@ -90259,6 +90299,65 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `tier0.dll` | `Tier0::expf_2e95a8` | `0x002e95a8` | `0x1802e95a8` | Core Engine & OS |
 | `tier0.dll` | `Tier0::powf_2e9804` | `0x002e9804` | `0x1802e9804` | Core Engine & OS |
 | `tier0.dll` | `Tier0::Primary_Handler_Crashed_2ea950` | `0x002ea950` | `0x1802ea950` | Core Engine & OS |
+| `valve_avi.dll` | `ExtractModuleMetadata` | `0x000050f0` | `0x1800050f0` | Engine Interface |
+| `valve_avi.dll` | `GetResourceManifests` | `0x0000da90` | `0x18000da90` | Engine Interface |
+| `valve_avi.dll` | `InstallSchemaBindings` | `0x0000dce0` | `0x18000dce0` | Engine Interface |
+| `valve_avi.dll` | `entry` | `0x0000e548` | `0x18000e548` | Engine Interface |
+| `valve_wmf.dll` | `ExtractModuleMetadata` | `0x000028d0` | `0x1800028d0` | Engine Interface |
+| `valve_wmf.dll` | `GetResourceManifests` | `0x0000ab60` | `0x18000ab60` | Engine Interface |
+| `valve_wmf.dll` | `InstallSchemaBindings` | `0x0000adb0` | `0x18000adb0` | Engine Interface |
+| `valve_wmf.dll` | `entry` | `0x0000b618` | `0x18000b618` | Engine Interface |
+| `vconsole2.exe` | `InstallSchemaBindings` | `0x001c51d0` | `0x1401c51d0` | Engine Interface |
+| `vconsole2.exe` | `GetResourceManifests` | `0x001c55c0` | `0x1401c55c0` | Engine Interface |
+| `vconsole2.exe` | `entry` | `0x002247b8` | `0x1402247b8` | Engine Interface |
+| `vfx_dx11.dll` | `ExtractModuleMetadata` | `0x000219e0` | `0x1800219e0` | Engine Interface |
+| `vfx_dx11.dll` | `entry` | `0x0005e768` | `0x18005e768` | Engine Interface |
+| `video64.dll` | `XMLVector_Create` | `0x00001000` | `0x180001000` | Engine Interface |
+| `video64.dll` | `XMLVector_Free` | `0x000010c0` | `0x1800010c0` | Engine Interface |
+| `video64.dll` | `XMLVector_Resize` | `0x000010f0` | `0x1800010f0` | Engine Interface |
+| `video64.dll` | `XMLVector_Append` | `0x000011e0` | `0x1800011e0` | Engine Interface |
+| `video64.dll` | `XMLVector_InsertBefore` | `0x00001280` | `0x180001280` | Engine Interface |
+| `video64.dll` | `XMLVector_Replace` | `0x00001410` | `0x180001410` | Engine Interface |
+| `video64.dll` | `XMLVector_Remove` | `0x00001460` | `0x180001460` | Engine Interface |
+| `video64.dll` | `XMLNormalizeBuf` | `0x000016a0` | `0x1800016a0` | Engine Interface |
+| `video64.dll` | `XMLParser_Free` | `0x00001740` | `0x180001740` | Engine Interface |
+| `video64.dll` | `XMLParser_GetNamedItem` | `0x00001850` | `0x180001850` | Engine Interface |
+| `video64.dll` | `XMLParser_Create` | `0x00002ad0` | `0x180002ad0` | Engine Interface |
+| `video64.dll` | `XMLParser_Parse` | `0x0000b1e0` | `0x18000b1e0` | Engine Interface |
+| `video64.dll` | `XMLPool_Create` | `0x0000bf70` | `0x18000bf70` | Engine Interface |
+| `video64.dll` | `XMLPool_FreePool` | `0x0000bfd0` | `0x18000bfd0` | Engine Interface |
+| `video64.dll` | `XMLPool_Alloc` | `0x0000c010` | `0x18000c010` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_Append` | `0x0000c7a0` | `0x18000c7a0` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_AppendCh` | `0x0000c8c0` | `0x18000c8c0` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_Init` | `0x0000c9c0` | `0x18000c9c0` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_InitUsePool` | `0x0000ca00` | `0x18000ca00` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_Free` | `0x0000ca60` | `0x18000ca60` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_SetLength` | `0x0000cac0` | `0x18000cac0` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_ToString` | `0x0000cb40` | `0x18000cb40` | Engine Interface |
+| `video64.dll` | `CreateAudioFileDecoder` | `0x0007f7b0` | `0x18007f7b0` | Engine Interface |
+| `video64.dll` | `DeleteVideoDecoder` | `0x0007fcf0` | `0x18007fcf0` | Engine Interface |
+| `video64.dll` | `VideoValidateStatics` | `0x000837e0` | `0x1800837e0` | Engine Interface |
+| `video64.dll` | `CreateVideoPlayer` | `0x0008ee40` | `0x18008ee40` | Engine Interface |
+| `video64.dll` | `VideoPauseForValidation` | `0x000903d0` | `0x1800903d0` | Engine Interface |
+| `video64.dll` | `VideoPlaybackInitialize` | `0x00090430` | `0x180090430` | Engine Interface |
+| `video64.dll` | `VideoPlaybackRunFrame` | `0x000905b0` | `0x1800905b0` | Engine Interface |
+| `video64.dll` | `VideoPlaybackShutdown` | `0x00090720` | `0x180090720` | Engine Interface |
+| `video64.dll` | `VideoResumeFromValidation` | `0x00090850` | `0x180090850` | Engine Interface |
+| `video64.dll` | `VideoValidate` | `0x000908a0` | `0x1800908a0` | Engine Interface |
+| `video64.dll` | `CreateRTMPStream` | `0x00090f20` | `0x180090f20` | Engine Interface |
+| `video64.dll` | `AllocImageYUV` | `0x00091390` | `0x180091390` | Engine Interface |
+| `video64.dll` | `BConvertYUVtoRGB` | `0x00091440` | `0x180091440` | Engine Interface |
+| `video64.dll` | `BScaleImageNV12` | `0x00091620` | `0x180091620` | Engine Interface |
+| `video64.dll` | `BScaleImageYUV` | `0x00091b00` | `0x180091b00` | Engine Interface |
+| `video64.dll` | `CreateAudioResampler` | `0x00091ce0` | `0x180091ce0` | Engine Interface |
+| `video64.dll` | `DeleteAudioResampler` | `0x00091da0` | `0x180091da0` | Engine Interface |
+| `video64.dll` | `FreeImageYUV` | `0x00091e00` | `0x180091e00` | Engine Interface |
+| `video64.dll` | `ValidateImageYUV` | `0x00091e60` | `0x180091e60` | Engine Interface |
+| `video64.dll` | `entry` | `0x00129e00` | `0x180129e00` | Engine Interface |
+| `visbuilder.dll` | `ExtractModuleMetadata` | `0x0004e680` | `0x18004e680` | Engine Interface |
+| `visbuilder.dll` | `InstallSchemaBindings` | `0x0012d4f0` | `0x18012d4f0` | Engine Interface |
+| `visbuilder.dll` | `GetResourceManifests` | `0x0012d910` | `0x18012d910` | Engine Interface |
+| `visbuilder.dll` | `entry` | `0x0012fad0` | `0x18012fad0` | Engine Interface |
 | `vphysics2.dll` | `VPhysics2::Set_up_debug_draw_of_physics_11e0` | `0x000011e0` | `0x1800011e0` | Physics & Collision |
 | `vphysics2.dll` | `VPhysics2::Enable_the_new_stateless_ver_1250` | `0x00001250` | `0x180001250` | Physics & Collision |
 | `vphysics2.dll` | `VPhysics2::Raise_ground_by_this_much_fo_1300` | `0x00001300` | `0x180001300` | Physics & Collision |
@@ -91718,7 +91817,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `vphysics2.dll` | `Tier0::Container_3cdf30` | `0x003cdf30` | `0x1803cdf30` | Tier0 & Containers |
 | `vphysics2.dll` | `Tier0::Container_3cdfe0` | `0x003cdfe0` | `0x1803cdfe0` | Tier0 & Containers |
 
-## Architecture Documentation Reports (78 Documents in `docs/*.md`)
+## Architecture Documentation Reports (89 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)
 - [01_network_framing.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/01_network_framing.md)
 - [02_flattened_serializers.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/02_flattened_serializers.md)
@@ -91782,6 +91881,17 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [58_animationsystem_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/58_animationsystem_architecture.md)
 - [59_server_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/59_server_architecture.md)
 - [60_client_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/60_client_architecture.md)
+- [61_bugreporter_filequeue_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/61_bugreporter_filequeue_architecture.md)
+- [62_valve_wmf_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/62_valve_wmf_architecture.md)
+- [63_valve_avi_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/63_valve_avi_architecture.md)
+- [64_imemanager_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/64_imemanager_architecture.md)
+- [65_helpsystem_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/65_helpsystem_architecture.md)
+- [66_vfx_dx11_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/66_vfx_dx11_architecture.md)
+- [67_propertyeditor_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/67_propertyeditor_architecture.md)
+- [68_rendersystemempty_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/68_rendersystemempty_architecture.md)
+- [69_visbuilder_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/69_visbuilder_architecture.md)
+- [70_video64_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/70_video64_architecture.md)
+- [71_vconsole2_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/71_vconsole2_architecture.md)
 - [ballistic_penetration_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ballistic_penetration_physics.md)
 - [ghidra_mcp_extensions.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ghidra_mcp_extensions.md)
 - [inferno_combustion_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/inferno_combustion_physics.md)
@@ -91799,7 +91909,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [weapon_spread_recoil_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/weapon_spread_recoil_physics.md)
 
 ================================================================================
-# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (91573 ROUTINES)
+# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (91650 ROUTINES)
 ================================================================================
 
 ### AngleVectors (client.dll)
@@ -295068,6 +295178,20 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 54 00 50 00 00`
 - **Description**: Tier0 memory or container helper in AnimationSystem.
 
+### ExtractModuleMetadata (bugreporter_filequeue.dll)
+- **ID**: `bugreporter_filequeue.dll_ExtractModuleMetadata_6b90`
+- **Current RVA**: `0x00006b90` (Baseline: `0x00006b90`, Delta: `+0x0`)
+- **Current VA**: `0x180006b90`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 65 48 8B 04 25 58`
+- **Description**: Exported symbol ExtractModuleMetadata in BugReporter.
+
+### entry (bugreporter_filequeue.dll)
+- **ID**: `bugreporter_filequeue.dll_entry_a478`
+- **Current RVA**: `0x0000a478` (Baseline: `0x0000a478`, Delta: `+0x0`)
+- **Current VA**: `0x18000a478`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49`
+- **Description**: Exported symbol entry in BugReporter.
+
 ### Tier0::Container_3140 (client.dll)
 - **ID**: `client_tier0_container_3140_3140`
 - **Current RVA**: `0x00003140` (Baseline: `0x00003140`, Delta: `+0x0`)
@@ -475521,6 +475645,62 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 44 8B 05 03 35 1A`
 - **Description**: Tier0 memory or container helper in Engine2.
 
+### ExtractModuleMetadata (helpsystem.dll)
+- **ID**: `helpsystem.dll_ExtractModuleMetadata_e690`
+- **Current RVA**: `0x0000e690` (Baseline: `0x0000e690`, Delta: `+0x0`)
+- **Current VA**: `0x18000e690`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 65 48 8B 04 25 58`
+- **Description**: Exported symbol ExtractModuleMetadata in HelpSystem.
+
+### GetResourceManifests (helpsystem.dll)
+- **ID**: `helpsystem.dll_GetResourceManifests_571a0`
+- **Current RVA**: `0x000571a0` (Baseline: `0x000571a0`, Delta: `+0x0`)
+- **Current VA**: `0x1800571a0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 48 8B`
+- **Description**: Exported symbol GetResourceManifests in HelpSystem.
+
+### InstallSchemaBindings (helpsystem.dll)
+- **ID**: `helpsystem.dll_InstallSchemaBindings_573f0`
+- **Current RVA**: `0x000573f0` (Baseline: `0x000573f0`, Delta: `+0x0`)
+- **Current VA**: `0x1800573f0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B DA 48 8B D1 48 8D 0D 15`
+- **Description**: Exported symbol InstallSchemaBindings in HelpSystem.
+
+### entry (helpsystem.dll)
+- **ID**: `helpsystem.dll_entry_57ce8`
+- **Current RVA**: `0x00057ce8` (Baseline: `0x00057ce8`, Delta: `+0x0`)
+- **Current VA**: `0x180057ce8`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49`
+- **Description**: Exported symbol entry in HelpSystem.
+
+### ExtractModuleMetadata (imemanager.dll)
+- **ID**: `imemanager.dll_ExtractModuleMetadata_d3e0`
+- **Current RVA**: `0x0000d3e0` (Baseline: `0x0000d3e0`, Delta: `+0x0`)
+- **Current VA**: `0x18000d3e0`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 65 48 8B 04 25 58`
+- **Description**: Exported symbol ExtractModuleMetadata in IMEManager.
+
+### GetResourceManifests (imemanager.dll)
+- **ID**: `imemanager.dll_GetResourceManifests_158c0`
+- **Current RVA**: `0x000158c0` (Baseline: `0x000158c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800158c0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 48 8B`
+- **Description**: Exported symbol GetResourceManifests in IMEManager.
+
+### InstallSchemaBindings (imemanager.dll)
+- **ID**: `imemanager.dll_InstallSchemaBindings_15b10`
+- **Current RVA**: `0x00015b10` (Baseline: `0x00015b10`, Delta: `+0x0`)
+- **Current VA**: `0x180015b10`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B DA 48 8B D1 48 8D 0D FD`
+- **Description**: Exported symbol InstallSchemaBindings in IMEManager.
+
+### entry (imemanager.dll)
+- **ID**: `imemanager.dll_entry_16378`
+- **Current RVA**: `0x00016378` (Baseline: `0x00016378`, Delta: `+0x0`)
+- **Current VA**: `0x180016378`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49`
+- **Description**: Exported symbol entry in IMEManager.
+
 ### Panorama::LogRoutine_48d90 (panorama.dll)
 - **ID**: `panorama_panorama_logroutine_48d90_48d90`
 - **Current RVA**: `0x00048d90` (Baseline: `0x00048d90`, Delta: `+0x0`)
@@ -516001,6 +516181,62 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **Current VA**: `0x180466940`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 44 8B 05 D3 20 13`
 - **Description**: Tier0 memory or container helper in Particles.
+
+### ExtractModuleMetadata (propertyeditor.dll)
+- **ID**: `propertyeditor.dll_ExtractModuleMetadata_42fe0`
+- **Current RVA**: `0x00042fe0` (Baseline: `0x00042fe0`, Delta: `+0x0`)
+- **Current VA**: `0x180042fe0`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 65 48 8B 04 25 58`
+- **Description**: Exported symbol ExtractModuleMetadata in PropertyEditor.
+
+### GetResourceManifests (propertyeditor.dll)
+- **ID**: `propertyeditor.dll_GetResourceManifests_ccba0`
+- **Current RVA**: `0x000ccba0` (Baseline: `0x000ccba0`, Delta: `+0x0`)
+- **Current VA**: `0x1800ccba0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 48 8B 3D 63 A4 09`
+- **Description**: Exported symbol GetResourceManifests in PropertyEditor.
+
+### InstallSchemaBindings (propertyeditor.dll)
+- **ID**: `propertyeditor.dll_InstallSchemaBindings_ccdf0`
+- **Current RVA**: `0x000ccdf0` (Baseline: `0x000ccdf0`, Delta: `+0x0`)
+- **Current VA**: `0x1800ccdf0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B DA 48 8B D1 48 8D 0D FD`
+- **Description**: Exported symbol InstallSchemaBindings in PropertyEditor.
+
+### entry (propertyeditor.dll)
+- **ID**: `propertyeditor.dll_entry_cf550`
+- **Current RVA**: `0x000cf550` (Baseline: `0x000cf550`, Delta: `+0x0`)
+- **Current VA**: `0x1800cf550`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49 8B F8 8B DA`
+- **Description**: Exported symbol entry in PropertyEditor.
+
+### ExtractModuleMetadata (rendersystemempty.dll)
+- **ID**: `rendersystemempty.dll_ExtractModuleMetadata_2bdd0`
+- **Current RVA**: `0x0002bdd0` (Baseline: `0x0002bdd0`, Delta: `+0x0`)
+- **Current VA**: `0x18002bdd0`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 65 48 8B 04 25 58`
+- **Description**: Exported symbol ExtractModuleMetadata in RenderSystemEmpty.
+
+### InstallSchemaBindings (rendersystemempty.dll)
+- **ID**: `rendersystemempty.dll_InstallSchemaBindings_100720`
+- **Current RVA**: `0x00100720` (Baseline: `0x00100720`, Delta: `+0x0`)
+- **Current VA**: `0x180100720`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B DA 48 8B D1 48 8D 0D 4D`
+- **Description**: Exported symbol InstallSchemaBindings in RenderSystemEmpty.
+
+### GetResourceManifests (rendersystemempty.dll)
+- **ID**: `rendersystemempty.dll_GetResourceManifests_100b40`
+- **Current RVA**: `0x00100b40` (Baseline: `0x00100b40`, Delta: `+0x0`)
+- **Current VA**: `0x180100b40`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 48 8B 3D F3 80 0E`
+- **Description**: Exported symbol GetResourceManifests in RenderSystemEmpty.
+
+### entry (rendersystemempty.dll)
+- **ID**: `rendersystemempty.dll_entry_10e2f8`
+- **Current RVA**: `0x0010e2f8` (Baseline: `0x0010e2f8`, Delta: `+0x0`)
+- **Current VA**: `0x18010e2f8`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49 8B F8 8B DA`
+- **Description**: Exported symbol entry in RenderSystemEmpty.
 
 ### SceneSystem::SceneSystem_GPU_Profiler_1000 (scenesystem.dll)
 - **ID**: `scenesystem_scenesystem_scenesystem_gpu_profiler_1000_1000`
@@ -722607,6 +722843,419 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **IDA / Ghidra Pattern**: `40 55 48 83 EC 30 48 8B EA 48 89 8D`
 - **Description**: Routine referencing "Primary_Handler_Crashed" in Tier0.
 
+### ExtractModuleMetadata (valve_avi.dll)
+- **ID**: `valve_avi.dll_ExtractModuleMetadata_50f0`
+- **Current RVA**: `0x000050f0` (Baseline: `0x000050f0`, Delta: `+0x0`)
+- **Current VA**: `0x1800050f0`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 65 48 8B 04 25 58`
+- **Description**: Exported symbol ExtractModuleMetadata in ValveAVI.
+
+### GetResourceManifests (valve_avi.dll)
+- **ID**: `valve_avi.dll_GetResourceManifests_da90`
+- **Current RVA**: `0x0000da90` (Baseline: `0x0000da90`, Delta: `+0x0`)
+- **Current VA**: `0x18000da90`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 48 8B`
+- **Description**: Exported symbol GetResourceManifests in ValveAVI.
+
+### InstallSchemaBindings (valve_avi.dll)
+- **ID**: `valve_avi.dll_InstallSchemaBindings_dce0`
+- **Current RVA**: `0x0000dce0` (Baseline: `0x0000dce0`, Delta: `+0x0`)
+- **Current VA**: `0x18000dce0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B DA 48 8B D1 48 8D 0D 5D`
+- **Description**: Exported symbol InstallSchemaBindings in ValveAVI.
+
+### entry (valve_avi.dll)
+- **ID**: `valve_avi.dll_entry_e548`
+- **Current RVA**: `0x0000e548` (Baseline: `0x0000e548`, Delta: `+0x0`)
+- **Current VA**: `0x18000e548`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49`
+- **Description**: Exported symbol entry in ValveAVI.
+
+### ExtractModuleMetadata (valve_wmf.dll)
+- **ID**: `valve_wmf.dll_ExtractModuleMetadata_28d0`
+- **Current RVA**: `0x000028d0` (Baseline: `0x000028d0`, Delta: `+0x0`)
+- **Current VA**: `0x1800028d0`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 65 48 8B 04 25 58`
+- **Description**: Exported symbol ExtractModuleMetadata in ValveWMF.
+
+### GetResourceManifests (valve_wmf.dll)
+- **ID**: `valve_wmf.dll_GetResourceManifests_ab60`
+- **Current RVA**: `0x0000ab60` (Baseline: `0x0000ab60`, Delta: `+0x0`)
+- **Current VA**: `0x18000ab60`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 48 8B`
+- **Description**: Exported symbol GetResourceManifests in ValveWMF.
+
+### InstallSchemaBindings (valve_wmf.dll)
+- **ID**: `valve_wmf.dll_InstallSchemaBindings_adb0`
+- **Current RVA**: `0x0000adb0` (Baseline: `0x0000adb0`, Delta: `+0x0`)
+- **Current VA**: `0x18000adb0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B DA 48 8B D1 48 8D 0D DD`
+- **Description**: Exported symbol InstallSchemaBindings in ValveWMF.
+
+### entry (valve_wmf.dll)
+- **ID**: `valve_wmf.dll_entry_b618`
+- **Current RVA**: `0x0000b618` (Baseline: `0x0000b618`, Delta: `+0x0`)
+- **Current VA**: `0x18000b618`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49`
+- **Description**: Exported symbol entry in ValveWMF.
+
+### InstallSchemaBindings (vconsole2.exe)
+- **ID**: `vconsole2.exe_InstallSchemaBindings_1c51d0`
+- **Current RVA**: `0x001c51d0` (Baseline: `0x001c51d0`, Delta: `+0x0`)
+- **Current VA**: `0x1401c51d0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B DA 48 8B D1 48 8D 0D 25`
+- **Description**: Exported symbol InstallSchemaBindings in VConsole2.
+
+### GetResourceManifests (vconsole2.exe)
+- **ID**: `vconsole2.exe_GetResourceManifests_1c55c0`
+- **Current RVA**: `0x001c55c0` (Baseline: `0x001c55c0`, Delta: `+0x0`)
+- **Current VA**: `0x1401c55c0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 48 8B 3D 8B 52 32`
+- **Description**: Exported symbol GetResourceManifests in VConsole2.
+
+### entry (vconsole2.exe)
+- **ID**: `vconsole2.exe_entry_2247b8`
+- **Current RVA**: `0x002247b8` (Baseline: `0x002247b8`, Delta: `+0x0`)
+- **Current VA**: `0x1402247b8`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 E8 F7 08 00 00 48 83 C4`
+- **Description**: Exported symbol entry in VConsole2.
+
+### ExtractModuleMetadata (vfx_dx11.dll)
+- **ID**: `vfx_dx11.dll_ExtractModuleMetadata_219e0`
+- **Current RVA**: `0x000219e0` (Baseline: `0x000219e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800219e0`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 65 48 8B 04 25 58`
+- **Description**: Exported symbol ExtractModuleMetadata in VfxDx11.
+
+### entry (vfx_dx11.dll)
+- **ID**: `vfx_dx11.dll_entry_5e768`
+- **Current RVA**: `0x0005e768` (Baseline: `0x0005e768`, Delta: `+0x0`)
+- **Current VA**: `0x18005e768`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49 8B F8 8B DA`
+- **Description**: Exported symbol entry in VfxDx11.
+
+### XMLVector_Create (video64.dll)
+- **ID**: `video64.dll_XMLVector_Create_1000`
+- **Current RVA**: `0x00001000` (Baseline: `0x00001000`, Delta: `+0x0`)
+- **Current VA**: `0x180001000`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 57 48 83 EC 20 48 8B F9 B9 18`
+- **Description**: Exported symbol XMLVector_Create in Video64.
+
+### XMLVector_Free (video64.dll)
+- **ID**: `video64.dll_XMLVector_Free_10c0`
+- **Current RVA**: `0x000010c0` (Baseline: `0x000010c0`, Delta: `+0x0`)
+- **Current VA**: `0x1800010c0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B D9 48 8B 49 10 48 85 C9 74 05 E8 89`
+- **Description**: Exported symbol XMLVector_Free in Video64.
+
+### XMLVector_Resize (video64.dll)
+- **ID**: `video64.dll_XMLVector_Resize_10f0`
+- **Current RVA**: `0x000010f0` (Baseline: `0x000010f0`, Delta: `+0x0`)
+- **Current VA**: `0x1800010f0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 57 48 83 EC 20 85 D2`
+- **Description**: Exported symbol XMLVector_Resize in Video64.
+
+### XMLVector_Append (video64.dll)
+- **ID**: `video64.dll_XMLVector_Append_11e0`
+- **Current RVA**: `0x000011e0` (Baseline: `0x000011e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800011e0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 56 48 83 EC 20 48 8B D9 8B 09 48`
+- **Description**: Exported symbol XMLVector_Append in Video64.
+
+### XMLVector_InsertBefore (video64.dll)
+- **ID**: `video64.dll_XMLVector_InsertBefore_1280`
+- **Current RVA**: `0x00001280` (Baseline: `0x00001280`, Delta: `+0x0`)
+- **Current VA**: `0x180001280`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 85`
+- **Description**: Exported symbol XMLVector_InsertBefore in Video64.
+
+### XMLVector_Replace (video64.dll)
+- **ID**: `video64.dll_XMLVector_Replace_1410`
+- **Current RVA**: `0x00001410` (Baseline: `0x00001410`, Delta: `+0x0`)
+- **Current VA**: `0x180001410`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 85 D2 4D 8B C8 78 3C 8B`
+- **Description**: Exported symbol XMLVector_Replace in Video64.
+
+### XMLVector_Remove (video64.dll)
+- **ID**: `video64.dll_XMLVector_Remove_1460`
+- **Current RVA**: `0x00001460` (Baseline: `0x00001460`, Delta: `+0x0`)
+- **Current VA**: `0x180001460`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 85 D2 44 8B DA 48`
+- **Description**: Exported symbol XMLVector_Remove in Video64.
+
+### XMLNormalizeBuf (video64.dll)
+- **ID**: `video64.dll_XMLNormalizeBuf_16a0`
+- **Current RVA**: `0x000016a0` (Baseline: `0x000016a0`, Delta: `+0x0`)
+- **Current VA**: `0x1800016a0`
+- **IDA / Ghidra Pattern**: `48 83 EC 08 85 D2 44 8B CA 4C 8B D9`
+- **Description**: Exported symbol XMLNormalizeBuf in Video64.
+
+### XMLParser_Free (video64.dll)
+- **ID**: `video64.dll_XMLParser_Free_1740`
+- **Current RVA**: `0x00001740` (Baseline: `0x00001740`, Delta: `+0x0`)
+- **Current VA**: `0x180001740`
+- **IDA / Ghidra Pattern**: `48 85 C9 0F 84 03 01 00 00 53 48 83`
+- **Description**: Exported symbol XMLParser_Free in Video64.
+
+### XMLParser_GetNamedItem (video64.dll)
+- **ID**: `video64.dll_XMLParser_GetNamedItem_1850`
+- **Current RVA**: `0x00001850` (Baseline: `0x00001850`, Delta: `+0x0`)
+- **Current VA**: `0x180001850`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B D9 48 8B 49 08 48 8B 49`
+- **Description**: Exported symbol XMLParser_GetNamedItem in Video64.
+
+### XMLParser_Create (video64.dll)
+- **ID**: `video64.dll_XMLParser_Create_2ad0`
+- **Current RVA**: `0x00002ad0` (Baseline: `0x00002ad0`, Delta: `+0x0`)
+- **Current VA**: `0x180002ad0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B F9 33 F6`
+- **Description**: Exported symbol XMLParser_Create in Video64.
+
+### XMLParser_Parse (video64.dll)
+- **ID**: `video64.dll_XMLParser_Parse_b1e0`
+- **Current RVA**: `0x0000b1e0` (Baseline: `0x0000b1e0`, Delta: `+0x0`)
+- **Current VA**: `0x18000b1e0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 20 48 8B 29 33`
+- **Description**: Exported symbol XMLParser_Parse in Video64.
+
+### XMLPool_Create (video64.dll)
+- **ID**: `video64.dll_XMLPool_Create_bf70`
+- **Current RVA**: `0x0000bf70` (Baseline: `0x0000bf70`, Delta: `+0x0`)
+- **Current VA**: `0x18000bf70`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 B8 08`
+- **Description**: Exported symbol XMLPool_Create in Video64.
+
+### XMLPool_FreePool (video64.dll)
+- **ID**: `video64.dll_XMLPool_FreePool_bfd0`
+- **Current RVA**: `0x0000bfd0` (Baseline: `0x0000bfd0`, Delta: `+0x0`)
+- **Current VA**: `0x18000bfd0`
+- **IDA / Ghidra Pattern**: `40 57 48 83 EC 20 48 8B F9 48 8B 49 20 48 85 C9`
+- **Description**: Exported symbol XMLPool_FreePool in Video64.
+
+### XMLPool_Alloc (video64.dll)
+- **ID**: `video64.dll_XMLPool_Alloc_c010`
+- **Current RVA**: `0x0000c010` (Baseline: `0x0000c010`, Delta: `+0x0`)
+- **Current VA**: `0x18000c010`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 83 79 18 00 48`
+- **Description**: Exported symbol XMLPool_Alloc in Video64.
+
+### XMLStringbuf_Append (video64.dll)
+- **ID**: `video64.dll_XMLStringbuf_Append_c7a0`
+- **Current RVA**: `0x0000c7a0` (Baseline: `0x0000c7a0`, Delta: `+0x0`)
+- **Current VA**: `0x18000c7a0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 20 8B 41 08 83`
+- **Description**: Exported symbol XMLStringbuf_Append in Video64.
+
+### XMLStringbuf_AppendCh (video64.dll)
+- **ID**: `video64.dll_XMLStringbuf_AppendCh_c8c0`
+- **Current RVA**: `0x0000c8c0` (Baseline: `0x0000c8c0`, Delta: `+0x0`)
+- **Current VA**: `0x18000c8c0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 83 79 0C 00 48`
+- **Description**: Exported symbol XMLStringbuf_AppendCh in Video64.
+
+### XMLStringbuf_Init (video64.dll)
+- **ID**: `video64.dll_XMLStringbuf_Init_c9c0`
+- **Current RVA**: `0x0000c9c0` (Baseline: `0x0000c9c0`, Delta: `+0x0`)
+- **Current VA**: `0x18000c9c0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 33 C0 45 85 C0 48`
+- **Description**: Exported symbol XMLStringbuf_Init in Video64.
+
+### XMLStringbuf_InitUsePool (video64.dll)
+- **ID**: `video64.dll_XMLStringbuf_InitUsePool_ca00`
+- **Current RVA**: `0x0000ca00` (Baseline: `0x0000ca00`, Delta: `+0x0`)
+- **Current VA**: `0x18000ca00`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 33 C0 45 3B 01 48`
+- **Description**: Exported symbol XMLStringbuf_InitUsePool in Video64.
+
+### XMLStringbuf_Free (video64.dll)
+- **ID**: `video64.dll_XMLStringbuf_Free_ca60`
+- **Current RVA**: `0x0000ca60` (Baseline: `0x0000ca60`, Delta: `+0x0`)
+- **Current VA**: `0x18000ca60`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B D9 C7 01 00`
+- **Description**: Exported symbol XMLStringbuf_Free in Video64.
+
+### XMLStringbuf_SetLength (video64.dll)
+- **ID**: `video64.dll_XMLStringbuf_SetLength_cac0`
+- **Current RVA**: `0x0000cac0` (Baseline: `0x0000cac0`, Delta: `+0x0`)
+- **Current VA**: `0x18000cac0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 83 79 0C 00 44 8B`
+- **Description**: Exported symbol XMLStringbuf_SetLength in Video64.
+
+### XMLStringbuf_ToString (video64.dll)
+- **ID**: `video64.dll_XMLStringbuf_ToString_cb40`
+- **Current RVA**: `0x0000cb40` (Baseline: `0x0000cb40`, Delta: `+0x0`)
+- **Current VA**: `0x18000cb40`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 83 79 0C 00 48 8B`
+- **Description**: Exported symbol XMLStringbuf_ToString in Video64.
+
+### CreateAudioFileDecoder (video64.dll)
+- **ID**: `video64.dll_CreateAudioFileDecoder_7f7b0`
+- **Current RVA**: `0x0007f7b0` (Baseline: `0x0007f7b0`, Delta: `+0x0`)
+- **Current VA**: `0x18007f7b0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 48 8B F9 E8 9E 3F`
+- **Description**: Exported symbol CreateAudioFileDecoder in Video64.
+
+### DeleteVideoDecoder (video64.dll)
+- **ID**: `video64.dll_DeleteVideoDecoder_7fcf0`
+- **Current RVA**: `0x0007fcf0` (Baseline: `0x0007fcf0`, Delta: `+0x0`)
+- **Current VA**: `0x18007fcf0`
+- **IDA / Ghidra Pattern**: `48 85 C9 74 20 53 48 83 EC 20 48 8B`
+- **Description**: Exported symbol DeleteVideoDecoder in Video64.
+
+### VideoValidateStatics (video64.dll)
+- **ID**: `video64.dll_VideoValidateStatics_837e0`
+- **Current RVA**: `0x000837e0` (Baseline: `0x000837e0`, Delta: `+0x0`)
+- **Current VA**: `0x1800837e0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 56 48 83 EC 20 48 8B E9 E8 D9`
+- **Description**: Exported symbol VideoValidateStatics in Video64.
+
+### CreateVideoPlayer (video64.dll)
+- **ID**: `video64.dll_CreateVideoPlayer_8ee40`
+- **Current RVA**: `0x0008ee40` (Baseline: `0x0008ee40`, Delta: `+0x0`)
+- **Current VA**: `0x18008ee40`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B F1 49 8B D8 B9 D0 02`
+- **Description**: Exported symbol CreateVideoPlayer in Video64.
+
+### VideoPauseForValidation (video64.dll)
+- **ID**: `video64.dll_VideoPauseForValidation_903d0`
+- **Current RVA**: `0x000903d0` (Baseline: `0x000903d0`, Delta: `+0x0`)
+- **Current VA**: `0x1800903d0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 83 3D FA 76 3A`
+- **Description**: Exported symbol VideoPauseForValidation in Video64.
+
+### VideoPlaybackInitialize (video64.dll)
+- **ID**: `video64.dll_VideoPlaybackInitialize_90430`
+- **Current RVA**: `0x00090430` (Baseline: `0x00090430`, Delta: `+0x0`)
+- **Current VA**: `0x180090430`
+- **IDA / Ghidra Pattern**: `48 89 6C 24 20 56 48 83 EC 50 48 83`
+- **Description**: Exported symbol VideoPlaybackInitialize in Video64.
+
+### VideoPlaybackRunFrame (video64.dll)
+- **ID**: `video64.dll_VideoPlaybackRunFrame_905b0`
+- **Current RVA**: `0x000905b0` (Baseline: `0x000905b0`, Delta: `+0x0`)
+- **Current VA**: `0x1800905b0`
+- **IDA / Ghidra Pattern**: `40 57 48 83 EC 30 48 83 3D 1A 75 3A`
+- **Description**: Exported symbol VideoPlaybackRunFrame in Video64.
+
+### VideoPlaybackShutdown (video64.dll)
+- **ID**: `video64.dll_VideoPlaybackShutdown_90720`
+- **Current RVA**: `0x00090720` (Baseline: `0x00090720`, Delta: `+0x0`)
+- **Current VA**: `0x180090720`
+- **IDA / Ghidra Pattern**: `40 57 48 83 EC 20 48 83 3D AA 73 3A`
+- **Description**: Exported symbol VideoPlaybackShutdown in Video64.
+
+### VideoResumeFromValidation (video64.dll)
+- **ID**: `video64.dll_VideoResumeFromValidation_90850`
+- **Current RVA**: `0x00090850` (Baseline: `0x00090850`, Delta: `+0x0`)
+- **Current VA**: `0x180090850`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 7C 72 3A 00 00`
+- **Description**: Exported symbol VideoResumeFromValidation in Video64.
+
+### VideoValidate (video64.dll)
+- **ID**: `video64.dll_VideoValidate_908a0`
+- **Current RVA**: `0x000908a0` (Baseline: `0x000908a0`, Delta: `+0x0`)
+- **Current VA**: `0x1800908a0`
+- **IDA / Ghidra Pattern**: `40 57 48 83 EC 20 48 83 3D 2A 72 3A`
+- **Description**: Exported symbol VideoValidate in Video64.
+
+### CreateRTMPStream (video64.dll)
+- **ID**: `video64.dll_CreateRTMPStream_90f20`
+- **Current RVA**: `0x00090f20` (Baseline: `0x00090f20`, Delta: `+0x0`)
+- **Current VA**: `0x180090f20`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 E8 35 28 FF FF E8`
+- **Description**: Exported symbol CreateRTMPStream in Video64.
+
+### AllocImageYUV (video64.dll)
+- **ID**: `video64.dll_AllocImageYUV_91390`
+- **Current RVA**: `0x00091390` (Baseline: `0x00091390`, Delta: `+0x0`)
+- **Current VA**: `0x180091390`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 8B F1 8B FA B9`
+- **Description**: Exported symbol AllocImageYUV in Video64.
+
+### BConvertYUVtoRGB (video64.dll)
+- **ID**: `video64.dll_BConvertYUVtoRGB_91440`
+- **Current RVA**: `0x00091440` (Baseline: `0x00091440`, Delta: `+0x0`)
+- **Current VA**: `0x180091440`
+- **IDA / Ghidra Pattern**: `48 89 54 24 10 48 89 4C 24 08 53 55 56 57 41 54 41 55 41 56 41 57 48 83 EC 78 8B 05`
+- **Description**: Exported symbol BConvertYUVtoRGB in Video64.
+
+### BScaleImageNV12 (video64.dll)
+- **ID**: `video64.dll_BScaleImageNV12_91620`
+- **Current RVA**: `0x00091620` (Baseline: `0x00091620`, Delta: `+0x0`)
+- **Current VA**: `0x180091620`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 20 4C 89 44 24 18 48 89 54 24 10 55 56 57 41 54 41 55 41 56 41 57 48 81`
+- **Description**: Exported symbol BScaleImageNV12 in Video64.
+
+### BScaleImageYUV (video64.dll)
+- **ID**: `video64.dll_BScaleImageYUV_91b00`
+- **Current RVA**: `0x00091b00` (Baseline: `0x00091b00`, Delta: `+0x0`)
+- **Current VA**: `0x180091b00`
+- **IDA / Ghidra Pattern**: `48 89 54 24 10 53 55 56 57 41 54 41 55 41 56 41 57 48 81 EC`
+- **Description**: Exported symbol BScaleImageYUV in Video64.
+
+### CreateAudioResampler (video64.dll)
+- **ID**: `video64.dll_CreateAudioResampler_91ce0`
+- **Current RVA**: `0x00091ce0` (Baseline: `0x00091ce0`, Delta: `+0x0`)
+- **Current VA**: `0x180091ce0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 40 41 8B`
+- **Description**: Exported symbol CreateAudioResampler in Video64.
+
+### DeleteAudioResampler (video64.dll)
+- **ID**: `video64.dll_DeleteAudioResampler_91da0`
+- **Current RVA**: `0x00091da0` (Baseline: `0x00091da0`, Delta: `+0x0`)
+- **Current VA**: `0x180091da0`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 4C 8D 0D E5 F6 39 00 C7`
+- **Description**: Exported symbol DeleteAudioResampler in Video64.
+
+### FreeImageYUV (video64.dll)
+- **ID**: `video64.dll_FreeImageYUV_91e00`
+- **Current RVA**: `0x00091e00` (Baseline: `0x00091e00`, Delta: `+0x0`)
+- **Current VA**: `0x180091e00`
+- **IDA / Ghidra Pattern**: `48 83 EC 38 48 85 C9 74 34 4C 8D 0D`
+- **Description**: Exported symbol FreeImageYUV in Video64.
+
+### ValidateImageYUV (video64.dll)
+- **ID**: `video64.dll_ValidateImageYUV_91e60`
+- **Current RVA**: `0x00091e60` (Baseline: `0x00091e60`, Delta: `+0x0`)
+- **Current VA**: `0x180091e60`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 30 48 8B C2 C7 44 24`
+- **Description**: Exported symbol ValidateImageYUV in Video64.
+
+### entry (video64.dll)
+- **ID**: `video64.dll_entry_129e00`
+- **Current RVA**: `0x00129e00` (Baseline: `0x00129e00`, Delta: `+0x0`)
+- **Current VA**: `0x180129e00`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49 8B F8 8B DA 48 8B F1 83`
+- **Description**: Exported symbol entry in Video64.
+
+### ExtractModuleMetadata (visbuilder.dll)
+- **ID**: `visbuilder.dll_ExtractModuleMetadata_4e680`
+- **Current RVA**: `0x0004e680` (Baseline: `0x0004e680`, Delta: `+0x0`)
+- **Current VA**: `0x18004e680`
+- **IDA / Ghidra Pattern**: `40 56 48 83 EC 20 65 48 8B 04 25 58`
+- **Description**: Exported symbol ExtractModuleMetadata in VisBuilder.
+
+### InstallSchemaBindings (visbuilder.dll)
+- **ID**: `visbuilder.dll_InstallSchemaBindings_12d4f0`
+- **Current RVA**: `0x0012d4f0` (Baseline: `0x0012d4f0`, Delta: `+0x0`)
+- **Current VA**: `0x18012d4f0`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B DA 48 8B D1 48 8D 0D F5`
+- **Description**: Exported symbol InstallSchemaBindings in VisBuilder.
+
+### GetResourceManifests (visbuilder.dll)
+- **ID**: `visbuilder.dll_GetResourceManifests_12d910`
+- **Current RVA**: `0x0012d910` (Baseline: `0x0012d910`, Delta: `+0x0`)
+- **Current VA**: `0x18012d910`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 48 8B`
+- **Description**: Exported symbol GetResourceManifests in VisBuilder.
+
+### entry (visbuilder.dll)
+- **ID**: `visbuilder.dll_entry_12fad0`
+- **Current RVA**: `0x0012fad0` (Baseline: `0x0012fad0`, Delta: `+0x0`)
+- **Current VA**: `0x18012fad0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49 8B F8 8B DA`
+- **Description**: Exported symbol entry in VisBuilder.
+
 ### VPhysics2::Set_up_debug_draw_of_physics_11e0 (vphysics2.dll)
 - **ID**: `vphysics2_vphysics2_set_up_debug_draw_of_physics_11e0_11e0`
 - **Current RVA**: `0x000011e0` (Baseline: `0x000011e0`, Delta: `+0x0`)
@@ -732891,7 +733540,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | 12 | `MergeBitStreams()` | `0x00044300` | Overlays delta bitstream over baseline bits directly in arena memory |
 
 ================================================================================
-# SECTION 3: CLEAN-ROOM C++20 SDK HEADERS (76 MODULES ACROSS `sdk/` & `game/`)
+# SECTION 3: CLEAN-ROOM C++20 SDK HEADERS (98 MODULES ACROSS `sdk/` & `game/`)
 ================================================================================
 
 ### File: `sdk/include/animationsystem/ianimationsystem.hpp` (sdk::animationsystem)
@@ -732947,6 +733596,47 @@ public:
 };
 
 } // namespace cs2::animationsystem
+```
+
+### File: `sdk/include/bugreporter_filequeue/ibugreporter.hpp` (sdk::bugreporter_filequeue)
+```cpp
+#pragma once
+
+// ============================================================================
+// Source 2 Reconstructed SDK - BugReporter File Queue (bugreporter_filequeue.dll)
+// Target Build: 2026-12-03_27045800 | x86-64 MSVC ABI | C++20 (/W4)
+// ============================================================================
+
+#include <cstdint>
+#include <string_view>
+
+namespace cs2::bugreporter {
+
+inline constexpr std::string_view kInterfaceToken = "BugReporter005";
+
+enum class ReportAttachmentKind : std::uint32_t {
+    Minidump = 0,
+    ConsoleLog = 1,
+    Screenshot = 2,
+    ConfigSnapshot = 3
+};
+
+struct BugReportPacket {
+    std::uint64_t build_id{0};
+    std::uint32_t report_flags{0};
+    std::uint32_t attachment_count{0};
+};
+
+class IBugReporter {
+public:
+    virtual ~IBugReporter() = default;
+    virtual bool Init() noexcept = 0;
+    virtual void Shutdown() noexcept = 0;
+    virtual std::uint32_t GetReportCount() const noexcept = 0;
+    virtual bool QueueSubmission(const BugReportPacket& packet) noexcept = 0;
+};
+
+} // namespace cs2::bugreporter
 ```
 
 ### File: `sdk/include/client/camera_services.hpp` (sdk::client)
@@ -736287,6 +736977,37 @@ public:
 } // namespace cs2::filesystem
 ```
 
+### File: `sdk/include/helpsystem/ihelpsystem.hpp` (sdk::helpsystem)
+```cpp
+#pragma once
+
+// ============================================================================
+// Source 2 Reconstructed SDK - Help & Tutorial System (helpsystem.dll)
+// Target Build: 2026-12-03_27045800 | x86-64 MSVC ABI | C++20 (/W4)
+// ============================================================================
+
+#include <cstdint>
+
+namespace cs2::helpsystem {
+
+struct HelpTopicDesc {
+    std::uint32_t topic_id{0};
+    std::uint32_t priority{0};
+    float display_duration_sec{5.0f};
+    bool dismissed{false};
+};
+
+class IHelpSystem {
+public:
+    virtual ~IHelpSystem() = default;
+    virtual bool RegisterTopic(const HelpTopicDesc& desc) noexcept = 0;
+    virtual bool TriggerTopic(std::uint32_t topic_id) noexcept = 0;
+    virtual void DismissActiveTopic() noexcept = 0;
+};
+
+} // namespace cs2::helpsystem
+```
+
 ### File: `sdk/include/host/ihost.hpp` (sdk::host)
 ```cpp
 #pragma once
@@ -736344,6 +737065,36 @@ public:
 };
 
 } // namespace cs2::host
+```
+
+### File: `sdk/include/imemanager/iimemanager.hpp` (sdk::imemanager)
+```cpp
+#pragma once
+
+// ============================================================================
+// Source 2 Reconstructed SDK - IME Input Method Manager (imemanager.dll)
+// Target Build: 2026-12-03_27045800 | x86-64 MSVC ABI | C++20 (/W4)
+// ============================================================================
+
+#include <cstdint>
+
+namespace cs2::imemanager {
+
+struct ImeCompositionState {
+    bool active{false};
+    std::uint32_t cursor_pos{0};
+    std::uint32_t candidate_count{0};
+};
+
+class IIMEManager {
+public:
+    virtual ~IIMEManager() = default;
+    virtual void SetWindowFocus(void* hwnd, bool focused) noexcept = 0;
+    virtual void SetCompositionAnchor(float x, float y, float line_height) noexcept = 0;
+    virtual ImeCompositionState GetCompositionState() const noexcept = 0;
+};
+
+} // namespace cs2::imemanager
 ```
 
 ### File: `sdk/include/inputsystem/iinputsystem.hpp` (sdk::inputsystem)
@@ -741282,6 +742033,36 @@ static_assert(offsetof(CCSWeaponBaseVData, m_flRangeModifier) == 0x834, "m_flRan
 } // namespace cs2::sdk
 ```
 
+### File: `sdk/include/propertyeditor/ipropertyeditor.hpp` (sdk::propertyeditor)
+```cpp
+#pragma once
+
+// ============================================================================
+// Source 2 Reconstructed SDK - Property Editor Framework (propertyeditor.dll)
+// Target Build: 2026-12-03_27045800 | x86-64 MSVC ABI | C++20 (/W4)
+// ============================================================================
+
+#include <cstdint>
+
+namespace cs2::propertyeditor {
+
+struct PropertyBinding {
+    std::uint32_t schema_hash{0};
+    std::uint32_t field_offset{0};
+    bool read_only{false};
+};
+
+class IPropertyEditor {
+public:
+    virtual ~IPropertyEditor() = default;
+    virtual bool BindSchemaObject(void* object_ptr, std::uint32_t schema_hash) noexcept = 0;
+    virtual std::uint32_t GetVisibleFieldCount() const noexcept = 0;
+    virtual void RefreshValues() noexcept = 0;
+};
+
+} // namespace cs2::propertyeditor
+```
+
 ### File: `sdk/include/pulse_system/ipulse_system.hpp` (sdk::pulse_system)
 ```cpp
 #pragma once
@@ -741394,6 +742175,33 @@ public:
 };
 
 } // namespace cs2::rendersystemdx11
+```
+
+### File: `sdk/include/rendersystemempty/irendersystemempty.hpp` (sdk::rendersystemempty)
+```cpp
+#pragma once
+
+// ============================================================================
+// Source 2 Reconstructed SDK - Headless Render System (rendersystemempty.dll)
+// Target Build: 2026-12-03_27045800 | x86-64 MSVC ABI | C++20 (/W4)
+// ============================================================================
+
+#include <cstdint>
+#include <string_view>
+
+namespace cs2::rendersystemempty {
+
+inline constexpr std::string_view kInterfaceToken = "RenderDeviceMgr001";
+
+class IRenderDeviceMgrEmpty {
+public:
+    virtual ~IRenderDeviceMgrEmpty() = default;
+    virtual bool IsHeadless() const noexcept = 0;
+    virtual std::uint32_t GetAdapterCount() const noexcept = 0;
+    virtual void PresentNullSwapChain() noexcept = 0;
+};
+
+} // namespace cs2::rendersystemempty
 ```
 
 ### File: `sdk/include/rendersystemvulkan/irendersystemvulkan.hpp` (sdk::rendersystemvulkan)
@@ -742753,6 +743561,69 @@ public:
 } // namespace cs2::v8system
 ```
 
+### File: `sdk/include/valve_avi/ivalve_avi.hpp` (sdk::valve_avi)
+```cpp
+#pragma once
+
+// ============================================================================
+// Source 2 Reconstructed SDK - Valve AVI Codec Wrapper (valve_avi.dll)
+// Target Build: 2026-12-03_27045800 | x86-64 MSVC ABI | C++20 (/W4)
+// ============================================================================
+
+#include <cstdint>
+
+namespace cs2::valve_avi {
+
+struct AviStreamParams {
+    std::uint32_t width{0};
+    std::uint32_t height{0};
+    std::uint32_t frame_rate{30};
+    std::uint32_t quality{90};
+};
+
+class IAviRecorder {
+public:
+    virtual ~IAviRecorder() = default;
+    virtual bool BeginCapture(const char* filename, const AviStreamParams& params) noexcept = 0;
+    virtual bool WriteFrame(const std::uint8_t* bgra_pixels, std::uint32_t byte_count) noexcept = 0;
+    virtual void EndCapture() noexcept = 0;
+};
+
+} // namespace cs2::valve_avi
+```
+
+### File: `sdk/include/valve_wmf/ivalve_wmf.hpp` (sdk::valve_wmf)
+```cpp
+#pragma once
+
+// ============================================================================
+// Source 2 Reconstructed SDK - Valve Windows Media Foundation (valve_wmf.dll)
+// Target Build: 2026-12-03_27045800 | x86-64 MSVC ABI | C++20 (/W4)
+// ============================================================================
+
+#include <cstdint>
+
+namespace cs2::valve_wmf {
+
+struct WmfVideoStreamDesc {
+    std::uint32_t width{0};
+    std::uint32_t height{0};
+    std::uint32_t fps_num{30};
+    std::uint32_t fps_den{1};
+    std::uint64_t duration_100ns{0};
+};
+
+class IWmfVideoDecoder {
+public:
+    virtual ~IWmfVideoDecoder() = default;
+    virtual bool OpenStream(const char* path, WmfVideoStreamDesc& out_desc) noexcept = 0;
+    virtual bool DecodeNextFrame(std::uint8_t* rgba_out, std::uint32_t stride_bytes) noexcept = 0;
+    virtual void CloseStream() noexcept = 0;
+};
+
+} // namespace cs2::valve_wmf
+```
+
 ### File: `sdk/include/vconcomm/ivconcomm.hpp` (sdk::vconcomm)
 ```cpp
 #pragma once
@@ -742823,6 +743694,142 @@ public:
 };
 
 } // namespace cs2::vconcomm
+```
+
+### File: `sdk/include/vconsole2/ivconsole2.hpp` (sdk::vconsole2)
+```cpp
+#pragma once
+
+// ============================================================================
+// Source 2 Reconstructed SDK - VConsole2 Remote Debugger Host (vconsole2.exe)
+// Target Build: 2026-12-03_27045800 | x86-64 MSVC ABI | C++20 (/W4)
+// ============================================================================
+
+#include <cstdint>
+
+namespace cs2::vconsole2 {
+
+inline constexpr std::uint16_t kDefaultVConsolePort = 29000;
+
+struct VConsoleSessionConfig {
+    std::uint16_t tcp_port{kDefaultVConsolePort};
+    bool auto_reconnect{true};
+    bool dark_theme{true};
+};
+
+class IVConsoleHost {
+public:
+    virtual ~IVConsoleHost() = default;
+    virtual bool ConnectTarget(const char* host_addr, std::uint16_t port) noexcept = 0;
+    virtual bool DispatchCommand(const char* command_line) noexcept = 0;
+    virtual void Disconnect() noexcept = 0;
+};
+
+} // namespace cs2::vconsole2
+```
+
+### File: `sdk/include/vfx_dx11/ivfx_dx11.hpp` (sdk::vfx_dx11)
+```cpp
+#pragma once
+
+// ============================================================================
+// Source 2 Reconstructed SDK - VFX DX11 Shader Compiler Bridge (vfx_dx11.dll)
+// Target Build: 2026-12-03_27045800 | x86-64 MSVC ABI | C++20 (/W4)
+// ============================================================================
+
+#include <cstdint>
+#include <string_view>
+
+namespace cs2::vfx_dx11 {
+
+inline constexpr std::string_view kInterfaceToken = "VFX_DLL_001";
+
+enum class ShaderStage : std::uint32_t {
+    Vertex = 0,
+    Pixel = 1,
+    Geometry = 2,
+    Hull = 3,
+    Domain = 4,
+    Compute = 5
+};
+
+struct ShaderCompileRequest {
+    ShaderStage stage{ShaderStage::Pixel};
+    std::uint32_t feature_flags{0};
+    const char* source_name{nullptr};
+    const char* entry_point{nullptr};
+};
+
+class IVfxCompiler {
+public:
+    virtual ~IVfxCompiler() = default;
+    virtual bool CompileShader(const ShaderCompileRequest& req, std::uint32_t& out_bytecode_size) noexcept = 0;
+    virtual std::uint32_t GetShaderModelVersion() const noexcept = 0;
+};
+
+} // namespace cs2::vfx_dx11
+```
+
+### File: `sdk/include/video64/ivideo64.hpp` (sdk::video64)
+```cpp
+#pragma once
+
+// ============================================================================
+// Source 2 Reconstructed SDK - Video64 Playback & YUV/Audio Engine (video64.dll)
+// Target Build: 2026-12-03_27045800 | x86-64 MSVC ABI | C++20 (/W4)
+// ============================================================================
+
+#include <cstdint>
+
+namespace cs2::video64 {
+
+struct YuvFramePlane {
+    std::uint32_t width{0};
+    std::uint32_t height{0};
+    std::uint32_t y_stride{0};
+    std::uint32_t uv_stride{0};
+};
+
+class IVideoPlayer {
+public:
+    virtual ~IVideoPlayer() = default;
+    virtual bool LoadMedia(const char* uri) noexcept = 0;
+    virtual bool AdvancePlayback(double delta_seconds) noexcept = 0;
+    virtual bool ConvertYuvToRgb(const YuvFramePlane& plane, std::uint8_t* rgb_out) noexcept = 0;
+    virtual void Stop() noexcept = 0;
+};
+
+} // namespace cs2::video64
+```
+
+### File: `sdk/include/visbuilder/ivisbuilder.hpp` (sdk::visbuilder)
+```cpp
+#pragma once
+
+// ============================================================================
+// Source 2 Reconstructed SDK - Visibility Cluster & PVS Builder (visbuilder.dll)
+// Target Build: 2026-12-03_27045800 | x86-64 MSVC ABI | C++20 (/W4)
+// ============================================================================
+
+#include <cstdint>
+
+namespace cs2::visbuilder {
+
+struct VoxelClusterBounds {
+    float min_xyz[3]{0.0f, 0.0f, 0.0f};
+    float max_xyz[3]{0.0f, 0.0f, 0.0f};
+    std::uint32_t cluster_id{0};
+};
+
+class IVisBuilder {
+public:
+    virtual ~IVisBuilder() = default;
+    virtual bool BuildVisibilityGrid(float voxel_size) noexcept = 0;
+    virtual std::uint32_t GetClusterCount() const noexcept = 0;
+    virtual bool QueryClusterVisible(std::uint32_t from_cluster, std::uint32_t to_cluster) const noexcept = 0;
+};
+
+} // namespace cs2::visbuilder
 ```
 
 ### File: `sdk/include/vphysics2/ivphysics2.hpp` (sdk::vphysics2)
@@ -743372,6 +744379,32 @@ public:
 } // namespace cs2::animationsystem
 
 #endif // CS2_TWO_BONE_IK_H
+```
+
+### File: `game/bugreporter_filequeue/bugreporter_filequeue.hpp` (bugreporter_filequeue.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/bugreporter_filequeue/ibugreporter.hpp"
+#include <vector>
+
+namespace game::bugreporter_filequeue {
+
+class CBugReporterQueue final : public cs2::bugreporter::IBugReporter {
+public:
+    bool Init() noexcept override;
+    void Shutdown() noexcept override;
+    std::uint32_t GetReportCount() const noexcept override;
+    bool QueueSubmission(const cs2::bugreporter::BugReportPacket& packet) noexcept override;
+
+private:
+    bool initialized_{false};
+    std::vector<cs2::bugreporter::BugReportPacket> pending_reports_;
+};
+
+void* CreateBugReporterInterface(const char* name, int* return_code) noexcept;
+
+} // namespace game::bugreporter_filequeue
 ```
 
 ### File: `game/client/bone_setup.h` (client.dll)
@@ -746175,6 +747208,29 @@ private:
 } // namespace cs2::filesystem
 ```
 
+### File: `game/helpsystem/helpsystem.hpp` (helpsystem.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/helpsystem/ihelpsystem.hpp"
+#include <vector>
+
+namespace game::helpsystem {
+
+class CHelpSystem final : public cs2::helpsystem::IHelpSystem {
+public:
+    bool RegisterTopic(const cs2::helpsystem::HelpTopicDesc& desc) noexcept override;
+    bool TriggerTopic(std::uint32_t topic_id) noexcept override;
+    void DismissActiveTopic() noexcept override;
+
+private:
+    std::vector<cs2::helpsystem::HelpTopicDesc> topics_;
+    std::uint32_t active_topic_id_{0};
+};
+
+} // namespace game::helpsystem
+```
+
 ### File: `game/host/host.hpp` (host.dll)
 ```cpp
 #pragma once
@@ -746214,6 +747270,32 @@ private:
 };
 
 } // namespace cs2::host
+```
+
+### File: `game/imemanager/imemanager.hpp` (imemanager.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/imemanager/iimemanager.hpp"
+
+namespace game::imemanager {
+
+class CIMEManager final : public cs2::imemanager::IIMEManager {
+public:
+    void SetWindowFocus(void* hwnd, bool focused) noexcept override;
+    void SetCompositionAnchor(float x, float y, float line_height) noexcept override;
+    cs2::imemanager::ImeCompositionState GetCompositionState() const noexcept override;
+
+private:
+    void* active_hwnd_{nullptr};
+    bool focused_{false};
+    float anchor_x_{0.0f};
+    float anchor_y_{0.0f};
+    float line_height_{16.0f};
+    cs2::imemanager::ImeCompositionState state_{};
+};
+
+} // namespace game::imemanager
 ```
 
 ### File: `game/input/inputsystem.hpp` (input.dll)
@@ -751082,6 +752164,30 @@ private:
 #endif // CS2_PARTICLES_SMOKE_VOXELS_H
 ```
 
+### File: `game/propertyeditor/propertyeditor.hpp` (propertyeditor.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/propertyeditor/ipropertyeditor.hpp"
+#include <vector>
+
+namespace game::propertyeditor {
+
+class CPropertyEditor final : public cs2::propertyeditor::IPropertyEditor {
+public:
+    bool BindSchemaObject(void* object_ptr, std::uint32_t schema_hash) noexcept override;
+    std::uint32_t GetVisibleFieldCount() const noexcept override;
+    void RefreshValues() noexcept override;
+
+private:
+    void* bound_object_{nullptr};
+    std::uint32_t bound_hash_{0};
+    std::vector<cs2::propertyeditor::PropertyBinding> bindings_;
+};
+
+} // namespace game::propertyeditor
+```
+
 ### File: `game/pulse_system/pulse_interpreter.h` (pulse_system.dll)
 ```cpp
 #ifndef CS2_PULSE_INTERPRETER_H
@@ -751266,6 +752372,29 @@ private:
 };
 
 } // namespace cs2::rendersystemdx11
+```
+
+### File: `game/rendersystemempty/rendersystemempty.hpp` (rendersystemempty.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/rendersystemempty/irendersystemempty.hpp"
+
+namespace game::rendersystemempty {
+
+class CRenderDeviceMgrEmpty final : public cs2::rendersystemempty::IRenderDeviceMgrEmpty {
+public:
+    bool IsHeadless() const noexcept override;
+    std::uint32_t GetAdapterCount() const noexcept override;
+    void PresentNullSwapChain() noexcept override;
+
+private:
+    std::uint64_t frame_counter_{0};
+};
+
+void* CreateRenderSystemEmptyInterface(const char* name, int* return_code) noexcept;
+
+} // namespace game::rendersystemempty
 ```
 
 ### File: `game/rendersystemvulkan/rendersystemvulkan.hpp` (rendersystemvulkan.dll)
@@ -757256,6 +758385,51 @@ private:
 } // namespace cs2::v8system
 ```
 
+### File: `game/valve_avi/valve_avi.hpp` (valve_avi.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/valve_avi/ivalve_avi.hpp"
+
+namespace game::valve_avi {
+
+class CAviRecorder final : public cs2::valve_avi::IAviRecorder {
+public:
+    bool BeginCapture(const char* filename, const cs2::valve_avi::AviStreamParams& params) noexcept override;
+    bool WriteFrame(const std::uint8_t* bgra_pixels, std::uint32_t byte_count) noexcept override;
+    void EndCapture() noexcept override;
+
+private:
+    bool recording_{false};
+    std::uint32_t frames_written_{0};
+    cs2::valve_avi::AviStreamParams params_{};
+};
+
+} // namespace game::valve_avi
+```
+
+### File: `game/valve_wmf/valve_wmf.hpp` (valve_wmf.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/valve_wmf/ivalve_wmf.hpp"
+
+namespace game::valve_wmf {
+
+class CWmfVideoDecoder final : public cs2::valve_wmf::IWmfVideoDecoder {
+public:
+    bool OpenStream(const char* path, cs2::valve_wmf::WmfVideoStreamDesc& out_desc) noexcept override;
+    bool DecodeNextFrame(std::uint8_t* rgba_out, std::uint32_t stride_bytes) noexcept override;
+    void CloseStream() noexcept override;
+
+private:
+    bool stream_open_{false};
+    cs2::valve_wmf::WmfVideoStreamDesc desc_{};
+};
+
+} // namespace game::valve_wmf
+```
+
 ### File: `game/vconcomm/vconcomm.hpp` (vconcomm.dll)
 ```cpp
 #pragma once
@@ -757356,6 +758530,93 @@ private:
 };
 
 } // namespace cs2::vconcomm
+```
+
+### File: `game/vconsole2/vconsole2.hpp` (vconsole2.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/vconsole2/ivconsole2.hpp"
+
+namespace game::vconsole2 {
+
+class CVConsoleHost final : public cs2::vconsole2::IVConsoleHost {
+public:
+    bool ConnectTarget(const char* host_addr, std::uint16_t port) noexcept override;
+    bool DispatchCommand(const char* command_line) noexcept override;
+    void Disconnect() noexcept override;
+
+private:
+    bool connected_{false};
+    cs2::vconsole2::VConsoleSessionConfig config_{};
+};
+
+} // namespace game::vconsole2
+```
+
+### File: `game/vfx_dx11/vfx_dx11.hpp` (vfx_dx11.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/vfx_dx11/ivfx_dx11.hpp"
+
+namespace game::vfx_dx11 {
+
+class CVfxDx11Compiler final : public cs2::vfx_dx11::IVfxCompiler {
+public:
+    bool CompileShader(const cs2::vfx_dx11::ShaderCompileRequest& req, std::uint32_t& out_bytecode_size) noexcept override;
+    std::uint32_t GetShaderModelVersion() const noexcept override;
+};
+
+void* CreateVfxDx11Interface(const char* name, int* return_code) noexcept;
+
+} // namespace game::vfx_dx11
+```
+
+### File: `game/video64/video64.hpp` (video64.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/video64/ivideo64.hpp"
+
+namespace game::video64 {
+
+class CVideoPlayer final : public cs2::video64::IVideoPlayer {
+public:
+    bool LoadMedia(const char* uri) noexcept override;
+    bool AdvancePlayback(double delta_seconds) noexcept override;
+    bool ConvertYuvToRgb(const cs2::video64::YuvFramePlane& plane, std::uint8_t* rgb_out) noexcept override;
+    void Stop() noexcept override;
+
+private:
+    bool playing_{false};
+    double media_time_sec_{0.0};
+};
+
+} // namespace game::video64
+```
+
+### File: `game/visbuilder/visbuilder.hpp` (visbuilder.dll)
+```cpp
+#pragma once
+
+#include "../../sdk/include/visbuilder/ivisbuilder.hpp"
+#include <vector>
+
+namespace game::visbuilder {
+
+class CVisBuilder final : public cs2::visbuilder::IVisBuilder {
+public:
+    bool BuildVisibilityGrid(float voxel_size) noexcept override;
+    std::uint32_t GetClusterCount() const noexcept override;
+    bool QueryClusterVisible(std::uint32_t from_cluster, std::uint32_t to_cluster) const noexcept override;
+
+private:
+    float voxel_size_{64.0f};
+    std::vector<cs2::visbuilder::VoxelClusterBounds> clusters_;
+};
+
+} // namespace game::visbuilder
 ```
 
 ### File: `game/vphysics2/rubikon_collision.h` (vphysics2.dll)
@@ -759570,7 +760831,7 @@ private:
 - `+0x1ffc` (8188): `void* m_hSwitchToWeaponAfterThrow`
 
 ================================================================================
-# SECTION 5: ARCHITECTURAL REVERSE ENGINEERING REPORTS (78 DOCS)
+# SECTION 5: ARCHITECTURAL REVERSE ENGINEERING REPORTS (89 DOCS)
 ================================================================================
 
 ## Document: 00_tooling_and_methodology.md
@@ -766961,6 +768222,203 @@ flowchart TD
 ## 3. `.pdata` Function Coverage
 
 All **128,157** `.pdata` entries in `client.dll` are registered in `data/signatures/client.dll.json` (and `data/function_signatures.json`) and verified 100% unique (`0 Broken`, `0 Ambiguous`) via `tools/scan_signatures.py`.
+
+--------------------------------------------------------------------------------
+
+## Document: 61_bugreporter_filequeue_architecture.md
+# BugReporter File Queue (`bugreporter_filequeue.dll`)
+
+> **Binary**: `game/bin/win64/bugreporter_filequeue.dll` (0.16 MB, **490** `.pdata` functions, 100% coverage)  
+> **Primary Interface**: `BugReporter005` (`CreateInterface` @ `0x180006d60`)  
+> **Reconstructed SDK**: [`ibugreporter.hpp`](../sdk/include/bugreporter_filequeue/ibugreporter.hpp), [`bugreporter_filequeue.cpp`](../game/bugreporter_filequeue/bugreporter_filequeue.cpp)
+
+`bugreporter_filequeue.dll` implements Valve's asynchronous crash-dump and diagnostic telemetry submission queue (`BugReporter005`).
+
+```mermaid
+flowchart LR
+    Crash["Engine Exception / Minidump"] -->|"QueueSubmission"| Queue["CBugReporterQueue (BugReporter005)"]
+    Queue -->|"Attach Logs & Config"| Stage["Local Staging Queue"]
+    Stage -->|"HTTP / File Dispatch"| Upload["Valve Crash Collector"]
+```
+
+## Exported Symbols
+| Symbol | Address | Role |
+| :--- | :--- | :--- |
+| `CreateInterface` | `0x180006d60` | Exposes `BugReporter005` (`IBugReporter`). |
+| `BinaryProperties_GetValue` | `0x180006750` | Module property metadata accessor. |
+| `ExtractModuleMetadata` | `0x180006b90` | Build and schema reflection metadata extractor. |
+
+--------------------------------------------------------------------------------
+
+## Document: 62_valve_wmf_architecture.md
+# Valve Windows Media Foundation (`valve_wmf.dll`)
+
+> **Binary**: `game/bin/win64/valve_wmf.dll` (0.17 MB, **552** `.pdata` functions, 100% coverage)  
+> **Primary Exports**: `CreateInterface` (`0x180003110`), `InstallSchemaBindings` (`0x18000adb0`)  
+> **Reconstructed SDK**: [`ivalve_wmf.hpp`](../sdk/include/valve_wmf/ivalve_wmf.hpp), [`valve_wmf.cpp`](../game/valve_wmf/valve_wmf.cpp)
+
+`valve_wmf.dll` wraps Microsoft Windows Media Foundation (`IMFSourceReader`) to decode H.264/MP4/WMV video streams into RGBA frames for Panorama UI backgrounds and in-game media surfaces.
+
+```mermaid
+flowchart LR
+    URI["Media URI / VPK Stream"] -->|"OpenStream"| WMF["IMFSourceReader (valve_wmf.dll)"]
+    WMF -->|"DecodeNextFrame"| RGBA["RGBA8 Texture Buffer"]
+    RGBA -->|"Upload"| Panorama["Panorama UI / MaterialSystem2"]
+```
+
+--------------------------------------------------------------------------------
+
+## Document: 63_valve_avi_architecture.md
+# Valve AVI Recorder (`valve_avi.dll`)
+
+> **Binary**: `game/bin/win64/valve_avi.dll` (0.19 MB, **641** `.pdata` functions, 100% coverage)  
+> **Primary Exports**: `CreateInterface` (`0x180006010`), `InstallSchemaBindings` (`0x18000dce0`)  
+> **Reconstructed SDK**: [`ivalve_avi.hpp`](../sdk/include/valve_avi/ivalve_avi.hpp), [`valve_avi.cpp`](../game/valve_avi/valve_avi.cpp)
+
+`valve_avi.dll` provides Source 2's `startmovie` / demo-export AVI video muxing and frame capture pipeline on Windows (`avifil32` / VFW).
+
+```mermaid
+flowchart LR
+    SwapChain["Backbuffer BGRA Readback"] -->|"WriteFrame"| AVI["CAviRecorder (valve_avi.dll)"]
+    AVI -->|"RIFF / AVI Mux"| File["Output .avi Capture"]
+```
+
+--------------------------------------------------------------------------------
+
+## Document: 64_imemanager_architecture.md
+# IME Input Method Manager (`imemanager.dll`)
+
+> **Binary**: `game/bin/win64/imemanager.dll` (0.24 MB, **783** `.pdata` functions, 100% coverage)  
+> **Primary Exports**: `CreateInterface` (`0x18000df60`), `InstallSchemaBindings` (`0x180015b10`)  
+> **Reconstructed SDK**: [`iimemanager.hpp`](../sdk/include/imemanager/iimemanager.hpp), [`imemanager.cpp`](../game/imemanager/imemanager.cpp)
+
+`imemanager.dll` bridges Win32 IMM32 / Text Services Framework (TSF) IME composition windows with Panorama UI text entry controls for CJK and dead-key input.
+
+```mermaid
+flowchart LR
+    Win32["Win32 WM_IME_* / TSF"] -->|"SetWindowFocus"| IME["CIMEManager (imemanager.dll)"]
+    IME -->|"SetCompositionAnchor"| UI["Panorama TextEntry Panel"]
+```
+
+--------------------------------------------------------------------------------
+
+## Document: 65_helpsystem_architecture.md
+# In-Game Help & Tutorial System (`helpsystem.dll`)
+
+> **Binary**: `game/bin/win64/helpsystem.dll` (0.72 MB, **2,031** `.pdata` functions, 100% coverage)  
+> **Primary Exports**: `CreateInterface` (`0x180042540`), `InstallSchemaBindings` (`0x1800573f0`)  
+> **Reconstructed SDK**: [`ihelpsystem.hpp`](../sdk/include/helpsystem/ihelpsystem.hpp), [`helpsystem.cpp`](../game/helpsystem/helpsystem.cpp)
+
+`helpsystem.dll` manages contextual onboarding hints, instructor prompts, and tutorial topic scheduling (`CHelpSystem`) synchronized with game events and player state.
+
+```mermaid
+flowchart LR
+    Events["GameEvents / State Triggers"] -->|"TriggerTopic"| Help["CHelpSystem (helpsystem.dll)"]
+    Help -->|"Active Prompt"| HUD["Panorama Instructor HUD"]
+```
+
+--------------------------------------------------------------------------------
+
+## Document: 66_vfx_dx11_architecture.md
+# VFX DX11 Shader Compiler Bridge (`vfx_dx11.dll`)
+
+> **Binary**: `game/bin/win64/vfx_dx11.dll` (1.27 MB, **1,917** `.pdata` functions, 100% coverage)  
+> **Primary Interface**: `VFX_DLL_001` (`CreateInterface` @ `0x18003fea0`)  
+> **Reconstructed SDK**: [`ivfx_dx11.hpp`](../sdk/include/vfx_dx11/ivfx_dx11.hpp), [`vfx_dx11.cpp`](../game/vfx_dx11/vfx_dx11.cpp)
+
+`vfx_dx11.dll` exposes `VFX_DLL_001`, compiling Source 2 `.vfx` shader permutations into DirectX 11 Shader Model 5.0 DXBC bytecode and reflecting constant buffer bindings.
+
+```mermaid
+flowchart LR
+    VFX["Source 2 .vfx Shader Source"] -->|"CompileShader"| Bridge["CVfxDx11Compiler (VFX_DLL_001)"]
+    Bridge -->|"D3DCompile / Reflect"| DXBC["SM 5.0 DXBC Bytecode"]
+```
+
+--------------------------------------------------------------------------------
+
+## Document: 67_propertyeditor_architecture.md
+# Schema & KV3 Property Editor (`propertyeditor.dll`)
+
+> **Binary**: `game/bin/win64/propertyeditor.dll` (1.45 MB, **4,453** `.pdata` functions, 100% coverage)  
+> **Primary Exports**: `CreateInterface` (`0x1800c6850`), `InstallSchemaBindings` (`0x1800ccdf0`)  
+> **Reconstructed SDK**: [`ipropertyeditor.hpp`](../sdk/include/propertyeditor/ipropertyeditor.hpp), [`propertyeditor.cpp`](../game/propertyeditor/propertyeditor.cpp)
+
+`propertyeditor.dll` provides a live Qt5/SchemaSystem reflection inspector widget used by Source 2 tools and VConsole subtools to browse and edit object properties.
+
+```mermaid
+flowchart LR
+    Schema["SchemaSystem_001 Reflection"] -->|"BindSchemaObject"| Editor["CPropertyEditor (propertyeditor.dll)"]
+    Editor -->|"RefreshValues"| UI["Inspector Tree View"]
+```
+
+--------------------------------------------------------------------------------
+
+## Document: 68_rendersystemempty_architecture.md
+# Headless Null Render System (`rendersystemempty.dll`)
+
+> **Binary**: `game/bin/win64/rendersystemempty.dll` (1.69 MB, **4,465** `.pdata` functions, 100% coverage)  
+> **Primary Interface**: `RenderDeviceMgr001` (`CreateInterface` @ `0x1800f91d0`)  
+> **Reconstructed SDK**: [`irendersystemempty.hpp`](../sdk/include/rendersystemempty/irendersystemempty.hpp), [`rendersystemempty.cpp`](../game/rendersystemempty/rendersystemempty.cpp)
+
+`rendersystemempty.dll` implements the `RenderDeviceMgr001` ABI as a zero-GPU headless stub for dedicated servers, automated tests, and CLI asset compilers.
+
+```mermaid
+flowchart LR
+    Engine["engine2.dll / scenesystem.dll"] -->|"RenderDeviceMgr001"| Null["CRenderDeviceMgrEmpty (rendersystemempty.dll)"]
+    Null -->|"PresentNullSwapChain"| NoOp["Headless Frame Counter"]
+```
+
+--------------------------------------------------------------------------------
+
+## Document: 69_visbuilder_architecture.md
+# Visibility Cluster & PVS Builder (`visbuilder.dll`)
+
+> **Binary**: `game/bin/win64/visbuilder.dll` (1.77 MB, **5,676** `.pdata` functions, 100% coverage)  
+> **Primary Exports**: `CreateInterface` (`0x18012bad0`), `InstallSchemaBindings` (`0x18012d4f0`)  
+> **Reconstructed SDK**: [`ivisbuilder.hpp`](../sdk/include/visbuilder/ivisbuilder.hpp), [`visbuilder.cpp`](../game/visbuilder/visbuilder.cpp)
+
+`visbuilder.dll` computes Potentially Visible Sets (PVS) and voxelized visibility clusters consumed at runtime by `worldrenderer.dll` for CPU/GPU frustum and occlusion culling.
+
+```mermaid
+flowchart LR
+    World["Static Map Geometry"] -->|"BuildVisibilityGrid"| Vis["CVisBuilder (visbuilder.dll)"]
+    Vis -->|"Cluster PVS Matrix"| WR["worldrenderer.dll"]
+```
+
+--------------------------------------------------------------------------------
+
+## Document: 70_video64_architecture.md
+# Video64 Media Playback & Transcoding (`video64.dll`)
+
+> **Binary**: `game/bin/win64/video64.dll` (4.40 MB, **11,966** `.pdata` functions, 100% coverage)  
+> **Primary Exports**: `CreateInterface` (`0x18009aeb0`), `CreateVideoPlayer` (`0x18008ee40`), `BConvertYUVtoRGB` (`0x180091440`), `CreateRTMPStream` (`0x180090f20`)  
+> **Reconstructed SDK**: [`ivideo64.hpp`](../sdk/include/video64/ivideo64.hpp), [`video64.cpp`](../game/video64/video64.cpp)
+
+`video64.dll` is Source 2's unified media playback, YUV/NV12 scaling, audio resampling, and RTMP streaming runtime used by Panorama video panels and Valve media wrappers.
+
+```mermaid
+flowchart LR
+    Media["WebM / MP4 / RTMP Stream"] -->|"CreateVideoPlayer"| V64["CVideoPlayer (video64.dll)"]
+    V64 -->|"BConvertYUVtoRGB"| RGB["RGB Framebuffer"]
+    V64 -->|"CreateAudioFileDecoder"| Audio["Resampled PCM Audio"]
+```
+
+--------------------------------------------------------------------------------
+
+## Document: 71_vconsole2_architecture.md
+# VConsole2 Remote Developer Console (`vconsole2.exe`)
+
+> **Binary**: `game/bin/win64/vconsole2.exe` (4.87 MB, **13,920** `.pdata` functions, 100% coverage)  
+> **Primary Exports**: `BinaryProperties_GetValue` (`0x14006f820`), `ExtractModuleMetadata` (`0x14006fd80`), `InstallSchemaBindings` (`0x1401c51d0`)  
+> **Reconstructed SDK**: [`ivconsole2.hpp`](../sdk/include/vconsole2/ivconsole2.hpp), [`vconsole2.cpp`](../game/vconsole2/vconsole2.cpp)
+
+`vconsole2.exe` is Source 2's standalone Qt5 remote developer console host that connects over TCP (default port `29000`) to `vconcomm.dll` inside `cs2.exe` for live ConVar inspection, command dispatch, and channel-filtered logging.
+
+```mermaid
+flowchart LR
+    User["Developer Input / UI"] -->|"DispatchCommand"| Host["CVConsoleHost (vconsole2.exe)"]
+    Host <-->|"TCP Port 29000 (vconcomm)"| CS2["vconcomm.dll in cs2.exe"]
+```
 
 --------------------------------------------------------------------------------
 

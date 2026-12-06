@@ -3,17 +3,17 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91573 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 78 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91650 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 89 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~92% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 91573 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 91650 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
-- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 76 modules.
+- [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 98 modules.
 - [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,276 classes.
 - [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 32 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
-- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 78 reverse engineering reports.
+- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 89 reverse engineering reports.
 - [Latest Patch Diff Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/latest_diff.json): Differential RVA shifts, schema offset drifts, and newly added ConVars.
 
 ## Post-Patch Self-Recovery Protocol (If CS2 Updates Before GitHub Is Updated)
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 91573 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 91650 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 91573 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 91650 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -65,13 +65,16 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ## Reconstructed C++20 Modding SDK (`sdk/` & `game/`)
 - **sdk::animationsystem** (`sdk/include/animationsystem/`): `ianimationsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/animationsystem)
+- **sdk::bugreporter_filequeue** (`sdk/include/bugreporter_filequeue/`): `ibugreporter.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/bugreporter_filequeue)
 - **sdk::client** (`sdk/include/client/`): `camera_services.hpp`, `client_classes.hpp`, `damage_prediction.hpp`, `fire_environment.hpp`, `gpu_culling.hpp`, `iclient_game.hpp`, `input_usercmd.hpp`, `item_schema.hpp`, `scene_node.hpp`, `weapon_services.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/client)
 - **sdk::core** (`sdk/include/core/`): `cs2_sdk.hpp`, `game_bridge.hpp`, `interfaces_registry.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/core)
 - **sdk::cs2_exe** (`sdk/include/cs2_exe/`): `ics2_launcher.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/cs2_exe)
 - **sdk::engine** (`sdk/include/engine/`): `clock_drift.hpp`, `entity_system.hpp`, `parallel_snapshot.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/engine)
 - **sdk::engine2** (`sdk/include/engine2/`): `iengine2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/engine2)
 - **sdk::filesystem_stdio** (`sdk/include/filesystem_stdio/`): `ifilesystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/filesystem_stdio)
+- **sdk::helpsystem** (`sdk/include/helpsystem/`): `ihelpsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/helpsystem)
 - **sdk::host** (`sdk/include/host/`): `ihost.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/host)
+- **sdk::imemanager** (`sdk/include/imemanager/`): `iimemanager.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/imemanager)
 - **sdk::inputsystem** (`sdk/include/inputsystem/`): `iinputsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/inputsystem)
 - **sdk::localize** (`sdk/include/localize/`): `ilocalize.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/localize)
 - **sdk::matchmaking** (`sdk/include/matchmaking/`): `imatchmaking.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/matchmaking)
@@ -85,8 +88,10 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **sdk::panoramauiclient** (`sdk/include/panoramauiclient/`): `ipanoramauiclient.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/panoramauiclient)
 - **sdk::particles** (`sdk/include/particles/`): `iparticles.hpp`, `particle_operators.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/particles)
 - **sdk::physics** (`sdk/include/physics/`): `rubikon_ccd.hpp`, `rubikon_gjk.hpp`, `trace_events_aux.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/physics)
+- **sdk::propertyeditor** (`sdk/include/propertyeditor/`): `ipropertyeditor.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/propertyeditor)
 - **sdk::pulse_system** (`sdk/include/pulse_system/`): `ipulse_system.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/pulse_system)
 - **sdk::rendersystemdx11** (`sdk/include/rendersystemdx11/`): `irendersystemdx11.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/rendersystemdx11)
+- **sdk::rendersystemempty** (`sdk/include/rendersystemempty/`): `irendersystemempty.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/rendersystemempty)
 - **sdk::rendersystemvulkan** (`sdk/include/rendersystemvulkan/`): `irendersystemvulkan.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/rendersystemvulkan)
 - **sdk::resourcesystem** (`sdk/include/resourcesystem/`): `iresourcesystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/resourcesystem)
 - **sdk::scenefilecache** (`sdk/include/scenefilecache/`): `iscenefilecache.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/scenefilecache)
@@ -98,17 +103,26 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **sdk::steamnetworkingsockets** (`sdk/include/steamnetworkingsockets/`): `isteamnetworkingsockets.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/steamnetworkingsockets)
 - **sdk::tier0** (`sdk/include/tier0/`): `itier0.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/tier0)
 - **sdk::v8system** (`sdk/include/v8system/`): `iv8system.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/v8system)
+- **sdk::valve_avi** (`sdk/include/valve_avi/`): `ivalve_avi.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/valve_avi)
+- **sdk::valve_wmf** (`sdk/include/valve_wmf/`): `ivalve_wmf.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/valve_wmf)
 - **sdk::vconcomm** (`sdk/include/vconcomm/`): `ivconcomm.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/vconcomm)
+- **sdk::vconsole2** (`sdk/include/vconsole2/`): `ivconsole2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/vconsole2)
+- **sdk::vfx_dx11** (`sdk/include/vfx_dx11/`): `ivfx_dx11.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/vfx_dx11)
+- **sdk::video64** (`sdk/include/video64/`): `ivideo64.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/video64)
+- **sdk::visbuilder** (`sdk/include/visbuilder/`): `ivisbuilder.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/visbuilder)
 - **sdk::vphysics2** (`sdk/include/vphysics2/`): `ivphysics2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/vphysics2)
 - **sdk::vscript** (`sdk/include/vscript/`): `ivscript.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/vscript)
 - **sdk::worldrenderer** (`sdk/include/worldrenderer/`): `iworldrenderer.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/sdk/include/worldrenderer)
 - **animationsystem.dll** (`game/animationsystem/`): `animationsystem.cpp`, `animationsystem.hpp`, `animgraph_blender.cpp`, `animgraph_blender.h`, `two_bone_ik.cpp`, `two_bone_ik.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/animationsystem)
+- **bugreporter_filequeue.dll** (`game/bugreporter_filequeue/`): `bugreporter_filequeue.cpp`, `bugreporter_filequeue.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/bugreporter_filequeue)
 - **client.dll** (`game/client/`): `bone_setup.cpp`, `bone_setup.h`, `camera_services.cpp`, `camera_services.h`, `client.cpp`, `client.hpp`, `damage_prediction.cpp`, `damage_prediction.h`, `entity_system.cpp`, `entity_system.h`, `fire_environment.cpp`, `fire_environment.h`, `gpu_culling.h`, `inventory_schema.cpp`, `inventory_schema.h`, `movement.cpp`, `movement.h`, `scene_node.cpp`, `scene_node.h`, `subtick_prediction.cpp`, `subtick_prediction.h`, `usercmd_wire.cpp`, `usercmd_wire.h`, `viewmatrix.cpp`, `viewmatrix.h`, `weapon_accuracy.cpp`, `weapon_accuracy.h`, `weapon_services.cpp`, `weapon_services.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/client)
 - **cs2_exe.dll** (`game/cs2_exe/`): `cs2_launcher.cpp`, `cs2_launcher.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/cs2_exe)
 - **engine.dll** (`game/engine/`): `clock_drift.cpp`, `clock_drift.h`, `parallel_snapshot.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine)
 - **engine2.dll** (`game/engine2/`): `cvar_engine.cpp`, `cvar_engine.h`, `engine2.cpp`, `engine2.hpp`, `game_events.cpp`, `game_events.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine2)
 - **filesystem_stdio.dll** (`game/filesystem_stdio/`): `filesystem_stdio.cpp`, `filesystem_stdio.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/filesystem_stdio)
+- **helpsystem.dll** (`game/helpsystem/`): `helpsystem.cpp`, `helpsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/helpsystem)
 - **host.dll** (`game/host/`): `host.cpp`, `host.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/host)
+- **imemanager.dll** (`game/imemanager/`): `imemanager.cpp`, `imemanager.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/imemanager)
 - **input.dll** (`game/input/`): `inputsystem.cpp`, `inputsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/input)
 - **interfaces** (`game/interfaces/`): `cvar.h`, `engine_client.h`, `file_system.h`, `game_event_manager.h`, `input_system.h`, `interfaces.h`, `memalloc.h`, `network_client_service.h`, `network_server_service.h`, `schema_interface.h`, `sound_system.h`, `source2_client.h`, `source2_server.h`, `trace_manager.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/interfaces)
 - **localize.dll** (`game/localize/`): `localize.cpp`, `localize.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/localize)
@@ -122,8 +136,10 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **panorama_text_pango.dll** (`game/panorama_text_pango/`): `panorama_text_pango.cpp`, `panorama_text_pango.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/panorama_text_pango)
 - **panoramauiclient.dll** (`game/panoramauiclient/`): `panoramauiclient.cpp`, `panoramauiclient.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/panoramauiclient)
 - **particles.dll** (`game/particles/`): `inferno_fire_grid.cpp`, `inferno_fire_grid.h`, `particle_operators.cpp`, `particle_operators.h`, `particle_system.cpp`, `particle_system.h`, `particles.cpp`, `particles.hpp`, `smoke_voxels.cpp`, `smoke_voxels.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/particles)
+- **propertyeditor.dll** (`game/propertyeditor/`): `propertyeditor.cpp`, `propertyeditor.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/propertyeditor)
 - **pulse_system.dll** (`game/pulse_system/`): `pulse_interpreter.cpp`, `pulse_interpreter.h`, `pulse_system.cpp`, `pulse_system.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/pulse_system)
 - **rendersystemdx11.dll** (`game/rendersystemdx11/`): `rendersystemdx11.cpp`, `rendersystemdx11.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/rendersystemdx11)
+- **rendersystemempty.dll** (`game/rendersystemempty/`): `rendersystemempty.cpp`, `rendersystemempty.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/rendersystemempty)
 - **rendersystemvulkan.dll** (`game/rendersystemvulkan/`): `rendersystemvulkan.cpp`, `rendersystemvulkan.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/rendersystemvulkan)
 - **resourcesystem.dll** (`game/resourcesystem/`): `kv3_parser.cpp`, `kv3_parser.h`, `resourcesystem.cpp`, `resourcesystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/resourcesystem)
 - **scenefilecache.dll** (`game/scenefilecache/`): `scenefilecache.cpp`, `scenefilecache.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/scenefilecache)
@@ -136,7 +152,13 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **steamnetworkingsockets.dll** (`game/steamnetworkingsockets/`): `steamnetworkingsockets.cpp`, `steamnetworkingsockets.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/steamnetworkingsockets)
 - **tier0.dll** (`game/tier0/`): `memalloc.cpp`, `memalloc.h`, `tier0.cpp`, `tier0.hpp`, `utl_string_token.h`, `utl_vector.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/tier0)
 - **v8system.dll** (`game/v8system/`): `v8system.cpp`, `v8system.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/v8system)
+- **valve_avi.dll** (`game/valve_avi/`): `valve_avi.cpp`, `valve_avi.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/valve_avi)
+- **valve_wmf.dll** (`game/valve_wmf/`): `valve_wmf.cpp`, `valve_wmf.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/valve_wmf)
 - **vconcomm.dll** (`game/vconcomm/`): `vconcomm.cpp`, `vconcomm.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vconcomm)
+- **vconsole2.dll** (`game/vconsole2/`): `vconsole2.cpp`, `vconsole2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vconsole2)
+- **vfx_dx11.dll** (`game/vfx_dx11/`): `vfx_dx11.cpp`, `vfx_dx11.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vfx_dx11)
+- **video64.dll** (`game/video64/`): `video64.cpp`, `video64.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/video64)
+- **visbuilder.dll** (`game/visbuilder/`): `visbuilder.cpp`, `visbuilder.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/visbuilder)
 - **vphysics2.dll** (`game/vphysics2/`): `rubikon_collision.cpp`, `rubikon_collision.h`, `vphysics2.cpp`, `vphysics2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vphysics2)
 - **vscript.dll** (`game/vscript/`): `vscript.cpp`, `vscript.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vscript)
 - **worldrenderer.dll** (`game/worldrenderer/`): `worldrenderer.cpp`, `worldrenderer.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/worldrenderer)
@@ -29182,6 +29204,8 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `animationsystem.dll` | `Tier0::Container_63e230` | `0x0063e230` | `0x18063e230` | Tier0 & Containers |
 | `animationsystem.dll` | `Tier0::Container_63e2d0` | `0x0063e2d0` | `0x18063e2d0` | Tier0 & Containers |
 | `animationsystem.dll` | `Tier0::Container_63e600` | `0x0063e600` | `0x18063e600` | Tier0 & Containers |
+| `bugreporter_filequeue.dll` | `ExtractModuleMetadata` | `0x00006b90` | `0x180006b90` | Engine Interface |
+| `bugreporter_filequeue.dll` | `entry` | `0x0000a478` | `0x18000a478` | Engine Interface |
 | `client.dll` | `Tier0::Container_3140` | `0x00003140` | `0x180003140` | Tier0 & Containers |
 | `client.dll` | `Client::CDllVerificationMonitor_4d8c0` | `0x0004d8c0` | `0x18004d8c0` | Gameplay & Entities |
 | `client.dll` | `Tier0::Container_4d940` | `0x0004d940` | `0x18004d940` | Tier0 & Containers |
@@ -54961,6 +54985,14 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `engine2.dll` | `Tier0::Container_50d630` | `0x0050d630` | `0x18050d630` | Tier0 & Containers |
 | `engine2.dll` | `Tier0::Container_50d960` | `0x0050d960` | `0x18050d960` | Tier0 & Containers |
 | `engine2.dll` | `Tier0::Container_50da10` | `0x0050da10` | `0x18050da10` | Tier0 & Containers |
+| `helpsystem.dll` | `ExtractModuleMetadata` | `0x0000e690` | `0x18000e690` | Engine Interface |
+| `helpsystem.dll` | `GetResourceManifests` | `0x000571a0` | `0x1800571a0` | Engine Interface |
+| `helpsystem.dll` | `InstallSchemaBindings` | `0x000573f0` | `0x1800573f0` | Engine Interface |
+| `helpsystem.dll` | `entry` | `0x00057ce8` | `0x180057ce8` | Engine Interface |
+| `imemanager.dll` | `ExtractModuleMetadata` | `0x0000d3e0` | `0x18000d3e0` | Engine Interface |
+| `imemanager.dll` | `GetResourceManifests` | `0x000158c0` | `0x1800158c0` | Engine Interface |
+| `imemanager.dll` | `InstallSchemaBindings` | `0x00015b10` | `0x180015b10` | Engine Interface |
+| `imemanager.dll` | `entry` | `0x00016378` | `0x180016378` | Engine Interface |
 | `panorama.dll` | `Panorama::LogRoutine_48d90` | `0x00048d90` | `0x180048d90` | Panorama UI |
 | `panorama.dll` | `Panorama::LogRoutine_48dd0` | `0x00048dd0` | `0x180048dd0` | Panorama UI |
 | `panorama.dll` | `Panorama::mat_viewportscale_48e10` | `0x00048e10` | `0x180048e10` | Panorama UI |
@@ -60744,6 +60776,14 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `particles.dll` | `Tier0::Container_466770` | `0x00466770` | `0x180466770` | Tier0 & Containers |
 | `particles.dll` | `Tier0::Container_466890` | `0x00466890` | `0x180466890` | Tier0 & Containers |
 | `particles.dll` | `Tier0::Container_466940` | `0x00466940` | `0x180466940` | Tier0 & Containers |
+| `propertyeditor.dll` | `ExtractModuleMetadata` | `0x00042fe0` | `0x180042fe0` | Engine Interface |
+| `propertyeditor.dll` | `GetResourceManifests` | `0x000ccba0` | `0x1800ccba0` | Engine Interface |
+| `propertyeditor.dll` | `InstallSchemaBindings` | `0x000ccdf0` | `0x1800ccdf0` | Engine Interface |
+| `propertyeditor.dll` | `entry` | `0x000cf550` | `0x1800cf550` | Engine Interface |
+| `rendersystemempty.dll` | `ExtractModuleMetadata` | `0x0002bdd0` | `0x18002bdd0` | Engine Interface |
+| `rendersystemempty.dll` | `InstallSchemaBindings` | `0x00100720` | `0x180100720` | Engine Interface |
+| `rendersystemempty.dll` | `GetResourceManifests` | `0x00100b40` | `0x180100b40` | Engine Interface |
+| `rendersystemempty.dll` | `entry` | `0x0010e2f8` | `0x18010e2f8` | Engine Interface |
 | `scenesystem.dll` | `SceneSystem::SceneSystem_GPU_Profiler_1000` | `0x00001000` | `0x180001000` | Rendering & Graphics |
 | `scenesystem.dll` | `SceneSystem::SceneSystem_SceneObject_Brow_10e0` | `0x000010e0` | `0x1800010e0` | Rendering & Graphics |
 | `scenesystem.dll` | `SceneSystem::SceneSystem_Texture_Visualiz_1190` | `0x00001190` | `0x180001190` | Rendering & Graphics |
@@ -90259,6 +90299,65 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `tier0.dll` | `Tier0::expf_2e95a8` | `0x002e95a8` | `0x1802e95a8` | Core Engine & OS |
 | `tier0.dll` | `Tier0::powf_2e9804` | `0x002e9804` | `0x1802e9804` | Core Engine & OS |
 | `tier0.dll` | `Tier0::Primary_Handler_Crashed_2ea950` | `0x002ea950` | `0x1802ea950` | Core Engine & OS |
+| `valve_avi.dll` | `ExtractModuleMetadata` | `0x000050f0` | `0x1800050f0` | Engine Interface |
+| `valve_avi.dll` | `GetResourceManifests` | `0x0000da90` | `0x18000da90` | Engine Interface |
+| `valve_avi.dll` | `InstallSchemaBindings` | `0x0000dce0` | `0x18000dce0` | Engine Interface |
+| `valve_avi.dll` | `entry` | `0x0000e548` | `0x18000e548` | Engine Interface |
+| `valve_wmf.dll` | `ExtractModuleMetadata` | `0x000028d0` | `0x1800028d0` | Engine Interface |
+| `valve_wmf.dll` | `GetResourceManifests` | `0x0000ab60` | `0x18000ab60` | Engine Interface |
+| `valve_wmf.dll` | `InstallSchemaBindings` | `0x0000adb0` | `0x18000adb0` | Engine Interface |
+| `valve_wmf.dll` | `entry` | `0x0000b618` | `0x18000b618` | Engine Interface |
+| `vconsole2.exe` | `InstallSchemaBindings` | `0x001c51d0` | `0x1401c51d0` | Engine Interface |
+| `vconsole2.exe` | `GetResourceManifests` | `0x001c55c0` | `0x1401c55c0` | Engine Interface |
+| `vconsole2.exe` | `entry` | `0x002247b8` | `0x1402247b8` | Engine Interface |
+| `vfx_dx11.dll` | `ExtractModuleMetadata` | `0x000219e0` | `0x1800219e0` | Engine Interface |
+| `vfx_dx11.dll` | `entry` | `0x0005e768` | `0x18005e768` | Engine Interface |
+| `video64.dll` | `XMLVector_Create` | `0x00001000` | `0x180001000` | Engine Interface |
+| `video64.dll` | `XMLVector_Free` | `0x000010c0` | `0x1800010c0` | Engine Interface |
+| `video64.dll` | `XMLVector_Resize` | `0x000010f0` | `0x1800010f0` | Engine Interface |
+| `video64.dll` | `XMLVector_Append` | `0x000011e0` | `0x1800011e0` | Engine Interface |
+| `video64.dll` | `XMLVector_InsertBefore` | `0x00001280` | `0x180001280` | Engine Interface |
+| `video64.dll` | `XMLVector_Replace` | `0x00001410` | `0x180001410` | Engine Interface |
+| `video64.dll` | `XMLVector_Remove` | `0x00001460` | `0x180001460` | Engine Interface |
+| `video64.dll` | `XMLNormalizeBuf` | `0x000016a0` | `0x1800016a0` | Engine Interface |
+| `video64.dll` | `XMLParser_Free` | `0x00001740` | `0x180001740` | Engine Interface |
+| `video64.dll` | `XMLParser_GetNamedItem` | `0x00001850` | `0x180001850` | Engine Interface |
+| `video64.dll` | `XMLParser_Create` | `0x00002ad0` | `0x180002ad0` | Engine Interface |
+| `video64.dll` | `XMLParser_Parse` | `0x0000b1e0` | `0x18000b1e0` | Engine Interface |
+| `video64.dll` | `XMLPool_Create` | `0x0000bf70` | `0x18000bf70` | Engine Interface |
+| `video64.dll` | `XMLPool_FreePool` | `0x0000bfd0` | `0x18000bfd0` | Engine Interface |
+| `video64.dll` | `XMLPool_Alloc` | `0x0000c010` | `0x18000c010` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_Append` | `0x0000c7a0` | `0x18000c7a0` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_AppendCh` | `0x0000c8c0` | `0x18000c8c0` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_Init` | `0x0000c9c0` | `0x18000c9c0` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_InitUsePool` | `0x0000ca00` | `0x18000ca00` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_Free` | `0x0000ca60` | `0x18000ca60` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_SetLength` | `0x0000cac0` | `0x18000cac0` | Engine Interface |
+| `video64.dll` | `XMLStringbuf_ToString` | `0x0000cb40` | `0x18000cb40` | Engine Interface |
+| `video64.dll` | `CreateAudioFileDecoder` | `0x0007f7b0` | `0x18007f7b0` | Engine Interface |
+| `video64.dll` | `DeleteVideoDecoder` | `0x0007fcf0` | `0x18007fcf0` | Engine Interface |
+| `video64.dll` | `VideoValidateStatics` | `0x000837e0` | `0x1800837e0` | Engine Interface |
+| `video64.dll` | `CreateVideoPlayer` | `0x0008ee40` | `0x18008ee40` | Engine Interface |
+| `video64.dll` | `VideoPauseForValidation` | `0x000903d0` | `0x1800903d0` | Engine Interface |
+| `video64.dll` | `VideoPlaybackInitialize` | `0x00090430` | `0x180090430` | Engine Interface |
+| `video64.dll` | `VideoPlaybackRunFrame` | `0x000905b0` | `0x1800905b0` | Engine Interface |
+| `video64.dll` | `VideoPlaybackShutdown` | `0x00090720` | `0x180090720` | Engine Interface |
+| `video64.dll` | `VideoResumeFromValidation` | `0x00090850` | `0x180090850` | Engine Interface |
+| `video64.dll` | `VideoValidate` | `0x000908a0` | `0x1800908a0` | Engine Interface |
+| `video64.dll` | `CreateRTMPStream` | `0x00090f20` | `0x180090f20` | Engine Interface |
+| `video64.dll` | `AllocImageYUV` | `0x00091390` | `0x180091390` | Engine Interface |
+| `video64.dll` | `BConvertYUVtoRGB` | `0x00091440` | `0x180091440` | Engine Interface |
+| `video64.dll` | `BScaleImageNV12` | `0x00091620` | `0x180091620` | Engine Interface |
+| `video64.dll` | `BScaleImageYUV` | `0x00091b00` | `0x180091b00` | Engine Interface |
+| `video64.dll` | `CreateAudioResampler` | `0x00091ce0` | `0x180091ce0` | Engine Interface |
+| `video64.dll` | `DeleteAudioResampler` | `0x00091da0` | `0x180091da0` | Engine Interface |
+| `video64.dll` | `FreeImageYUV` | `0x00091e00` | `0x180091e00` | Engine Interface |
+| `video64.dll` | `ValidateImageYUV` | `0x00091e60` | `0x180091e60` | Engine Interface |
+| `video64.dll` | `entry` | `0x00129e00` | `0x180129e00` | Engine Interface |
+| `visbuilder.dll` | `ExtractModuleMetadata` | `0x0004e680` | `0x18004e680` | Engine Interface |
+| `visbuilder.dll` | `InstallSchemaBindings` | `0x0012d4f0` | `0x18012d4f0` | Engine Interface |
+| `visbuilder.dll` | `GetResourceManifests` | `0x0012d910` | `0x18012d910` | Engine Interface |
+| `visbuilder.dll` | `entry` | `0x0012fad0` | `0x18012fad0` | Engine Interface |
 | `vphysics2.dll` | `VPhysics2::Set_up_debug_draw_of_physics_11e0` | `0x000011e0` | `0x1800011e0` | Physics & Collision |
 | `vphysics2.dll` | `VPhysics2::Enable_the_new_stateless_ver_1250` | `0x00001250` | `0x180001250` | Physics & Collision |
 | `vphysics2.dll` | `VPhysics2::Raise_ground_by_this_much_fo_1300` | `0x00001300` | `0x180001300` | Physics & Collision |
@@ -91718,7 +91817,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `vphysics2.dll` | `Tier0::Container_3cdf30` | `0x003cdf30` | `0x1803cdf30` | Tier0 & Containers |
 | `vphysics2.dll` | `Tier0::Container_3cdfe0` | `0x003cdfe0` | `0x1803cdfe0` | Tier0 & Containers |
 
-## Architecture Documentation Reports (78 Documents in `docs/*.md`)
+## Architecture Documentation Reports (89 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)
 - [01_network_framing.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/01_network_framing.md)
 - [02_flattened_serializers.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/02_flattened_serializers.md)
@@ -91782,6 +91881,17 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [58_animationsystem_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/58_animationsystem_architecture.md)
 - [59_server_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/59_server_architecture.md)
 - [60_client_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/60_client_architecture.md)
+- [61_bugreporter_filequeue_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/61_bugreporter_filequeue_architecture.md)
+- [62_valve_wmf_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/62_valve_wmf_architecture.md)
+- [63_valve_avi_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/63_valve_avi_architecture.md)
+- [64_imemanager_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/64_imemanager_architecture.md)
+- [65_helpsystem_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/65_helpsystem_architecture.md)
+- [66_vfx_dx11_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/66_vfx_dx11_architecture.md)
+- [67_propertyeditor_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/67_propertyeditor_architecture.md)
+- [68_rendersystemempty_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/68_rendersystemempty_architecture.md)
+- [69_visbuilder_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/69_visbuilder_architecture.md)
+- [70_video64_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/70_video64_architecture.md)
+- [71_vconsole2_architecture.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/71_vconsole2_architecture.md)
 - [ballistic_penetration_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ballistic_penetration_physics.md)
 - [ghidra_mcp_extensions.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ghidra_mcp_extensions.md)
 - [inferno_combustion_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/inferno_combustion_physics.md)
