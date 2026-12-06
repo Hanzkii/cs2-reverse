@@ -7,7 +7,7 @@
 // Zero 3rd-party dependencies - Pure C++20 standard library compliant.
 // ============================================================================
 
-#include "../../sdk/panorama.hpp"
+#include "../../sdk/include/panorama/panorama_legacy.hpp"
 #include <vector>
 #include <deque>
 #include <string_view>

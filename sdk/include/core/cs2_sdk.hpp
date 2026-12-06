@@ -23,16 +23,16 @@
 // ============================================================================
 
 #include "interfaces_registry.hpp"
-#include "schema_system.hpp"
-#include "entity_system.hpp"
-#include "client_classes.hpp"
-#include "render_scene_material.hpp"
-#include "input_usercmd.hpp"
-#include "netmessages.hpp"
-#include "trace_events_aux.hpp"
-#include "item_schema.hpp"
-#include "navmesh.hpp"
-#include "panorama.hpp"
+#include "../schemasystem/schema_system.hpp"
+#include "../engine/entity_system.hpp"
+#include "../client/client_classes.hpp"
+#include "../scenesystem/render_scene_material.hpp"
+#include "../client/input_usercmd.hpp"
+#include "../network/netmessages.hpp"
+#include "../physics/trace_events_aux.hpp"
+#include "../client/item_schema.hpp"
+#include "../navsystem/navmesh.hpp"
+#include "../panorama/panorama_legacy.hpp"
 #include "game_bridge.hpp"
 
 #ifdef _WIN32

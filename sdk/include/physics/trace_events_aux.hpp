@@ -3,9 +3,9 @@
 #include <cstdint>
 #include <cstddef>
 #include <type_traits>
-#include "interfaces_registry.hpp"
-#include "entity_system.hpp"
-#include "client_classes.hpp"
+#include "../core/interfaces_registry.hpp"
+#include "../engine/entity_system.hpp"
+#include "../client/client_classes.hpp"
 
 // ============================================================================
 // Source 2 Reconstructed SDK - Phase 4: World Tracing, Events & Auxiliary Data

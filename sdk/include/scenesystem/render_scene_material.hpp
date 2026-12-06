@@ -4,9 +4,9 @@
 #include <cstddef>
 #include <cmath>
 #include <type_traits>
-#include "interfaces_registry.hpp"
-#include "entity_system.hpp"
-#include "client_classes.hpp"
+#include "../core/interfaces_registry.hpp"
+#include "../engine/entity_system.hpp"
+#include "../client/client_classes.hpp"
 
 // ============================================================================
 // Source 2 Reconstructed SDK - Phase 2: Camera, Models, Rendering & Materials

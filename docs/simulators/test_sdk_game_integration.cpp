@@ -38,7 +38,7 @@
 #include <cstring>
 
 // Master SDK Header (automatically pulls in sdk/ and game/ through game_bridge.hpp)
-#include "sdk/cs2_sdk.hpp"
+#include "../../sdk/include/core/cs2_sdk.hpp"
 
 // Reconstructed Schema Classes (C++20 Zero-Overhead Accessors)
 #include "game/shared/schema_classes/schema_classes.h"

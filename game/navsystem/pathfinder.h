@@ -1,6 +1,6 @@
 #pragma once
 
-#include "sdk/navmesh.hpp"
+#include "../../sdk/include/navsystem/navmesh.hpp"
 #include <vector>
 #include <queue>
 #include <unordered_map>

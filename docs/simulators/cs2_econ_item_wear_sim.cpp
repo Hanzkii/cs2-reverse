@@ -5,7 +5,7 @@
 #include <cassert>
 #include <cmath>
 
-#include "sdk/item_schema.hpp"
+#include "../../sdk/include/client/item_schema.hpp"
 #include "game/client/inventory_schema.h"
 
 // ============================================================================

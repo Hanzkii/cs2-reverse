@@ -15,7 +15,7 @@
 #include <algorithm>
 #include <cassert>
 
-#include "sdk/netmessages.hpp"
+#include "../../sdk/include/network/netmessages.hpp"
 #include "game/networksystem/netmessage_framing.h"
 #include "game/networksystem/flattened_serializers.h"
 

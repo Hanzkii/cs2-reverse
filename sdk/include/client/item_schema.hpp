@@ -7,7 +7,7 @@
 #include <array>
 #include <cmath>
 
-#include "sdk/client_classes.hpp"
+#include "client_classes.hpp"
 
 #ifndef PAD
 #define PAD(bytes, name) private: [[maybe_unused]] std::uint8_t name[bytes]; public:

@@ -5,9 +5,9 @@
 #include <cmath>
 #include <type_traits>
 
-#include "interfaces_registry.hpp"
-#include "entity_system.hpp"
-#include "schema_system.hpp"
+#include "../core/interfaces_registry.hpp"
+#include "../engine/entity_system.hpp"
+#include "../schemasystem/schema_system.hpp"
 
 // ============================================================================
 // Source 2 Reverse Engineered SDK - Phase 2: Client Classes Hierarchy

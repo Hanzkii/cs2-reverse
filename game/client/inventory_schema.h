@@ -12,7 +12,7 @@
 #include <cmath>
 #include <memory>
 
-#include "sdk/item_schema.hpp"
+#include "../../sdk/include/client/item_schema.hpp"
 
 // ============================================================================
 // Source 2 Client Inventory & Econ Item Schema Implementation

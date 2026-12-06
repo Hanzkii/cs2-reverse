@@ -5,10 +5,10 @@
 To support reverse engineering, simulation testing, and modding on Counter-Strike 2, we authoritatively reversed and reconstructed a production-ready, compilable **C++20 SDK** directly from the synchronized x64 PE binaries (`2026-10-25_26144732`).
 
 The resulting SDK header suite resides under `sdk/` and enforces strict memory-safety and layout guarantees:
-- **`sdk/interfaces_registry.hpp`**: Multi-binary `CreateInterface` registry linked list walk, engine clients, cvar managers, memory allocators, and subsystem interface definitions with verified virtual method table RVAs.
-- **`sdk/schema_system.hpp`**: Authoritative runtime reflection structures (`CSchemaType`, `SchemaClassFieldData_t`, `CSchemaClassInfo`, `CSchemaSystemTypeScope`) with compile-time MurmurHash2 routines.
-- **`sdk/entity_system.hpp`**: 2D entity chunk page-table architecture (`m_EntityChunks`), `0x70`-byte `CEntityIdentity` layout, `CEntityHandle` 15-bit index / 17-bit serial bitfields, and local player resolvers.
-- **`sdk/client_classes.hpp`**: Fully resolved client-side class layouts (`C_BaseEntity`, `C_BaseModelEntity`, `CCSPlayerController`, `C_CSPlayerPawn`, `CSkeletonInstance`, `CModelState`, weapon/item/observer services, `C_PlantedC4`) with zero unverified `void*` placeholders.
+- **`sdk/include/core/interfaces_registry.hpp`**: Multi-binary `CreateInterface` registry linked list walk, engine clients, cvar managers, memory allocators, and subsystem interface definitions with verified virtual method table RVAs.
+- **`sdk/include/schemasystem/schema_system.hpp`**: Authoritative runtime reflection structures (`CSchemaType`, `SchemaClassFieldData_t`, `CSchemaClassInfo`, `CSchemaSystemTypeScope`) with compile-time MurmurHash2 routines.
+- **`sdk/include/engine/entity_system.hpp`**: 2D entity chunk page-table architecture (`m_EntityChunks`), `0x70`-byte `CEntityIdentity` layout, `CEntityHandle` 15-bit index / 17-bit serial bitfields, and local player resolvers.
+- **`sdk/include/client/client_classes.hpp`**: Fully resolved client-side class layouts (`C_BaseEntity`, `C_BaseModelEntity`, `CCSPlayerController`, `C_CSPlayerPawn`, `CSkeletonInstance`, `CModelState`, weapon/item/observer services, `C_PlantedC4`) with zero unverified `void*` placeholders.
 
 All headers are compiled cleanly with **MSVC v19.51+ (`/std:c++20 /EHsc /W4 /WX`)** and validated via `static_assert(sizeof(...) == ...)` and `static_assert(offsetof(...) == ...)`.
 
@@ -221,7 +221,7 @@ static_assert(sizeof(CEntityIdentity) == 0x70);
 
 ---
 
-## 5. Phase 2: Camera, Models, Rendering & Materials (`sdk/render_scene_material.hpp`)
+## 5. Phase 2: Camera, Models, Rendering & Materials (`sdk/include/scenesystem/render_scene_material.hpp`)
 
 ### 5.1 4x4 View-Projection Matrix (`VMatrix`) & World-to-Screen
 - **Global ViewMatrix Array**: `client.dll + 0x256cfe0` (VA: `0x18256cfe0`)
@@ -382,7 +382,7 @@ Where $\Delta t_{\text{tick}} = \frac{1}{64.0\text{ s}} = 0.015625\text{ s}$ ($1
 
 ---
 
-## 7. World Tracing, Game Events, Audio & Auxiliary Telemetry (`sdk/trace_events_aux.hpp`)
+## 7. World Tracing, Game Events, Audio & Auxiliary Telemetry (`sdk/include/physics/trace_events_aux.hpp`)
 
 ### 7.1 Spatial Query Manager (`CGameTraceManager` / `IEngineTrace`)
 - **Active Global Pointer**: `client.dll + 0x02229020` (VA: `0x182229020`), resolving to static BSS instance at `0x18254cf30`.
@@ -470,7 +470,7 @@ Where $\Delta t_{\text{tick}} = \frac{1}{64.0\text{ s}} = 0.015625\text{ s}$ ($1
 
 ## 8. Master SDK Verification & Compilation
 
-The reconstructed master SDK umbrella (`sdk/cs2_sdk.hpp`) brings together all reversed phases:
+The reconstructed master SDK umbrella (`sdk/include/core/cs2_sdk.hpp`) brings together all reversed phases:
 - Phase 0: `interfaces_registry.hpp` (28 subsystem interfaces)
 - Phase 1: `schema_system.hpp`, `entity_system.hpp`, `client_classes.hpp`
 - Phase 2: `render_scene_material.hpp` (VMatrix, CViewRender, hitboxes)
@@ -491,8 +491,8 @@ The repository integrates two complementary architectural layers:
 1. **Public Reconstructed SDK (`sdk/`)**: Authoritative memory layouts, verified byte sizes, inheritance topologies, virtual method tables (VTables), and engine singleton pointers across `client.dll`, `server.dll`, `engine2.dll`, `schemasystem.dll`, `networksystem.dll`, and `vphysics2.dll`.
 2. **Reconstructed Engine Subsystems (`game/`)**: Clean-room C++20 algorithms and runtime services across 14 engine domains (`game/client/`, `game/server/`, `game/animationsystem/`, `game/vphysics2/`, `game/particles/`, `game/navsystem/`, `game/pulse_system/`, etc.).
 
-### 9.1 The Integration Bridge (`sdk/game_bridge.hpp`)
-Rather than maintaining disconnected parallel implementations, `sdk/game_bridge.hpp` bridges both layers seamlessly:
+### 9.1 The Integration Bridge (`sdk/include/core/game_bridge.hpp`)
+Rather than maintaining disconnected parallel implementations, `sdk/include/core/game_bridge.hpp` bridges both layers seamlessly:
 - **Zero-Cost Bi-Directional Adapters**: Inlined conversion helpers (`bridge::ToGame`, `bridge::ToSDK`) mapping between SDK coordinate representations (`sdk::Vector3`, `sdk::QAngle`, `sdk::CTransform`, `sdk::VMatrix`, `sdk::CEntityHandle`) and modular subsystem formats (`shared::Vector3D`, `shared::QAngle`, `shared::CTransform`, `shared::VMatrix`, `shared::CEntityHandle`).
 - **Entity Lifecycle Linkage**: `bridge::GetPlayerPawn` directly bridges high-level `CCSPlayerController` entities to active `C_CSPlayerPawn` instances using `CGameEntitySystem`'s 2D chunk page table.
 - **Unified Engine Facade (`sdk::SDK`)**:
