@@ -23,8 +23,8 @@ flowchart TD
         C -->|"flags & 1 == 1: Solid Material"| E["EvaluateBulletPenetration (0x180a90280)"]
         E --> F["Rubikon Surface Descriptor Resolution (vphysics2.dll)"]
         F --> G{"Material & Distance Filter"}
-        G -->|dist > 3000u OR penMod < 0.1| H["Dissipation Limit Reached (count = 0)"]
-        G -->|penCount >= 1| I["Evaluate Kinetic Energy Dissipation ODE"]
+        G -->|"dist > 3000u OR penMod < 0.1"| H["Dissipation Limit Reached (count = 0)"]
+        G -->|"penCount >= 1"| I["Evaluate Kinetic Energy Dissipation ODE"]
         I --> J{"Remaining Energy >= 1.0?"}
         J -->|No| K["Trajectory Terminated (stopped = true)"]
         J -->|Yes| L["penCount-- & Proceed to Next Interval"]

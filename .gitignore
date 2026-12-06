@@ -16,10 +16,19 @@
 __pycache__/
 *.pyc
 
-# Ghidra files & caches
+# Ghidra & IDA files & caches
 ghidra-mcp/
 *.gpr
 *.rep/
+*.gzf
+*.gar
+*.i64
+
+# IDE & OS artifacts
+.vscode/
+.vs/
+.DS_Store
+Thumbs.db
 
 # Visual Studio / MSVC build artifacts
 *.ilk

@@ -5,8 +5,8 @@
   "research_scope_percent": 84,
   "full_binary_codebase_percent": 100.003,
   "total_pdata_functions": 504573,
-  "total_human_code_files": 470,
-  "total_human_code_lines": 64771,
+  "total_human_code_files": 472,
+  "total_human_code_lines": 65511,
   "total_binaries": 34,
   "total_shipping_binaries": 102,
   "total_signatures": 504589,
@@ -343,7 +343,7 @@
     },
     {
       "name": "filesystem_stdio.dll",
-      "cluster": "Core Engine & OS",
+      "cluster": "Engine Core",
       "human_code_files": 5,
       "human_code_lines": 395,
       "total_functions": 5660,
@@ -356,7 +356,7 @@
     },
     {
       "name": "meshsystem.dll",
-      "cluster": "Rendering & Geometry",
+      "cluster": "Rendering & Graphics",
       "human_code_files": 5,
       "human_code_lines": 280,
       "total_functions": 5583,
@@ -395,7 +395,7 @@
     },
     {
       "name": "scenefilecache.dll",
-      "cluster": "Animation & Physics",
+      "cluster": "Animation & Audio",
       "human_code_files": 5,
       "human_code_lines": 343,
       "total_functions": 3692,
@@ -473,7 +473,7 @@
     },
     {
       "name": "vconcomm.dll",
-      "cluster": "Core Engine & OS",
+      "cluster": "Engine Core",
       "human_code_files": 4,
       "human_code_lines": 668,
       "total_functions": 896,
@@ -487,8 +487,8 @@
     {
       "name": "inputsystem.dll",
       "cluster": "Input & Transport",
-      "human_code_files": 3,
-      "human_code_lines": 895,
+      "human_code_files": 5,
+      "human_code_lines": 1635,
       "total_functions": 849,
       "func_coverage_pct": 100.0,
       "signatures_count": 849,
@@ -512,7 +512,7 @@
     },
     {
       "name": "cs2.exe",
-      "cluster": "Core Engine & OS",
+      "cluster": "Engine Core",
       "human_code_files": 4,
       "human_code_lines": 238,
       "total_functions": 714,

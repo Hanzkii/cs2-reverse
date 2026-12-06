@@ -762403,24 +762403,24 @@ To solve this, we designed and built an **automated Source 2 Binary Patch & Diff
 
 ```mermaid
 flowchart TD
-    Update["New CS2 Patch Released (Steam Update)"] --> Archive["Archive Binaries<br/><code>versions/archive/YYYY-MM-DD_BUILD/</code>"]
-    Archive --> Engine["PE & Schema Extraction Engine<br/><code>tools/cs2_patch_diff.py profile</code>"]
+    Update["New CS2 Patch Released (Steam Update)"] --> Archive["Archive Binaries\nversions/archive/YYYY-MM-DD_BUILD/"]
+    Archive --> Engine["PE & Schema Extraction Engine\ntools/cs2_patch_diff.py profile"]
 
     subgraph Extraction ["Static Reflection Extraction (0-Dependency Python 3)"]
-        Engine --> Schemas["SchemaSystem Classes & Fields<br/>(2,241 classes, sizes, offsets, types)"]
-        Engine --> Interfaces["CreateInterface Factory Tokens<br/>(3,025 interface versions)"]
-        Engine --> ConVars["ConVar & Command Strings<br/>(5,070 cvars, flags, prefixes)"]
-        Engine --> Exports["PE Export Tables & RVAs<br/>(Exports, ordinals, section hashes)"]
+        Engine --> Schemas["SchemaSystem Classes & Fields\n(2,241 classes, sizes, offsets, types)"]
+        Engine --> Interfaces["CreateInterface Factory Tokens\n(3,025 interface versions)"]
+        Engine --> ConVars["ConVar & Command Strings\n(5,070 cvars, flags, prefixes)"]
+        Engine --> Exports["PE Export Tables & RVAs\n(Exports, ordinals, section hashes)"]
     end
 
-    Extraction --> Profiles["Profile Database<br/><code>versions/profiles/YYYY-MM-DD_BUILD/</code>"]
+    Extraction --> Profiles["Profile Database\nversions/profiles/YYYY-MM-DD_BUILD/"]
 
     Profiles --> Differ{"cs2_patch_diff.py diff"}
-    Baseline["Baseline Profile<br/><code>2026-10-15_25966348</code>"] --> Differ
+    Baseline["Baseline Profile\n2026-10-15_25966348"] --> Differ
 
-    Differ --> DiffJSON["Machine-Readable Delta JSON<br/><code>versions/diffs/diff_A_vs_B.json</code>"]
-    Differ --> DiffMD["Human-Readable Markdown Report<br/><code>versions/diffs/diff_A_vs_B.md</code>"]
-    Differ --> PortalSync["Documentation Portal Sync<br/><code>docs/portal-data.js</code>"]
+    Differ --> DiffJSON["Machine-Readable Delta JSON\nversions/diffs/diff_A_vs_B.json"]
+    Differ --> DiffMD["Human-Readable Markdown Report\nversions/diffs/diff_A_vs_B.md"]
+    Differ --> PortalSync["Documentation Portal Sync\ndocs/portal-data.js"]
 ```
 
 ---
@@ -765688,7 +765688,7 @@ Every packet transmitted between `vconcomm.dll` and `vconsole2.exe` begins with 
 ```mermaid
 flowchart LR
     FS["IFileSystem (+0x30)"] -->|"AddFile (0x180002d20)"| BOM["Detect BOM (EF BB BF / FF FE)"]
-    BOM -->|UTF-16LE -> UTF-8| KV["LoadTokensFromKeyValues / KV3"]
+    BOM -->|"UTF-16LE to UTF-8"| KV["LoadTokensFromKeyValues / KV3"]
     KV -->|FNV-1a Lowercase| MAP["m_TokenMap (+0x238)"]
     MAP -->|Index| VAL["32B LocalizedValueEntry_t (+0x288)"]
     VAL -->|Offset| POOL["CUtlStringPool (+0x2a0)"]
@@ -766990,8 +766990,8 @@ flowchart TD
         C -->|"flags & 1 == 1: Solid Material"| E["EvaluateBulletPenetration (0x180a90280)"]
         E --> F["Rubikon Surface Descriptor Resolution (vphysics2.dll)"]
         F --> G{"Material & Distance Filter"}
-        G -->|dist > 3000u OR penMod < 0.1| H["Dissipation Limit Reached (count = 0)"]
-        G -->|penCount >= 1| I["Evaluate Kinetic Energy Dissipation ODE"]
+        G -->|"dist > 3000u OR penMod < 0.1"| H["Dissipation Limit Reached (count = 0)"]
+        G -->|"penCount >= 1"| I["Evaluate Kinetic Energy Dissipation ODE"]
         I --> J{"Remaining Energy >= 1.0?"}
         J -->|No| K["Trajectory Terminated (stopped = true)"]
         J -->|Yes| L["penCount-- & Proceed to Next Interval"]
@@ -767378,7 +767378,7 @@ flowchart TD
         T4["trace_xrefs.py<br/>(Cross-Reference Graph Engine)"]
     end
     
-    subgraph Ghidra Headless Bridge [Port 8089]
+    subgraph GhidraBridge["Ghidra Headless Bridge (Port 8089)"]
         REST["GhidraMCP REST Server"]
         INLINE["/run_script_inline (Java Runtime)"]
         PROTO["/set_function_prototype"]

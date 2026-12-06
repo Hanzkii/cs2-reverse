@@ -60,21 +60,21 @@ metadata_map = {
     "07_camera_and_view_matrix_pipeline.md": {
         "id": "camera-viewmatrix",
         "title": "Camera, View Matrix & Recoil Punch Pipeline",
-        "category": "Rendering & Math",
+        "category": "Rendering & Graphics",
         "badge": "Camera & Math",
         "order": 7
     },
     "08_game_events_pipeline.md": {
         "id": "game-events",
         "title": "Source 2 Game Event System & Protobuf Dispatch",
-        "category": "Networking & Events",
+        "category": "Networking",
         "badge": "Game Events Wire",
         "order": 8
     },
     "09_skeleton_bone_hierarchy_and_animgraph.md": {
         "id": "skeleton-animgraph",
         "title": "Skeleton Bone Hierarchy, CTransform & Two-Bone IK",
-        "category": "Animation & Hitboxes",
+        "category": "Animation & Audio",
         "badge": "Skeleton & IK",
         "order": 9
     },
@@ -116,7 +116,7 @@ metadata_map = {
     "15_navigation_mesh_and_pathfinding.md": {
         "id": "navmesh-pathfinding",
         "title": "Navigation Mesh (CNavArea) & A* Bot Pathfinding",
-        "category": "AI & Navigation",
+        "category": "Navigation & AI",
         "badge": "NavMesh & A*",
         "order": 15
     },
@@ -490,6 +490,69 @@ metadata_map = {
         "category": "Gameplay & Entities",
         "badge": "Source2Client002",
         "order": 69
+    },
+    "21_navmesh_astar_pathfinding.md": {
+        "id": "navmesh-astar-pathfinding",
+        "title": "NavMesh A* Pathfinding & Vertical Climb Heuristics",
+        "category": "Navigation & AI",
+        "badge": "NavMesh A*",
+        "order": 70
+    },
+    "22_timed_objective_and_radial_attenuation.md": {
+        "id": "timed-objective-radial-attenuation",
+        "title": "Timed Objective Mechanics & Radial Blast Attenuation",
+        "category": "Gameplay & Physics",
+        "badge": "Objective Physics",
+        "order": 71
+    },
+    "23_client_damage_prediction_scope_guard.md": {
+        "id": "client-damage-prediction-scope-guard",
+        "title": "Client Damage Prediction & Scope Guard Pipeline",
+        "category": "Gameplay & Physics",
+        "badge": "Damage Prediction",
+        "order": 72
+    },
+    "23_server_parallel_snapshots.md": {
+        "id": "server-parallel-snapshots",
+        "title": "Authoritative Server Parallel Snapshot Generation",
+        "category": "Networking",
+        "badge": "Parallel Snapshots",
+        "order": 73
+    },
+    "24_gpu_driven_occlusion_culling.md": {
+        "id": "gpu-driven-occlusion-culling",
+        "title": "GPU-Driven Hi-Z Depth Pyramid & Occlusion Culling",
+        "category": "Rendering & Graphics",
+        "badge": "GPU Occlusion",
+        "order": 74
+    },
+    "25_entity_and_pawn_architecture.md": {
+        "id": "entity-and-pawn-architecture",
+        "title": "Entity Hierarchy, Scene Nodes & Pawn Architecture",
+        "category": "Gameplay & Entities",
+        "badge": "Entity & Pawn",
+        "order": 75
+    },
+    "26_shadow_atlas_and_light_binner.md": {
+        "id": "shadow-atlas-and-light-binner",
+        "title": "Shadow Atlas Allocation & Clustered Light Binner",
+        "category": "Rendering & Graphics",
+        "badge": "Shadow Atlas",
+        "order": 76
+    },
+    "27_client_scene_camera_weapon_services.md": {
+        "id": "client-scene-camera-weapon-services",
+        "title": "Client Scene, Camera & Weapon Services Deep-Dive",
+        "category": "Gameplay & Entities",
+        "badge": "Client Services",
+        "order": 77
+    },
+    "inputsystem_architecture.md": {
+        "id": "inputsystem-architecture",
+        "title": "Raw Input & Sub-Tick Timestamping (inputsystem.dll)",
+        "category": "Input & Transport",
+        "badge": "InputSystemVersion001",
+        "order": 78
     }
 }
 

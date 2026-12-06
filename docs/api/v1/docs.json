@@ -89,7 +89,7 @@
       "filename": "12_binary_patch_diffing_and_version_archiving.md",
       "title": "Automated Binary Patch Diffing & Multi-Version Archiving",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/12_binary_patch_diffing_and_version_archiving.md",
-      "size_bytes": 11499,
+      "size_bytes": 11375,
       "lines": 200
     },
     {
@@ -236,7 +236,7 @@
       "filename": "31_localize_architecture.md",
       "title": "Localization System, UTF-16LE/BOM & ICU MessageFormat (`localize.dll`)",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/31_localize_architecture.md",
-      "size_bytes": 2881,
+      "size_bytes": 2883,
       "lines": 46
     },
     {
@@ -446,14 +446,14 @@
       "filename": "ballistic_penetration_physics.md",
       "title": "Counter-Strike 2 (Source 2) - Ballistic Penetration & Multi-Surface Material Physics Architecture (`server.dll`)",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ballistic_penetration_physics.md",
-      "size_bytes": 21488,
+      "size_bytes": 21492,
       "lines": 380
     },
     {
       "filename": "ghidra_mcp_extensions.md",
       "title": "GhidraMCP Architecture Extensions & Source 2 Analysis Toolkit",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/ghidra_mcp_extensions.md",
-      "size_bytes": 12480,
+      "size_bytes": 12496,
       "lines": 264
     },
     {

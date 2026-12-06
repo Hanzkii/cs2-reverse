@@ -25,24 +25,24 @@ To solve this, we designed and built an **automated Source 2 Binary Patch & Diff
 
 ```mermaid
 flowchart TD
-    Update["New CS2 Patch Released (Steam Update)"] --> Archive["Archive Binaries<br/><code>versions/archive/YYYY-MM-DD_BUILD/</code>"]
-    Archive --> Engine["PE & Schema Extraction Engine<br/><code>tools/cs2_patch_diff.py profile</code>"]
+    Update["New CS2 Patch Released (Steam Update)"] --> Archive["Archive Binaries\nversions/archive/YYYY-MM-DD_BUILD/"]
+    Archive --> Engine["PE & Schema Extraction Engine\ntools/cs2_patch_diff.py profile"]
 
     subgraph Extraction ["Static Reflection Extraction (0-Dependency Python 3)"]
-        Engine --> Schemas["SchemaSystem Classes & Fields<br/>(2,241 classes, sizes, offsets, types)"]
-        Engine --> Interfaces["CreateInterface Factory Tokens<br/>(3,025 interface versions)"]
-        Engine --> ConVars["ConVar & Command Strings<br/>(5,070 cvars, flags, prefixes)"]
-        Engine --> Exports["PE Export Tables & RVAs<br/>(Exports, ordinals, section hashes)"]
+        Engine --> Schemas["SchemaSystem Classes & Fields\n(2,241 classes, sizes, offsets, types)"]
+        Engine --> Interfaces["CreateInterface Factory Tokens\n(3,025 interface versions)"]
+        Engine --> ConVars["ConVar & Command Strings\n(5,070 cvars, flags, prefixes)"]
+        Engine --> Exports["PE Export Tables & RVAs\n(Exports, ordinals, section hashes)"]
     end
 
-    Extraction --> Profiles["Profile Database<br/><code>versions/profiles/YYYY-MM-DD_BUILD/</code>"]
+    Extraction --> Profiles["Profile Database\nversions/profiles/YYYY-MM-DD_BUILD/"]
 
     Profiles --> Differ{"cs2_patch_diff.py diff"}
-    Baseline["Baseline Profile<br/><code>2026-10-15_25966348</code>"] --> Differ
+    Baseline["Baseline Profile\n2026-10-15_25966348"] --> Differ
 
-    Differ --> DiffJSON["Machine-Readable Delta JSON<br/><code>versions/diffs/diff_A_vs_B.json</code>"]
-    Differ --> DiffMD["Human-Readable Markdown Report<br/><code>versions/diffs/diff_A_vs_B.md</code>"]
-    Differ --> PortalSync["Documentation Portal Sync<br/><code>docs/portal-data.js</code>"]
+    Differ --> DiffJSON["Machine-Readable Delta JSON\nversions/diffs/diff_A_vs_B.json"]
+    Differ --> DiffMD["Human-Readable Markdown Report\nversions/diffs/diff_A_vs_B.md"]
+    Differ --> PortalSync["Documentation Portal Sync\ndocs/portal-data.js"]
 ```
 
 ---

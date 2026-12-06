@@ -27,7 +27,7 @@ flowchart TD
         T4["trace_xrefs.py<br/>(Cross-Reference Graph Engine)"]
     end
     
-    subgraph Ghidra Headless Bridge [Port 8089]
+    subgraph GhidraBridge["Ghidra Headless Bridge (Port 8089)"]
         REST["GhidraMCP REST Server"]
         INLINE["/run_script_inline (Java Runtime)"]
         PROTO["/set_function_prototype"]

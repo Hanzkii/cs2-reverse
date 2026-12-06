@@ -13,7 +13,7 @@
 ```mermaid
 flowchart LR
     FS["IFileSystem (+0x30)"] -->|"AddFile (0x180002d20)"| BOM["Detect BOM (EF BB BF / FF FE)"]
-    BOM -->|UTF-16LE -> UTF-8| KV["LoadTokensFromKeyValues / KV3"]
+    BOM -->|"UTF-16LE to UTF-8"| KV["LoadTokensFromKeyValues / KV3"]
     KV -->|FNV-1a Lowercase| MAP["m_TokenMap (+0x238)"]
     MAP -->|Index| VAL["32B LocalizedValueEntry_t (+0x288)"]
     VAL -->|Offset| POOL["CUtlStringPool (+0x2a0)"]
