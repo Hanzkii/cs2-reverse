@@ -422,59 +422,111 @@ SpreadVector2D CWeaponAccuracyPipeline::CalculateSpreadVector(
     return result;
 }
 
+// client.dll @ 0x1807caab0 (CWeaponRecoilPattern::GenerateRecoilTable)
+void CWeaponAccuracyPipeline::GenerateRecoilTable(
+    const CCSWeaponBaseVData_Accuracy& vdata,
+    RecoilTableEntry outTable[64]
+) {
+    CUniformRandomStream rng(vdata.m_nRecoilSeed);
+    float prevAngle = 0.0f;
+    float prevMag = 0.0f;
+    for (int32_t i = 0; i < 64; ++i) {
+        float angle = vdata.m_flRecoilAngle +
+                      rng.RandomFloat(-vdata.m_flRecoilAngleVariance, vdata.m_flRecoilAngleVariance);
+        float mag = vdata.m_flRecoilMagnitude +
+                    rng.RandomFloat(-vdata.m_flRecoilMagnitudeVariance, vdata.m_flRecoilMagnitudeVariance);
+        if (vdata.m_bIsFullAuto && i >= 1) {
+            angle = prevAngle + (angle - prevAngle) * 0.55f;
+            mag   = prevMag + (mag - prevMag) * 0.55f;
+        }
+        if (vdata.m_bIsFullAuto && i < 4) {
+            mag *= (static_cast<float>(i) * 0.25f * 0.25f + 0.75f);
+        }
+        outTable[i].angleDeg = angle;
+        outTable[i].magnitude = mag;
+        prevAngle = angle;
+        prevMag = mag;
+    }
+}
+
 void CWeaponAccuracyPipeline::OnWeaponFired(
     WeaponAccuracyState& state,
     const CCSWeaponBaseVData_Accuracy& vdata,
     AimPunchState& punchState,
     float curTime
 ) {
-    // 1. Fire Inaccuracy impulse
+    // 1. Fire Inaccuracy impulse (client.dll @ 0x18080a5a0)
     state.m_fAccuracyPenalty += vdata.m_flInaccuracyFire;
+
+    // 2. Deterministic recoil table lookup at m_iRecoilIndex BEFORE incrementing (client.dll @ 0x180822870 & 0x1807cc830)
+    RecoilTableEntry table[64]{};
+    GenerateRecoilTable(vdata, table);
+    const RecoilTableEntry& entry = table[static_cast<uint32_t>(state.m_iRecoilIndex) & 0x3Fu];
+
+    // 3. Apply recoil impulse to m_aimPunchAngleVel (client.dll @ 0x18085df00)
+    const float angleRad = entry.angleDeg * DEG2RAD;
+    punchState.m_aimPunchAngleVel.pitch -= std::cos(angleRad) * entry.magnitude;
+    punchState.m_aimPunchAngleVel.yaw   -= std::sin(angleRad) * entry.magnitude;
+
     state.m_flRecoilIndex += 1.0f;
     state.m_iRecoilIndex += 1;
     state.m_fLastShotTime = curTime;
-
-    // 2. Recoil punch kick impulse (pitch kicks upward, yaw has directional spread)
-    float punchPitch = vdata.m_flRecoilMagnitude * 0.055f;
-    punchState.m_aimPunchAngle.pitch -= punchPitch;
-    punchState.m_aimPunchAngleVel.pitch -= punchPitch * 20.0f;
 }
 
-// FUN_18085dc60 @ RVA 0x0085dc60 & FUN_18084d8b0 @ RVA 0x0084d8b0
+// client.dll @ 0x18084daf0 (CPlayer_AimPunchServices::EvaluateAimPunchDecay)
 void CWeaponAccuracyPipeline::SimulateAimPunchDecay(
     AimPunchState& punchState,
     float dt,
     float dampingRate
 ) {
-    // Second-order spring integration with exponential velocity damping (-4.5f rate)
-    float velDamping = std::exp(-dampingRate * dt);
+    // CS2 integrates aim punch on 128Hz substeps (0.0078125s):
+    //   angle *= exp(-0.0625)  [-8.0 * subDt]
+    //   quadratic deadzone 0.140625 (0.375^2)
+    //   vel *= exp(-4.5 * subDt), clamped to 0 below 0.03125
+    //   angle += vel * subDt
+    constexpr float kSubStep = 1.0f / 128.0f;
+    const int steps = std::max(1, static_cast<int>(std::round(dt / kSubStep)));
+    const float stepDt = dt / static_cast<float>(steps);
+    const float angleDecay = std::exp(-8.0f * stepDt);
+    const float velDecay = std::exp(-dampingRate * stepDt);
 
-    punchState.m_aimPunchAngleVel.pitch *= velDamping;
-    punchState.m_aimPunchAngleVel.yaw   *= velDamping;
-    punchState.m_aimPunchAngleVel.roll  *= velDamping;
+    for (int s = 0; s < steps; ++s) {
+        punchState.m_aimPunchAngle.pitch *= angleDecay;
+        punchState.m_aimPunchAngle.yaw   *= angleDecay;
+        punchState.m_aimPunchAngle.roll  *= angleDecay;
 
-    // Integrate angle from velocity
-    punchState.m_aimPunchAngle.pitch += punchState.m_aimPunchAngleVel.pitch * dt;
-    punchState.m_aimPunchAngle.yaw   += punchState.m_aimPunchAngleVel.yaw * dt;
-    punchState.m_aimPunchAngle.roll  += punchState.m_aimPunchAngleVel.roll * dt;
+        const float magSqr = punchState.m_aimPunchAngle.pitch * punchState.m_aimPunchAngle.pitch +
+                             punchState.m_aimPunchAngle.yaw   * punchState.m_aimPunchAngle.yaw +
+                             punchState.m_aimPunchAngle.roll  * punchState.m_aimPunchAngle.roll;
+        if (magSqr <= 0.140625f) {
+            punchState.m_aimPunchAngle = {0.0f, 0.0f, 0.0f};
+        } else {
+            const float scale = 1.0f - (0.140625f / magSqr);
+            punchState.m_aimPunchAngle.pitch *= scale;
+            punchState.m_aimPunchAngle.yaw   *= scale;
+            punchState.m_aimPunchAngle.roll  *= scale;
+        }
 
-    // Deadzone filter: 0.140625 threshold (0.375^2)
-    float magSqr = punchState.m_aimPunchAngle.pitch * punchState.m_aimPunchAngle.pitch +
-                   punchState.m_aimPunchAngle.yaw   * punchState.m_aimPunchAngle.yaw +
-                   punchState.m_aimPunchAngle.roll  * punchState.m_aimPunchAngle.roll;
+        punchState.m_aimPunchAngleVel.pitch *= velDecay;
+        punchState.m_aimPunchAngleVel.yaw   *= velDecay;
+        punchState.m_aimPunchAngleVel.roll  *= velDecay;
 
-    if (magSqr <= 0.140625f) {
-        punchState.m_aimPunchAngle = {0.0f, 0.0f, 0.0f};
-        punchState.m_aimPunchAngleVel = {0.0f, 0.0f, 0.0f};
-    } else {
-        float scale = 1.0f - (0.140625f / magSqr);
-        punchState.m_aimPunchAngle.pitch *= scale;
-        punchState.m_aimPunchAngle.yaw   *= scale;
-        punchState.m_aimPunchAngle.roll  *= scale;
+        const float velMag = std::sqrt(
+            punchState.m_aimPunchAngleVel.pitch * punchState.m_aimPunchAngleVel.pitch +
+            punchState.m_aimPunchAngleVel.yaw   * punchState.m_aimPunchAngleVel.yaw +
+            punchState.m_aimPunchAngleVel.roll  * punchState.m_aimPunchAngleVel.roll);
+        if (velMag < 0.03125f) {
+            punchState.m_aimPunchAngleVel = {0.0f, 0.0f, 0.0f};
+        }
+
+        punchState.m_aimPunchAngle.pitch += punchState.m_aimPunchAngleVel.pitch * stepDt;
+        punchState.m_aimPunchAngle.yaw   += punchState.m_aimPunchAngleVel.yaw * stepDt;
+        punchState.m_aimPunchAngle.roll  += punchState.m_aimPunchAngleVel.roll * stepDt;
+
+        punchState.m_aimPunchAngle.pitch = ClampFloat(punchState.m_aimPunchAngle.pitch, -89.0f, 89.0f);
+        punchState.m_aimPunchAngle.yaw   = ClampFloat(punchState.m_aimPunchAngle.yaw,   -89.0f, 89.0f);
+        punchState.m_aimPunchAngle.roll  = ClampFloat(punchState.m_aimPunchAngle.roll,  -89.0f, 89.0f);
     }
-
-    // Clamp pitch to [-89.0f, +89.0f]
-    punchState.m_aimPunchAngle.pitch = ClampFloat(punchState.m_aimPunchAngle.pitch, -89.0f, 89.0f);
 }
 
 Vector3 CWeaponAccuracyPipeline::CalculateSpreadConeRay(
@@ -483,10 +535,11 @@ Vector3 CWeaponAccuracyPipeline::CalculateSpreadConeRay(
     const Vector3& right,
     const Vector3& up
 ) {
+    // client.dll @ 0x180888000: (fwd - right * spreadX) + up * spreadY
     Vector3 ray = {
-        forward.x + right.x * spreadVec.x + up.x * spreadVec.y,
-        forward.y + right.y * spreadVec.x + up.y * spreadVec.y,
-        forward.z + right.z * spreadVec.x + up.z * spreadVec.y
+        forward.x - right.x * spreadVec.x + up.x * spreadVec.y,
+        forward.y - right.y * spreadVec.x + up.y * spreadVec.y,
+        forward.z - right.z * spreadVec.x + up.z * spreadVec.y
     };
 
     return NormalizeVector(ray);

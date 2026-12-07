@@ -42,3 +42,6 @@ temp/
 tools/temp/
 tmp/
 tests/
+
+# Separated sandbox repository (https://github.com/Hanzkii/cs2-Sandbox)
+sandbox/

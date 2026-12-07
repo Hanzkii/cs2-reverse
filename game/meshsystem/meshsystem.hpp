@@ -24,6 +24,23 @@ struct MeshResourceRecord {
     CMorphSetData morph_set{};
 };
 
+/**
+ * @brief Deserialized MDAT bone entry (0x60 = 96 bytes in memory).
+ * Reconstructed from meshsystem.dll @ SkeletonBoneBounds_t::Deserialize (0x1800894d0).
+ */
+struct SkeletonBoneBounds_t {
+    std::string m_boneName;
+    std::string m_parentName;
+    float m_invBindPose[12]{
+        1.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, 1.0f, 0.0f
+    };
+    float m_bboxMin[3]{0.0f, 0.0f, 0.0f};
+    float m_bboxMax[3]{0.0f, 0.0f, 0.0f};
+    float m_flSphereRadius{0.0f};
+};
+
 class CMeshSystem final : public IMeshSystem {
 public:
     CMeshSystem() noexcept = default;

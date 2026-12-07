@@ -51,4 +51,17 @@
 ## 8. Ghidra Project Persistence Guardrail
 - **Mandatory Progress Saving**: Whenever labels, bookmarks, function signatures, variables, or decompiled prototypes are modified via `ghidra-mcp`, or prior to concluding any reverse-engineering task, agents MUST explicitly invoke `save_all_programs` (or `save_program`). Never leave modified binaries unsaved in the Ghidra project workspace.
 
+## 9. Zero-Hallucination & Strict Reversing-Only Mandate
+- **No Unverified or Invented Game Logic**: NEVER guess, approximate, or invent CS2 behavior, magic numbers, struct layouts, vtable indices, weapon stats, camera/viewmodel offsets, or animation/physics math. If an implementation detail is unknown, **STOP coding** and reverse it from the CS2 binaries in Ghidra (`ghidra-mcp`) or inspect the compiled VPK assets (`*.vdata_c`, `*.vmdl_c`, `*.vnmclip_c`, `*.vnmskel_c`) first.
+- **Mandatory Binary Provenance**: Every function, class, struct offset, enum, and constant implemented under `game/` or `sdk/` MUST be proven to exist in CS2 binaries or compiled game data, with explicit provenance cited in code comments and responses:
+  - **Binary Logic**: `<binary>.dll @ 0x<VA>` (and registered as a 100% unique pattern in `data/function_signatures.json`).
+  - **Schema / Asset Data**: Exact SchemaSystem class/field (`m_*`) or VPK resource path + KV3 field name.
+- **Strict Prohibition on Custom Code in `game/` & `sdk/`**:
+  - Do NOT write custom gameplay, animation, rendering, physics, or UI workarounds inside `game/` or `sdk/`. Every subsystem there must be a clean-room reconstruction of verified CS2 code.
+  - Any symbol, offset, or behavior not directly observed in Ghidra decompilation, memory inspection, or VPK data during the session MUST NOT be claimed or implemented.
+- **Compatibility Layer Exception (Host Bridge Only)**:
+  - Writing custom code is **strictly permitted only** for the thin compatibility/host layer (e.g. `sandbox/` Win32 windowing, DXGI/DX11 swapchain, D2D/UI presentation, input polling, and VPK/file I/O) that bridges verified CS2 binary definitions (`game/` and `sdk/`) to our custom engine.
+  - The compatibility layer MUST NOT re-implement, override, or hardcode game rules, weapon properties, viewmodel poses, or simulation formulas—it may only marshal data into and out of the verified `game/`/`sdk/` APIs.
+
+
 

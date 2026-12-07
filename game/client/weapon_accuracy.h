@@ -40,10 +40,20 @@ struct CCSWeaponBaseVData_Accuracy {
     float m_flRecoilAngleVariance = 0.0f;
     float m_flRecoilMagnitude = 21.0f;
     float m_flRecoilMagnitudeVariance = 1.0f;
+    int32_t m_nRecoilSeed = 0;
+    bool m_bIsFullAuto = true;
 
     float m_flCycleTime = 0.09f;
     float m_flMaxSpeed = 250.0f;
     int32_t m_nNumBullets = 1;
+};
+
+/**
+ * @brief Single entry in CS2's 64-shot deterministic recoil pattern table (client.dll @ 0x1807caab0).
+ */
+struct RecoilTableEntry {
+    float angleDeg = 0.0f;
+    float magnitude = 0.0f;
 };
 
 /**
@@ -87,15 +97,25 @@ struct AimPunchState {
 };
 
 /**
- * @brief Evaluates effective camera view punch angle using authoritative 2.0x factor.
+ * @brief Evaluates effective bullet-firing punch angle (weapon_recoil_scale = 2.0f, client.dll @ 0x18084daf0)
+ * and camera view tracking angle (view_recoil_tracking = 0.45f).
  */
 constexpr float AIM_PUNCH_VIEW_FACTOR = 2.0f;
+constexpr float VIEW_RECOIL_TRACKING = 0.45f;
 
 inline QAngle GetEffectiveViewPunchAngle(const AimPunchState& punchState) noexcept {
     return {
         punchState.m_aimPunchAngle.pitch * AIM_PUNCH_VIEW_FACTOR,
         punchState.m_aimPunchAngle.yaw   * AIM_PUNCH_VIEW_FACTOR,
         punchState.m_aimPunchAngle.roll  * AIM_PUNCH_VIEW_FACTOR
+    };
+}
+
+inline QAngle GetCameraViewPunchAngle(const AimPunchState& punchState) noexcept {
+    return {
+        punchState.m_aimPunchAngle.pitch * VIEW_RECOIL_TRACKING,
+        punchState.m_aimPunchAngle.yaw   * VIEW_RECOIL_TRACKING,
+        punchState.m_aimPunchAngle.roll  * VIEW_RECOIL_TRACKING
     };
 }
 
@@ -249,6 +269,14 @@ public:
         float spread,
         float recoilIndex,
         const AccuracyConVars& cvars
+    );
+
+    /**
+     * @brief Generates CS2's 64-shot recoil table from m_nRecoilSeed and vdata variance (client.dll @ 0x1807caab0).
+     */
+    static void GenerateRecoilTable(
+        const CCSWeaponBaseVData_Accuracy& vdata,
+        RecoilTableEntry outTable[64]
     );
 
     /**

@@ -2,6 +2,7 @@
 #define CS2_CLIENT_BONE_SETUP_H
 
 #include <cstdint>
+#include <string>
 #include <vector>
 #include <memory>
 #include "../shared/skeleton.h"
@@ -177,6 +178,63 @@ private:
     float m_flLastBoneSetupTime{-1.0f};
     float m_flPrevSimulationTime{0.0f};
     float m_flSimulationTime{0.0f};
+};
+
+// ============================================================================
+// First-Person ViewModel Arm & Glove Solver (CViewModelArmSolver)
+// Combines client.dll @ AnimGraph_BindHandBones (0x180709000),
+// meshsystem.dll @ SkeletonBoneBounds_t::m_invBindPose (0x1800894d0), and
+// animationsystem.dll @ CTwoBoneIKSolver::Solve (0x1802f96f0).
+// ============================================================================
+class CViewModelArmSolver {
+public:
+    struct HandTarget {
+        Vector3D position{0.0f, 0.0f, 0.0f};
+        float qx{0.0f}, qy{0.0f}, qz{0.0f}, qw{1.0f};
+        float fingerCurl{0.35f}; // [0..1] grip curl for child finger bones
+        bool alignWithForearm{false};
+        float wristRollRad{0.0f};
+    };
+
+    struct ArmIndices {
+        int clavicle{-1};
+        int upper{-1};
+        int lower{-1};
+        int hand{-1};
+        float lenUpper{10.0f};
+        float lenLower{10.0f};
+    };
+
+    void InitSkeleton(
+        const std::vector<std::string>& boneNames,
+        const std::vector<int>& parents,
+        const std::vector<CTransform>& localBindPose,
+        bool bindPoseIsWorldSpace = false) noexcept;
+
+    void SolveHandsAndArms(
+        const HandTarget& leftHand,
+        const HandTarget& rightHand,
+        const Vector3D& shoulderL,
+        const Vector3D& shoulderR,
+        const Vector3D& elbowPoleL,
+        const Vector3D& elbowPoleR,
+        std::vector<matrix3x4_t>& outSkinMatrices) const noexcept;
+
+    [[nodiscard]] bool IsValid() const noexcept {
+        return !m_bindWorld.empty() && m_left.hand >= 0 && m_right.hand >= 0;
+    }
+
+    [[nodiscard]] const ArmIndices& GetLeftArm() const noexcept { return m_left; }
+    [[nodiscard]] const ArmIndices& GetRightArm() const noexcept { return m_right; }
+
+private:
+    std::vector<std::string> m_boneNames;
+    std::vector<int> m_parents;
+    std::vector<CTransform> m_localBind;
+    std::vector<CTransform> m_bindWorld;
+    std::vector<CTransform> m_invBindWorld;
+    ArmIndices m_left{};
+    ArmIndices m_right{};
 };
 
 } // namespace cs2::client

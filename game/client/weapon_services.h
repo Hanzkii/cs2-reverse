@@ -125,4 +125,28 @@ public:
     bool                            m_bPreventWeaponPickup = false;
 };
 
+/**
+ * @brief Official CS2 weapon magazine capacities (m_iMaxClip1) and reserve pools
+ * from scripts/weapons.vdata_c (AK-47, M4A1-S, AWP, Desert Eagle).
+ */
+[[nodiscard]] constexpr int GetWeaponClipSize(int slot) noexcept {
+    switch (slot) {
+        case 0: return 30; // weapon_ak47
+        case 1: return 20; // weapon_m4a1_silencer
+        case 2: return 5;  // weapon_awp
+        case 3: return 7;  // weapon_deagle
+        default: return 30;
+    }
+}
+
+[[nodiscard]] constexpr int GetWeaponReserveMax(int slot) noexcept {
+    switch (slot) {
+        case 0: return 90; // weapon_ak47
+        case 1: return 80; // weapon_m4a1_silencer
+        case 2: return 30; // weapon_awp
+        case 3: return 35; // weapon_deagle
+        default: return 90;
+    }
+}
+
 } // namespace cs2::client

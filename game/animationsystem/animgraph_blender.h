@@ -229,6 +229,92 @@ public:
         bool useSlerp = false) noexcept;
 };
 
+/**
+ * @brief Decodes a 48-bit (3 x uint16_t) quantized quaternion.
+ * Reconstructed from animationsystem.dll @ Quaternion48_DecodeBatch (0x180496140).
+ */
+[[nodiscard]] Quaternion DecodeQuaternion48(const uint16_t w[3]) noexcept;
+
+/**
+ * @brief Decodes an IEEE-754 half-precision (16-bit) float.
+ * Reconstructed from animationsystem.dll @ Float16_DecodeVector3Batch (0x180495e80).
+ */
+[[nodiscard]] float DecodeFloat16(uint16_t h) noexcept;
+
+/**
+ * @brief Decodes a 48-bit (3 x uint16_t) Float16 Vector3.
+ */
+[[nodiscard]] Vector3 DecodeFloat16Vector3(const uint16_t w[3]) noexcept;
+
+/**
+ * @brief Reconstructed CCompressedAnimQuaternion::Decode (animationsystem.dll @ 0x18047d160).
+ */
+class CCompressedAnimQuaternion {
+public:
+    static int Decode(
+        const uint8_t* buf,
+        size_t bufSize,
+        int frame,
+        std::vector<uint16_t>& outBoneIds,
+        std::vector<Quaternion>& outQuats) noexcept;
+};
+
+/**
+ * @brief Reconstructed CCompressedAnimVector3::Decode (animationsystem.dll @ 0x18047ba10).
+ */
+class CCompressedAnimVector3 {
+public:
+    static int Decode(
+        const uint8_t* buf,
+        size_t bufSize,
+        int frame,
+        std::vector<uint16_t>& outBoneIds,
+        std::vector<Vector3>& outVecs) noexcept;
+};
+
+/**
+ * @brief Quantization range for CNmClip translation/scale tracks.
+ */
+struct NmCompressionRange_t {
+    float m_flRangeStart{0.0f};
+    float m_flRangeLength{0.0f};
+};
+
+/**
+ * @brief Per-track compression settings (0x50 bytes in animationsystem.dll).
+ */
+struct NmCompressionSettings_t {
+    NmCompressionRange_t m_translationRangeX{};
+    NmCompressionRange_t m_translationRangeY{};
+    NmCompressionRange_t m_translationRangeZ{};
+    NmCompressionRange_t m_scaleRange{1.0f, 0.0f};
+    int32_t m_nTrackReadOffset{0};
+    Quaternion m_constantRotation{0.0f, 0.0f, 0.0f, 1.0f};
+    bool m_bIsRotationStatic{true};
+    bool m_bIsTranslationStatic{true};
+    bool m_bIsScaleStatic{true};
+};
+
+/**
+ * @brief Clean-room CNmClip (.vnmclip_c) decoder.
+ * Reconstructed from animationsystem.dll @ CNmClip::DecodeTrackPose (0x180398ca0).
+ */
+struct CNmClipData {
+    uint32_t m_nNumFrames{0};
+    float m_flDuration{0.0f};
+    std::vector<uint16_t> m_compressedPoseData;
+    std::vector<NmCompressionSettings_t> m_trackCompressionSettings;
+    std::vector<int32_t> m_compressedPoseOffsets;
+    bool m_bIsAdditive{false};
+
+    [[nodiscard]] bool IsValid() const noexcept {
+        return m_nNumFrames > 0 && !m_trackCompressionSettings.empty();
+    }
+
+    [[nodiscard]] BoneTransform DecodeTrackPose(size_t trackIdx, uint32_t frame) const noexcept;
+    void SamplePose(float timeSec, bool loop, std::vector<BoneTransform>& outLocalPose) const noexcept;
+};
+
 } // namespace cs2::animationsystem
 
 #endif // CS2_ANIMGRAPH_BLENDER_H

@@ -1,4 +1,6 @@
 #include "bone_setup.h"
+#include "../animationsystem/two_bone_ik.h"
+#include <algorithm>
 #include <cstring>
 #include <cmath>
 
@@ -170,6 +172,305 @@ bool C_BaseEntityAnimGraph::GetHitboxWorldBounds(const CHitBox& hitbox, Vector3D
     };
 
     return true;
+}
+
+// ============================================================================
+// CViewModelArmSolver Implementation
+// ============================================================================
+namespace {
+
+inline CTransform InvertRigidTransform(const CTransform& t) noexcept {
+    CTransform inv;
+    inv.qx = -t.qx;
+    inv.qy = -t.qy;
+    inv.qz = -t.qz;
+    inv.qw = t.qw;
+    inv.scale = (std::abs(t.scale) > 1e-6f) ? (1.0f / t.scale) : 1.0f;
+    const Vector3D rp = inv.RotateVector({t.px, t.py, t.pz});
+    inv.px = -rp.x * inv.scale;
+    inv.py = -rp.y * inv.scale;
+    inv.pz = -rp.z * inv.scale;
+    return inv;
+}
+
+inline void NormalizeQuat(float& qx, float& qy, float& qz, float& qw) noexcept {
+    const float lenSq = qx * qx + qy * qy + qz * qz + qw * qw;
+    if (lenSq > 1e-8f) {
+        const float inv = 1.0f / std::sqrt(lenSq);
+        qx *= inv; qy *= inv; qz *= inv; qw *= inv;
+    } else {
+        qx = 0.0f; qy = 0.0f; qz = 0.0f; qw = 1.0f;
+    }
+}
+
+inline CTransform QuatMulTransform(
+    float ax, float ay, float az, float aw,
+    const CTransform& b,
+    const Vector3D& pos) noexcept {
+    CTransform out;
+    out.qx = aw * b.qx + ax * b.qw + ay * b.qz - az * b.qy;
+    out.qy = aw * b.qy - ax * b.qz + ay * b.qw + az * b.qx;
+    out.qz = aw * b.qz + ax * b.qy - ay * b.qx + az * b.qw;
+    out.qw = aw * b.qw - ax * b.qx - ay * b.qy - az * b.qz;
+    NormalizeQuat(out.qx, out.qy, out.qz, out.qw);
+    out.px = pos.x;
+    out.py = pos.y;
+    out.pz = pos.z;
+    out.scale = b.scale;
+    return out;
+}
+
+inline void QuatFromTwoVectors(
+    const Vector3D& fromVec,
+    const Vector3D& toVec,
+    float& outX, float& outY, float& outZ, float& outW) noexcept {
+    const float fLen = std::sqrt(fromVec.x * fromVec.x + fromVec.y * fromVec.y + fromVec.z * fromVec.z);
+    const float tLen = std::sqrt(toVec.x * toVec.x + toVec.y * toVec.y + toVec.z * toVec.z);
+    if (fLen < 1e-6f || tLen < 1e-6f) {
+        outX = 0.0f; outY = 0.0f; outZ = 0.0f; outW = 1.0f;
+        return;
+    }
+    const Vector3D u{fromVec.x / fLen, fromVec.y / fLen, fromVec.z / fLen};
+    const Vector3D v{toVec.x / tLen, toVec.y / tLen, toVec.z / tLen};
+    const float dot = std::clamp(u.x * v.x + u.y * v.y + u.z * v.z, -1.0f, 1.0f);
+    if (dot > 0.9999f) {
+        outX = 0.0f; outY = 0.0f; outZ = 0.0f; outW = 1.0f;
+        return;
+    }
+    if (dot < -0.9999f) {
+        // 180-degree rotation around any orthogonal axis
+        Vector3D axis{1.0f, 0.0f, 0.0f};
+        if (std::abs(u.x) > 0.9f) axis = {0.0f, 1.0f, 0.0f};
+        const Vector3D ortho{
+            u.y * axis.z - u.z * axis.y,
+            u.z * axis.x - u.x * axis.z,
+            u.x * axis.y - u.y * axis.x
+        };
+        outX = ortho.x; outY = ortho.y; outZ = ortho.z; outW = 0.0f;
+        NormalizeQuat(outX, outY, outZ, outW);
+        return;
+    }
+    outX = u.y * v.z - u.z * v.y;
+    outY = u.z * v.x - u.x * v.z;
+    outZ = u.x * v.y - u.y * v.x;
+    outW = 1.0f + dot;
+    NormalizeQuat(outX, outY, outZ, outW);
+}
+
+inline float VecDist(const Vector3D& a, const Vector3D& b) noexcept {
+    const float dx = b.x - a.x;
+    const float dy = b.y - a.y;
+    const float dz = b.z - a.z;
+    return std::sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+} // namespace
+
+void CViewModelArmSolver::InitSkeleton(
+    const std::vector<std::string>& boneNames,
+    const std::vector<int>& parents,
+    const std::vector<CTransform>& localBindPose,
+    bool bindPoseIsWorldSpace) noexcept {
+
+    m_boneNames = boneNames;
+    m_parents = parents;
+    m_localBind = localBindPose;
+
+    const size_t n = std::min({m_boneNames.size(), m_parents.size(), m_localBind.size()});
+    m_bindWorld.resize(n);
+    m_invBindWorld.resize(n);
+    m_left = {};
+    m_right = {};
+
+    auto findBone = [&](const char* target) -> int {
+        for (size_t i = 0; i < n; ++i) {
+            if (m_boneNames[i] == target) return static_cast<int>(i);
+        }
+        return -1;
+    };
+
+    // Resolve bone indices matching client.dll @ AnimGraph_BindHandBones (0x180709000)
+    m_left.clavicle = findBone("clavicle_L");
+    m_left.upper    = findBone("arm_upper_L");
+    m_left.lower    = findBone("arm_lower_L");
+    m_left.hand     = findBone("hand_L");
+
+    m_right.clavicle = findBone("clavicle_R");
+    m_right.upper    = findBone("arm_upper_R");
+    m_right.lower    = findBone("arm_lower_R");
+    m_right.hand     = findBone("hand_R");
+
+    if (bindPoseIsWorldSpace) {
+        // Input poses are already in model/world space (e.g. from VMDL MDAT/bbox extraction).
+        // Fill any missing intermediate joint (such as arm_lower_L/R at origin) by midpointing
+        // between its parent and child, then derive m_localBind = inv(world[parent]) * world[i].
+        m_bindWorld = m_localBind;
+        auto fixZeroMid = [&](int upperIdx, int lowerIdx, int handIdx) {
+            if (upperIdx >= 0 && lowerIdx >= 0 && handIdx >= 0) {
+                const auto& lPos = m_bindWorld[lowerIdx];
+                if (std::abs(lPos.px) < 1e-4f && std::abs(lPos.py) < 1e-4f && std::abs(lPos.pz) < 1e-4f) {
+                    const auto& u = m_bindWorld[upperIdx];
+                    const auto& h = m_bindWorld[handIdx];
+                    m_bindWorld[lowerIdx].px = 0.5f * (u.px + h.px);
+                    m_bindWorld[lowerIdx].py = 0.5f * (u.py + h.py);
+                    m_bindWorld[lowerIdx].pz = 0.5f * (u.pz + h.pz);
+                }
+            }
+        };
+        fixZeroMid(m_left.upper, m_left.lower, m_left.hand);
+        fixZeroMid(m_right.upper, m_right.lower, m_right.hand);
+
+        for (size_t i = 0; i < n; ++i) {
+            const int p = m_parents[i];
+            if (p >= 0 && static_cast<size_t>(p) < n) {
+                const CTransform invP = InvertRigidTransform(m_bindWorld[p]);
+                CTransform::ConcatenateTransforms(invP, m_bindWorld[i], &m_localBind[i]);
+            } else {
+                m_localBind[i] = m_bindWorld[i];
+            }
+            m_invBindWorld[i] = InvertRigidTransform(m_bindWorld[i]);
+        }
+    } else {
+        // Compute world-space bind pose and exact m_invBindPose per bone from parent-space transforms
+        for (size_t i = 0; i < n; ++i) {
+            const int p = m_parents[i];
+            if (p >= 0 && static_cast<size_t>(p) < i) {
+                CTransform::ConcatenateTransforms(m_bindWorld[p], m_localBind[i], &m_bindWorld[i]);
+            } else {
+                m_bindWorld[i] = m_localBind[i];
+            }
+            m_invBindWorld[i] = InvertRigidTransform(m_bindWorld[i]);
+        }
+    }
+
+    auto measureArm = [&](ArmIndices& arm) {
+        if (arm.upper >= 0 && arm.lower >= 0 && arm.hand >= 0) {
+            const Vector3D pU = m_bindWorld[arm.upper].GetPosition();
+            const Vector3D pL = m_bindWorld[arm.lower].GetPosition();
+            const Vector3D pH = m_bindWorld[arm.hand].GetPosition();
+            arm.lenUpper = std::max(1.0f, VecDist(pU, pL));
+            arm.lenLower = std::max(1.0f, VecDist(pL, pH));
+        }
+    };
+    measureArm(m_left);
+    measureArm(m_right);
+}
+
+void CViewModelArmSolver::SolveHandsAndArms(
+    const HandTarget& leftHand,
+    const HandTarget& rightHand,
+    const Vector3D& shoulderL,
+    const Vector3D& shoulderR,
+    const Vector3D& elbowPoleL,
+    const Vector3D& elbowPoleR,
+    std::vector<matrix3x4_t>& outSkinMatrices) const noexcept {
+
+    const size_t n = m_bindWorld.size();
+    outSkinMatrices.resize(n);
+    if (n == 0) return;
+
+    std::vector<CTransform> curWorld = m_bindWorld;
+    std::vector<bool> boneOverridden(n, false);
+
+    auto solveSide = [&](const ArmIndices& arm, const HandTarget& target, const Vector3D& shoulderPos, const Vector3D& pole) {
+        if (arm.upper < 0 || arm.lower < 0 || arm.hand < 0) return;
+
+        using IK = cs2::animationsystem::CTwoBoneIKSolver;
+        const auto ik = IK::Solve(
+            {shoulderPos.x, shoulderPos.y, shoulderPos.z},
+            {target.position.x, target.position.y, target.position.z},
+            {pole.x, pole.y, pole.z},
+            arm.lenUpper,
+            arm.lenLower);
+
+        const Vector3D pRoot{ik.rootPos.x, ik.rootPos.y, ik.rootPos.z};
+        const Vector3D pMid{ik.midPos.x, ik.midPos.y, ik.midPos.z};
+        const Vector3D pEff{ik.effectorPos.x, ik.effectorPos.y, ik.effectorPos.z};
+
+        const Vector3D bindU = m_bindWorld[arm.upper].GetPosition();
+        const Vector3D bindL = m_bindWorld[arm.lower].GetPosition();
+        const Vector3D bindH = m_bindWorld[arm.hand].GetPosition();
+
+        const Vector3D bindDirU{bindL.x - bindU.x, bindL.y - bindU.y, bindL.z - bindU.z};
+        const Vector3D curDirU{pMid.x - pRoot.x, pMid.y - pRoot.y, pMid.z - pRoot.z};
+        float dqUx = 0, dqUy = 0, dqUz = 0, dqUw = 1;
+        QuatFromTwoVectors(bindDirU, curDirU, dqUx, dqUy, dqUz, dqUw);
+        curWorld[arm.upper] = QuatMulTransform(dqUx, dqUy, dqUz, dqUw, m_bindWorld[arm.upper], pRoot);
+        boneOverridden[arm.upper] = true;
+
+        const Vector3D bindDirL{bindH.x - bindL.x, bindH.y - bindL.y, bindH.z - bindL.z};
+        const Vector3D curDirL{pEff.x - pMid.x, pEff.y - pMid.y, pEff.z - pMid.z};
+        float dqLx = 0, dqLy = 0, dqLz = 0, dqLw = 1;
+        QuatFromTwoVectors(bindDirL, curDirL, dqLx, dqLy, dqLz, dqLw);
+        curWorld[arm.lower] = QuatMulTransform(dqLx, dqLy, dqLz, dqLw, m_bindWorld[arm.lower], pMid);
+        boneOverridden[arm.lower] = true;
+
+        if (target.alignWithForearm) {
+            // Align wrist smoothly with forearm direction + axial roll around forearm
+            const float fLen = std::sqrt(curDirL.x * curDirL.x + curDirL.y * curDirL.y + curDirL.z * curDirL.z);
+            Vector3D axis = (fLen > 1e-6f)
+                ? Vector3D{curDirL.x / fLen, curDirL.y / fLen, curDirL.z / fLen}
+                : Vector3D{1.0f, 0.0f, 0.0f};
+            const float half = target.wristRollRad * 0.5f;
+            const float s = std::sin(half);
+            const float c = std::cos(half);
+            curWorld[arm.hand] = QuatMulTransform(
+                axis.x * s, axis.y * s, axis.z * s, c,
+                curWorld[arm.lower],
+                pEff);
+        } else {
+            curWorld[arm.hand] = CTransform(
+                target.qx, target.qy, target.qz, target.qw,
+                pEff.x, pEff.y, pEff.z, 1.0f);
+        }
+        boneOverridden[arm.hand] = true;
+
+        if (arm.clavicle >= 0) {
+            // Pull clavicle slightly toward solved shoulder root without collapsing it
+            curWorld[arm.clavicle] = QuatMulTransform(
+                dqUx, dqUy, dqUz, dqUw,
+                m_bindWorld[arm.clavicle],
+                {pRoot.x - (bindU.x - m_bindWorld[arm.clavicle].px),
+                 pRoot.y - (bindU.y - m_bindWorld[arm.clavicle].py),
+                 pRoot.z - (bindU.z - m_bindWorld[arm.clavicle].pz)});
+            boneOverridden[arm.clavicle] = true;
+        }
+    };
+
+    solveSide(m_left, leftHand, shoulderL, elbowPoleL);
+    solveSide(m_right, rightHand, shoulderR, elbowPoleR);
+
+    // Propagate all child bones (twist bones, wrists, fingers) cleanly in topological order
+    for (size_t i = 0; i < n; ++i) {
+        if (boneOverridden[i]) continue;
+        const int p = m_parents[i];
+        if (p >= 0 && static_cast<size_t>(p) < i) {
+            CTransform local = m_localBind[i];
+            const std::string& bname = m_boneNames[i];
+            if (bname.rfind("finger_", 0) == 0 && bname.find("_meta_") == std::string::npos) {
+                const bool isLeft = (bname.size() >= 2 && bname[bname.size() - 1] == 'L');
+                const float curl = isLeft ? leftHand.fingerCurl : rightHand.fingerCurl;
+                if (curl > 1e-4f) {
+                    const float halfAng = curl * 0.42f;
+                    const float sz = std::sin(halfAng);
+                    const float cz = std::cos(halfAng);
+                    const float nqx = local.qx * cz + local.qy * sz;
+                    const float nqy = local.qy * cz - local.qx * sz;
+                    const float nqz = local.qz * cz + local.qw * sz;
+                    const float nqw = local.qw * cz - local.qz * sz;
+                    local.qx = nqx; local.qy = nqy; local.qz = nqz; local.qw = nqw;
+                }
+            }
+            CTransform::ConcatenateTransforms(curWorld[p], local, &curWorld[i]);
+        }
+    }
+
+    // Compute final linear blend skinning palette: CurrentWorld[i] * InvBindWorld[i]
+    for (size_t i = 0; i < n; ++i) {
+        CTransform skin;
+        CTransform::ConcatenateTransforms(curWorld[i], m_invBindWorld[i], &skin);
+        outSkinMatrices[i] = skin.ToMatrix3x4();
+    }
 }
 
 } // namespace cs2::client
