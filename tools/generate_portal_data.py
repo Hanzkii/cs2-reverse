@@ -1679,7 +1679,7 @@ TOOLS_DATA = [
     {
         "id": "vtable_diff",
         "name": "vtable_diff.cpp",
-        "category": "VTable & RTTI Discovery",
+        "category": "RTTI & VTable Crawlers",
         "language": "C++20 (MSVC x64)",
         "targets": ["All CS2 Binaries"],
         "summary": "Native C++20 MSVC x64 RTTI CompleteObjectLocator & VTable extractor/differ.",

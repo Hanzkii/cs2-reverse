@@ -801,12 +801,47 @@
               Analysis &amp; Reverse-Engineering Tools
             </h1>
             <p class="text-slate-400 text-xs mt-1">
-              Python 3 and C++20 utilities for PE inspection, RTTI/VTable crawling, schema extraction, and signature scanning.
+              Zero-dependency <span class="text-amber-300 font-semibold">C++20 native executables</span> (<code class="text-amber-300">tools/build_tools.bat</code>) and Python 3 / Ghidra utilities for PE64 profiling, RIP-relative XREF scanning, RTTI/VTable diffing, and signature verification.
             </p>
           </div>
           <div class="flex items-center gap-2">
-            <span id="toolsTotalBadge" class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-mono font-bold">Utilities</span>
+            <button onclick="setToolSearch('C++20')" class="px-3 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold transition-colors cursor-pointer" title="Filter native C++20 tools">C++20 Native (6)</button>
+            <span id="toolsTotalBadge" class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-mono font-bold">44 Utilities</span>
           </div>
+        </div>
+
+        <!-- Native C++20 Toolchain Benchmark Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <button onclick="setToolSearch('scan_signatures.cpp')" class="text-left p-3 rounded-xl bg-slate-900/90 border border-emerald-500/25 hover:border-emerald-400/60 transition-colors cursor-pointer">
+            <div class="text-[11px] font-mono font-bold text-emerald-400">scan_signatures.exe</div>
+            <div class="text-sm font-mono font-bold text-white mt-0.5">4.617s / 0.346s</div>
+            <div class="text-[10px] text-slate-400">128k client / 23.4k archive</div>
+          </button>
+          <button onclick="setToolSearch('pe_profiler.cpp')" class="text-left p-3 rounded-xl bg-slate-900/90 border border-emerald-500/25 hover:border-emerald-400/60 transition-colors cursor-pointer">
+            <div class="text-[11px] font-mono font-bold text-emerald-400">pe_profiler.exe</div>
+            <div class="text-sm font-mono font-bold text-white mt-0.5">0.208s</div>
+            <div class="text-[10px] text-slate-400">45 DLLs, 2.2k schemas</div>
+          </button>
+          <button onclick="setToolSearch('xref_scan.cpp')" class="text-left p-3 rounded-xl bg-slate-900/90 border border-emerald-500/25 hover:border-emerald-400/60 transition-colors cursor-pointer">
+            <div class="text-[11px] font-mono font-bold text-emerald-400">xref_scan.exe</div>
+            <div class="text-sm font-mono font-bold text-white mt-0.5">0.102s</div>
+            <div class="text-[10px] text-slate-400">.rdata/.text RIP XREFs</div>
+          </button>
+          <button onclick="setToolSearch('vtable_diff.cpp')" class="text-left p-3 rounded-xl bg-slate-900/90 border border-emerald-500/25 hover:border-emerald-400/60 transition-colors cursor-pointer">
+            <div class="text-[11px] font-mono font-bold text-emerald-400">vtable_diff.exe</div>
+            <div class="text-sm font-mono font-bold text-white mt-0.5">0.050s</div>
+            <div class="text-[10px] text-slate-400">4,313 RTTI VTables</div>
+          </button>
+          <button onclick="setToolSearch('generate_docs_bundle.cpp')" class="text-left p-3 rounded-xl bg-slate-900/90 border border-emerald-500/25 hover:border-emerald-400/60 transition-colors cursor-pointer">
+            <div class="text-[11px] font-mono font-bold text-emerald-400">generate_docs_bundle.exe</div>
+            <div class="text-sm font-mono font-bold text-white mt-0.5">0.143s</div>
+            <div class="text-[10px] text-slate-400">89 docs &rarr; docs-data.js</div>
+          </button>
+          <button onclick="setToolSearch('audit_portal_links.cpp')" class="text-left p-3 rounded-xl bg-slate-900/90 border border-emerald-500/25 hover:border-emerald-400/60 transition-colors cursor-pointer">
+            <div class="text-[11px] font-mono font-bold text-emerald-400">audit_portal_links.exe</div>
+            <div class="text-sm font-mono font-bold text-white mt-0.5">0.445s</div>
+            <div class="text-[10px] text-slate-400">561/561 links [PASS]</div>
+          </button>
         </div>
 
         <!-- Filter and Category Bar -->
@@ -2832,6 +2867,7 @@
         const matchesCat = (category === 'all' || t.category === category);
         const matchesQuery = !q || 
           t.name.toLowerCase().includes(q) || 
+          (t.language && t.language.toLowerCase().includes(q)) ||
           t.summary.toLowerCase().includes(q) || 
           t.purpose.toLowerCase().includes(q) ||
           t.targets.some(tg => tg.toLowerCase().includes(q));
