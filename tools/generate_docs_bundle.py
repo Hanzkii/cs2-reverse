@@ -1,6 +1,12 @@
 import os
+import sys
 import json
 import re
+import subprocess
+
+_native_exe = os.path.join(os.path.dirname(os.path.abspath(__file__)), "generate_docs_bundle.exe")
+if __name__ == "__main__" and os.path.exists(_native_exe):
+    sys.exit(subprocess.call([_native_exe] + sys.argv[1:]))
 
 docs_dir = os.path.join(os.path.dirname(__file__), "..", "docs")
 files = sorted([f for f in os.listdir(docs_dir) if f.endswith(".md")])

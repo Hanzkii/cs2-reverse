@@ -137,6 +137,11 @@ def audit_tools_catalog_links():
 
 
 def main():
+    native_exe = os.path.join(os.path.dirname(os.path.abspath(__file__)), "audit_portal_links.exe")
+    if os.path.exists(native_exe):
+        import subprocess
+        return subprocess.call([native_exe] + sys.argv[1:])
+
     print("=" * 80)
     print("CS2 REVERSE — REPOSITORY & PORTAL LINK INTEGRITY AUDIT")
     print("=" * 80)

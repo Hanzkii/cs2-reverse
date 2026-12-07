@@ -267,6 +267,28 @@ def create_profile(source_dir, output_profile_dir, tag, build_id="", date="", up
     print(f"[*] Profiling Source 2 Binaries from: {source_dir}")
     print(f"[*] Tag: {tag} | Build ID: {build_id or 'unknown'} | Date: {date or 'unknown'}")
 
+    # Fast-path: use native C++20 multi-threaded pe_profiler.exe + scan_signatures.exe if built
+    tools_dir = os.path.dirname(os.path.abspath(__file__))
+    pe_prof_exe = os.path.join(tools_dir, "pe_profiler.exe")
+    scan_sig_exe = os.path.join(tools_dir, "scan_signatures.exe")
+    if os.path.exists(pe_prof_exe):
+        import subprocess
+        cmd = [pe_prof_exe, "--source", source_dir, "--out", output_profile_dir, "--tag", tag]
+        if build_id:
+            cmd.extend(["--build-id", build_id])
+        if date:
+            cmd.extend(["--date", date])
+        if subprocess.call(cmd) == 0:
+            sig_db_path = os.path.join(os.path.dirname(tools_dir), "data", "function_signatures.json")
+            if os.path.exists(scan_sig_exe) and os.path.exists(sig_db_path):
+                scmd = [scan_sig_exe, "--dir", source_dir, "--db", sig_db_path,
+                        "--json", os.path.join(output_profile_dir, "signatures.json")]
+                if update_db:
+                    scmd.append("--update-db")
+                subprocess.call(scmd)
+            with open(os.path.join(output_profile_dir, "manifest.json"), "r", encoding="utf-8") as mf:
+                return json.load(mf)
+
     manifest = {
         "tag": tag,
         "build_id": build_id or tag,

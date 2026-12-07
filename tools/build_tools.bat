@@ -18,10 +18,16 @@ if %ERRORLEVEL% neq 0 (
 )
 
 cl.exe /nologo /std:c++20 /EHsc /W4 /WX /O2 scan_signatures.cpp /Fe:scan_signatures.exe
-if %ERRORLEVEL% equ 0 (
-    del *.obj >nul 2>&1
-    echo [OK] Built scan_signatures.exe
-) else (
-    echo [FAIL] Build failed with error %ERRORLEVEL%.
-    exit /b %ERRORLEVEL%
-)
+if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
+
+cl.exe /nologo /std:c++20 /EHsc /W4 /WX /O2 audit_portal_links.cpp /Fe:audit_portal_links.exe
+if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
+
+cl.exe /nologo /std:c++20 /EHsc /W4 /WX /O2 generate_docs_bundle.cpp /Fe:generate_docs_bundle.exe
+if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
+
+cl.exe /nologo /std:c++20 /EHsc /W4 /WX /O2 pe_profiler.cpp /Fe:pe_profiler.exe /link bcrypt.lib
+if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
+
+del *.obj >nul 2>&1
+echo [OK] Built scan_signatures.exe, audit_portal_links.exe, generate_docs_bundle.exe, pe_profiler.exe
