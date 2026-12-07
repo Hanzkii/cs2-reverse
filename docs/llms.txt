@@ -3,10 +3,10 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91650 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 89 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91662 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 89 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~92% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 91650 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 91662 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
 - [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 98 modules.
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 91650 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 91662 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 91650 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 91662 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -128,7 +128,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **localize.dll** (`game/localize/`): `localize.cpp`, `localize.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/localize)
 - **matchmaking.dll** (`game/matchmaking/`): `matchmaking.cpp`, `matchmaking.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/matchmaking)
 - **materialsystem2.dll** (`game/materialsystem2/`): `material_system2.cpp`, `material_system2.h`, `materialsystem2.cpp`, `materialsystem2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/materialsystem2)
-- **meshsystem.dll** (`game/meshsystem/`): `meshsystem.cpp`, `meshsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/meshsystem)
+- **meshsystem.dll** (`game/meshsystem/`): `meshopt_decoder.hpp`, `meshsystem.cpp`, `meshsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/meshsystem)
 - **navsystem.dll** (`game/navsystem/`): `navmesh.cpp`, `navmesh.h`, `navsystem.cpp`, `navsystem.hpp`, `pathfinder.cpp`, `pathfinder.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/navsystem)
 - **network.dll** (`game/network/`): `packet_entities_coalescer.cpp`, `packet_entities_coalescer.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/network)
 - **networksystem.dll** (`game/networksystem/`): `demo_reader.cpp`, `demo_reader.h`, `entity_delta_codec.cpp`, `entity_delta_codec.h`, `flattened_serializers.cpp`, `flattened_serializers.h`, `netmessage_framing.cpp`, `netmessage_framing.h`, `networksystem.cpp`, `networksystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/networksystem)
@@ -23581,6 +23581,18 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `rendersystemvulkan.dll` | `Tier0::Container_2d65c0` | `0x002d65c0` | `0x1802d65c0` | Tier0 & Containers |
 | `rendersystemvulkan.dll` | `Tier0::Container_2d6700` | `0x002d6700` | `0x1802d6700` | Tier0 & Containers |
 | `rendersystemvulkan.dll` | `Tier0::Container_2d6be0` | `0x002d6be0` | `0x1802d6be0` | Tier0 & Containers |
+| `meshsystem.dll` | `meshopt_decodeIndexBuffer` | `0x0012b970` | `0x18012b970` | MeshSystem & Geometry |
+| `animationsystem.dll` | `CCompressedAnimQuaternion::Decode` | `0x0047d160` | `0x18047d160` | AnimationSystem & Kinematics |
+| `animationsystem.dll` | `CCompressedAnimVector3::Decode` | `0x0047ba10` | `0x18047ba10` | AnimationSystem & Kinematics |
+| `animationsystem.dll` | `Quaternion48_DecodeBatch` | `0x00496140` | `0x180496140` | AnimationSystem & Kinematics |
+| `animationsystem.dll` | `Float16_DecodeVector3Batch` | `0x00495e80` | `0x180495e80` | AnimationSystem & Kinematics |
+| `meshsystem.dll` | `SkeletonBoneBounds_t::Deserialize` | `0x000894d0` | `0x1800894d0` | MeshSystem & Geometry |
+| `client.dll` | `ViewModel_ApplyPreset` | `0x00d0c890` | `0x180d0c890` | Client ViewModel & Camera |
+| `client.dll` | `AnimGraph_BindHandBones` | `0x00709000` | `0x180709000` | Client BoneSetup & AnimGraph |
+| `animationsystem.dll` | `CNmClip::DecodeTrackPose` | `0x00398ca0` | `0x180398ca0` | AnimationSystem & Kinematics |
+| `client.dll` | `CWeaponRecoilPattern::GenerateRecoilTable` | `0x007caab0` | `0x1807caab0` | Weapon Accuracy & Recoil |
+| `client.dll` | `CPlayer_AimPunchServices::EvaluateAimPunchDecay` | `0x0084daf0` | `0x18084daf0` | Weapon Accuracy & Recoil |
+| `client.dll` | `C_CSWeaponBase::ApplyRecoilKick` | `0x00822870` | `0x180822870` | Weapon Accuracy & Recoil |
 | `animationsystem.dll` | `AnimationSystem::LogRoutine_1660` | `0x00001660` | `0x180001660` | Animation & Audio |
 | `animationsystem.dll` | `AnimationSystem::Force_BatchAnimationDecode_t_16a0` | `0x000016a0` | `0x1800016a0` | Animation & Audio |
 | `animationsystem.dll` | `Tier0::Container_1750` | `0x00001750` | `0x180001750` | Tier0 & Containers |

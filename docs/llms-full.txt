@@ -3,10 +3,10 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91650 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 89 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91662 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 89 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~92% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 91650 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 91662 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
 - [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 98 modules.
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 91650 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 91662 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 91650 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 91662 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
@@ -128,7 +128,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **localize.dll** (`game/localize/`): `localize.cpp`, `localize.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/localize)
 - **matchmaking.dll** (`game/matchmaking/`): `matchmaking.cpp`, `matchmaking.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/matchmaking)
 - **materialsystem2.dll** (`game/materialsystem2/`): `material_system2.cpp`, `material_system2.h`, `materialsystem2.cpp`, `materialsystem2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/materialsystem2)
-- **meshsystem.dll** (`game/meshsystem/`): `meshsystem.cpp`, `meshsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/meshsystem)
+- **meshsystem.dll** (`game/meshsystem/`): `meshopt_decoder.hpp`, `meshsystem.cpp`, `meshsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/meshsystem)
 - **navsystem.dll** (`game/navsystem/`): `navmesh.cpp`, `navmesh.h`, `navsystem.cpp`, `navsystem.hpp`, `pathfinder.cpp`, `pathfinder.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/navsystem)
 - **network.dll** (`game/network/`): `packet_entities_coalescer.cpp`, `packet_entities_coalescer.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/network)
 - **networksystem.dll** (`game/networksystem/`): `demo_reader.cpp`, `demo_reader.h`, `entity_delta_codec.cpp`, `entity_delta_codec.h`, `flattened_serializers.cpp`, `flattened_serializers.h`, `netmessage_framing.cpp`, `netmessage_framing.h`, `networksystem.cpp`, `networksystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/networksystem)
@@ -23581,6 +23581,18 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `rendersystemvulkan.dll` | `Tier0::Container_2d65c0` | `0x002d65c0` | `0x1802d65c0` | Tier0 & Containers |
 | `rendersystemvulkan.dll` | `Tier0::Container_2d6700` | `0x002d6700` | `0x1802d6700` | Tier0 & Containers |
 | `rendersystemvulkan.dll` | `Tier0::Container_2d6be0` | `0x002d6be0` | `0x1802d6be0` | Tier0 & Containers |
+| `meshsystem.dll` | `meshopt_decodeIndexBuffer` | `0x0012b970` | `0x18012b970` | MeshSystem & Geometry |
+| `animationsystem.dll` | `CCompressedAnimQuaternion::Decode` | `0x0047d160` | `0x18047d160` | AnimationSystem & Kinematics |
+| `animationsystem.dll` | `CCompressedAnimVector3::Decode` | `0x0047ba10` | `0x18047ba10` | AnimationSystem & Kinematics |
+| `animationsystem.dll` | `Quaternion48_DecodeBatch` | `0x00496140` | `0x180496140` | AnimationSystem & Kinematics |
+| `animationsystem.dll` | `Float16_DecodeVector3Batch` | `0x00495e80` | `0x180495e80` | AnimationSystem & Kinematics |
+| `meshsystem.dll` | `SkeletonBoneBounds_t::Deserialize` | `0x000894d0` | `0x1800894d0` | MeshSystem & Geometry |
+| `client.dll` | `ViewModel_ApplyPreset` | `0x00d0c890` | `0x180d0c890` | Client ViewModel & Camera |
+| `client.dll` | `AnimGraph_BindHandBones` | `0x00709000` | `0x180709000` | Client BoneSetup & AnimGraph |
+| `animationsystem.dll` | `CNmClip::DecodeTrackPose` | `0x00398ca0` | `0x180398ca0` | AnimationSystem & Kinematics |
+| `client.dll` | `CWeaponRecoilPattern::GenerateRecoilTable` | `0x007caab0` | `0x1807caab0` | Weapon Accuracy & Recoil |
+| `client.dll` | `CPlayer_AimPunchServices::EvaluateAimPunchDecay` | `0x0084daf0` | `0x18084daf0` | Weapon Accuracy & Recoil |
+| `client.dll` | `C_CSWeaponBase::ApplyRecoilKick` | `0x00822870` | `0x180822870` | Weapon Accuracy & Recoil |
 | `animationsystem.dll` | `AnimationSystem::LogRoutine_1660` | `0x00001660` | `0x180001660` | Animation & Audio |
 | `animationsystem.dll` | `AnimationSystem::Force_BatchAnimationDecode_t_16a0` | `0x000016a0` | `0x1800016a0` | Animation & Audio |
 | `animationsystem.dll` | `Tier0::Container_1750` | `0x00001750` | `0x180001750` | Tier0 & Containers |
@@ -91909,7 +91921,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [weapon_spread_recoil_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/weapon_spread_recoil_physics.md)
 
 ================================================================================
-# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (91650 ROUTINES)
+# SECTION 1: CANONICAL FUNCTION SIGNATURES & BYTE PATTERNS (91662 ROUTINES)
 ================================================================================
 
 ### AngleVectors (client.dll)
@@ -255816,6 +255828,90 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **Current VA**: `0x1802d6be0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 F0 32 2F 00`
 - **Description**: Tier0 memory or container helper in RenderSystemVulkan.
+
+### meshopt_decodeIndexBuffer (meshsystem.dll)
+- **ID**: `meshsystem_meshopt_decode_index_buffer_12b970`
+- **Current RVA**: `0x0012b970` (Baseline: `0x0012b970`, Delta: `+0x0`)
+- **Current VA**: `0x18012b970`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 4C 89 44 24 18 48 89 54 24 10 55 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 E1 48 81 EC 00 01 00 00 4C 8B 55 7F 4C 8B DA 48 B8 AB`
+- **Description**: MeshOptimizer 0xE0/0xE1 index buffer decoder in meshsystem.dll (fec_limit=13).
+
+### CCompressedAnimQuaternion::Decode (animationsystem.dll)
+- **ID**: `animationsystem_ccompressedanimquaternion_decode_47d160`
+- **Current RVA**: `0x0047d160` (Baseline: `0x0047d160`, Delta: `+0x0`)
+- **Current VA**: `0x18047d160`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 44 0F B7 52 04 41 8B C2 41 0F AF C0 45 8B C2 48 98 48 8D 0C 40 49 03 CA 48 8D 14 4A`
+- **Description**: Decodes a compressed animation frame of Quaternion48 rotations in animationsystem.dll.
+
+### CCompressedAnimVector3::Decode (animationsystem.dll)
+- **ID**: `animationsystem_ccompressedanimvector3_decode_47ba10`
+- **Current RVA**: `0x0047ba10` (Baseline: `0x0047ba10`, Delta: `+0x0`)
+- **Current VA**: `0x18047ba10`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 44 0F B7 5A 04 45 8B D0 41 8B C3 41 0F AF C2 47 8D 04 5B 48 98 48 8D 0C 40 49 03 CB`
+- **Description**: Decodes a compressed animation frame of Float16 Vector3 positions in animationsystem.dll.
+
+### Quaternion48_DecodeBatch (animationsystem.dll)
+- **ID**: `animationsystem_quaternion48_decode_batch_496140`
+- **Current RVA**: `0x00496140` (Baseline: `0x00496140`, Delta: `+0x0`)
+- **Current VA**: `0x180496140`
+- **IDA / Ghidra Pattern**: `48 83 EC 48 0F 29 7C 24 20 4C 8B C9 0F 28 3D 7D 10 38 00 44 0F 29 44 24 10 44 0F 28 05 5F 10 38`
+- **Description**: SIMD + scalar 48-bit quantized quaternion decoder (15-bit components centered at 16384, scale 1/23168).
+
+### Float16_DecodeVector3Batch (animationsystem.dll)
+- **ID**: `animationsystem_float16_decode_vector3_batch_495e80`
+- **Current RVA**: `0x00495e80` (Baseline: `0x00495e80`, Delta: `+0x0`)
+- **Current VA**: `0x180495e80`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 40 48 8B FA 48 8B D9 41 83 F8 08 0F 8C F2 00 00 00 41 8B C0 41 83 E0`
+- **Description**: IEEE-754 half-precision float16 batch decoder for compressed Vector3 animation tracks.
+
+### SkeletonBoneBounds_t::Deserialize (meshsystem.dll)
+- **ID**: `meshsystem_skeleton_bone_bounds_deserialize_894d0`
+- **Current RVA**: `0x000894d0` (Baseline: `0x000894d0`, Delta: `+0x0`)
+- **Current VA**: `0x1800894d0`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 18 55 57 41 55 41 56 41 57 48 8B EC 48 83 EC 40 48 8D 05 D0 4E 0F 00`
+- **Description**: Deserializes SkeletonBoneBounds_t (m_boneName, m_parentName, m_invBindPose matrix3x4_t, m_bbox, m_flSphereRadius).
+
+### ViewModel_ApplyPreset (client.dll)
+- **ID**: `client_viewmodel_apply_preset_d0c890`
+- **Current RVA**: `0x00d0c890` (Baseline: `0x00d0c890`, Delta: `+0x0`)
+- **Current VA**: `0x180d0c890`
+- **IDA / Ghidra Pattern**: `40 53 48 83 EC 60 48 8B 41 08 49 8B D8 8B 48 30 48 C1 E9 0C F6 C1 01 0F 85 48 01 00 00 41 B8 07`
+- **Description**: Applies CS2 viewmodel_fov and viewmodel_offset_x/y/z presets (Desktop 60/(1,1,-1), Classic 68/(2.5,0,-1.5)).
+
+### AnimGraph_BindHandBones (client.dll)
+- **ID**: `client_animgraph_bind_hand_bones_709000`
+- **Current RVA**: `0x00709000` (Baseline: `0x00709000`, Delta: `+0x0`)
+- **Current VA**: `0x180709000`
+- **IDA / Ghidra Pattern**: `40 53 56 57 41 57 48 83 EC 28 48 8B 42 08 33 DB 4C 0F BF 49 08 48 8B F9 4C 89 64 24 58 4C 89 6C`
+- **Description**: Resolves hand_R, hand_L, weapon_hand_R, weapon_hand_L bone symbols against skeleton hash buckets in client.dll.
+
+### CNmClip::DecodeTrackPose (animationsystem.dll)
+- **ID**: `animationsystem_cnmclip_decode_track_pose_398ca0`
+- **Current RVA**: `0x00398ca0` (Baseline: `0x00398ca0`, Delta: `+0x0`)
+- **Current VA**: `0x180398ca0`
+- **IDA / Ghidra Pattern**: `48 83 EC 28 4C 8B 11 48 8B 41 08 0F 29 74 24 10 4D 8B 5A 40 48 63 08 48 63 C2 4C 8D 0C 89 49 C1`
+- **Description**: Decodes a single CNmClip compressed bone track (Quaternion48, 16-bit quantized translation/scale) at a given frame.
+
+### CWeaponRecoilPattern::GenerateRecoilTable (client.dll)
+- **ID**: `client_cweaponrecoilpattern_generaterecoiltable`
+- **Current RVA**: `0x007caab0` (Baseline: `0x007caab0`, Delta: `+0x0`)
+- **Current VA**: `0x1807caab0`
+- **IDA / Ghidra Pattern**: `48 85 D2 0F 84 ?? ?? ?? ?? 53 48 81 EC 50 01 00 00`
+- **Description**: Generates 64-entry deterministic CS2 weapon recoil table from m_nRecoilSeed, m_flRecoilAngle/Variance, m_flRecoilMagnitude/Variance, 0.55 smoothing, and shots 0..3 ramp.
+
+### CPlayer_AimPunchServices::EvaluateAimPunchDecay (client.dll)
+- **ID**: `client_cplayer_aimpunchservices_evaluateaimpunchdecay`
+- **Current RVA**: `0x0084daf0` (Baseline: `0x0084daf0`, Delta: `+0x0`)
+- **Current VA**: `0x18084daf0`
+- **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 18 48 89 48 08 55 56 57 41 54 41 55 41 56 41 57 48 8D A8 28 FF FF FF`
+- **Description**: 128Hz substep aim-punch spring/decay integrator (exp(-0.0625) angle decay, 0.140625 deadzone, exp(-4.5*t) velocity decay, 2.0x bullet scale flag).
+
+### C_CSWeaponBase::ApplyRecoilKick (client.dll)
+- **ID**: `client_c_csweaponbase_applyrecoilkick`
+- **Current RVA**: `0x00822870` (Baseline: `0x00822870`, Delta: `+0x0`)
+- **Current VA**: `0x180822870`
+- **IDA / Ghidra Pattern**: `48 89 5C 24 10 55 56 41 56 48 83 EC 60`
+- **Description**: Looks up recoil table entry at m_flRecoilIndex & 0x3F and dispatches kick angle/magnitude to CPlayer_AimPunchServices::AddAimPunch.
 
 ### AnimationSystem::LogRoutine_1660 (animationsystem.dll)
 - **ID**: `animationsystem_animationsystem_logroutine_1660_1660`
@@ -744314,6 +744410,92 @@ public:
         bool useSlerp = false) noexcept;
 };
 
+/**
+ * @brief Decodes a 48-bit (3 x uint16_t) quantized quaternion.
+ * Reconstructed from animationsystem.dll @ Quaternion48_DecodeBatch (0x180496140).
+ */
+[[nodiscard]] Quaternion DecodeQuaternion48(const uint16_t w[3]) noexcept;
+
+/**
+ * @brief Decodes an IEEE-754 half-precision (16-bit) float.
+ * Reconstructed from animationsystem.dll @ Float16_DecodeVector3Batch (0x180495e80).
+ */
+[[nodiscard]] float DecodeFloat16(uint16_t h) noexcept;
+
+/**
+ * @brief Decodes a 48-bit (3 x uint16_t) Float16 Vector3.
+ */
+[[nodiscard]] Vector3 DecodeFloat16Vector3(const uint16_t w[3]) noexcept;
+
+/**
+ * @brief Reconstructed CCompressedAnimQuaternion::Decode (animationsystem.dll @ 0x18047d160).
+ */
+class CCompressedAnimQuaternion {
+public:
+    static int Decode(
+        const uint8_t* buf,
+        size_t bufSize,
+        int frame,
+        std::vector<uint16_t>& outBoneIds,
+        std::vector<Quaternion>& outQuats) noexcept;
+};
+
+/**
+ * @brief Reconstructed CCompressedAnimVector3::Decode (animationsystem.dll @ 0x18047ba10).
+ */
+class CCompressedAnimVector3 {
+public:
+    static int Decode(
+        const uint8_t* buf,
+        size_t bufSize,
+        int frame,
+        std::vector<uint16_t>& outBoneIds,
+        std::vector<Vector3>& outVecs) noexcept;
+};
+
+/**
+ * @brief Quantization range for CNmClip translation/scale tracks.
+ */
+struct NmCompressionRange_t {
+    float m_flRangeStart{0.0f};
+    float m_flRangeLength{0.0f};
+};
+
+/**
+ * @brief Per-track compression settings (0x50 bytes in animationsystem.dll).
+ */
+struct NmCompressionSettings_t {
+    NmCompressionRange_t m_translationRangeX{};
+    NmCompressionRange_t m_translationRangeY{};
+    NmCompressionRange_t m_translationRangeZ{};
+    NmCompressionRange_t m_scaleRange{1.0f, 0.0f};
+    int32_t m_nTrackReadOffset{0};
+    Quaternion m_constantRotation{0.0f, 0.0f, 0.0f, 1.0f};
+    bool m_bIsRotationStatic{true};
+    bool m_bIsTranslationStatic{true};
+    bool m_bIsScaleStatic{true};
+};
+
+/**
+ * @brief Clean-room CNmClip (.vnmclip_c) decoder.
+ * Reconstructed from animationsystem.dll @ CNmClip::DecodeTrackPose (0x180398ca0).
+ */
+struct CNmClipData {
+    uint32_t m_nNumFrames{0};
+    float m_flDuration{0.0f};
+    std::vector<uint16_t> m_compressedPoseData;
+    std::vector<NmCompressionSettings_t> m_trackCompressionSettings;
+    std::vector<int32_t> m_compressedPoseOffsets;
+    bool m_bIsAdditive{false};
+
+    [[nodiscard]] bool IsValid() const noexcept {
+        return m_nNumFrames > 0 && !m_trackCompressionSettings.empty();
+    }
+
+    [[nodiscard]] BoneTransform DecodeTrackPose(size_t trackIdx, uint32_t frame) const noexcept;
+    void SamplePose(float timeSec, bool loop, std::vector<BoneTransform>& outLocalPose) const noexcept;
+};
+
 } // namespace cs2::animationsystem
 
 #endif // CS2_ANIMGRAPH_BLENDER_H
@@ -744413,6 +744595,7 @@ void* CreateBugReporterInterface(const char* name, int* return_code) noexcept;
 #define CS2_CLIENT_BONE_SETUP_H
 
 #include <cstdint>
+#include <string>
 #include <vector>
 #include <memory>
 #include "../shared/skeleton.h"
@@ -744588,6 +744771,68 @@ private:
     float m_flLastBoneSetupTime{-1.0f};
     float m_flPrevSimulationTime{0.0f};
     float m_flSimulationTime{0.0f};
+};
+
+// ============================================================================
+// First-Person ViewModel Arm & Glove Solver (CViewModelArmSolver)
+// Combines client.dll @ AnimGraph_BindHandBones (0x180709000),
+// meshsystem.dll @ SkeletonBoneBounds_t::m_invBindPose (0x1800894d0), and
+// animationsystem.dll @ CTwoBoneIKSolver::Solve (0x1802f96f0).
+// ============================================================================
+class CViewModelArmSolver {
+public:
+    struct HandTarget {
+        Vector3D position{0.0f, 0.0f, 0.0f};
+        float qx{0.0f}, qy{0.0f}, qz{0.0f}, qw{1.0f};
+        float fingerCurl{0.35f}; // [0..1] grip curl for child finger bones
+        bool alignWithForearm{false};
+        float wristRollRad{0.0f};
+        bool useBasis{false};
+        Vector3D fingerDir{1.0f, 0.0f, 0.0f};
+        Vector3D thumbUp{0.0f, 0.0f, 1.0f};
+    };
+
+    struct ArmIndices {
+        int clavicle{-1};
+        int upper{-1};
+        int lower{-1};
+        int hand{-1};
+        int middleFinger{-1};
+        int thumb{-1};
+        float lenUpper{10.0f};
+        float lenLower{10.0f};
+    };
+
+    void InitSkeleton(
+        const std::vector<std::string>& boneNames,
+        const std::vector<int>& parents,
+        const std::vector<CTransform>& localBindPose,
+        bool bindPoseIsWorldSpace = false) noexcept;
+
+    void SolveHandsAndArms(
+        const HandTarget& leftHand,
+        const HandTarget& rightHand,
+        const Vector3D& shoulderL,
+        const Vector3D& shoulderR,
+        const Vector3D& elbowPoleL,
+        const Vector3D& elbowPoleR,
+        std::vector<matrix3x4_t>& outSkinMatrices) const noexcept;
+
+    [[nodiscard]] bool IsValid() const noexcept {
+        return !m_bindWorld.empty() && m_left.hand >= 0 && m_right.hand >= 0;
+    }
+
+    [[nodiscard]] const ArmIndices& GetLeftArm() const noexcept { return m_left; }
+    [[nodiscard]] const ArmIndices& GetRightArm() const noexcept { return m_right; }
+
+private:
+    std::vector<std::string> m_boneNames;
+    std::vector<int> m_parents;
+    std::vector<CTransform> m_localBind;
+    std::vector<CTransform> m_bindWorld;
+    std::vector<CTransform> m_invBindWorld;
+    ArmIndices m_left{};
+    ArmIndices m_right{};
 };
 
 } // namespace cs2::client
@@ -746239,10 +746484,20 @@ struct CCSWeaponBaseVData_Accuracy {
     float m_flRecoilAngleVariance = 0.0f;
     float m_flRecoilMagnitude = 21.0f;
     float m_flRecoilMagnitudeVariance = 1.0f;
+    int32_t m_nRecoilSeed = 0;
+    bool m_bIsFullAuto = true;
 
     float m_flCycleTime = 0.09f;
     float m_flMaxSpeed = 250.0f;
     int32_t m_nNumBullets = 1;
+};
+
+/**
+ * @brief Single entry in CS2's 64-shot deterministic recoil pattern table (client.dll @ 0x1807caab0).
+ */
+struct RecoilTableEntry {
+    float angleDeg = 0.0f;
+    float magnitude = 0.0f;
 };
 
 /**
@@ -746286,15 +746541,25 @@ struct AimPunchState {
 };
 
 /**
- * @brief Evaluates effective camera view punch angle using authoritative 2.0x factor.
+ * @brief Evaluates effective bullet-firing punch angle (weapon_recoil_scale = 2.0f, client.dll @ 0x18084daf0)
+ * and camera view tracking angle (view_recoil_tracking = 0.45f).
  */
 constexpr float AIM_PUNCH_VIEW_FACTOR = 2.0f;
+constexpr float VIEW_RECOIL_TRACKING = 0.45f;
 
 inline QAngle GetEffectiveViewPunchAngle(const AimPunchState& punchState) noexcept {
     return {
         punchState.m_aimPunchAngle.pitch * AIM_PUNCH_VIEW_FACTOR,
         punchState.m_aimPunchAngle.yaw   * AIM_PUNCH_VIEW_FACTOR,
         punchState.m_aimPunchAngle.roll  * AIM_PUNCH_VIEW_FACTOR
+    };
+}
+
+inline QAngle GetCameraViewPunchAngle(const AimPunchState& punchState) noexcept {
+    return {
+        punchState.m_aimPunchAngle.pitch * VIEW_RECOIL_TRACKING,
+        punchState.m_aimPunchAngle.yaw   * VIEW_RECOIL_TRACKING,
+        punchState.m_aimPunchAngle.roll  * VIEW_RECOIL_TRACKING
     };
 }
 
@@ -746448,6 +746713,14 @@ public:
         float spread,
         float recoilIndex,
         const AccuracyConVars& cvars
+    );
+
+    /**
+     * @brief Generates CS2's 64-shot recoil table from m_nRecoilSeed and vdata variance (client.dll @ 0x1807caab0).
+     */
+    static void GenerateRecoilTable(
+        const CCSWeaponBaseVData_Accuracy& vdata,
+        RecoilTableEntry outTable[64]
     );
 
     /**
@@ -746677,6 +746950,30 @@ public:
     float                           m_flNextAttack = 0.0f;
     bool                            m_bPreventWeaponPickup = false;
 };
+
+/**
+ * @brief Official CS2 weapon magazine capacities (m_iMaxClip1) and reserve pools
+ * from scripts/weapons.vdata_c (AK-47, M4A1-S, AWP, Desert Eagle).
+ */
+[[nodiscard]] constexpr int GetWeaponClipSize(int slot) noexcept {
+    switch (slot) {
+        case 0: return 30; // weapon_ak47
+        case 1: return 20; // weapon_m4a1_silencer
+        case 2: return 5;  // weapon_awp
+        case 3: return 7;  // weapon_deagle
+        default: return 30;
+    }
+}
+
+[[nodiscard]] constexpr int GetWeaponReserveMax(int slot) noexcept {
+    switch (slot) {
+        case 0: return 90; // weapon_ak47
+        case 1: return 80; // weapon_m4a1_silencer
+        case 2: return 30; // weapon_awp
+        case 3: return 35; // weapon_deagle
+        default: return 90;
+    }
+}
 
 } // namespace cs2::client
 ```
@@ -748931,6 +749228,382 @@ private:
 } // namespace cs2::materialsystem2
 ```
 
+### File: `game/meshsystem/meshopt_decoder.hpp` (meshsystem.dll)
+```cpp
+#pragma once
+
+// ============================================================================
+// Source 2 Clean-Room MeshOptimizer Vertex (0xA0/0xA1) & Index (0xE0/0xE1) Decoder
+// Implements the standard meshoptimizer v0/v1 bitstream decoding for MVTX/MIDX.
+// Provenance: meshsystem.dll @ 0x18012b970 (meshopt_decodeIndexBuffer)
+// ============================================================================
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <cstring>
+#include <span>
+#include <vector>
+
+namespace cs2::meshsystem::meshopt {
+
+namespace detail {
+
+inline std::uint32_t ReadVByte(const std::uint8_t*& p, const std::uint8_t* end) noexcept {
+    if (p >= end) return 0;
+    std::uint8_t lead = *p++;
+    if (lead < 128) return lead;
+    std::uint32_t res = lead & 127U;
+    std::uint32_t shift = 7;
+    while (p < end) {
+        std::uint8_t b = *p++;
+        res |= static_cast<std::uint32_t>(b & 127U) << shift;
+        if (b < 128) break;
+        shift += 7;
+    }
+    return res;
+}
+
+inline std::uint32_t Unzigzag32(std::uint32_t v) noexcept {
+    return (v >> 1) ^ (~(v & 1U) + 1U);
+}
+
+template <typename T>
+inline T Unzigzag(T v) noexcept {
+    return static_cast<T>((v >> 1) ^ (~(v & T(1)) + T(1)));
+}
+
+inline std::uint32_t Rotate32(std::uint32_t v, int r) noexcept {
+    return (r == 0) ? v : ((v << r) | (v >> (32 - r)));
+}
+
+inline std::uint32_t DecodeIndex(const std::uint8_t*& p, const std::uint8_t* end, std::uint32_t& last) noexcept {
+    std::uint32_t v = ReadVByte(p, end);
+    std::uint32_t d = Unzigzag32(v);
+    last += d;
+    return last;
+}
+
+inline const std::uint8_t* DecodeBytesGroup(const std::uint8_t* data, const std::uint8_t* end,
+                                            std::uint8_t* buffer, int bits) noexcept {
+    auto nextVal = [&](std::uint8_t& byte, int b, const std::uint8_t*& data_var) -> std::uint8_t {
+        std::uint8_t enc = static_cast<std::uint8_t>(byte >> (8 - b));
+        byte = static_cast<std::uint8_t>(byte << b);
+        if (enc == static_cast<std::uint8_t>((1 << b) - 1)) {
+            return (data_var < end) ? *data_var++ : 0;
+        }
+        return enc;
+    };
+
+    switch (bits) {
+    case 0:
+        std::memset(buffer, 0, 16);
+        return data;
+    case 1: {
+        if (data + 2 > end) return nullptr;
+        const std::uint8_t* data_var = data + 2;
+        for (int g = 0; g < 2; ++g) {
+            std::uint8_t byte = *data++;
+            byte = static_cast<std::uint8_t>((((static_cast<std::uint64_t>(byte) * 0x80200802ULL) & 0x0884422110ULL) * 0x0101010101ULL) >> 32);
+            for (int k = 0; k < 8; ++k) *buffer++ = nextVal(byte, 1, data_var);
+        }
+        return data_var;
+    }
+    case 2: {
+        if (data + 4 > end) return nullptr;
+        const std::uint8_t* data_var = data + 4;
+        for (int g = 0; g < 4; ++g) {
+            std::uint8_t byte = *data++;
+            for (int k = 0; k < 4; ++k) *buffer++ = nextVal(byte, 2, data_var);
+        }
+        return data_var;
+    }
+    case 4: {
+        if (data + 8 > end) return nullptr;
+        const std::uint8_t* data_var = data + 8;
+        for (int g = 0; g < 8; ++g) {
+            std::uint8_t byte = *data++;
+            for (int k = 0; k < 2; ++k) *buffer++ = nextVal(byte, 4, data_var);
+        }
+        return data_var;
+    }
+    case 8:
+        if (data + 16 > end) return nullptr;
+        std::memcpy(buffer, data, 16);
+        return data + 16;
+    default:
+        return nullptr;
+    }
+}
+
+inline const std::uint8_t* DecodeBytes(const std::uint8_t* data, const std::uint8_t* end,
+                                       std::uint8_t* buffer, std::size_t buffer_size_aligned,
+                                       const int* bits_table) noexcept {
+    const std::size_t header_size = ((buffer_size_aligned / 16) + 3) / 4;
+    if (data + header_size > end) return nullptr;
+
+    const std::uint8_t* header = data;
+    data += header_size;
+
+    for (std::size_t i = 0; i < buffer_size_aligned; i += 16) {
+        const std::size_t header_offset = i / 16;
+        const int bitsk = (header[header_offset / 4] >> ((header_offset % 4) * 2)) & 3;
+        data = DecodeBytesGroup(data, end, buffer + i, bits_table[bitsk]);
+        if (!data) return nullptr;
+    }
+    return data;
+}
+
+template <typename T, bool Xor>
+inline void DecodeDeltas4(const std::uint8_t* buffer, std::uint8_t* transposed,
+                          std::size_t vertex_count, std::size_t vertex_size,
+                          const std::uint8_t* last_vertex, int rot) noexcept {
+    for (std::size_t k = 0; k < 4; k += sizeof(T)) {
+        std::size_t vertex_offset = k;
+
+        T p = 0;
+        for (std::size_t j = 0; j < sizeof(T); ++j) {
+            p |= static_cast<T>(last_vertex[j]) << (8 * j);
+        }
+
+        for (std::size_t i = 0; i < vertex_count; ++i) {
+            T v = 0;
+            for (std::size_t j = 0; j < sizeof(T); ++j) {
+                v |= static_cast<T>(buffer[i + vertex_count * j]) << (8 * j);
+            }
+
+            if constexpr (Xor) {
+                v = static_cast<T>(Rotate32(static_cast<std::uint32_t>(v), rot)) ^ p;
+            } else {
+                v = static_cast<T>(Unzigzag<T>(v) + p);
+            }
+
+            for (std::size_t j = 0; j < sizeof(T); ++j) {
+                transposed[vertex_offset + j] = static_cast<std::uint8_t>(v >> (j * 8));
+            }
+            p = v;
+            vertex_offset += vertex_size;
+        }
+
+        buffer += vertex_count * sizeof(T);
+        last_vertex += sizeof(T);
+    }
+}
+
+} // namespace detail
+
+inline bool DecodeIndexBuffer(std::span<const std::uint8_t> src,
+                              std::size_t index_count,
+                              std::size_t index_size,
+                              std::vector<std::uint32_t>& out_indices) {
+    out_indices.clear();
+    if (index_count == 0) return true;
+    if ((index_count % 3) != 0 || src.size() < 17) return false;
+    if (index_size != 2 && index_size != 4) return false;
+
+    const std::uint8_t header = src[0];
+    if ((header & 0xF0U) != 0xE0U) return false;
+    const std::uint8_t version = header & 0x0FU;
+    if (version > 1) return false;
+
+    const std::size_t tri_count = index_count / 3;
+    if (1 + tri_count + 16 > src.size()) return false;
+
+    const std::uint8_t* code = src.data() + 1;
+    const std::uint8_t* data = code + tri_count;
+    const std::uint8_t* data_end = src.data() + src.size() - 16;
+    const std::uint8_t* codeaux_table = data_end;
+
+    std::array<std::pair<std::uint32_t, std::uint32_t>, 16> edgefifo;
+    edgefifo.fill({0xFFFFFFFFU, 0xFFFFFFFFU});
+    std::array<std::uint32_t, 16> vertexfifo;
+    vertexfifo.fill(0xFFFFFFFFU);
+
+    std::size_t edgefifo_off = 0;
+    std::size_t vertexfifo_off = 0;
+    std::uint32_t next = 0;
+    std::uint32_t last = 0;
+
+    auto push_edge = [&](std::uint32_t a, std::uint32_t b) {
+        edgefifo[edgefifo_off] = {a, b};
+        edgefifo_off = (edgefifo_off + 1) & 15;
+    };
+    auto push_vert = [&](std::uint32_t v) {
+        vertexfifo[vertexfifo_off] = v;
+        vertexfifo_off = (vertexfifo_off + 1) & 15;
+    };
+
+    const std::uint32_t fec_limit = (version == 0) ? 15U : 13U;
+    out_indices.resize(index_count);
+
+    for (std::size_t i = 0; i < tri_count; ++i) {
+        const std::uint8_t codetri = code[i];
+        if (codetri < 0xF0U) {
+            const std::uint8_t fe = codetri >> 4;
+            const auto [a, b] = edgefifo[(edgefifo_off - 1 - fe) & 15];
+            const std::uint8_t fec = codetri & 15U;
+
+            std::uint32_t c = 0;
+            if (fec < fec_limit) {
+                if (fec == 0) {
+                    c = next++;
+                    push_vert(c);
+                } else {
+                    c = vertexfifo[(vertexfifo_off - 1 - fec) & 15];
+                }
+            } else {
+                if (fec == 15) {
+                    c = detail::DecodeIndex(data, data_end, last);
+                } else {
+                    const std::int32_t delta = static_cast<std::int32_t>(fec) - static_cast<std::int32_t>(fec ^ 3U);
+                    last = static_cast<std::uint32_t>(static_cast<std::int32_t>(last) + delta);
+                    c = last;
+                }
+                push_vert(c);
+            }
+
+            push_edge(c, b);
+            push_edge(a, c);
+
+            out_indices[i * 3 + 0] = a;
+            out_indices[i * 3 + 1] = b;
+            out_indices[i * 3 + 2] = c;
+        } else {
+            std::uint8_t codeaux = 0;
+            if (codetri < 0xFEU) {
+                codeaux = codeaux_table[codetri & 15U];
+            } else {
+                if (data >= data_end) return false;
+                codeaux = *data++;
+            }
+
+            const std::uint8_t feb = codeaux >> 4;
+            const std::uint8_t fec = codeaux & 15U;
+
+            if (codetri >= 0xFEU && codeaux == 0) next = 0;
+
+            std::uint32_t a = (codetri == 0xFFU) ? 0U : next++;
+            std::uint32_t b = (feb == 0) ? next++ : vertexfifo[(vertexfifo_off - feb) & 15];
+            std::uint32_t c = (fec == 0) ? next++ : vertexfifo[(vertexfifo_off - fec) & 15];
+
+            if (codetri == 0xFFU) a = detail::DecodeIndex(data, data_end, last);
+            if (feb == 15) b = detail::DecodeIndex(data, data_end, last);
+            if (fec == 15) c = detail::DecodeIndex(data, data_end, last);
+
+            push_vert(a);
+            if (feb == 0 || feb == 15) push_vert(b);
+            if (fec == 0 || fec == 15) push_vert(c);
+
+            push_edge(b, a);
+            push_edge(c, b);
+            push_edge(a, c);
+
+            out_indices[i * 3 + 0] = a;
+            out_indices[i * 3 + 1] = b;
+            out_indices[i * 3 + 2] = c;
+        }
+    }
+
+    return true;
+}
+
+inline bool DecodeVertexBuffer(std::span<const std::uint8_t> src,
+                               std::size_t vertex_count,
+                               std::size_t vertex_size,
+                               std::vector<std::uint8_t>& out_vertices) {
+    out_vertices.clear();
+    if (vertex_count == 0) return true;
+    if (vertex_size == 0 || (vertex_size % 4) != 0 || vertex_size > 256) return false;
+
+    const std::uint8_t header = src.empty() ? 0 : src[0];
+    if ((header & 0xF0U) != 0xA0U) return false;
+    const int version = header & 0x0FU;
+    if (version > 1) return false;
+
+    const std::size_t tail_size = vertex_size + (version == 0 ? 0 : vertex_size / 4);
+    if (src.size() < 1 + tail_size) return false;
+
+    const std::uint8_t* data = src.data() + 1;
+    const std::uint8_t* tail = src.data() + src.size() - tail_size;
+    const std::uint8_t* data_end = tail;
+    const std::uint8_t* channels = tail + vertex_size;
+
+    out_vertices.resize(vertex_count * vertex_size);
+
+    std::size_t block_size = (8192 / vertex_size) & ~std::size_t(15);
+    if (block_size > 256) block_size = 256;
+    if (block_size == 0) block_size = 16;
+
+    static constexpr int kBitsV0[4] = {0, 2, 4, 8};
+    static constexpr int kBitsV1[5] = {0, 1, 2, 4, 8};
+
+    std::array<std::uint8_t, 256> last_vertex{};
+    std::memcpy(last_vertex.data(), tail, vertex_size);
+
+    std::vector<std::uint8_t> buffer((block_size + 16) * 4);
+
+    for (std::size_t offset = 0; offset < vertex_count; offset += block_size) {
+        const std::size_t count = std::min(block_size, vertex_count - offset);
+        const std::size_t count_aligned = (count + 15) & ~std::size_t(15);
+
+        const std::size_t control_size = (version == 0) ? 0 : (vertex_size / 4);
+        if (data + control_size > data_end) return false;
+        const std::uint8_t* control = data;
+        data += control_size;
+
+        std::uint8_t* target = out_vertices.data() + offset * vertex_size;
+
+        for (std::size_t k = 0; k < vertex_size; k += 4) {
+            const std::uint8_t ctrl_byte = (version == 0) ? 0 : control[k / 4];
+
+            for (std::size_t j = 0; j < 4; ++j) {
+                const int ctrl = (ctrl_byte >> (j * 2)) & 3;
+                std::uint8_t* dst_chan = buffer.data() + j * count;
+
+                if (ctrl == 3) {
+                    if (data + count > data_end) return false;
+                    std::memcpy(dst_chan, data, count);
+                    data += count;
+                } else if (ctrl == 2) {
+                    std::memset(dst_chan, 0, count);
+                } else {
+                    std::vector<std::uint8_t> tmp(count_aligned);
+                    data = detail::DecodeBytes(data, data_end, tmp.data(), count_aligned,
+                                               version == 0 ? kBitsV0 : (kBitsV1 + ctrl));
+                    if (!data) return false;
+                    std::memcpy(dst_chan, tmp.data(), count);
+                }
+            }
+
+            const std::uint8_t channel = (version == 0) ? 0 : channels[k / 4];
+            switch (channel & 3) {
+            case 0:
+                detail::DecodeDeltas4<std::uint8_t, false>(buffer.data(), target + k, count, vertex_size, last_vertex.data() + k, 0);
+                break;
+            case 1:
+                detail::DecodeDeltas4<std::uint16_t, false>(buffer.data(), target + k, count, vertex_size, last_vertex.data() + k, 0);
+                break;
+            case 2:
+                detail::DecodeDeltas4<std::uint32_t, true>(buffer.data(), target + k, count, vertex_size, last_vertex.data() + k, (32 - (channel >> 4)) & 31);
+                break;
+            default:
+                return false;
+            }
+        }
+
+        std::memcpy(last_vertex.data(), target + vertex_size * (count - 1), vertex_size);
+    }
+
+    return true;
+}
+
+} // namespace cs2::meshsystem::meshopt
+
+namespace cs2::resourcesystem {
+namespace meshopt = cs2::meshsystem::meshopt;
+} // namespace cs2::resourcesystem
+```
+
 ### File: `game/meshsystem/meshsystem.hpp` (meshsystem.dll)
 ```cpp
 #pragma once
@@ -748957,6 +749630,23 @@ struct MeshResourceRecord {
     std::string name;
     MeshVertexBufferDesc vb_desc{};
     CMorphSetData morph_set{};
+};
+
+/**
+ * @brief Deserialized MDAT bone entry (0x60 = 96 bytes in memory).
+ * Reconstructed from meshsystem.dll @ SkeletonBoneBounds_t::Deserialize (0x1800894d0).
+ */
+struct SkeletonBoneBounds_t {
+    std::string m_boneName;
+    std::string m_parentName;
+    float m_invBindPose[12]{
+        1.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, 1.0f, 0.0f
+    };
+    float m_bboxMin[3]{0.0f, 0.0f, 0.0f};
+    float m_bboxMax[3]{0.0f, 0.0f, 0.0f};
+    float m_flSphereRadius{0.0f};
 };
 
 class CMeshSystem final : public IMeshSystem {
@@ -760923,16 +761613,32 @@ The utilities in `tools/` require only standard Python 3.x (no external pip depe
   - **Purpose**: Analyzes server-side player lag compensation history buffers, hitbox track records, and sub-tick time rewinds in `server.dll`.
 
 ### 3.5 Binary Scanning, Differential Analysis & Automation
-- **`tools/scan_signatures.py`**:
-  - **Purpose**: High-speed AOB pattern scanner verifying 100% uniqueness (1 match) and tracking RVA shifts across CS2 updates.
-- **`tools/cs2_patch_diff.py`**:
-  - **Purpose**: Multi-dimensional binary patch diffing engine tracking schema offset shifts, new ConVars, and interface bumps across updates.
+Core compute- and I/O-heavy tools are implemented in **zero-dependency multi-threaded C++20** (`/O2 /std:c++20 /EHsc /W4 /WX`, built via `tools/build_tools.bat`), with the corresponding `.py` wrappers automatically delegating to the compiled native executables when present:
+
+- **`tools/scan_signatures.cpp` & `tools/scan_signatures.py`**:
+  - **Purpose**: High-speed multi-threaded AOB pattern scanner verifying 100% uniqueness (1 match) and tracking RVA shifts across CS2 updates. Uses a 20-bit hashed 4-byte literal anchor index with a 128 KB L2-cached bitset so each binary is scanned in a single pass across hardware threads.
+- **`tools/pe_profiler.cpp` & `tools/cs2_patch_diff.py`**:
+  - **Purpose**: Multi-dimensional binary patch diffing and parallel PE64 profiling engine tracking SHA-256 hashes (Windows CNG), sections, exports, `InterfaceReg` tokens, ConVars, and `SchemaClassInfoData_t` offset shifts across updates.
+- **`tools/generate_docs_bundle.cpp` & `tools/generate_docs_bundle.py`**:
+  - **Purpose**: Native C++20 documentation bundler aggregating `docs/*.md` into `docs/docs-data.js`.
+- **`tools/audit_portal_links.cpp` & `tools/audit_portal_links.py`**:
+  - **Purpose**: Native C++20 link integrity auditor validating markdown links, inline repository code spans, and tools catalog entries.
+- **`tools/build_tools.bat`**:
+  - **Purpose**: Compiles `scan_signatures.exe`, `pe_profiler.exe`, `generate_docs_bundle.exe`, and `audit_portal_links.exe` with MSVC x64 (`/W4 /WX /O2`).
 - **`tools/fast_scan.cpp` & `tools/run_fast_scan.bat`**:
   - **Purpose**: High-performance C++ multithreaded byte pattern and string scanner using Windows memory-mapped files.
 - **`tools/enrich_signatures.py`**:
   - **Purpose**: Enriches canonical function signature records with Ghidra decompiled C++ snippets and explanations.
-- **`tools/generate_portal_data.py` & `tools/generate_docs_bundle.py`**:
-  - **Purpose**: Bundles architectural documentation, binary profiles, C++ simulators, and the tools catalog into web portal data.
+- **`tools/generate_portal_data.py`**:
+  - **Purpose**: Bundles architectural documentation, binary profiles, C++ simulators, and the tools catalog into `docs/portal-data.js`.
+
+#### Native C++20 Benchmark Results (Build `27045800` Archive)
+| Tool | Workload | Observed Time | Result |
+| :--- | :--- | :---: | :--- |
+| `scan_signatures.exe` (`--dll client.dll`) | `128,165` signatures against `43.6 MB` `client.dll` | **`4.241s`** | `128,147` unchanged, `18` shifted, `0` broken, `0` ambiguous |
+| `scan_signatures.exe` (`--dir`) | `23,427` core signatures across full archive | **`0.479s`** | `23,348` unchanged, `79` shifted, `0` broken, `0` ambiguous |
+| `pe_profiler.exe` | `45` CS2 binaries (SHA-256, exports, interfaces, ConVars, schemas) | **`0.224s`** | `2,283` schemas, `5,200` interfaces, `2,895` ConVars |
+| `audit_portal_links.exe` | `231` markdown links, `291` code spans, `45` tool entries | **`~1.05s`** | Full repository link & citation audit |
 
 ### 3.6 Ghidra Reverse Engineering & Type Automation
 To eliminate the friction of reversing stripped Source 2 binaries where decompiler views initially display anonymous struct math (`*(int *)(param_1 + 0x15a8)`), we developed dedicated Ghidra automation tools:

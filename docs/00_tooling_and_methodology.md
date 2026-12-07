@@ -86,16 +86,32 @@ The utilities in `tools/` require only standard Python 3.x (no external pip depe
   - **Purpose**: Analyzes server-side player lag compensation history buffers, hitbox track records, and sub-tick time rewinds in `server.dll`.
 
 ### 3.5 Binary Scanning, Differential Analysis & Automation
-- **`tools/scan_signatures.py`**:
-  - **Purpose**: High-speed AOB pattern scanner verifying 100% uniqueness (1 match) and tracking RVA shifts across CS2 updates.
-- **`tools/cs2_patch_diff.py`**:
-  - **Purpose**: Multi-dimensional binary patch diffing engine tracking schema offset shifts, new ConVars, and interface bumps across updates.
+Core compute- and I/O-heavy tools are implemented in **zero-dependency multi-threaded C++20** (`/O2 /std:c++20 /EHsc /W4 /WX`, built via `tools/build_tools.bat`), with the corresponding `.py` wrappers automatically delegating to the compiled native executables when present:
+
+- **`tools/scan_signatures.cpp` & `tools/scan_signatures.py`**:
+  - **Purpose**: High-speed multi-threaded AOB pattern scanner verifying 100% uniqueness (1 match) and tracking RVA shifts across CS2 updates. Uses a 20-bit hashed 4-byte literal anchor index with a 128 KB L2-cached bitset so each binary is scanned in a single pass across hardware threads.
+- **`tools/pe_profiler.cpp` & `tools/cs2_patch_diff.py`**:
+  - **Purpose**: Multi-dimensional binary patch diffing and parallel PE64 profiling engine tracking SHA-256 hashes (Windows CNG), sections, exports, `InterfaceReg` tokens, ConVars, and `SchemaClassInfoData_t` offset shifts across updates.
+- **`tools/generate_docs_bundle.cpp` & `tools/generate_docs_bundle.py`**:
+  - **Purpose**: Native C++20 documentation bundler aggregating `docs/*.md` into `docs/docs-data.js`.
+- **`tools/audit_portal_links.cpp` & `tools/audit_portal_links.py`**:
+  - **Purpose**: Native C++20 link integrity auditor validating markdown links, inline repository code spans, and tools catalog entries.
+- **`tools/build_tools.bat`**:
+  - **Purpose**: Compiles `scan_signatures.exe`, `pe_profiler.exe`, `generate_docs_bundle.exe`, and `audit_portal_links.exe` with MSVC x64 (`/W4 /WX /O2`).
 - **`tools/fast_scan.cpp` & `tools/run_fast_scan.bat`**:
   - **Purpose**: High-performance C++ multithreaded byte pattern and string scanner using Windows memory-mapped files.
 - **`tools/enrich_signatures.py`**:
   - **Purpose**: Enriches canonical function signature records with Ghidra decompiled C++ snippets and explanations.
-- **`tools/generate_portal_data.py` & `tools/generate_docs_bundle.py`**:
-  - **Purpose**: Bundles architectural documentation, binary profiles, C++ simulators, and the tools catalog into web portal data.
+- **`tools/generate_portal_data.py`**:
+  - **Purpose**: Bundles architectural documentation, binary profiles, C++ simulators, and the tools catalog into `docs/portal-data.js`.
+
+#### Native C++20 Benchmark Results (Build `27045800` Archive)
+| Tool | Workload | Observed Time | Result |
+| :--- | :--- | :---: | :--- |
+| `scan_signatures.exe` (`--dll client.dll`) | `128,165` signatures against `43.6 MB` `client.dll` | **`4.241s`** | `128,147` unchanged, `18` shifted, `0` broken, `0` ambiguous |
+| `scan_signatures.exe` (`--dir`) | `23,427` core signatures across full archive | **`0.479s`** | `23,348` unchanged, `79` shifted, `0` broken, `0` ambiguous |
+| `pe_profiler.exe` | `45` CS2 binaries (SHA-256, exports, interfaces, ConVars, schemas) | **`0.224s`** | `2,283` schemas, `5,200` interfaces, `2,895` ConVars |
+| `audit_portal_links.exe` | `231` markdown links, `291` code spans, `45` tool entries | **`~1.05s`** | Full repository link & citation audit |
 
 ### 3.6 Ghidra Reverse Engineering & Type Automation
 To eliminate the friction of reversing stripped Source 2 binaries where decompiler views initially display anonymous struct math (`*(int *)(param_1 + 0x15a8)`), we developed dedicated Ghidra automation tools:
