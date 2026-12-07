@@ -102,6 +102,7 @@ int main([[maybe_unused]] int argc, char** argv) {
 
         for (std::sregex_iterator it(content.begin(), content.end(), codeSpanRe), end; it != end; ++it) {
             std::string text = Trim((*it)[1].str());
+            if (StartsWith(text, "game/bin/win64/")) continue; // CS2 install binary paths (excluded from Git)
             if (std::regex_match(text, prefixRe)) {
                 ++totalCode;
                 if (!fs::exists(repoRoot / text) && !fs::exists(docsDir / text)) {

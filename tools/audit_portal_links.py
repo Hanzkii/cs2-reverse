@@ -71,6 +71,8 @@ def audit_code_span_references():
 
         for m in re.finditer(r"`([^`\n]+)`", content):
             text = m.group(1).strip()
+            if text.startswith("game/bin/win64/"):
+                continue
             if prefix_pattern.match(text):
                 total += 1
                 rel_path = text
