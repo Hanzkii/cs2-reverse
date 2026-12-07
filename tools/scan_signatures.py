@@ -398,6 +398,13 @@ def main():
 
     args = parser.parse_args()
 
+    # Fast-path: delegate to native C++20 scan_signatures.exe (~0.5s for 23k+ signatures) if built
+    native_exe = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scan_signatures.exe")
+    if not args.diff and os.path.exists(native_exe):
+        import subprocess
+        rc = subprocess.call([native_exe] + sys.argv[1:])
+        sys.exit(rc)
+
     if args.diff:
         diff_report = diff_signatures(args.diff[0], args.diff[1], args.db)
         print("=" * 115)
