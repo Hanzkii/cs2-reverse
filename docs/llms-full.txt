@@ -761593,8 +761593,8 @@ The utilities in `tools/` require only standard Python 3.x (no external pip depe
   - **Purpose**: Extracts protobuf descriptor strings and message ID registrations across `NET_Messages`, `CLC_Messages`, and `SVC_Messages`.
 - **`tools/dump_game_events_proto.py`**:
   - **Purpose**: Extracts `CSVCMsg_GameEventList` and `CSVCMsgList_GameEvents` protobuf wire descriptor tables.
-- **`tools/dump_usercmd_proto.py`**:
-  - **Purpose**: Extracts `CSGOUserCmdPB` and `CSubtickMoveStep` protobuf wire schemas and field tags.
+- **`tools/extract_protobuf_schemas.py`**:
+  - **Purpose**: Extracts protobuf descriptor strings and field tags (`CSGOUserCmdPB`, `CSubtickMoveStep`, etc.) from `networksystem.dll` and `client.dll`.
 - **`tools/dump_setconvar_proto.py`**:
   - **Purpose**: Decodes `CNETMsg_SetConVar` and `CMsg_CVars` network replication protobuf wire schemas.
 - **`tools/dump_fp_ops.py`**:
@@ -761623,10 +761623,12 @@ Core compute- and I/O-heavy tools are implemented in **zero-dependency multi-thr
   - **Purpose**: Native C++20 documentation bundler aggregating `docs/*.md` into `docs/docs-data.js`.
 - **`tools/audit_portal_links.cpp` & `tools/audit_portal_links.py`**:
   - **Purpose**: Native C++20 link integrity auditor validating markdown links, inline repository code spans, and tools catalog entries.
+- **`tools/xref_scan.cpp`**:
+  - **Purpose**: Multi-threaded native C++20 x86_64 RIP-relative XREF and string/VA scanner (`--str` / `--va`).
+- **`tools/vtable_diff.cpp`**:
+  - **Purpose**: Native C++20 MSVC x64 RTTI (`_s__RTTICompleteObjectLocator`) & VTable extractor/differ across PE64 binaries.
 - **`tools/build_tools.bat`**:
-  - **Purpose**: Compiles `scan_signatures.exe`, `pe_profiler.exe`, `generate_docs_bundle.exe`, and `audit_portal_links.exe` with MSVC x64 (`/W4 /WX /O2`).
-- **`tools/fast_scan.cpp` & `tools/run_fast_scan.bat`**:
-  - **Purpose**: High-performance C++ multithreaded byte pattern and string scanner using Windows memory-mapped files.
+  - **Purpose**: Compiles `scan_signatures.exe`, `pe_profiler.exe`, `generate_docs_bundle.exe`, `audit_portal_links.exe`, `xref_scan.exe`, and `vtable_diff.exe` with MSVC x64 (`/W4 /WX /O2`).
 - **`tools/enrich_signatures.py`**:
   - **Purpose**: Enriches canonical function signature records with Ghidra decompiled C++ snippets and explanations.
 - **`tools/generate_portal_data.py`**:

@@ -1569,16 +1569,16 @@ TOOLS_DATA = [
         "codeSnippet": "def off_to_rva(off):\n    for s in sections:\n        if s['roff'] <= off < s['roff'] + s['rsize']:\n            return s['rva'] + (off - s['roff'])\n    return 0"
     },
     {
-        "id": "fast_scan",
-        "name": "fast_scan.cpp & run_fast_scan.bat",
+        "id": "xref_scan",
+        "name": "xref_scan.cpp",
         "category": "Binary Scanning & Automation",
         "language": "C++20 (MSVC x64)",
-        "targets": ["All 24 Binaries"],
-        "summary": "High-performance multithreaded byte pattern and string scanner using memory-mapped I/O.",
-        "purpose": "Searches gigabytes of game binaries in milliseconds. Uses Windows memory-mapped files (CreateFileMapping) and SIMD bitwise scanning to locate byte patterns, RTTI descriptors, interface names, and instruction signatures without Python overhead.",
-        "usage": "tools\\run_fast_scan.bat",
-        "exampleOutput": "Compiling fast_scan.cpp with MSVC x64 /O2...\nScanning 24 binaries across CS2 installation...\nScanned 142.8 MB in 18.4 ms (7,760 MB/s)\nMatches found: 42 RTTI descriptors, 18 VTables, 68 NetMessages",
-        "codeSnippet": "HANDLE hFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);\nHANDLE hMap = CreateFileMappingA(hFile, NULL, PAGE_READONLY, 0, 0, NULL);\nconst uint8_t* pData = (const uint8_t*)MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, 0);"
+        "targets": ["All CS2 Binaries"],
+        "summary": "Multi-threaded x86_64 RIP-relative XREF and string/VA scanner.",
+        "purpose": "Searches .rdata/.data for target strings or VAs and scans .text in parallel for LEA/MOV/CALL/JMP [rip + disp32] cross-references in milliseconds.",
+        "usage": "tools\\xref_scan.exe versions\\archive\\<BUILD>\\client.dll --str \"FX_FireBullets\"",
+        "exampleOutput": "[xref_scan] client.dll (0.045s)\n  Strings matched (3):\n    0x181ca9098  \"FX_FireBullets: GetItemDefinition failed\"\n  .text RIP-relative XREFs (3):\n    0x180d21199  [LEA] -> 0x181ca9098",
+        "codeSnippet": "uint64_t dst = static_cast<uint64_t>(static_cast<int64_t>(nextIp) + disp);"
     },
     {
         "id": "generate_portal_data",
@@ -1653,16 +1653,16 @@ TOOLS_DATA = [
         "codeSnippet": "with open('networksystem.dll', 'rb') as f:\n    pos = data.find(b'CSVCMsg_GameEventList')"
     },
     {
-        "id": "dump_usercmd_proto",
-        "name": "dump_usercmd_proto.py",
-        "category": "Protobuf & Network Inspection",
-        "language": "Python 3",
-        "targets": ["networksystem.dll"],
-        "summary": "Extracts CSGOUserCmdPB and CSubtickMoveStep protobuf wire schemas and field tags.",
-        "purpose": "Maps the sub-tick input serialization wire layout: legacy command number, input history protobuf array, and fractional sub-tick step timestamps (when: 0.0f..1.0f).",
-        "usage": "python tools/dump_usercmd_proto.py",
-        "exampleOutput": "CSGOUserCmdPB Wire Descriptors:\n  Tag 1: legacy_command_number (uint32)\n  Tag 2: client_tick (uint32)\n  Tag 3: subtick_moves (repeated CSubtickMoveStep)\n  Tag 4: input_history (repeated CSGOInputHistoryEntryPB)",
-        "codeSnippet": "pos = data.find(b'CSGOUserCmdPB')"
+        "id": "vtable_diff",
+        "name": "vtable_diff.cpp",
+        "category": "VTable & RTTI Discovery",
+        "language": "C++20 (MSVC x64)",
+        "targets": ["All CS2 Binaries"],
+        "summary": "Native C++20 MSVC x64 RTTI CompleteObjectLocator & VTable extractor/differ.",
+        "purpose": "Extracts .?AV TypeDescriptors, _s__RTTICompleteObjectLocator, and VTable slot counts from PE64 .rdata sections and diffs VTable changes across CS2 updates.",
+        "usage": "tools\\vtable_diff.exe versions\\archive\\<BUILD>\\client.dll --filter CViewRender",
+        "exampleOutput": "[vtable_diff] client.dll: 4120 RTTI vtables extracted in 0.068s\n  CViewRender | VTable: 0x181c41ce0 | Slots: 48",
+        "codeSnippet": "if (colVa >= pe.imageBase && selfRva == static_cast<uint32_t>(colVa - pe.imageBase))"
     },
     {
         "id": "dump_setconvar_proto",

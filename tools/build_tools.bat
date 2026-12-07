@@ -29,5 +29,11 @@ if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
 cl.exe /nologo /std:c++20 /EHsc /W4 /WX /O2 pe_profiler.cpp /Fe:pe_profiler.exe /link bcrypt.lib
 if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
 
+cl.exe /nologo /std:c++20 /EHsc /W4 /WX /O2 xref_scan.cpp /Fe:xref_scan.exe
+if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
+
+cl.exe /nologo /std:c++20 /EHsc /W4 /WX /O2 vtable_diff.cpp /Fe:vtable_diff.exe
+if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
+
 del *.obj >nul 2>&1
-echo [OK] Built scan_signatures.exe, audit_portal_links.exe, generate_docs_bundle.exe, pe_profiler.exe
+echo [OK] Built scan_signatures.exe, audit_portal_links.exe, generate_docs_bundle.exe, pe_profiler.exe, xref_scan.exe, vtable_diff.exe
