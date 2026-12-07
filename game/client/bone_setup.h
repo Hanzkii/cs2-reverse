@@ -194,6 +194,9 @@ public:
         float fingerCurl{0.35f}; // [0..1] grip curl for child finger bones
         bool alignWithForearm{false};
         float wristRollRad{0.0f};
+        bool useBasis{false};
+        Vector3D fingerDir{1.0f, 0.0f, 0.0f};
+        Vector3D thumbUp{0.0f, 0.0f, 1.0f};
     };
 
     struct ArmIndices {
@@ -201,6 +204,8 @@ public:
         int upper{-1};
         int lower{-1};
         int hand{-1};
+        int middleFinger{-1};
+        int thumb{-1};
         float lenUpper{10.0f};
         float lenLower{10.0f};
     };

@@ -264,6 +264,45 @@ inline float VecDist(const Vector3D& a, const Vector3D& b) noexcept {
     return std::sqrt(dx * dx + dy * dy + dz * dz);
 }
 
+inline Vector3D VecNorm(const Vector3D& v) noexcept {
+    const float len = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    return (len > 1e-6f) ? Vector3D{v.x / len, v.y / len, v.z / len} : Vector3D{1.0f, 0.0f, 0.0f};
+}
+
+inline Vector3D VecCross(const Vector3D& a, const Vector3D& b) noexcept {
+    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+}
+
+inline void Mat3ToQuat(const float m[3][3], float& qx, float& qy, float& qz, float& qw) noexcept {
+    const float tr = m[0][0] + m[1][1] + m[2][2];
+    if (tr > 0.0f) {
+        const float s = std::sqrt(tr + 1.0f) * 2.0f;
+        qw = 0.25f * s;
+        qx = (m[2][1] - m[1][2]) / s;
+        qy = (m[0][2] - m[2][0]) / s;
+        qz = (m[1][0] - m[0][1]) / s;
+    } else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) {
+        const float s = std::sqrt(1.0f + m[0][0] - m[1][1] - m[2][2]) * 2.0f;
+        qw = (m[2][1] - m[1][2]) / s;
+        qx = 0.25f * s;
+        qy = (m[0][1] + m[1][0]) / s;
+        qz = (m[0][2] + m[2][0]) / s;
+    } else if (m[1][1] > m[2][2]) {
+        const float s = std::sqrt(1.0f + m[1][1] - m[0][0] - m[2][2]) * 2.0f;
+        qw = (m[0][2] - m[2][0]) / s;
+        qx = (m[0][1] + m[1][0]) / s;
+        qy = 0.25f * s;
+        qz = (m[1][2] + m[2][1]) / s;
+    } else {
+        const float s = std::sqrt(1.0f + m[2][2] - m[0][0] - m[1][1]) * 2.0f;
+        qw = (m[1][0] - m[0][1]) / s;
+        qx = (m[0][2] + m[2][0]) / s;
+        qy = (m[1][2] + m[2][1]) / s;
+        qz = 0.25f * s;
+    }
+    NormalizeQuat(qx, qy, qz, qw);
+}
+
 } // namespace
 
 void CViewModelArmSolver::InitSkeleton(
@@ -290,15 +329,19 @@ void CViewModelArmSolver::InitSkeleton(
     };
 
     // Resolve bone indices matching client.dll @ AnimGraph_BindHandBones (0x180709000)
-    m_left.clavicle = findBone("clavicle_L");
-    m_left.upper    = findBone("arm_upper_L");
-    m_left.lower    = findBone("arm_lower_L");
-    m_left.hand     = findBone("hand_L");
+    m_left.clavicle     = findBone("clavicle_L");
+    m_left.upper        = findBone("arm_upper_L");
+    m_left.lower        = findBone("arm_lower_L");
+    m_left.hand         = findBone("hand_L");
+    m_left.middleFinger = findBone("finger_middle_2_L");
+    m_left.thumb        = findBone("finger_thumb_2_L");
 
-    m_right.clavicle = findBone("clavicle_R");
-    m_right.upper    = findBone("arm_upper_R");
-    m_right.lower    = findBone("arm_lower_R");
-    m_right.hand     = findBone("hand_R");
+    m_right.clavicle     = findBone("clavicle_R");
+    m_right.upper        = findBone("arm_upper_R");
+    m_right.lower        = findBone("arm_lower_R");
+    m_right.hand         = findBone("hand_R");
+    m_right.middleFinger = findBone("finger_middle_2_R");
+    m_right.thumb        = findBone("finger_thumb_2_R");
 
     if (bindPoseIsWorldSpace) {
         // Input poses are already in model/world space (e.g. from VMDL MDAT/bbox extraction).
@@ -405,7 +448,40 @@ void CViewModelArmSolver::SolveHandsAndArms(
         curWorld[arm.lower] = QuatMulTransform(dqLx, dqLy, dqLz, dqLw, m_bindWorld[arm.lower], pMid);
         boneOverridden[arm.lower] = true;
 
-        if (target.alignWithForearm) {
+        if (target.useBasis && arm.middleFinger >= 0 && arm.thumb >= 0) {
+            const Vector3D bH = m_bindWorld[arm.hand].GetPosition();
+            const Vector3D bF = m_bindWorld[arm.middleFinger].GetPosition();
+            const Vector3D bT = m_bindWorld[arm.thumb].GetPosition();
+            const Vector3D Fb = VecNorm({bF.x - bH.x, bF.y - bH.y, bF.z - bH.z});
+            const Vector3D rawTb{bT.x - bH.x, bT.y - bH.y, bT.z - bH.z};
+            const float dotFTb = Fb.x * rawTb.x + Fb.y * rawTb.y + Fb.z * rawTb.z;
+            const Vector3D Ub = VecNorm({rawTb.x - Fb.x * dotFTb, rawTb.y - Fb.y * dotFTb, rawTb.z - Fb.z * dotFTb});
+            const Vector3D Pb = VecCross(Fb, Ub);
+
+            const Vector3D Ft = VecNorm(target.fingerDir);
+            const float dotFTt = Ft.x * target.thumbUp.x + Ft.y * target.thumbUp.y + Ft.z * target.thumbUp.z;
+            const Vector3D Ut = VecNorm({target.thumbUp.x - Ft.x * dotFTt, target.thumbUp.y - Ft.y * dotFTt, target.thumbUp.z - Ft.z * dotFTt});
+            const Vector3D Pt = VecCross(Ft, Ut);
+
+            // R = [Ft Ut Pt] * [Fb Ub Pb]^T
+            float rot[3][3]{};
+            const Vector3D tgtCols[3]{Ft, Ut, Pt};
+            const Vector3D bindCols[3]{Fb, Ub, Pb};
+            for (int r = 0; r < 3; ++r) {
+                const float tx = (r == 0) ? tgtCols[0].x : (r == 1 ? tgtCols[0].y : tgtCols[0].z);
+                const float ty = (r == 0) ? tgtCols[1].x : (r == 1 ? tgtCols[1].y : tgtCols[1].z);
+                const float tz = (r == 0) ? tgtCols[2].x : (r == 1 ? tgtCols[2].y : tgtCols[2].z);
+                for (int c = 0; c < 3; ++c) {
+                    const float bx = (c == 0) ? bindCols[0].x : (c == 1 ? bindCols[0].y : bindCols[0].z);
+                    const float by = (c == 0) ? bindCols[1].x : (c == 1 ? bindCols[1].y : bindCols[1].z);
+                    const float bz = (c == 0) ? bindCols[2].x : (c == 1 ? bindCols[2].y : bindCols[2].z);
+                    rot[r][c] = tx * bx + ty * by + tz * bz;
+                }
+            }
+            float dqx = 0, dqy = 0, dqz = 0, dqw = 1;
+            Mat3ToQuat(rot, dqx, dqy, dqz, dqw);
+            curWorld[arm.hand] = QuatMulTransform(dqx, dqy, dqz, dqw, m_bindWorld[arm.hand], pEff);
+        } else if (target.alignWithForearm) {
             // Align wrist smoothly with forearm direction + axial roll around forearm
             const float fLen = std::sqrt(curDirL.x * curDirL.x + curDirL.y * curDirL.y + curDirL.z * curDirL.z);
             Vector3D axis = (fLen > 1e-6f)
@@ -451,7 +527,7 @@ void CViewModelArmSolver::SolveHandsAndArms(
                 const bool isLeft = (bname.size() >= 2 && bname[bname.size() - 1] == 'L');
                 const float curl = isLeft ? leftHand.fingerCurl : rightHand.fingerCurl;
                 if (curl > 1e-4f) {
-                    const float halfAng = curl * 0.42f;
+                    const float halfAng = (isLeft ? 1.0f : -1.0f) * curl * 0.58f;
                     const float sz = std::sin(halfAng);
                     const float cz = std::cos(halfAng);
                     const float nqx = local.qx * cz + local.qy * sz;

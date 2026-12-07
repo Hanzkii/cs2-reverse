@@ -43,6 +43,51 @@ def pattern_to_regex(pattern_str: str) -> re.Pattern:
             regex_parts.append(re.escape(byte_val))
     return re.compile(b"".join(regex_parts), re.DOTALL)
 
+def parse_pattern_bytes(pattern_str: str):
+    """Parses an IDA-style hex string into (tokens, longest_anchor_offset, longest_anchor_bytes)."""
+    tokens = pattern_str.strip().split()
+    parsed = [None if t in ("?", "??") else int(t, 16) for t in tokens]
+    best_off, best_len = 0, 0
+    cur_off, cur_len = 0, 0
+    for i, b in enumerate(parsed):
+        if b is not None:
+            if cur_len == 0:
+                cur_off = i
+            cur_len += 1
+            if cur_len > best_len:
+                best_off, best_len = cur_off, cur_len
+        else:
+            cur_len = 0
+    anchor = bytes(parsed[best_off:best_off + best_len]) if best_len > 0 else b""
+    checks = [(i, b) for i, b in enumerate(parsed) if b is not None and not (best_off <= i < best_off + best_len)]
+    return len(parsed), best_off, anchor, checks
+
+def fast_find_pattern(data: bytes, pattern_str: str) -> list:
+    """Finds all offsets matching an IDA-style pattern using C bytes.find() on the longest literal anchor."""
+    pat_len, anchor_off, anchor, checks = parse_pattern_bytes(pattern_str)
+    if pat_len == 0:
+        return []
+    if not anchor:
+        return [m.start() for m in pattern_to_regex(pattern_str).finditer(data)]
+    data_len = len(data)
+    matches = []
+    pos = 0
+    while True:
+        idx = data.find(anchor, pos)
+        if idx == -1:
+            break
+        start = idx - anchor_off
+        if start >= 0 and start + pat_len <= data_len:
+            ok = True
+            for off, val in checks:
+                if data[start + off] != val:
+                    ok = False
+                    break
+            if ok:
+                matches.append(start)
+        pos = idx + 1
+    return matches
+
 def scan_binary_for_signatures(pe: PEBinary, signatures: list) -> list:
     """Scans a PEBinary instance against a list of signature definitions."""
     results = []
@@ -57,7 +102,7 @@ def scan_binary_for_signatures(pe: PEBinary, signatures: list) -> list:
         baseline_rva = int(baseline_rva_str, 16)
 
         try:
-            regex = pattern_to_regex(pattern_str)
+            matches = fast_find_pattern(pe.data, pattern_str)
         except Exception as e:
             results.append({
                 "id": sig_id,
@@ -72,8 +117,6 @@ def scan_binary_for_signatures(pe: PEBinary, signatures: list) -> list:
             })
             continue
 
-        # Find all occurrences
-        matches = [m.start() for m in regex.finditer(pe.data)]
         num_matches = len(matches)
 
         if num_matches == 0:
@@ -349,6 +392,7 @@ def main():
     parser.add_argument("--dll", help="Path to single DLL to scan")
     parser.add_argument("--diff", nargs=2, metavar=("DIR_A", "DIR_B"), help="Compare signatures between two version directories")
     parser.add_argument("--db", default=DEFAULT_SIGNATURES_FILE, help="Path to function_signatures.json")
+    parser.add_argument("--filter", help="Filter signatures by substring in id or name (case-insensitive)")
     parser.add_argument("--update-db", action="store_true", help="Update function_signatures.json with latest verified RVAs and VAs")
     parser.add_argument("--json", help="Export scan results to specified JSON file")
 
@@ -369,6 +413,7 @@ def main():
         return
 
     if args.dll:
+        t0 = time.time()
         pe = PEBinary(args.dll)
         with open(args.db, "r", encoding="utf-8") as f:
             sigs = json.load(f)
@@ -378,11 +423,14 @@ def main():
                 shard_sigs = json.load(f)
             seen_ids = {s.get("id") for s in sigs if isinstance(s, dict)}
             sigs.extend(s for s in shard_sigs if s.get("id") not in seen_ids)
+        if args.filter:
+            flt = args.filter.lower()
+            sigs = [s for s in sigs if flt in s.get("id", "").lower() or flt in s.get("name", "").lower()]
         results = scan_binary_for_signatures(pe, sigs)
         report = {
             "source_dir": os.path.dirname(args.dll),
             "scanned_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "duration_seconds": 0.0,
+            "duration_seconds": round(time.time() - t0, 3),
             "total_signatures": len(results),
             "metrics": {
                 "unchanged": sum(1 for r in results if r.get("status") == "UNCHANGED"),
