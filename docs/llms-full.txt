@@ -1,6 +1,6 @@
 # CS2 (Source 2) Reverse Engineering & Modding Reference
 
-> Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27045800).
+> Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27215354).
 
 ## Quick AI & Modding Context Links
 - [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91662 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 89 architecture docs.
@@ -10,7 +10,7 @@
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
 - [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 98 modules.
-- [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,276 classes.
+- [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,283 classes.
 - [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 32 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
 - [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 89 reverse engineering reports.
@@ -48,12 +48,12 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 91662 function RVAs, 2,276+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 91662 function RVAs, 2,283+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
 # 1. Rescan all 91662 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
-# 2. Crawl local PE binaries to extract all 2,276+ Schema classes, Interfaces, and ConVars:
+# 2. Crawl local PE binaries to extract all 2,283+ Schema classes, Interfaces, and ConVars:
 python tools/cs2_patch_diff.py archive --date YYYY-MM-DD --build <NEW_BUILD_ID> --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive"
 python tools/cs2_patch_diff.py profile --tag YYYY-MM-DD_<NEW_BUILD_ID>
 python tools/cs2_patch_diff.py diff --old 2026-10-25_26144732 --new YYYY-MM-DD_<NEW_BUILD_ID>
@@ -163,12 +163,12 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **vscript.dll** (`game/vscript/`): `vscript.cpp`, `vscript.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/vscript)
 - **worldrenderer.dll** (`game/worldrenderer/`): `worldrenderer.cpp`, `worldrenderer.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/worldrenderer)
 
-## Verified Function Signatures Summary (Latest Build 27045800)
+## Verified Function Signatures Summary (Latest Build 27215354)
 | Binary | Symbol / Routine | Current RVA | Current VA | Category |
 | :--- | :--- | :--- | :--- | :--- |
-| `client.dll` | `AngleVectors` | `0x01741680` | `0x181741680` | Rendering & Math |
+| `client.dll` | `AngleVectors` | `0x01741770` | `0x181741770` | Rendering & Math |
 | `client.dll` | `CalculateWorldBones` | `0x00a9abc0` | `0x180a9abc0` | Animation & Hitboxes |
-| `client.dll` | `CTransform::ConcatenateTransforms` | `0x01749860` | `0x181749860` | Animation & Hitboxes |
+| `client.dll` | `CTransform::ConcatenateTransforms` | `0x01749950` | `0x181749950` | Animation & Hitboxes |
 | `server.dll` | `LineOfSightThroughSmoke` | `0x009bcb80` | `0x1809bcb80` | Volumetric & Smoke |
 | `server.dll` | `CSmokeGrenadeProjectile::Spawn` | `0x009d05da` | `0x1809d05da` | Volumetric & Smoke |
 | `server.dll` | `CSmokeGrenadeProjectile::TickUpdate` | `0x009d3800` | `0x1809d3800` | Volumetric & Smoke |
@@ -206,9 +206,9 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `animationsystem.dll` | `CStateMachineUpdateNode_EvaluateTransitions` | `0x002c8260` | `0x1802c8260` | Animation & Hitboxes |
 | `animationsystem.dll` | `Quaternion_FromAngleAxis` | `0x0038dc60` | `0x18038dc60` | Animation & Hitboxes |
 | `rendersystemdx11.dll` | `CDX11Device::Present` | `0x001e0b70` | `0x1801e0b70` | Rendering & Math |
-| `engine2.dll` | `VProfLite_ParseCommandLineOption` | `0x0021fcf0` | `0x18021fcf0` | Core Engine & Profiling |
+| `engine2.dll` | `VProfLite_ParseCommandLineOption` | `0x0021fd50` | `0x18021fd50` | Core Engine & Profiling |
 | `steamnetworkingsockets.dll` | `CSteamNetworkConnectionUDP::ProcessPacket` | `0x000b4128` | `0x1800b4128` | Networking & Protocol |
-| `engine2.dll` | `CreateInterface` | `0x00407660` | `0x180407660` | Engine Interface |
+| `engine2.dll` | `CreateInterface` | `0x004076c0` | `0x1804076c0` | Engine Interface |
 | `server.dll` | `CInferno::InfernoThink` | `0x003468e0` | `0x1803468e0` | Combustion & Thermal |
 | `server.dll` | `CInferno::Spread` | `0x0034f750` | `0x18034f750` | Combustion & Thermal |
 | `server.dll` | `CInferno::ExtinguishFire` | `0x00344fe0` | `0x180344fe0` | Combustion & Thermal |
@@ -219,9 +219,9 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `schemasystem.dll` | `CSchemaSystem::FindTypeScopeForModule` | `0x00011350` | `0x180011350` | Schema & Reflection |
 | `schemasystem.dll` | `CSchemaSystemTypeScope::FindDeclaredClass` | `0x000162b0` | `0x1800162b0` | Schema & Reflection |
 | `schemasystem.dll` | `CSchemaSystemTypeScope::FindDeclaredClassByName` | `0x00010380` | `0x180010380` | Schema & Reflection |
-| `engine2.dll` | `CEngineServiceMgr::Init` | `0x0020ffa0` | `0x18020ffa0` | Engine Lifecycle |
-| `engine2.dll` | `CHostStateMgr::Init` | `0x00219890` | `0x180219890` | Engine Lifecycle |
-| `engine2.dll` | `CHostStateMgr::QueueNewRequest` | `0x00219ab0` | `0x180219ab0` | Engine Lifecycle |
+| `engine2.dll` | `CEngineServiceMgr::Init` | `0x00210000` | `0x180210000` | Engine Lifecycle |
+| `engine2.dll` | `CHostStateMgr::Init` | `0x002198f0` | `0x1802198f0` | Engine Lifecycle |
+| `engine2.dll` | `CHostStateMgr::QueueNewRequest` | `0x00219b10` | `0x180219b10` | Engine Lifecycle |
 | `client.dll` | `CCSGOInput::GetViewAngles` | `0x00b68ec0` | `0x180b68ec0` | Input & Subtick |
 | `client.dll` | `C_CSPlayerPawn::PostDataUpdate` | `0x00c8bf00` | `0x180c8bf00` | Entity System |
 | `client.dll` | `CEntitySubclassGameSystem::LoadSubclasses` | `0x00377c40` | `0x180377c40` | Entity System |
@@ -248,9 +248,9 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `engine2.dll` | `CFrameSnapshotManager::DeleteFrameSnapshot` | `0x000d53d0` | `0x1800d53d0` | Networking |
 | `engine2.dll` | `CFrameSnapshot::ReleaseReference` | `0x00052870` | `0x180052870` | Networking |
 | `engine2.dll` | `CServerSideClient::CSendJob_Regular::Execute` | `0x000b8ee0` | `0x1800b8ee0` | Networking |
-| `client.dll` | `CViewRender::SetupGpuCullingView` | `0x011d8890` | `0x1811d8890` | Rendering & Math |
-| `client.dll` | `CRenderingPipelineCsgo::AddGpuCullingLayer` | `0x011dae30` | `0x1811dae30` | Rendering & Math |
-| `client.dll` | `CDepthPyramidComputeRenderer::RenderMultiPass` | `0x01219190` | `0x181219190` | Rendering & Math |
+| `client.dll` | `CViewRender::SetupGpuCullingView` | `0x011d8980` | `0x1811d8980` | Rendering & Math |
+| `client.dll` | `CRenderingPipelineCsgo::AddGpuCullingLayer` | `0x011daf20` | `0x1811daf20` | Rendering & Math |
+| `client.dll` | `CDepthPyramidComputeRenderer::RenderMultiPass` | `0x01219280` | `0x181219280` | Rendering & Math |
 | `rendersystemdx11.dll` | `CRenderContextDx11::DrawIndexedInstancedIndirect` | `0x00026cb0` | `0x180026cb0` | Rendering & Math |
 | `rendersystemdx11.dll` | `CD3D11DeviceContext::DrawIndexedInstancedIndirect` | `0x0001c760` | `0x18001c760` | Rendering & Math |
 | `server.dll` | `CCSPlayerController::GetPlayerPawn` | `0x00212990` | `0x180212990` | Gameplay & Entities |
@@ -269,7 +269,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `client.dll` | `C_CSPlayerPawn::IsDamagePredictionAllowed` | `0x00882fa0` | `0x180882fa0` | Combat & Prediction |
 | `client.dll` | `FX_EvaluateDamagePredictionFlags` | `0x00d00020` | `0x180d00020` | Combat & Prediction |
 | `client.dll` | `CFireEnvironment::RegisterGameSystem` | `0x000f6e10` | `0x1800f6e10` | Rendering & Math |
-| `client.dll` | `BindFireConstantBufferCsgo` | `0x011fafd0` | `0x1811fafd0` | Rendering & Math |
+| `client.dll` | `BindFireConstantBufferCsgo` | `0x011fb0c0` | `0x1811fb0c0` | Rendering & Math |
 | `client.dll` | `CFireEnvironment::PopulateFireConstantBuffer` | `0x00d42ff0` | `0x180d42ff0` | Rendering & Math |
 | `client.dll` | `CFireEnvironment::ComputeClusterBoundsAndCull` | `0x00d51310` | `0x180d51310` | Rendering & Math |
 | `steamaudio.dll` | `CSteamAudioBakedOcclusionData::SpatialFilter` | `0x00078530` | `0x180078530` | Rendering & Math |
@@ -8486,168 +8486,168 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `scenefilecache.dll` | `Tier0::Container_7e210` | `0x0007e210` | `0x18007e210` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_7e590` | `0x0007e590` | `0x18007e590` | Tier0 & Containers |
 | `scenefilecache.dll` | `SceneFileCache::LogRoutine_7ebc0` | `0x0007ebc0` | `0x18007ebc0` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::LogRoutine_7f050` | `0x0007f050` | `0x18007f050` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_7ff40` | `0x0007ff40` | `0x18007ff40` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::LogRoutine_7f050` | `0x0007f060` | `0x18007f060` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_7ff40` | `0x0007ff60` | `0x18007ff60` | Tier0 & Containers |
 | `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_80120` | `0x00080120` | `0x180080120` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_802f0` | `0x000802f0` | `0x1800802f0` | Scene & Choreography |
 | `scenefilecache.dll` | `Tier0::Container_80950` | `0x00080950` | `0x180080950` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_80a80` | `0x00080a80` | `0x180080a80` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_80bb0` | `0x00080bb0` | `0x180080bb0` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::classname_80d00` | `0x00080d00` | `0x180080d00` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_811b0` | `0x000811b0` | `0x1800811b0` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::C_buildworker_csgo_rel_win64_81840` | `0x00081840` | `0x180081840` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_81cd0` | `0x00081cd0` | `0x180081cd0` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::LogRoutine_81db0` | `0x00081db0` | `0x180081db0` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_81fd0` | `0x00081fd0` | `0x180081fd0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_825b0` | `0x000825b0` | `0x1800825b0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_82ce0` | `0x00082ce0` | `0x180082ce0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_82ec0` | `0x00082ec0` | `0x180082ec0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_84830` | `0x00084830` | `0x180084830` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_80bb0` | `0x00080bd0` | `0x180080bd0` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::classname_80d00` | `0x00080d20` | `0x180080d20` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_811b0` | `0x000811d0` | `0x1800811d0` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::C_buildworker_csgo_rel_win64_81840` | `0x00081860` | `0x180081860` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_81cd0` | `0x00081cf0` | `0x180081cf0` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::LogRoutine_81db0` | `0x00081dd0` | `0x180081dd0` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_81fd0` | `0x00081ff0` | `0x180081ff0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_825b0` | `0x000825d0` | `0x1800825d0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_82ce0` | `0x00082d00` | `0x180082d00` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_82ec0` | `0x00082ee0` | `0x180082ee0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_84830` | `0x00084850` | `0x180084850` | Tier0 & Containers |
 | `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_84990` | `0x00084990` | `0x180084990` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_84b60` | `0x00084b60` | `0x180084b60` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_84d30` | `0x00084d30` | `0x180084d30` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_84f00` | `0x00084f00` | `0x180084f00` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_850d0` | `0x000850d0` | `0x1800850d0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_850d0` | `0x000850f0` | `0x1800850f0` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_85150` | `0x00085150` | `0x180085150` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_85280` | `0x00085280` | `0x180085280` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_853b0` | `0x000853b0` | `0x1800853b0` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_854e0` | `0x000854e0` | `0x1800854e0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_85eb0` | `0x00085eb0` | `0x180085eb0` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::C_buildworker_csgo_rel_win64_860d0` | `0x000860d0` | `0x1800860d0` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::scripts_s_86440` | `0x00086440` | `0x180086440` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_866c0` | `0x000866c0` | `0x1800866c0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_86d00` | `0x00086d00` | `0x180086d00` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::LogRoutine_878c0` | `0x000878c0` | `0x1800878c0` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_87ce0` | `0x00087ce0` | `0x180087ce0` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::self_884e0` | `0x000884e0` | `0x1800884e0` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_88900` | `0x00088900` | `0x180088900` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_88cb0` | `0x00088cb0` | `0x180088cb0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_88da0` | `0x00088da0` | `0x180088da0` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::AI_ResponseSystem_Unxpected_89170` | `0x00089170` | `0x180089170` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::LogRoutine_89350` | `0x00089350` | `0x180089350` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_85eb0` | `0x00085ed0` | `0x180085ed0` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::C_buildworker_csgo_rel_win64_860d0` | `0x000860f0` | `0x1800860f0` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::scripts_s_86440` | `0x00086460` | `0x180086460` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_866c0` | `0x000866e0` | `0x1800866e0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_86d00` | `0x00086d20` | `0x180086d20` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::LogRoutine_878c0` | `0x000878e0` | `0x1800878e0` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_87ce0` | `0x00087d00` | `0x180087d00` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::self_884e0` | `0x00088500` | `0x180088500` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_88900` | `0x00088920` | `0x180088920` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_88cb0` | `0x00088cd0` | `0x180088cd0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_88da0` | `0x00088dc0` | `0x180088dc0` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::AI_ResponseSystem_Unxpected_89170` | `0x00089190` | `0x180089190` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::LogRoutine_89350` | `0x00089370` | `0x180089370` | Scene & Choreography |
 | `scenefilecache.dll` | `Tier0::Container_89f80` | `0x00089f80` | `0x180089f80` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_8a4e0` | `0x0008a4e0` | `0x18008a4e0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_8a5c0` | `0x0008a5c0` | `0x18008a5c0` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::class_8a780` | `0x0008a780` | `0x18008a780` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::empty_member_name_8a870` | `0x0008a870` | `0x18008a870` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_8a4e0` | `0x0008a500` | `0x18008a500` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_8a5c0` | `0x0008a5e0` | `0x18008a5e0` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::class_8a780` | `0x0008a7a0` | `0x18008a7a0` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::empty_member_name_8a870` | `0x0008a890` | `0x18008a890` | Scene & Choreography |
 | `scenefilecache.dll` | `Tier0::Container_8ab00` | `0x0008ab00` | `0x18008ab00` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_8abe0` | `0x0008abe0` | `0x18008abe0` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_8acd0` | `0x0008acd0` | `0x18008acd0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_8b2c0` | `0x0008b2c0` | `0x18008b2c0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_8b5b0` | `0x0008b5b0` | `0x18008b5b0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_8b740` | `0x0008b740` | `0x18008b740` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_8b8a0` | `0x0008b8a0` | `0x18008b8a0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_90ff0` | `0x00090ff0` | `0x180090ff0` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::CUtlMemoryBlockAllocator_cha_916f0` | `0x000916f0` | `0x1800916f0` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_91d40` | `0x00091d40` | `0x180091d40` | Tier0 & Containers |
-| `scenefilecache.dll` | `KV3::SceneFileCache_Helper_931e0` | `0x000931e0` | `0x1800931e0` | KeyValues3 & Serialization |
-| `scenefilecache.dll` | `Tier0::Container_93bf0` | `0x00093bf0` | `0x180093bf0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_94050` | `0x00094050` | `0x180094050` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_943c0` | `0x000943c0` | `0x1800943c0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_94850` | `0x00094850` | `0x180094850` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::CKeyValues3Array_EnsureEleme_94b30` | `0x00094b30` | `0x180094b30` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::CKeyValues3Table_EnsureMembe_94c20` | `0x00094c20` | `0x180094c20` | Scene & Choreography |
-| `scenefilecache.dll` | `KV3::SceneFileCache_Helper_951e0` | `0x000951e0` | `0x1800951e0` | KeyValues3 & Serialization |
-| `scenefilecache.dll` | `Tier0::Container_959e0` | `0x000959e0` | `0x1800959e0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_95a60` | `0x00095a60` | `0x180095a60` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_96b10` | `0x00096b10` | `0x180096b10` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::CKeyValues3Array_InsertMulti_974a0` | `0x000974a0` | `0x1800974a0` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_986f0` | `0x000986f0` | `0x1800986f0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9a1f0` | `0x0009a1f0` | `0x18009a1f0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9a6f0` | `0x0009a6f0` | `0x18009a6f0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9aa00` | `0x0009aa00` | `0x18009aa00` | Tier0 & Containers |
-| `scenefilecache.dll` | `KV3::SceneFileCache_Helper_9ad90` | `0x0009ad90` | `0x18009ad90` | KeyValues3 & Serialization |
-| `scenefilecache.dll` | `SceneFileCache::flc_count_9b240` | `0x0009b240` | `0x18009b240` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_9b960` | `0x0009b960` | `0x18009b960` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9c0f0` | `0x0009c0f0` | `0x18009c0f0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9c2a0` | `0x0009c2a0` | `0x18009c2a0` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::Double_save_to_Member_s_9cab0` | `0x0009cab0` | `0x18009cab0` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_9cbb0` | `0x0009cbb0` | `0x18009cbb0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9cea0` | `0x0009cea0` | `0x18009cea0` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::LogRoutine_9db80` | `0x0009db80` | `0x18009db80` | Scene & Choreography |
-| `scenefilecache.dll` | `KV3::SceneFileCache_Helper_9e0b0` | `0x0009e0b0` | `0x18009e0b0` | KeyValues3 & Serialization |
+| `scenefilecache.dll` | `Tier0::Container_8b2c0` | `0x0008b2e0` | `0x18008b2e0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_8b5b0` | `0x0008b5d0` | `0x18008b5d0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_8b740` | `0x0008b760` | `0x18008b760` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_8b8a0` | `0x0008b8c0` | `0x18008b8c0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_90ff0` | `0x00091010` | `0x180091010` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::CUtlMemoryBlockAllocator_cha_916f0` | `0x00091710` | `0x180091710` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_91d40` | `0x00091d60` | `0x180091d60` | Tier0 & Containers |
+| `scenefilecache.dll` | `KV3::SceneFileCache_Helper_931e0` | `0x00093200` | `0x180093200` | KeyValues3 & Serialization |
+| `scenefilecache.dll` | `Tier0::Container_93bf0` | `0x00093c10` | `0x180093c10` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_94050` | `0x00094070` | `0x180094070` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_943c0` | `0x000943e0` | `0x1800943e0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_94850` | `0x00094870` | `0x180094870` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::CKeyValues3Array_EnsureEleme_94b30` | `0x00094b50` | `0x180094b50` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::CKeyValues3Table_EnsureMembe_94c20` | `0x00094c40` | `0x180094c40` | Scene & Choreography |
+| `scenefilecache.dll` | `KV3::SceneFileCache_Helper_951e0` | `0x00095200` | `0x180095200` | KeyValues3 & Serialization |
+| `scenefilecache.dll` | `Tier0::Container_959e0` | `0x00095a00` | `0x180095a00` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_95a60` | `0x00095a80` | `0x180095a80` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_96b10` | `0x00096b30` | `0x180096b30` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::CKeyValues3Array_InsertMulti_974a0` | `0x000974c0` | `0x1800974c0` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_986f0` | `0x00098710` | `0x180098710` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9a1f0` | `0x0009a210` | `0x18009a210` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9a6f0` | `0x0009a710` | `0x18009a710` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9aa00` | `0x0009aa20` | `0x18009aa20` | Tier0 & Containers |
+| `scenefilecache.dll` | `KV3::SceneFileCache_Helper_9ad90` | `0x0009adb0` | `0x18009adb0` | KeyValues3 & Serialization |
+| `scenefilecache.dll` | `SceneFileCache::flc_count_9b240` | `0x0009b260` | `0x18009b260` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_9b960` | `0x0009b980` | `0x18009b980` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9c0f0` | `0x0009c110` | `0x18009c110` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9c2a0` | `0x0009c2c0` | `0x18009c2c0` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::Double_save_to_Member_s_9cab0` | `0x0009cad0` | `0x18009cad0` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_9cbb0` | `0x0009cbd0` | `0x18009cbd0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9cea0` | `0x0009cec0` | `0x18009cec0` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::LogRoutine_9db80` | `0x0009dba0` | `0x18009dba0` | Scene & Choreography |
+| `scenefilecache.dll` | `KV3::SceneFileCache_Helper_9e0b0` | `0x0009e0d0` | `0x18009e0d0` | KeyValues3 & Serialization |
 | `scenefilecache.dll` | `Tier0::Container_9e470` | `0x0009e470` | `0x18009e470` | Tier0 & Containers |
 | `scenefilecache.dll` | `SceneFileCache::invalid_parameter_9e5a0` | `0x0009e5a0` | `0x18009e5a0` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::purecall_9e6b0` | `0x0009e6b0` | `0x18009e6b0` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::range_check_failure_9e740` | `0x0009e740` | `0x18009e740` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_9f470` | `0x0009f470` | `0x18009f470` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9f810` | `0x0009f810` | `0x18009f810` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9f850` | `0x0009f850` | `0x18009f850` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9f890` | `0x0009f890` | `0x18009f890` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9f8f0` | `0x0009f8f0` | `0x18009f8f0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9f970` | `0x0009f970` | `0x18009f970` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::range_check_failure_9e740` | `0x0009e760` | `0x18009e760` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_9f470` | `0x0009f490` | `0x18009f490` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9f810` | `0x0009f830` | `0x18009f830` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9f850` | `0x0009f870` | `0x18009f870` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9f890` | `0x0009f8b0` | `0x18009f8b0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9f8f0` | `0x0009f910` | `0x18009f910` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9f970` | `0x0009f990` | `0x18009f990` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_9fa10` | `0x0009fa10` | `0x18009fa10` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9fa70` | `0x0009fa70` | `0x18009fa70` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9fa70` | `0x0009fa90` | `0x18009fa90` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_9fb10` | `0x0009fb10` | `0x18009fb10` | Tier0 & Containers |
-| `scenefilecache.dll` | `CRT::Runtime_9fdd0` | `0x0009fdd0` | `0x18009fdd0` | CRT & Runtime |
-| `scenefilecache.dll` | `Tier0::Container_a0490` | `0x000a0490` | `0x1800a0490` | Tier0 & Containers |
+| `scenefilecache.dll` | `CRT::Runtime_9fdd0` | `0x0009fdf0` | `0x18009fdf0` | CRT & Runtime |
+| `scenefilecache.dll` | `Tier0::Container_a0490` | `0x000a04b0` | `0x1800a04b0` | Tier0 & Containers |
 | `scenefilecache.dll` | `InstallSchemaBindings` | `0x000a0610` | `0x1800a0610` | Engine Interface |
-| `scenefilecache.dll` | `GetResourceManifests` | `0x000a0b00` | `0x1800a0b00` | Engine Interface |
-| `scenefilecache.dll` | `Tier0::Container_a13b0` | `0x000a13b0` | `0x1800a13b0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_a1770` | `0x000a1770` | `0x1800a1770` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_a1e40` | `0x000a1e40` | `0x1800a1e40` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_a2110` | `0x000a2110` | `0x1800a2110` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_a22f0` | `0x000a22f0` | `0x1800a22f0` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::current_metadata_table_sta_a2450` | `0x000a2450` | `0x1800a2450` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::current_metadata_table_sta_a2550` | `0x000a2550` | `0x1800a2550` | Scene & Choreography |
+| `scenefilecache.dll` | `GetResourceManifests` | `0x000a0b20` | `0x1800a0b20` | Engine Interface |
+| `scenefilecache.dll` | `Tier0::Container_a13b0` | `0x000a13d0` | `0x1800a13d0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_a1770` | `0x000a1790` | `0x1800a1790` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_a1e40` | `0x000a1e60` | `0x1800a1e60` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_a2110` | `0x000a2130` | `0x1800a2130` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_a22f0` | `0x000a2310` | `0x1800a2310` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::current_metadata_table_sta_a2450` | `0x000a2470` | `0x1800a2470` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::current_metadata_table_sta_a2550` | `0x000a2570` | `0x1800a2570` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::GetCurrentPackageId_a2d7c` | `0x000a2d7c` | `0x1800a2d7c` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::Access_violation_no_RTTI_dat_a4668` | `0x000a4668` | `0x1800a4668` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::static_a6448` | `0x000a6448` | `0x1800a6448` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::void_a7b7c` | `0x000a7b7c` | `0x1800a7b7c` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::long_a7c74` | `0x000a7c74` | `0x1800a7c74` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::volatile_a8394` | `0x000a8394` | `0x1800a8394` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::void_a8cdc` | `0x000a8cdc` | `0x1800a8cdc` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::unknown_ecsu_a9280` | `0x000a9280` | `0x1800a9280` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::long_a947c` | `0x000a947c` | `0x1800a947c` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::Access_violation_no_RTTI_dat_a4668` | `0x000a4688` | `0x1800a4688` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::static_a6448` | `0x000a6468` | `0x1800a6468` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::void_a7b7c` | `0x000a7b9c` | `0x1800a7b9c` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::long_a7c74` | `0x000a7c94` | `0x1800a7c94` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::volatile_a8394` | `0x000a83b4` | `0x1800a83b4` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::void_a8cdc` | `0x000a8cfc` | `0x1800a8cfc` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::unknown_ecsu_a9280` | `0x000a92a0` | `0x1800a92a0` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::long_a947c` | `0x000a949c` | `0x1800a949c` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::noexcept_aa17c` | `0x000aa17c` | `0x1800aa17c` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::operator_aa23c` | `0x000aa23c` | `0x1800aa23c` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::volatile_aacd0` | `0x000aacd0` | `0x1800aacd0` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::void_aaf88` | `0x000aaf88` | `0x1800aaf88` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::anonymous_namespace_ab54c` | `0x000ab54c` | `0x1800ab54c` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::C_abdf0` | `0x000abdf0` | `0x1800abdf0` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::operator_aa23c` | `0x000aa25c` | `0x1800aa25c` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::volatile_aacd0` | `0x000aacf0` | `0x1800aacf0` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::void_aaf88` | `0x000aafa8` | `0x1800aafa8` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::anonymous_namespace_ab54c` | `0x000ab56c` | `0x1800ab56c` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::C_abdf0` | `0x000abe10` | `0x1800abe10` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::NULL_ac39c` | `0x000ac39c` | `0x1800ac39c` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::void_ac8ec` | `0x000ac8ec` | `0x1800ac8ec` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::void_ac8ec` | `0x000ac90c` | `0x1800ac90c` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::flat_ad06c` | `0x000ad06c` | `0x1800ad06c` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::for_ad2ac` | `0x000ad2ac` | `0x1800ad2ac` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::for_ad328` | `0x000ad328` | `0x1800ad328` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::template_parameter_ad534` | `0x000ad534` | `0x1800ad534` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::for_ad2ac` | `0x000ad2cc` | `0x1800ad2cc` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::for_ad328` | `0x000ad348` | `0x1800ad348` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::template_parameter_ad534` | `0x000ad554` | `0x1800ad554` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::CV_ad880` | `0x000ad880` | `0x1800ad880` | Scene & Choreography |
-| `scenefilecache.dll` | `CRT::Runtime_adb94` | `0x000adb94` | `0x1800adb94` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_b1088` | `0x000b1088` | `0x1800b1088` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_b10f0` | `0x000b10f0` | `0x1800b10f0` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_b115c` | `0x000b115c` | `0x1800b115c` | CRT & Runtime |
-| `scenefilecache.dll` | `SceneFileCache::sqrtf_b1540` | `0x000b1540` | `0x1800b1540` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::sqrt_b15e0` | `0x000b15e0` | `0x1800b15e0` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::null_b387c` | `0x000b387c` | `0x1800b387c` | Scene & Choreography |
-| `scenefilecache.dll` | `CRT::Runtime_b48d4` | `0x000b48d4` | `0x1800b48d4` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_b4a50` | `0x000b4a50` | `0x1800b4a50` | CRT & Runtime |
-| `scenefilecache.dll` | `SceneFileCache::CorExitProcess_b525c` | `0x000b525c` | `0x1800b525c` | Scene & Choreography |
+| `scenefilecache.dll` | `CRT::Runtime_adb94` | `0x000adbb4` | `0x1800adbb4` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_b1088` | `0x000b10a8` | `0x1800b10a8` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_b10f0` | `0x000b1110` | `0x1800b1110` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_b115c` | `0x000b117c` | `0x1800b117c` | CRT & Runtime |
+| `scenefilecache.dll` | `SceneFileCache::sqrtf_b1540` | `0x000b1560` | `0x1800b1560` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::sqrt_b15e0` | `0x000b1600` | `0x1800b1600` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::null_b387c` | `0x000b389c` | `0x1800b389c` | Scene & Choreography |
+| `scenefilecache.dll` | `CRT::Runtime_b48d4` | `0x000b48f4` | `0x1800b48f4` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_b4a50` | `0x000b4a70` | `0x1800b4a70` | CRT & Runtime |
+| `scenefilecache.dll` | `SceneFileCache::CorExitProcess_b525c` | `0x000b527c` | `0x1800b527c` | Scene & Choreography |
 | `scenefilecache.dll` | `CRT::Runtime_b679c` | `0x000b679c` | `0x1800b679c` | CRT & Runtime |
 | `scenefilecache.dll` | `CRT::Runtime_b6914` | `0x000b6914` | `0x1800b6914` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_b6f54` | `0x000b6f54` | `0x1800b6f54` | CRT & Runtime |
-| `scenefilecache.dll` | `SceneFileCache::AppPolicyGetProcessTerminati_b7114` | `0x000b7114` | `0x1800b7114` | Scene & Choreography |
+| `scenefilecache.dll` | `CRT::Runtime_b6f54` | `0x000b6f74` | `0x1800b6f74` | CRT & Runtime |
+| `scenefilecache.dll` | `SceneFileCache::AppPolicyGetProcessTerminati_b7114` | `0x000b7134` | `0x1800b7134` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::AreFileApisANSI_b716c` | `0x000b716c` | `0x1800b716c` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::InitializeCriticalSectionEx_b71d0` | `0x000b71d0` | `0x1800b71d0` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::LCMapStringEx_b7240` | `0x000b7240` | `0x1800b7240` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::InitializeCriticalSectionEx_b71d0` | `0x000b71f0` | `0x1800b71f0` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::LCMapStringEx_b7240` | `0x000b7260` | `0x1800b7260` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::LocaleNameToLCID_b732c` | `0x000b732c` | `0x1800b732c` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::e_000_b8028` | `0x000b8028` | `0x1800b8028` | Scene & Choreography |
-| `scenefilecache.dll` | `CRT::Runtime_b8990` | `0x000b8990` | `0x1800b8990` | CRT & Runtime |
-| `scenefilecache.dll` | `SceneFileCache::expf_b8e40` | `0x000b8e40` | `0x1800b8e40` | Scene & Choreography |
-| `scenefilecache.dll` | `CRT::Runtime_b9c60` | `0x000b9c60` | `0x1800b9c60` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_b9db0` | `0x000b9db0` | `0x1800b9db0` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_ba660` | `0x000ba660` | `0x1800ba660` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_bbf04` | `0x000bbf04` | `0x1800bbf04` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_bc024` | `0x000bc024` | `0x1800bc024` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_bc4b0` | `0x000bc4b0` | `0x1800bc4b0` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_bc5b4` | `0x000bc5b4` | `0x1800bc5b4` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_bc6d0` | `0x000bc6d0` | `0x1800bc6d0` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_bc968` | `0x000bc968` | `0x1800bc968` | CRT & Runtime |
-| `scenefilecache.dll` | `SceneFileCache::1_IND_bd120` | `0x000bd120` | `0x1800bd120` | Scene & Choreography |
-| `scenefilecache.dll` | `CRT::Runtime_be6b0` | `0x000be6b0` | `0x1800be6b0` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_bf604` | `0x000bf604` | `0x1800bf604` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_c0134` | `0x000c0134` | `0x1800c0134` | CRT & Runtime |
+| `scenefilecache.dll` | `SceneFileCache::e_000_b8028` | `0x000b8048` | `0x1800b8048` | Scene & Choreography |
+| `scenefilecache.dll` | `CRT::Runtime_b8990` | `0x000b89b0` | `0x1800b89b0` | CRT & Runtime |
+| `scenefilecache.dll` | `SceneFileCache::expf_b8e40` | `0x000b8e60` | `0x1800b8e60` | Scene & Choreography |
+| `scenefilecache.dll` | `CRT::Runtime_b9c60` | `0x000b9c80` | `0x1800b9c80` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_b9db0` | `0x000b9dd0` | `0x1800b9dd0` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_ba660` | `0x000ba680` | `0x1800ba680` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_bbf04` | `0x000bbf24` | `0x1800bbf24` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_bc024` | `0x000bc044` | `0x1800bc044` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_bc4b0` | `0x000bc4d0` | `0x1800bc4d0` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_bc5b4` | `0x000bc5d4` | `0x1800bc5d4` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_bc6d0` | `0x000bc6f0` | `0x1800bc6f0` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_bc968` | `0x000bc988` | `0x1800bc988` | CRT & Runtime |
+| `scenefilecache.dll` | `SceneFileCache::1_IND_bd120` | `0x000bd140` | `0x1800bd140` | Scene & Choreography |
+| `scenefilecache.dll` | `CRT::Runtime_be6b0` | `0x000be6d0` | `0x1800be6d0` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_bf604` | `0x000bf624` | `0x1800bf624` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_c0134` | `0x000c0154` | `0x1800c0154` | CRT & Runtime |
 | `scenefilecache.dll` | `SceneFileCache::log10_c0530` | `0x000c0530` | `0x1800c0530` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_c17c0` | `0x000c17c0` | `0x1800c17c0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c17c0` | `0x000c17e0` | `0x1800c17e0` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_c6180` | `0x000c6180` | `0x1800c6180` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_c6270` | `0x000c6270` | `0x1800c6270` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_c6350` | `0x000c6350` | `0x1800c6350` | Tier0 & Containers |
@@ -91926,8 +91926,8 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### AngleVectors (client.dll)
 - **ID**: `client_angle_vectors`
-- **Current RVA**: `0x01741680` (Baseline: `0x017402a0`, Delta: `+0x13e0`)
-- **Current VA**: `0x181741680`
+- **Current RVA**: `0x01741770` (Baseline: `0x017402a0`, Delta: `+0x14d0`)
+- **Current VA**: `0x181741770`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 08 55 48 8D 68 B8 48 81 EC 40 01 00 00 F3 0F 10 02`
 - **Description**: Trigonometric conversion from Euler view angles (deg * 0.017453292) to Forward/Right/Up basis vectors.
 
@@ -91940,8 +91940,8 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### CTransform::ConcatenateTransforms (client.dll)
 - **ID**: `client_concatenate_transforms`
-- **Current RVA**: `0x01749860` (Baseline: `0x01748480`, Delta: `+0x13e0`)
-- **Current VA**: `0x181749860`
+- **Current RVA**: `0x01749950` (Baseline: `0x01748480`, Delta: `+0x14d0`)
+- **Current VA**: `0x181749950`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 83 EC 68 0F 29 70 E8 0F 28 E9 0F 28 F0`
 - **Description**: SIMD quaternion rotation and vector translation concatenation for skeletal joint hierarchies.
 
@@ -92206,8 +92206,8 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### VProfLite_ParseCommandLineOption (engine2.dll)
 - **ID**: `engine_vprof_lite_parse_option`
-- **Current RVA**: `0x0021fcf0` (Baseline: `0x0021f820`, Delta: `+0x4d0`)
-- **Current VA**: `0x18021fcf0`
+- **Current RVA**: `0x0021fd50` (Baseline: `0x0021f820`, Delta: `+0x530`)
+- **Current VA**: `0x18021fd50`
 - **IDA / Ghidra Pattern**: `48 85 FF 78 11 3B D8 7D 0D 48 8B 86 40 04 00 00 48 8B 0C F8 EB 07 48 8D 0D ?? ?? ?? ?? 4C 8D 44 24 38 48 8D 15 ?? ?? ?? ?? E8 B2 FD FF FF 84 C0`
 - **Description**: Automated command-line argument parser and option validator for VProf Lite profiler telemetry.
 
@@ -92220,8 +92220,8 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### CreateInterface (engine2.dll)
 - **ID**: `engine2_createinterface`
-- **Current RVA**: `0x00407660` (Baseline: `0x00407190`, Delta: `+0x4d0`)
-- **Current VA**: `0x180407660`
+- **Current RVA**: `0x004076c0` (Baseline: `0x00407190`, Delta: `+0x530`)
+- **Current VA**: `0x1804076c0`
 - **IDA / Ghidra Pattern**: `4C 8B 0D ?? ?? ?? ?? 4C 8B D2 4C 8B D9`
 - **Description**: Standard Source 2 engine module interface factory dispatcher.
 
@@ -92297,22 +92297,22 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### CEngineServiceMgr::Init (engine2.dll)
 - **ID**: `engine2_engineservicemgr_init`
-- **Current RVA**: `0x0020ffa0` (Baseline: `0x002119e0`, Delta: `-0x1a40`)
-- **Current VA**: `0x18020ffa0`
+- **Current RVA**: `0x00210000` (Baseline: `0x002119e0`, Delta: `-0x19e0`)
+- **Current VA**: `0x180210000`
 - **IDA / Ghidra Pattern**: `40 57 48 83 EC 20 48 83 3D ?? ?? ?? ?? 00 48 8B F9 74 ?? 33 C9 E8`
 - **Description**: Initializes core engine services and subsystem thread watchdogs.
 
 ### CHostStateMgr::Init (engine2.dll)
 - **ID**: `engine2_hoststatemgr_init`
-- **Current RVA**: `0x00219890` (Baseline: `0x0021b6a0`, Delta: `-0x1e10`)
-- **Current VA**: `0x180219890`
+- **Current RVA**: `0x002198f0` (Baseline: `0x0021b6a0`, Delta: `-0x1db0`)
+- **Current VA**: `0x1802198f0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 83 3D ?? ?? ?? ?? 00 48 8B D9 74 ?? 33 C9 E8`
 - **Description**: Initializes host state machine and registers frame update listeners.
 
 ### CHostStateMgr::QueueNewRequest (engine2.dll)
 - **ID**: `engine2_hoststatemgr_queuenewrequest`
-- **Current RVA**: `0x00219ab0` (Baseline: `0x0021b8c0`, Delta: `-0x1e10`)
-- **Current VA**: `0x180219ab0`
+- **Current RVA**: `0x00219b10` (Baseline: `0x0021b8c0`, Delta: `-0x1db0`)
+- **Current VA**: `0x180219b10`
 - **IDA / Ghidra Pattern**: `40 57 48 83 EC 20 48 8B 05 ?? ?? ?? 00 48 8B F9 80 78 58 00 74 09 33 C9 FF 15 ?? ?? ?? 00 CC 48 8B 05 ?? ?? ?? 00 BA 68 00 00 00 48 89 5C 24 30`
 - **Description**: Queues transition requests into the host state machine execution queue.
 
@@ -92500,22 +92500,22 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### CViewRender::SetupGpuCullingView (client.dll)
 - **ID**: `client_cviewrender_setupgpucullingview`
-- **Current RVA**: `0x011d8890` (Baseline: `0x011d17b0`, Delta: `+0x70e0`)
-- **Current VA**: `0x1811d8890`
+- **Current RVA**: `0x011d8980` (Baseline: `0x011d17b0`, Delta: `+0x71d0`)
+- **Current VA**: `0x1811d8980`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 18 55 56 57 48 81 EC F0 00 00 00 48`
 - **Description**: Constructs GPU culling view constants and checks r_csgo_gpu_culling.
 
 ### CRenderingPipelineCsgo::AddGpuCullingLayer (client.dll)
 - **ID**: `client_crenderingpipelinecsgo_addgpucullinglayer`
-- **Current RVA**: `0x011dae30` (Baseline: `0x011d3d50`, Delta: `+0x70e0`)
-- **Current VA**: `0x1811dae30`
+- **Current RVA**: `0x011daf20` (Baseline: `0x011d3d50`, Delta: `+0x71d0`)
+- **Current VA**: `0x1811daf20`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 18 55 57 41 54 41 56 41 57 48 8D 6C 24 D1 48`
 - **Description**: Injects GPU culling compute shader layer into render schedule.
 
 ### CDepthPyramidComputeRenderer::RenderMultiPass (client.dll)
 - **ID**: `client_cdepthpyramidcomputerenderer_rendermultipass`
-- **Current RVA**: `0x01219190` (Baseline: `0x01215340`, Delta: `+0x3e50`)
-- **Current VA**: `0x181219190`
+- **Current RVA**: `0x01219280` (Baseline: `0x01215340`, Delta: `+0x3f40`)
+- **Current VA**: `0x181219280`
 - **IDA / Ghidra Pattern**: `48 8D 05 ?? ?? ?? ?? C7 44 24 6C 14 00 00 00 48 89 44 24 58 48 8D 4C 24 50 48 8D 05 ?? ?? ?? ?? 48 89 44 24 60 FF 15 ?? ?? ?? ?? 84 C0 74 01 CC 85 DB`
 - **Description**: Hierarchical Z-Buffer depth pyramid mip chain generator.
 
@@ -92647,8 +92647,8 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### BindFireConstantBufferCsgo (client.dll)
 - **ID**: `client_bindfireconstantbuffercsgo`
-- **Current RVA**: `0x011fafd0` (Baseline: `0x011fafd0`, Delta: `+0x0`)
-- **Current VA**: `0x1811fafd0`
+- **Current RVA**: `0x011fb0c0` (Baseline: `0x011fafd0`, Delta: `+0xf0`)
+- **Current VA**: `0x1811fb0c0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 41 56 48 83 EC 40 66`
 - **Description**: Allocates a 0x1690-byte (5,776-byte) dynamic GPU constant buffer, populates it via CFireEnvironment, and binds it to shader slot 0xb2d2b412.
 
@@ -146820,7 +146820,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### Tier0::Container_a4e0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_a4e0_a4e0`
-- **Current RVA**: `0x0000a4e0` (Baseline: `0x0000a4e0`, Delta: `+0x0`)
+- **Current RVA**: `0x0000a4e0` (Baseline: `0x0000a4e0`, Delta: `BROKEN`)
 - **Current VA**: `0x18000a4e0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 41 56 48 81 EC 50 01 00 00 33 FF 49 8B F0 4C 8B F2 48 8B D9 48 39 3A 75 23 40 88 7C 24 30 45 33 C9 89 7C 24 28 41 B0 09 B2 01 48 89 7C 24 20 48 8B CE E8 7A E5`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
@@ -147107,28 +147107,28 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### SceneFileCache::TargetCastForModify_11300 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_targetcastformodify_11300_11300`
-- **Current RVA**: `0x00011300` (Baseline: `0x00011300`, Delta: `+0x0`)
+- **Current RVA**: `0x00011300` (Baseline: `0x00011300`, Delta: `BROKEN`)
 - **Current VA**: `0x180011300`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 48 8B FA 48 8B F1 48 8B CF 48 8D 54 24 30 49 8B D8 E8 3B 13 09`
 - **Description**: Routine referencing "TargetCastForModify" in SceneFileCache.
 
 ### SceneFileCache::TargetCastForModify_11380 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_targetcastformodify_11380_11380`
-- **Current RVA**: `0x00011380` (Baseline: `0x00011380`, Delta: `+0x0`)
+- **Current RVA**: `0x00011380` (Baseline: `0x00011380`, Delta: `BROKEN`)
 - **Current VA**: `0x180011380`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 48 8B FA 48 8B F1 48 8B CF 48 8D 54 24 30 49 8B D8 E8 BB 12 09`
 - **Description**: Routine referencing "TargetCastForModify" in SceneFileCache.
 
 ### Tier0::Container_11400 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_11400_11400`
-- **Current RVA**: `0x00011400` (Baseline: `0x00011400`, Delta: `+0x0`)
+- **Current RVA**: `0x00011400` (Baseline: `0x00011400`, Delta: `BROKEN`)
 - **Current VA**: `0x180011400`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 48 8B FA 48 8B F1 48 8B CF 48 8D 54 24 30 49 8B D8 E8 3B 12 09`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::TargetCastForModify_11490 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_targetcastformodify_11490_11490`
-- **Current RVA**: `0x00011490` (Baseline: `0x00011490`, Delta: `+0x0`)
+- **Current RVA**: `0x00011490` (Baseline: `0x00011490`, Delta: `BROKEN`)
 - **Current VA**: `0x180011490`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 48 8B FA 48 8B F1 48 8B CF 48 8D 54 24 30 49 8B D8 E8 AB 11 09`
 - **Description**: Routine referencing "TargetCastForModify" in SceneFileCache.
@@ -147807,7 +147807,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### SceneFileCache::type_20270 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_type_20270_20270`
-- **Current RVA**: `0x00020270` (Baseline: `0x00020270`, Delta: `+0x0`)
+- **Current RVA**: `0x00020270` (Baseline: `0x00020270`, Delta: `BROKEN`)
 - **Current VA**: `0x180020270`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 48 83 EC 40 48 8B FA 48 8B D9 49 8B D0 E8 6E A7`
 - **Description**: Routine referencing "type" in SceneFileCache.
@@ -148031,7 +148031,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### KV3::SceneFileCache_Helper_2a6d0 (scenefilecache.dll)
 - **ID**: `scenefilecache_kv3_scenefilecache_helper_2a6d0_2a6d0`
-- **Current RVA**: `0x0002a6d0` (Baseline: `0x0002a6d0`, Delta: `+0x0`)
+- **Current RVA**: `0x0002a6d0` (Baseline: `0x0002a6d0`, Delta: `BROKEN`)
 - **Current VA**: `0x18002a6d0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 50 48 8B 81 28 01 00 00 48 8B D9 48 8B F2 4D 8B D1 8B 12 49 8B F8 48 8B 08 44 8B 46 04 4C 8B 4E 08 C0 E9 02 80 E1 0F 80 F9 01 74 20 80 F9 09 0F 84 9B 00 00 00 E8 63 BA 06`
 - **Description**: KeyValues3 serialization/deserialization helper in SceneFileCache.
@@ -148843,7 +148843,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### KV3::SceneFileCache_Helper_43730 (scenefilecache.dll)
 - **ID**: `scenefilecache_kv3_scenefilecache_helper_43730_43730`
-- **Current RVA**: `0x00043730` (Baseline: `0x00043730`, Delta: `+0x0`)
+- **Current RVA**: `0x00043730` (Baseline: `0x00043730`, Delta: `BROKEN`)
 - **Current VA**: `0x180043730`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 50 48 8B 81 28 01 00 00 48 8B D9 48 8B F2 4D 8B D1 8B 12 49 8B F8 48 8B 08 44 8B 46 04 4C 8B 4E 08 C0 E9 02 80 E1 0F 80 F9 01 74 20 80 F9 09 0F 84 9B 00 00 00 E8 03 2A 05`
 - **Description**: KeyValues3 serialization/deserialization helper in SceneFileCache.
@@ -149074,14 +149074,14 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### SceneFileCache::name_4ca20 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_name_4ca20_4ca20`
-- **Current RVA**: `0x0004ca20` (Baseline: `0x0004ca20`, Delta: `+0x0`)
+- **Current RVA**: `0x0004ca20` (Baseline: `0x0004ca20`, Delta: `BROKEN`)
 - **Current VA**: `0x18004ca20`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 48 83 EC 40 48 8B FA 48 8B D9 49 8B D0 E8 BE DF`
 - **Description**: Routine referencing "name" in SceneFileCache.
 
 ### Tier0::Container_4cc10 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_4cc10_4cc10`
-- **Current RVA**: `0x0004cc10` (Baseline: `0x0004cc10`, Delta: `+0x0`)
+- **Current RVA**: `0x0004cc10` (Baseline: `0x0004cc10`, Delta: `BROKEN`)
 - **Current VA**: `0x18004cc10`
 - **IDA / Ghidra Pattern**: `48 89 54 24 10 53 55 57 41 54 41 57 48 83 EC 20 0F B6 02 33 FF C0 E8 02 49 8B D8 24 0F 4C 8B E2 4C 8B F9 3C 08 75 0C 48 8B CA E8 11`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
@@ -149375,14 +149375,14 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### Tier0::Container_5b390 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_5b390_5b390`
-- **Current RVA**: `0x0005b390` (Baseline: `0x0005b390`, Delta: `+0x0`)
+- **Current RVA**: `0x0005b390` (Baseline: `0x0005b390`, Delta: `BROKEN`)
 - **Current VA**: `0x18005b390`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 10 48 89 68 18 48 89 70 20 57 41 54 41 55 41 56 41 57 48 81 EC 70 01 00 00 8B 32 4D 8B F8 44 8B 72 04 4C 8D 40 08 48 8B 7A 08 48 8B D9 48 8B 89 20 01 00 00 48 8D 54 24 40 45 33 C9 48 89 7C 24 48 C7 40 08 FF FF FF FF 89 74 24 40 44 89 74 24 44 E8 94 9A 03 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_5b580 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_5b580_5b580`
-- **Current RVA**: `0x0005b580` (Baseline: `0x0005b580`, Delta: `+0x0`)
+- **Current RVA**: `0x0005b580` (Baseline: `0x0005b580`, Delta: `BROKEN`)
 - **Current VA**: `0x18005b580`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 10 48 89 68 18 48 89 70 20 57 41 54 41 55 41 56 41 57 48 81 EC 70 01 00 00 8B 32 4D 8B F8 44 8B 72 04 4C 8D 40 08 48 8B 7A 08 48 8B D9 48 8B 89 20 01 00 00 48 8D 54 24 40 45 33 C9 48 89 7C 24 48 C7 40 08 FF FF FF FF 89 74 24 40 44 89 74 24 44 E8 A4 98 03 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
@@ -149417,7 +149417,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### Tier0::Container_5d460 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_5d460_5d460`
-- **Current RVA**: `0x0005d460` (Baseline: `0x0005d460`, Delta: `+0x0`)
+- **Current RVA**: `0x0005d460` (Baseline: `0x0005d460`, Delta: `BROKEN`)
 - **Current VA**: `0x18005d460`
 - **IDA / Ghidra Pattern**: `48 89 54 24 10 53 55 57 41 54 41 57 48 83 EC 20 0F B6 02 33 FF C0 E8 02 49 8B D8 24 0F 4C 8B E2 4C 8B F9 3C 08 75 0C 48 8B CA E8 C1`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
@@ -149606,7 +149606,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### SceneFileCache::THEN_token_in_response_lacke_64750 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_then_token_in_response_lacke_6475_64750`
-- **Current RVA**: `0x00064750` (Baseline: `0x00064750`, Delta: `+0x0`)
+- **Current RVA**: `0x00064750` (Baseline: `0x00064750`, Delta: `BROKEN`)
 - **Current VA**: `0x180064750`
 - **IDA / Ghidra Pattern**: `40 53 41 55 B8 38 10 00 00 E8 82 EE`
 - **Description**: Routine referencing "THEN token in response lacked any further info" in SceneFileCache.
@@ -149655,14 +149655,14 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### Tier0::Container_66810 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_66810_66810`
-- **Current RVA**: `0x00066810` (Baseline: `0x00066810`, Delta: `+0x0`)
+- **Current RVA**: `0x00066810` (Baseline: `0x00066810`, Delta: `BROKEN`)
 - **Current VA**: `0x180066810`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 70 48 8B F9 4D 8B F0 48 8B CA 48 8B F2 E8 13 F9 02`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_66a70 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_66a70_66a70`
-- **Current RVA**: `0x00066a70` (Baseline: `0x00066a70`, Delta: `+0x0`)
+- **Current RVA**: `0x00066a70` (Baseline: `0x00066a70`, Delta: `BROKEN`)
 - **Current VA**: `0x180066a70`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 70 48 8B F9 4D 8B F0 48 8B CA 48 8B F2 E8 B3 F6 02`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
@@ -149683,14 +149683,14 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### Tier0::Container_67300 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_67300_67300`
-- **Current RVA**: `0x00067300` (Baseline: `0x00067300`, Delta: `+0x0`)
+- **Current RVA**: `0x00067300` (Baseline: `0x00067300`, Delta: `BROKEN`)
 - **Current VA**: `0x180067300`
 - **IDA / Ghidra Pattern**: `40 53 55 57 41 54 41 55 41 56 41 57 48 83 EC 50 48 8B F9 49 8B E8 48 8B CA 4C 8B FA E8 FF F0 02`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_67530 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_67530_67530`
-- **Current RVA**: `0x00067530` (Baseline: `0x00067530`, Delta: `+0x0`)
+- **Current RVA**: `0x00067530` (Baseline: `0x00067530`, Delta: `BROKEN`)
 - **Current VA**: `0x180067530`
 - **IDA / Ghidra Pattern**: `40 53 55 57 41 54 41 55 41 56 41 57 48 83 EC 50 48 8B F9 49 8B E8 48 8B CA 4C 8B FA E8 CF EE 02`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
@@ -149711,35 +149711,35 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### SceneFileCache::m_hRoot_67d90 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_m_hroot_67d90_67d90`
-- **Current RVA**: `0x00067d90` (Baseline: `0x00067d90`, Delta: `+0x0`)
+- **Current RVA**: `0x00067d90` (Baseline: `0x00067d90`, Delta: `BROKEN`)
 - **Current VA**: `0x180067d90`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 48 83 EC 40 48 8B FA 48 8B D9 49 8B D0 E8 4E 2C`
 - **Description**: Routine referencing "m_hRoot" in SceneFileCache.
 
 ### Tier0::Container_68400 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_68400_68400`
-- **Current RVA**: `0x00068400` (Baseline: `0x00068400`, Delta: `+0x0`)
+- **Current RVA**: `0x00068400` (Baseline: `0x00068400`, Delta: `BROKEN`)
 - **Current VA**: `0x180068400`
 - **IDA / Ghidra Pattern**: `40 53 55 56 57 41 54 48 83 EC 20 0F B6 02 33 FF C0 E8 02 49 8B F0 24 0F 4C 8B E2 48 8B D9 3C 08 75 0C 48 8B CA E8 26 DD`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_68600 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_68600_68600`
-- **Current RVA**: `0x00068600` (Baseline: `0x00068600`, Delta: `+0x0`)
+- **Current RVA**: `0x00068600` (Baseline: `0x00068600`, Delta: `BROKEN`)
 - **Current VA**: `0x180068600`
 - **IDA / Ghidra Pattern**: `40 53 55 56 57 41 54 48 83 EC 20 0F B6 02 33 FF C0 E8 02 49 8B F0 24 0F 4C 8B E2 48 8B D9 3C 08 75 0C 48 8B CA E8 26 DB`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_68800 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_68800_68800`
-- **Current RVA**: `0x00068800` (Baseline: `0x00068800`, Delta: `+0x0`)
+- **Current RVA**: `0x00068800` (Baseline: `0x00068800`, Delta: `BROKEN`)
 - **Current VA**: `0x180068800`
 - **IDA / Ghidra Pattern**: `40 53 55 56 57 41 54 48 83 EC 20 0F B6 02 33 FF C0 E8 02 49 8B F0 24 0F 4C 8B E2 48 8B D9 3C 08 75 0C 48 8B CA E8 26 D9`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_68a00 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_68a00_68a00`
-- **Current RVA**: `0x00068a00` (Baseline: `0x00068a00`, Delta: `+0x0`)
+- **Current RVA**: `0x00068a00` (Baseline: `0x00068a00`, Delta: `BROKEN`)
 - **Current VA**: `0x180068a00`
 - **IDA / Ghidra Pattern**: `40 53 55 56 57 41 54 48 83 EC 20 0F B6 02 33 FF C0 E8 02 49 8B F0 24 0F 4C 8B E2 48 8B D9 3C 08 75 0C 48 8B CA E8 26 D7`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
@@ -149753,28 +149753,28 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### Tier0::Container_69a80 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_69a80_69a80`
-- **Current RVA**: `0x00069a80` (Baseline: `0x00069a80`, Delta: `+0x0`)
+- **Current RVA**: `0x00069a80` (Baseline: `0x00069a80`, Delta: `BROKEN`)
 - **Current VA**: `0x180069a80`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 10 48 89 68 18 48 89 70 20 57 41 54 41 55 41 56 41 57 48 81 EC 70 01 00 00 8B 32 4D 8B F8 8B 6A 04 4C 8D 40 08 48 8B 7A 08 48 8B D9 48 8B 89 20 01 00 00 48 8D 54 24 40 45 33 C9 48 89 7C 24 48 C7 40 08 FF FF FF FF 89 74 24 40 89 6C 24 44 E8 A6 B3`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_69c70 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_69c70_69c70`
-- **Current RVA**: `0x00069c70` (Baseline: `0x00069c70`, Delta: `+0x0`)
+- **Current RVA**: `0x00069c70` (Baseline: `0x00069c70`, Delta: `BROKEN`)
 - **Current VA**: `0x180069c70`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 10 48 89 68 18 48 89 70 20 57 41 54 41 55 41 56 41 57 48 81 EC 70 01 00 00 8B 32 4D 8B F8 8B 6A 04 4C 8D 40 08 48 8B 7A 08 48 8B D9 48 8B 89 20 01 00 00 48 8D 54 24 40 45 33 C9 48 89 7C 24 48 C7 40 08 FF FF FF FF 89 74 24 40 89 6C 24 44 E8 B6 B1`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_69e60 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_69e60_69e60`
-- **Current RVA**: `0x00069e60` (Baseline: `0x00069e60`, Delta: `+0x0`)
+- **Current RVA**: `0x00069e60` (Baseline: `0x00069e60`, Delta: `BROKEN`)
 - **Current VA**: `0x180069e60`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 10 48 89 68 18 48 89 70 20 57 41 54 41 55 41 56 41 57 48 81 EC 70 01 00 00 8B 32 4D 8B F8 8B 6A 04 4C 8D 40 08 48 8B 7A 08 48 8B D9 48 8B 89 20 01 00 00 48 8D 54 24 40 45 33 C9 48 89 7C 24 48 C7 40 08 FF FF FF FF 89 74 24 40 89 6C 24 44 E8 C6 AF`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_6a050 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_6a050_6a050`
-- **Current RVA**: `0x0006a050` (Baseline: `0x0006a050`, Delta: `+0x0`)
+- **Current RVA**: `0x0006a050` (Baseline: `0x0006a050`, Delta: `BROKEN`)
 - **Current VA**: `0x18006a050`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 10 48 89 68 18 48 89 70 20 57 41 54 41 55 41 56 41 57 48 81 EC 70 01 00 00 8B 32 4D 8B F8 8B 6A 04 4C 8D 40 08 48 8B 7A 08 48 8B D9 48 8B 89 20 01 00 00 48 8D 54 24 40 45 33 C9 48 89 7C 24 48 C7 40 08 FF FF FF FF 89 74 24 40 89 6C 24 44 E8 D6 AD`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
@@ -149900,7 +149900,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### Tier0::Container_71d20 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_71d20_71d20`
-- **Current RVA**: `0x00071d20` (Baseline: `0x00071d20`, Delta: `+0x0`)
+- **Current RVA**: `0x00071d20` (Baseline: `0x00071d20`, Delta: `BROKEN`)
 - **Current VA**: `0x180071d20`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 41 56 48 81 EC 50 01 00 00 33 FF 49 8B F0 4C 8B F2 48 8B D9 48 39 3A 75 23 40 88 7C 24 30 45 33 C9 89 7C 24 28 41 B0 09 B2 01 48 89 7C 24 20 48 8B CE E8 3A 6D`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
@@ -149956,7 +149956,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### Tier0::Container_74360 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_74360_74360`
-- **Current RVA**: `0x00074360` (Baseline: `0x00074360`, Delta: `+0x0`)
+- **Current RVA**: `0x00074360` (Baseline: `0x00074360`, Delta: `BROKEN`)
 - **Current VA**: `0x180074360`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 10 48 89 68 18 48 89 70 20 57 41 54 41 55 41 56 41 57 48 81 EC 70 01 00 00 8B 32 4D 8B F8 44 8B 72 04 4C 8D 40 08 48 8B 7A 08 48 8B D9 48 8B 89 20 01 00 00 48 8D 54 24 40 45 33 C9 48 89 7C 24 48 C7 40 08 FF FF FF FF 89 74 24 40 44 89 74 24 44 E8 C4 0A 02 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
@@ -150166,1638 +150166,1638 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 
 ### SceneFileCache::LogRoutine_7f050 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_logroutine_7f050_7f050`
-- **Current RVA**: `0x0007f050` (Baseline: `0x0007f050`, Delta: `+0x0`)
-- **Current VA**: `0x18007f050`
+- **Current RVA**: `0x0007f060` (Baseline: `0x0007f050`, Delta: `+0x10`)
+- **Current VA**: `0x18007f060`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 20 57 41 54 41 55 41 56 41 57 48 81 EC 90`
 - **Description**: Logging-instrumented routine in SceneFileCache.
 
 ### Tier0::Container_7ff40 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_7ff40_7ff40`
-- **Current RVA**: `0x0007ff40` (Baseline: `0x0007ff40`, Delta: `+0x0`)
-- **Current VA**: `0x18007ff40`
+- **Current RVA**: `0x0007ff60` (Baseline: `0x0007ff40`, Delta: `+0x20`)
+- **Current VA**: `0x18007ff60`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 20 41 BE 02 04`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::s_allocation_count_overflow_80120 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_s_allocation_count_overflow_80120_80120`
-- **Current RVA**: `0x00080120` (Baseline: `0x00080120`, Delta: `+0x0`)
+- **Current RVA**: `0x00080120` (Baseline: `0x00080120`, Delta: `BROKEN`)
 - **Current VA**: `0x180080120`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 56 57 41 56 48 83 EC 20 0F B7 FA BE FF 7F 00 00 0F B7 51 02 4C 8B F1 0F B7 DA 41 8B C8 66 23 DE 45 85 C0 74 23 83 E9 01 74 1E 83 F9 01 0F 85 82 01 00 00 66 3B FB 0F 84 79 01 00 00 66 41 3B 3E 73 0F 66 41 89 3E EB 09 66 3B FB 0F 86 64 01 00 00 66 3B FE 76 35 E8 90 58 FA FF`
 - **Description**: Routine referencing "%s allocation count overflow" in SceneFileCache.
 
 ### SceneFileCache::s_allocation_count_overflow_802f0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_s_allocation_count_overflow_802f0_802f0`
-- **Current RVA**: `0x000802f0` (Baseline: `0x000802f0`, Delta: `+0x0`)
+- **Current RVA**: `0x000802f0` (Baseline: `0x000802f0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800802f0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 56 57 41 56 48 83 EC 20 0F B7 FA BE FF 7F 00 00 0F B7 51 02 4C 8B F1 0F B7 DA 41 8B C8 66 23 DE 45 85 C0 74 23 83 E9 01 74 1E 83 F9 01 0F 85 82 01 00 00 66 3B FB 0F 84 79 01 00 00 66 41 3B 3E 73 0F 66 41 89 3E EB 09 66 3B FB 0F 86 64 01 00 00 66 3B FE 76 35 E8 C0 56 FA FF`
 - **Description**: Routine referencing "%s allocation count overflow" in SceneFileCache.
 
 ### Tier0::Container_80950 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_80950_80950`
-- **Current RVA**: `0x00080950` (Baseline: `0x00080950`, Delta: `+0x0`)
+- **Current RVA**: `0x00080950` (Baseline: `0x00080950`, Delta: `BROKEN`)
 - **Current VA**: `0x180080950`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 55 56 57 41 56 41 57 48 8B EC 48 83 EC 20 44 0F B7 41 18 4C 8D 71 08 41 BF FF FF 00 00 66 44 89 45 32 66 44 89 7D 30 48 8B F2 8B 5D 30 4C 8B C9 C6 45 34 01 0F B7 7D 34 66 45 3B C7 0F 84 A7 00 00 00 44 8B 1A B9 FF 7F 00 00 66 41 23 49 0A 41 0F B7 C0 45 0F B7 D0 0F 1F 40 00 66 85 C9 75 04 33 D2 EB 04 49 8B 51 10 66 85 C9 66 41 0F 45 C2 0F B7 C0 4C 8D 14 40 46 3B 5C D2 08 73 28 66 44 89 45 38 66 85 C9 75 04 33 C0 EB 04 49 8B 41 10 42 0F B7 04 D0 66 89 45 3A 8B 5D 38 C6 45 3C 01 0F B7 7D 3C EB 29 76 41 66 44 89 45 40 66 85 C9 75 04 33 C0 EB 04 49 8B 41 10 42 0F B7 44 D0 02 66 89 45 42 8B 5D 40 C6 45 44 00 0F B7 7D 44 89 5D 30 0F B7 D0 44 0F B7 D0 66 41 3B C7 74 0A 44 0F B7 45 32 E9 72 FF FF FF 89 5D 30 66 44 39 7D 32 74 06 FF 15 2A 8A 04 00 4C 8B`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_80a80 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_80a80_80a80`
-- **Current RVA**: `0x00080a80` (Baseline: `0x00080a80`, Delta: `+0x0`)
+- **Current RVA**: `0x00080a80` (Baseline: `0x00080a80`, Delta: `BROKEN`)
 - **Current VA**: `0x180080a80`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 55 56 57 41 56 41 57 48 8B EC 48 83 EC 20 44 0F B7 41 18 4C 8D 71 08 41 BF FF FF 00 00 66 44 89 45 32 66 44 89 7D 30 48 8B F2 8B 5D 30 4C 8B C9 C6 45 34 01 0F B7 7D 34 66 45 3B C7 0F 84 A7 00 00 00 44 8B 1A B9 FF 7F 00 00 66 41 23 49 0A 41 0F B7 C0 45 0F B7 D0 0F 1F 40 00 66 85 C9 75 04 33 D2 EB 04 49 8B 51 10 66 85 C9 66 41 0F 45 C2 0F B7 C0 4C 8D 14 40 46 3B 5C D2 08 73 28 66 44 89 45 38 66 85 C9 75 04 33 C0 EB 04 49 8B 41 10 42 0F B7 04 D0 66 89 45 3A 8B 5D 38 C6 45 3C 01 0F B7 7D 3C EB 29 76 41 66 44 89 45 40 66 85 C9 75 04 33 C0 EB 04 49 8B 41 10 42 0F B7 44 D0 02 66 89 45 42 8B 5D 40 C6 45 44 00 0F B7 7D 44 89 5D 30 0F B7 D0 44 0F B7 D0 66 41 3B C7 74 0A 44 0F B7 45 32 E9 72 FF FF FF 89 5D 30 66 44 39 7D 32 74 06 FF 15 FA 88 04 00 4C 8B`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_80bb0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_80bb0_80bb0`
-- **Current RVA**: `0x00080bb0` (Baseline: `0x00080bb0`, Delta: `+0x0`)
-- **Current VA**: `0x180080bb0`
+- **Current RVA**: `0x00080bd0` (Baseline: `0x00080bb0`, Delta: `+0x20`)
+- **Current VA**: `0x180080bd0`
 - **IDA / Ghidra Pattern**: `48 89 6C 24 18 56 57 41 57 48 83 EC 40 41 0F B7`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::classname_80d00 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_classname_80d00_80d00`
-- **Current RVA**: `0x00080d00` (Baseline: `0x00080d00`, Delta: `+0x0`)
-- **Current VA**: `0x180080d00`
+- **Current RVA**: `0x00080d20` (Baseline: `0x00080d00`, Delta: `+0x20`)
+- **Current VA**: `0x180080d20`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 30 49 8B`
 - **Description**: Routine referencing "classname" in SceneFileCache.
 
 ### Tier0::Container_811b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_811b0_811b0`
-- **Current RVA**: `0x000811b0` (Baseline: `0x000811b0`, Delta: `+0x0`)
-- **Current VA**: `0x1800811b0`
+- **Current RVA**: `0x000811d0` (Baseline: `0x000811b0`, Delta: `+0x20`)
+- **Current VA**: `0x1800811d0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 65 48 8B 04 25 58`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::C_buildworker_csgo_rel_win64_81840 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_c_buildworker_csgo_rel_win64_8184_81840`
-- **Current RVA**: `0x00081840` (Baseline: `0x00081840`, Delta: `+0x0`)
-- **Current VA**: `0x180081840`
+- **Current RVA**: `0x00081860` (Baseline: `0x00081840`, Delta: `+0x20`)
+- **Current VA**: `0x180081860`
 - **IDA / Ghidra Pattern**: `40 55 53 56 57 41 56 48 8B EC 48 83 EC 60 48 8D`
 - **Description**: Routine referencing "C:\buildworker\csgo_rel_win64\build\src\responserules\runtim" in SceneFileCache.
 
 ### Tier0::Container_81cd0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_81cd0_81cd0`
-- **Current RVA**: `0x00081cd0` (Baseline: `0x00081cd0`, Delta: `+0x0`)
-- **Current VA**: `0x180081cd0`
+- **Current RVA**: `0x00081cf0` (Baseline: `0x00081cd0`, Delta: `+0x20`)
+- **Current VA**: `0x180081cf0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 48 8B 91 88 01 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::LogRoutine_81db0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_logroutine_81db0_81db0`
-- **Current RVA**: `0x00081db0` (Baseline: `0x00081db0`, Delta: `+0x0`)
-- **Current VA**: `0x180081db0`
+- **Current RVA**: `0x00081dd0` (Baseline: `0x00081db0`, Delta: `+0x20`)
+- **Current VA**: `0x180081dd0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 41`
 - **Description**: Logging-instrumented routine in SceneFileCache.
 
 ### Tier0::Container_81fd0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_81fd0_81fd0`
-- **Current RVA**: `0x00081fd0` (Baseline: `0x00081fd0`, Delta: `+0x0`)
-- **Current VA**: `0x180081fd0`
+- **Current RVA**: `0x00081ff0` (Baseline: `0x00081fd0`, Delta: `+0x20`)
+- **Current VA**: `0x180081ff0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 49 8B C0 88 11 48`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_825b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_825b0_825b0`
-- **Current RVA**: `0x000825b0` (Baseline: `0x000825b0`, Delta: `+0x0`)
-- **Current VA**: `0x1800825b0`
+- **Current RVA**: `0x000825d0` (Baseline: `0x000825b0`, Delta: `+0x20`)
+- **Current VA**: `0x1800825d0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 33 FF 48 8B D9 89 79 30 8B 49`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_82ce0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_82ce0_82ce0`
-- **Current RVA**: `0x00082ce0` (Baseline: `0x00082ce0`, Delta: `+0x0`)
-- **Current VA**: `0x180082ce0`
+- **Current RVA**: `0x00082d00` (Baseline: `0x00082ce0`, Delta: `+0x20`)
+- **Current VA**: `0x180082d00`
 - **IDA / Ghidra Pattern**: `48 89 54 24 10 4C 89 44 24 18 4C 89 4C 24 20 53 48 83 EC 20 33 C0 C7 41 04 00 04 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_82ec0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_82ec0_82ec0`
-- **Current RVA**: `0x00082ec0` (Baseline: `0x00082ec0`, Delta: `+0x0`)
-- **Current VA**: `0x180082ec0`
+- **Current RVA**: `0x00082ee0` (Baseline: `0x00082ec0`, Delta: `+0x20`)
+- **Current VA**: `0x180082ee0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 48 89 7C 24 20 55 41 54 41 55 41 56 41 57 48 8B EC 48 83 EC 40 45 33 E4 C7 45 F4 08 00 00 C0 4C 8B F9 4C 89 65 F8 4C 8D B1 90`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_84830 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_84830_84830`
-- **Current RVA**: `0x00084830` (Baseline: `0x00084830`, Delta: `+0x0`)
-- **Current VA**: `0x180084830`
+- **Current RVA**: `0x00084850` (Baseline: `0x00084830`, Delta: `+0x20`)
+- **Current VA**: `0x180084850`
 - **IDA / Ghidra Pattern**: `40 53 55 41 56 48 83 EC 20 44 8B 49 04 BD FF FF FF 7F 41 8B D9 4C 8B F1 23 DD 41 8B C8 45 85 C0 74 22 83 E9 01 74 1D 83 F9 01 0F 85 25 01 00 00 3B D3 0F 84 1D 01 00 00 41 3B 16 7D 14 41 89 16 8B DA EB 36 3B D3 0F 8E 09 01 00 00 45 85 C0 74 04 8B DA EB 25 B9 04 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::s_allocation_count_overflow_84990 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_s_allocation_count_overflow_84990_84990`
-- **Current RVA**: `0x00084990` (Baseline: `0x00084990`, Delta: `+0x0`)
+- **Current RVA**: `0x00084990` (Baseline: `0x00084990`, Delta: `BROKEN`)
 - **Current VA**: `0x180084990`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 56 57 41 56 48 83 EC 20 0F B7 FA BE FF 7F 00 00 0F B7 51 02 4C 8B F1 0F B7 DA 41 8B C8 66 23 DE 45 85 C0 74 23 83 E9 01 74 1E 83 F9 01 0F 85 82 01 00 00 66 3B FB 0F 84 79 01 00 00 66 41 3B 3E 73 0F 66 41 89 3E EB 09 66 3B FB 0F 86 64 01 00 00 66 3B FE 76 35 E8 20 10 FA FF`
 - **Description**: Routine referencing "%s allocation count overflow" in SceneFileCache.
 
 ### SceneFileCache::s_allocation_count_overflow_84b60 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_s_allocation_count_overflow_84b60_84b60`
-- **Current RVA**: `0x00084b60` (Baseline: `0x00084b60`, Delta: `+0x0`)
+- **Current RVA**: `0x00084b60` (Baseline: `0x00084b60`, Delta: `BROKEN`)
 - **Current VA**: `0x180084b60`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 56 57 41 56 48 83 EC 20 0F B7 FA BE FF 7F 00 00 0F B7 51 02 4C 8B F1 0F B7 DA 41 8B C8 66 23 DE 45 85 C0 74 23 83 E9 01 74 1E 83 F9 01 0F 85 82 01 00 00 66 3B FB 0F 84 79 01 00 00 66 41 3B 3E 73 0F 66 41 89 3E EB 09 66 3B FB 0F 86 64 01 00 00 66 3B FE 76 35 E8 50 0E FA FF`
 - **Description**: Routine referencing "%s allocation count overflow" in SceneFileCache.
 
 ### SceneFileCache::s_allocation_count_overflow_84d30 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_s_allocation_count_overflow_84d30_84d30`
-- **Current RVA**: `0x00084d30` (Baseline: `0x00084d30`, Delta: `+0x0`)
+- **Current RVA**: `0x00084d30` (Baseline: `0x00084d30`, Delta: `BROKEN`)
 - **Current VA**: `0x180084d30`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 56 57 41 56 48 83 EC 20 0F B7 FA BE FF 7F 00 00 0F B7 51 02 4C 8B F1 0F B7 DA 41 8B C8 66 23 DE 45 85 C0 74 23 83 E9 01 74 1E 83 F9 01 0F 85 82 01 00 00 66 3B FB 0F 84 79 01 00 00 66 41 3B 3E 73 0F 66 41 89 3E EB 09 66 3B FB 0F 86 64 01 00 00 66 3B FE 76 35 E8 80 0C FA FF`
 - **Description**: Routine referencing "%s allocation count overflow" in SceneFileCache.
 
 ### SceneFileCache::s_allocation_count_overflow_84f00 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_s_allocation_count_overflow_84f00_84f00`
-- **Current RVA**: `0x00084f00` (Baseline: `0x00084f00`, Delta: `+0x0`)
+- **Current RVA**: `0x00084f00` (Baseline: `0x00084f00`, Delta: `BROKEN`)
 - **Current VA**: `0x180084f00`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 56 57 41 56 48 83 EC 20 0F B7 FA BE FF 7F 00 00 0F B7 51 02 4C 8B F1 0F B7 DA 41 8B C8 66 23 DE 45 85 C0 74 23 83 E9 01 74 1E 83 F9 01 0F 85 82 01 00 00 66 3B FB 0F 84 79 01 00 00 66 41 3B 3E 73 0F 66 41 89 3E EB 09 66 3B FB 0F 86 64 01 00 00 66 3B FE 76 35 E8 B0 0A FA FF`
 - **Description**: Routine referencing "%s allocation count overflow" in SceneFileCache.
 
 ### Tier0::Container_850d0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_850d0_850d0`
-- **Current RVA**: `0x000850d0` (Baseline: `0x000850d0`, Delta: `+0x0`)
-- **Current VA**: `0x1800850d0`
+- **Current RVA**: `0x000850f0` (Baseline: `0x000850d0`, Delta: `+0x20`)
+- **Current VA**: `0x1800850f0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 40 C6 02`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_85150 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_85150_85150`
-- **Current RVA**: `0x00085150` (Baseline: `0x00085150`, Delta: `+0x0`)
+- **Current RVA**: `0x00085150` (Baseline: `0x00085150`, Delta: `BROKEN`)
 - **Current VA**: `0x180085150`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 55 56 57 41 56 41 57 48 8B EC 48 83 EC 20 44 0F B7 41 18 4C 8D 71 08 41 BF FF FF 00 00 66 44 89 45 32 66 44 89 7D 30 48 8B F2 8B 5D 30 4C 8B C9 C6 45 34 01 0F B7 7D 34 66 45 3B C7 0F 84 A7 00 00 00 44 8B 1A B9 FF 7F 00 00 66 41 23 49 0A 41 0F B7 C0 45 0F B7 D0 0F 1F 40 00 66 85 C9 75 04 33 D2 EB 04 49 8B 51 10 66 85 C9 66 41 0F 45 C2 0F B7 C0 4C 8D 14 40 46 3B 5C D2 08 73 28 66 44 89 45 38 66 85 C9 75 04 33 C0 EB 04 49 8B 41 10 42 0F B7 04 D0 66 89 45 3A 8B 5D 38 C6 45 3C 01 0F B7 7D 3C EB 29 76 41 66 44 89 45 40 66 85 C9 75 04 33 C0 EB 04 49 8B 41 10 42 0F B7 44 D0 02 66 89 45 42 8B 5D 40 C6 45 44 00 0F B7 7D 44 89 5D 30 0F B7 D0 44 0F B7 D0 66 41 3B C7 74 0A 44 0F B7 45 32 E9 72 FF FF FF 89 5D 30 66 44 39 7D 32 74 06 FF 15 2A 42 04 00 4C 8B`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_85280 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_85280_85280`
-- **Current RVA**: `0x00085280` (Baseline: `0x00085280`, Delta: `+0x0`)
+- **Current RVA**: `0x00085280` (Baseline: `0x00085280`, Delta: `BROKEN`)
 - **Current VA**: `0x180085280`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 55 56 57 41 56 41 57 48 8B EC 48 83 EC 20 44 0F B7 41 18 4C 8D 71 08 41 BF FF FF 00 00 66 44 89 45 32 66 44 89 7D 30 48 8B F2 8B 5D 30 4C 8B C9 C6 45 34 01 0F B7 7D 34 66 45 3B C7 0F 84 A7 00 00 00 44 8B 1A B9 FF 7F 00 00 66 41 23 49 0A 41 0F B7 C0 45 0F B7 D0 0F 1F 40 00 66 85 C9 75 04 33 D2 EB 04 49 8B 51 10 66 85 C9 66 41 0F 45 C2 0F B7 C0 4C 8D 14 40 46 3B 5C D2 08 73 28 66 44 89 45 38 66 85 C9 75 04 33 C0 EB 04 49 8B 41 10 42 0F B7 04 D0 66 89 45 3A 8B 5D 38 C6 45 3C 01 0F B7 7D 3C EB 29 76 41 66 44 89 45 40 66 85 C9 75 04 33 C0 EB 04 49 8B 41 10 42 0F B7 44 D0 02 66 89 45 42 8B 5D 40 C6 45 44 00 0F B7 7D 44 89 5D 30 0F B7 D0 44 0F B7 D0 66 41 3B C7 74 0A 44 0F B7 45 32 E9 72 FF FF FF 89 5D 30 66 44 39 7D 32 74 06 FF 15 FA 40 04 00 4C 8B`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_853b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_853b0_853b0`
-- **Current RVA**: `0x000853b0` (Baseline: `0x000853b0`, Delta: `+0x0`)
+- **Current RVA**: `0x000853b0` (Baseline: `0x000853b0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800853b0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 55 56 57 41 56 41 57 48 8B EC 48 83 EC 20 44 0F B7 41 18 4C 8D 71 08 41 BF FF FF 00 00 66 44 89 45 32 66 44 89 7D 30 48 8B F2 8B 5D 30 4C 8B C9 C6 45 34 01 0F B7 7D 34 66 45 3B C7 0F 84 A7 00 00 00 44 8B 1A B9 FF 7F 00 00 66 41 23 49 0A 41 0F B7 C0 45 0F B7 D0 0F 1F 40 00 66 85 C9 75 04 33 D2 EB 04 49 8B 51 10 66 85 C9 66 41 0F 45 C2 0F B7 C0 4C 8D 14 40 46 3B 5C D2 08 73 28 66 44 89 45 38 66 85 C9 75 04 33 C0 EB 04 49 8B 41 10 42 0F B7 04 D0 66 89 45 3A 8B 5D 38 C6 45 3C 01 0F B7 7D 3C EB 29 76 41 66 44 89 45 40 66 85 C9 75 04 33 C0 EB 04 49 8B 41 10 42 0F B7 44 D0 02 66 89 45 42 8B 5D 40 C6 45 44 00 0F B7 7D 44 89 5D 30 0F B7 D0 44 0F B7 D0 66 41 3B C7 74 0A 44 0F B7 45 32 E9 72 FF FF FF 89 5D 30 66 44 39 7D 32 74 06 FF 15 CA 3F 04 00 4C 8B`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_854e0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_854e0_854e0`
-- **Current RVA**: `0x000854e0` (Baseline: `0x000854e0`, Delta: `+0x0`)
+- **Current RVA**: `0x000854e0` (Baseline: `0x000854e0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800854e0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 55 56 57 41 56 41 57 48 8B EC 48 83 EC 20 44 0F B7 41 18 4C 8D 71 08 41 BF FF FF 00 00 66 44 89 45 32 66 44 89 7D 30 48 8B F2 8B 5D 30 4C 8B C9 C6 45 34 01 0F B7 7D 34 66 45 3B C7 0F 84 A7 00 00 00 44 8B 1A B9 FF 7F 00 00 66 41 23 49 0A 41 0F B7 C0 45 0F B7 D0 0F 1F 40 00 66 85 C9 75 04 33 D2 EB 04 49 8B 51 10 66 85 C9 66 41 0F 45 C2 0F B7 C0 4C 8D 14 40 46 3B 5C D2 08 73 28 66 44 89 45 38 66 85 C9 75 04 33 C0 EB 04 49 8B 41 10 42 0F B7 04 D0 66 89 45 3A 8B 5D 38 C6 45 3C 01 0F B7 7D 3C EB 29 76 41 66 44 89 45 40 66 85 C9 75 04 33 C0 EB 04 49 8B 41 10 42 0F B7 44 D0 02 66 89 45 42 8B 5D 40 C6 45 44 00 0F B7 7D 44 89 5D 30 0F B7 D0 44 0F B7 D0 66 41 3B C7 74 0A 44 0F B7 45 32 E9 72 FF FF FF 89 5D 30 66 44 39 7D 32 74 06 FF 15 9A 3E 04 00 4C 8B`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_85eb0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_85eb0_85eb0`
-- **Current RVA**: `0x00085eb0` (Baseline: `0x00085eb0`, Delta: `+0x0`)
-- **Current VA**: `0x180085eb0`
+- **Current RVA**: `0x00085ed0` (Baseline: `0x00085eb0`, Delta: `+0x20`)
+- **Current VA**: `0x180085ed0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 57 48 81 EC 50 01`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::C_buildworker_csgo_rel_win64_860d0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_c_buildworker_csgo_rel_win64_860d_860d0`
-- **Current RVA**: `0x000860d0` (Baseline: `0x000860d0`, Delta: `+0x0`)
-- **Current VA**: `0x1800860d0`
+- **Current RVA**: `0x000860f0` (Baseline: `0x000860d0`, Delta: `+0x20`)
+- **Current VA**: `0x1800860f0`
 - **IDA / Ghidra Pattern**: `40 55 53 57 41 56 48 8D AC 24 68 FD`
 - **Description**: Routine referencing "C:\buildworker\csgo_rel_win64\build\src\public\tier0\utldict" in SceneFileCache.
 
 ### SceneFileCache::scripts_s_86440 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_scripts_s_86440_86440`
-- **Current RVA**: `0x00086440` (Baseline: `0x00086440`, Delta: `+0x0`)
-- **Current VA**: `0x180086440`
+- **Current RVA**: `0x00086460` (Baseline: `0x00086440`, Delta: `+0x20`)
+- **Current VA**: `0x180086460`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 18 55 48 8D AC 24 40 FF`
 - **Description**: Routine referencing "scripts/%s" in SceneFileCache.
 
 ### Tier0::Container_866c0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_866c0_866c0`
-- **Current RVA**: `0x000866c0` (Baseline: `0x000866c0`, Delta: `+0x0`)
-- **Current VA**: `0x1800866c0`
+- **Current RVA**: `0x000866e0` (Baseline: `0x000866c0`, Delta: `+0x20`)
+- **Current VA**: `0x1800866e0`
 - **IDA / Ghidra Pattern**: `40 55 53 56 57 41 54 41 55 41 57 48`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_86d00 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_86d00_86d00`
-- **Current RVA**: `0x00086d00` (Baseline: `0x00086d00`, Delta: `+0x0`)
-- **Current VA**: `0x180086d00`
+- **Current RVA**: `0x00086d20` (Baseline: `0x00086d00`, Delta: `+0x20`)
+- **Current VA**: `0x180086d20`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 81 EC C0`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::LogRoutine_878c0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_logroutine_878c0_878c0`
-- **Current RVA**: `0x000878c0` (Baseline: `0x000878c0`, Delta: `+0x0`)
-- **Current VA**: `0x1800878c0`
+- **Current RVA**: `0x000878e0` (Baseline: `0x000878c0`, Delta: `+0x20`)
+- **Current VA**: `0x1800878e0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 81 EC 40`
 - **Description**: Logging-instrumented routine in SceneFileCache.
 
 ### Tier0::Container_87ce0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_87ce0_87ce0`
-- **Current RVA**: `0x00087ce0` (Baseline: `0x00087ce0`, Delta: `+0x0`)
-- **Current VA**: `0x180087ce0`
+- **Current RVA**: `0x00087d00` (Baseline: `0x00087ce0`, Delta: `+0x20`)
+- **Current VA**: `0x180087d00`
 - **IDA / Ghidra Pattern**: `40 55 53 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 E1 48 81`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::self_884e0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_self_884e0_884e0`
-- **Current RVA**: `0x000884e0` (Baseline: `0x000884e0`, Delta: `+0x0`)
-- **Current VA**: `0x1800884e0`
+- **Current RVA**: `0x00088500` (Baseline: `0x000884e0`, Delta: `+0x20`)
+- **Current VA**: `0x180088500`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 18 48 89 74 24 20 55 57 41 54 41 55`
 - **Description**: Routine referencing "self" in SceneFileCache.
 
 ### Tier0::Container_88900 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_88900_88900`
-- **Current RVA**: `0x00088900` (Baseline: `0x00088900`, Delta: `+0x0`)
-- **Current VA**: `0x180088900`
+- **Current RVA**: `0x00088920` (Baseline: `0x00088900`, Delta: `+0x20`)
+- **Current VA**: `0x180088920`
 - **IDA / Ghidra Pattern**: `40 55 56 57 48 81 EC 50 02 00 00 80`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_88cb0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_88cb0_88cb0`
-- **Current RVA**: `0x00088cb0` (Baseline: `0x00088cb0`, Delta: `+0x0`)
-- **Current VA**: `0x180088cb0`
+- **Current RVA**: `0x00088cd0` (Baseline: `0x00088cb0`, Delta: `+0x20`)
+- **Current VA**: `0x180088cd0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 81 EC 30 04 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_88da0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_88da0_88da0`
-- **Current RVA**: `0x00088da0` (Baseline: `0x00088da0`, Delta: `+0x0`)
-- **Current VA**: `0x180088da0`
+- **Current RVA**: `0x00088dc0` (Baseline: `0x00088da0`, Delta: `+0x20`)
+- **Current VA**: `0x180088dc0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 18 48 89 74 24 20 55 57 41 55 41 56`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::AI_ResponseSystem_Unxpected_89170 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_ai_responsesystem_unxpected_89170_89170`
-- **Current RVA**: `0x00089170` (Baseline: `0x00089170`, Delta: `+0x0`)
-- **Current VA**: `0x180089170`
+- **Current RVA**: `0x00089190` (Baseline: `0x00089170`, Delta: `+0x20`)
+- **Current VA**: `0x180089190`
 - **IDA / Ghidra Pattern**: `48 8B C4 53 41 56 41 57 48 81 EC 90`
 - **Description**: Routine referencing "AI_ResponseSystem:  Unxpected TokenWaiting() with NULL buffe" in SceneFileCache.
 
 ### SceneFileCache::LogRoutine_89350 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_logroutine_89350_89350`
-- **Current RVA**: `0x00089350` (Baseline: `0x00089350`, Delta: `+0x0`)
-- **Current VA**: `0x180089350`
+- **Current RVA**: `0x00089370` (Baseline: `0x00089350`, Delta: `+0x20`)
+- **Current VA**: `0x180089370`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 50 10 4C 89 40 18 4C 89 48 20 53 48 81 EC 40`
 - **Description**: Logging-instrumented routine in SceneFileCache.
 
 ### Tier0::Container_89f80 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_89f80_89f80`
-- **Current RVA**: `0x00089f80` (Baseline: `0x00089f80`, Delta: `+0x0`)
+- **Current RVA**: `0x00089f80` (Baseline: `0x00089f80`, Delta: `BROKEN`)
 - **Current VA**: `0x180089f80`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8D 05 A2 E1`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_8a4e0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_8a4e0_8a4e0`
-- **Current RVA**: `0x0008a4e0` (Baseline: `0x0008a4e0`, Delta: `+0x0`)
-- **Current VA**: `0x18008a4e0`
+- **Current RVA**: `0x0008a500` (Baseline: `0x0008a4e0`, Delta: `+0x20`)
+- **Current VA**: `0x18008a500`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 30 83`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_8a5c0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_8a5c0_8a5c0`
-- **Current RVA**: `0x0008a5c0` (Baseline: `0x0008a5c0`, Delta: `+0x0`)
-- **Current VA**: `0x18008a5c0`
+- **Current RVA**: `0x0008a5e0` (Baseline: `0x0008a5c0`, Delta: `+0x20`)
+- **Current VA**: `0x18008a5e0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 81 EC 30 01 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::class_8a780 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_class_8a780_8a780`
-- **Current RVA**: `0x0008a780` (Baseline: `0x0008a780`, Delta: `+0x0`)
-- **Current VA**: `0x18008a780`
+- **Current RVA**: `0x0008a7a0` (Baseline: `0x0008a780`, Delta: `+0x20`)
+- **Current VA**: `0x18008a7a0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 50 49 8B`
 - **Description**: Routine referencing "_class" in SceneFileCache.
 
 ### SceneFileCache::empty_member_name_8a870 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_empty_member_name_8a870_8a870`
-- **Current RVA**: `0x0008a870` (Baseline: `0x0008a870`, Delta: `+0x0`)
-- **Current VA**: `0x18008a870`
+- **Current RVA**: `0x0008a890` (Baseline: `0x0008a870`, Delta: `+0x20`)
+- **Current VA**: `0x18008a890`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 20 48 63 A9 48`
 - **Description**: Routine referencing "<empty member name>" in SceneFileCache.
 
 ### Tier0::Container_8ab00 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_8ab00_8ab00`
-- **Current RVA**: `0x0008ab00` (Baseline: `0x0008ab00`, Delta: `+0x0`)
+- **Current RVA**: `0x0008ab00` (Baseline: `0x0008ab00`, Delta: `BROKEN`)
 - **Current VA**: `0x18008ab00`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 05 FA EB`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_8abe0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_8abe0_8abe0`
-- **Current RVA**: `0x0008abe0` (Baseline: `0x0008abe0`, Delta: `+0x0`)
+- **Current RVA**: `0x0008abe0` (Baseline: `0x0008abe0`, Delta: `BROKEN`)
 - **Current VA**: `0x18008abe0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 20 48 8B 05 0F EB 03`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_8acd0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_8acd0_8acd0`
-- **Current RVA**: `0x0008acd0` (Baseline: `0x0008acd0`, Delta: `+0x0`)
+- **Current RVA**: `0x0008acd0` (Baseline: `0x0008acd0`, Delta: `BROKEN`)
 - **Current VA**: `0x18008acd0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B 05 2A EA`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_8b2c0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_8b2c0_8b2c0`
-- **Current RVA**: `0x0008b2c0` (Baseline: `0x0008b2c0`, Delta: `+0x0`)
-- **Current VA**: `0x18008b2c0`
+- **Current RVA**: `0x0008b2e0` (Baseline: `0x0008b2c0`, Delta: `+0x20`)
+- **Current VA**: `0x18008b2e0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 57 41 55 41 57 48`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_8b5b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_8b5b0_8b5b0`
-- **Current RVA**: `0x0008b5b0` (Baseline: `0x0008b5b0`, Delta: `+0x0`)
-- **Current VA**: `0x18008b5b0`
+- **Current RVA**: `0x0008b5d0` (Baseline: `0x0008b5b0`, Delta: `+0x20`)
+- **Current VA**: `0x18008b5d0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 48 63 02 33 ED 4D 8B F9 49 8B F0 48 8B FA 83 F8 FF 75 0F 8B DD BA 14 00 00 00 41 BE 10 00 00 00 EB 16 48 C1`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_8b740 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_8b740_8b740`
-- **Current RVA**: `0x0008b740` (Baseline: `0x0008b740`, Delta: `+0x0`)
-- **Current VA**: `0x18008b740`
+- **Current RVA**: `0x0008b760` (Baseline: `0x0008b740`, Delta: `+0x20`)
+- **Current VA**: `0x18008b760`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 48 8B 02 33`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_8b8a0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_8b8a0_8b8a0`
-- **Current RVA**: `0x0008b8a0` (Baseline: `0x0008b8a0`, Delta: `+0x0`)
-- **Current VA**: `0x18008b8a0`
+- **Current RVA**: `0x0008b8c0` (Baseline: `0x0008b8a0`, Delta: `+0x20`)
+- **Current VA**: `0x18008b8c0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 48 63 02 33 ED 4D 8B F9 49 8B F0 48 8B FA 83 F8 FF 75 0F 8B DD BA 14 00 00 00 41 BE 10 00 00 00 EB 1A 48 8D`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_90ff0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_90ff0_90ff0`
-- **Current RVA**: `0x00090ff0` (Baseline: `0x00090ff0`, Delta: `+0x0`)
-- **Current VA**: `0x180090ff0`
+- **Current RVA**: `0x00091010` (Baseline: `0x00090ff0`, Delta: `+0x20`)
+- **Current VA**: `0x180091010`
 - **IDA / Ghidra Pattern**: `40 53 56 57 41 55 48 83 EC 38 48 63`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::CUtlMemoryBlockAllocator_cha_916f0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_cutlmemoryblockallocator_cha_916f_916f0`
-- **Current RVA**: `0x000916f0` (Baseline: `0x000916f0`, Delta: `+0x0`)
-- **Current VA**: `0x1800916f0`
+- **Current RVA**: `0x00091710` (Baseline: `0x000916f0`, Delta: `+0x20`)
+- **Current VA**: `0x180091710`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 20 55 48 83 EC 20 80 79`
 - **Description**: Routine referencing "CUtlMemoryBlockAllocator<char,class CMemAllocAllocator>::All" in SceneFileCache.
 
 ### Tier0::Container_91d40 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_91d40_91d40`
-- **Current RVA**: `0x00091d40` (Baseline: `0x00091d40`, Delta: `+0x0`)
-- **Current VA**: `0x180091d40`
+- **Current RVA**: `0x00091d60` (Baseline: `0x00091d40`, Delta: `+0x20`)
+- **Current VA**: `0x180091d60`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 18 56 57 41 54 41 56 41`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### KV3::SceneFileCache_Helper_931e0 (scenefilecache.dll)
 - **ID**: `scenefilecache_kv3_scenefilecache_helper_931e0_931e0`
-- **Current RVA**: `0x000931e0` (Baseline: `0x000931e0`, Delta: `+0x0`)
-- **Current VA**: `0x1800931e0`
+- **Current RVA**: `0x00093200` (Baseline: `0x000931e0`, Delta: `+0x20`)
+- **Current VA**: `0x180093200`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 F6 81 30 11 00 00 04 74`
 - **Description**: KeyValues3 serialization/deserialization helper in SceneFileCache.
 
 ### Tier0::Container_93bf0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_93bf0_93bf0`
-- **Current RVA**: `0x00093bf0` (Baseline: `0x00093bf0`, Delta: `+0x0`)
-- **Current VA**: `0x180093bf0`
+- **Current RVA**: `0x00093c10` (Baseline: `0x00093bf0`, Delta: `+0x20`)
+- **Current VA**: `0x180093c10`
 - **IDA / Ghidra Pattern**: `48 89 74 24 20 57 41 56 41 57 48 83 EC 50 49 8B`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_94050 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_94050_94050`
-- **Current RVA**: `0x00094050` (Baseline: `0x00094050`, Delta: `+0x0`)
-- **Current VA**: `0x180094050`
+- **Current RVA**: `0x00094070` (Baseline: `0x00094050`, Delta: `+0x20`)
+- **Current VA**: `0x180094070`
 - **IDA / Ghidra Pattern**: `40 55 53 56 57 41 54 41 55 41 56 41 57 48 83 EC`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_943c0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_943c0_943c0`
-- **Current RVA**: `0x000943c0` (Baseline: `0x000943c0`, Delta: `+0x0`)
-- **Current VA**: `0x1800943c0`
+- **Current RVA**: `0x000943e0` (Baseline: `0x000943c0`, Delta: `+0x20`)
+- **Current VA**: `0x1800943e0`
 - **IDA / Ghidra Pattern**: `40 55 56 57 41 54 41 55 41 56 41 57 48 83 EC 20 48 8D 6C 24 20 8B 41 04`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_94850 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_94850_94850`
-- **Current RVA**: `0x00094850` (Baseline: `0x00094850`, Delta: `+0x0`)
-- **Current VA**: `0x180094850`
+- **Current RVA**: `0x00094870` (Baseline: `0x00094850`, Delta: `+0x20`)
+- **Current VA**: `0x180094870`
 - **IDA / Ghidra Pattern**: `40 53 55 41 56 48 83 EC 20 44 8B 49 04 BD FF FF FF 7F 41 8B D9 4C 8B F1 23 DD 41 8B C8 45 85 C0 74 22 83 E9 01 74 1D 83 F9 01 0F 85 21 01 00 00 3B D3 0F 84 19 01 00 00 41 3B 16 7D 14 41 89 16 8B DA EB 36 3B D3 0F 8E 05 01 00 00 45 85 C0 74 04 8B DA EB 25 B9 02 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::CKeyValues3Array_EnsureEleme_94b30 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_ckeyvalues3array_ensureeleme_94b3_94b30`
-- **Current RVA**: `0x00094b30` (Baseline: `0x00094b30`, Delta: `+0x0`)
-- **Current VA**: `0x180094b30`
+- **Current RVA**: `0x00094b50` (Baseline: `0x00094b30`, Delta: `+0x20`)
+- **Current VA**: `0x180094b50`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 18 57 48 83 EC 20 8B 59`
 - **Description**: Routine referencing "CKeyValues3Array::EnsureElementCapacity" in SceneFileCache.
 
 ### SceneFileCache::CKeyValues3Table_EnsureMembe_94c20 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_ckeyvalues3table_ensuremembe_94c2_94c20`
-- **Current RVA**: `0x00094c20` (Baseline: `0x00094c20`, Delta: `+0x0`)
-- **Current VA**: `0x180094c20`
+- **Current RVA**: `0x00094c40` (Baseline: `0x00094c20`, Delta: `+0x20`)
+- **Current VA**: `0x180094c40`
 - **IDA / Ghidra Pattern**: `40 53 57 48 83 EC 28 8B 59 04 48 8B`
 - **Description**: Routine referencing "CKeyValues3Table::EnsureMemberCapacity" in SceneFileCache.
 
 ### KV3::SceneFileCache_Helper_951e0 (scenefilecache.dll)
 - **ID**: `scenefilecache_kv3_scenefilecache_helper_951e0_951e0`
-- **Current RVA**: `0x000951e0` (Baseline: `0x000951e0`, Delta: `+0x0`)
-- **Current VA**: `0x1800951e0`
+- **Current RVA**: `0x00095200` (Baseline: `0x000951e0`, Delta: `+0x20`)
+- **Current VA**: `0x180095200`
 - **IDA / Ghidra Pattern**: `48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 30 45 8B F8 48`
 - **Description**: KeyValues3 serialization/deserialization helper in SceneFileCache.
 
 ### Tier0::Container_959e0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_959e0_959e0`
-- **Current RVA**: `0x000959e0` (Baseline: `0x000959e0`, Delta: `+0x0`)
-- **Current VA**: `0x1800959e0`
+- **Current RVA**: `0x00095a00` (Baseline: `0x000959e0`, Delta: `+0x20`)
+- **Current VA**: `0x180095a00`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 81 EC 90 00 00 00 48 8B FA`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_95a60 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_95a60_95a60`
-- **Current RVA**: `0x00095a60` (Baseline: `0x00095a60`, Delta: `+0x0`)
-- **Current VA**: `0x180095a60`
+- **Current RVA**: `0x00095a80` (Baseline: `0x00095a60`, Delta: `+0x20`)
+- **Current VA**: `0x180095a80`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 20 8B 69`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_96b10 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_96b10_96b10`
-- **Current RVA**: `0x00096b10` (Baseline: `0x00096b10`, Delta: `+0x0`)
-- **Current VA**: `0x180096b10`
+- **Current RVA**: `0x00096b30` (Baseline: `0x00096b10`, Delta: `+0x20`)
+- **Current VA**: `0x180096b30`
 - **IDA / Ghidra Pattern**: `40 55 56 57 41 56 48 8B EC 48 83 EC`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::CKeyValues3Array_InsertMulti_974a0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_ckeyvalues3array_insertmulti_974a_974a0`
-- **Current RVA**: `0x000974a0` (Baseline: `0x000974a0`, Delta: `+0x0`)
-- **Current VA**: `0x1800974a0`
+- **Current RVA**: `0x000974c0` (Baseline: `0x000974a0`, Delta: `+0x20`)
+- **Current VA**: `0x1800974c0`
 - **IDA / Ghidra Pattern**: `48 89 4C 24 08 53 55 57 41 56 41 57`
 - **Description**: Routine referencing "CKeyValues3Array::InsertMultipleBefore" in SceneFileCache.
 
 ### Tier0::Container_986f0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_986f0_986f0`
-- **Current RVA**: `0x000986f0` (Baseline: `0x000986f0`, Delta: `+0x0`)
-- **Current VA**: `0x1800986f0`
+- **Current RVA**: `0x00098710` (Baseline: `0x000986f0`, Delta: `+0x20`)
+- **Current VA**: `0x180098710`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 8B DA 45 8B D1 48`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9a1f0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9a1f0_9a1f0`
-- **Current RVA**: `0x0009a1f0` (Baseline: `0x0009a1f0`, Delta: `+0x0`)
-- **Current VA**: `0x18009a1f0`
+- **Current RVA**: `0x0009a210` (Baseline: `0x0009a1f0`, Delta: `+0x20`)
+- **Current VA**: `0x18009a210`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 20 33 ED`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9a6f0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9a6f0_9a6f0`
-- **Current RVA**: `0x0009a6f0` (Baseline: `0x0009a6f0`, Delta: `+0x0`)
-- **Current VA**: `0x18009a6f0`
+- **Current RVA**: `0x0009a710` (Baseline: `0x0009a6f0`, Delta: `+0x20`)
+- **Current VA**: `0x18009a710`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 41 54 41 55 41 56 41 57 48 83 EC 20`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9aa00 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9aa00_9aa00`
-- **Current RVA**: `0x0009aa00` (Baseline: `0x0009aa00`, Delta: `+0x0`)
-- **Current VA**: `0x18009aa00`
+- **Current RVA**: `0x0009aa20` (Baseline: `0x0009aa00`, Delta: `+0x20`)
+- **Current VA**: `0x18009aa20`
 - **IDA / Ghidra Pattern**: `44 88 4C 24 20 44 89 44 24 18 48 89`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### KV3::SceneFileCache_Helper_9ad90 (scenefilecache.dll)
 - **ID**: `scenefilecache_kv3_scenefilecache_helper_9ad90_9ad90`
-- **Current RVA**: `0x0009ad90` (Baseline: `0x0009ad90`, Delta: `+0x0`)
-- **Current VA**: `0x18009ad90`
+- **Current RVA**: `0x0009adb0` (Baseline: `0x0009ad90`, Delta: `+0x20`)
+- **Current VA**: `0x18009adb0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 F6 81 30 11 00 00 04 75`
 - **Description**: KeyValues3 serialization/deserialization helper in SceneFileCache.
 
 ### SceneFileCache::flc_count_9b240 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_flc_count_9b240_9b240`
-- **Current RVA**: `0x0009b240` (Baseline: `0x0009b240`, Delta: `+0x0`)
-- **Current VA**: `0x18009b240`
+- **Current RVA**: `0x0009b260` (Baseline: `0x0009b240`, Delta: `+0x20`)
+- **Current VA**: `0x18009b260`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 18 57 48 83 EC 30 F6`
 - **Description**: Routine referencing "flc_count" in SceneFileCache.
 
 ### Tier0::Container_9b960 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9b960_9b960`
-- **Current RVA**: `0x0009b960` (Baseline: `0x0009b960`, Delta: `+0x0`)
-- **Current VA**: `0x18009b960`
+- **Current RVA**: `0x0009b980` (Baseline: `0x0009b960`, Delta: `+0x20`)
+- **Current VA**: `0x18009b980`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 41 54 41 55 41 56 41 57 48 83 EC 50`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9c0f0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9c0f0_9c0f0`
-- **Current RVA**: `0x0009c0f0` (Baseline: `0x0009c0f0`, Delta: `+0x0`)
-- **Current VA**: `0x18009c0f0`
+- **Current RVA**: `0x0009c110` (Baseline: `0x0009c0f0`, Delta: `+0x20`)
+- **Current VA**: `0x18009c110`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 40 33 FF 49 63`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9c2a0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9c2a0_9c2a0`
-- **Current RVA**: `0x0009c2a0` (Baseline: `0x0009c2a0`, Delta: `+0x0`)
-- **Current VA**: `0x18009c2a0`
+- **Current RVA**: `0x0009c2c0` (Baseline: `0x0009c2a0`, Delta: `+0x20`)
+- **Current VA**: `0x18009c2c0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 40 48 85`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::Double_save_to_Member_s_9cab0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_double_save_to_member_s_9cab0_9cab0`
-- **Current RVA**: `0x0009cab0` (Baseline: `0x0009cab0`, Delta: `+0x0`)
-- **Current VA**: `0x18009cab0`
+- **Current RVA**: `0x0009cad0` (Baseline: `0x0009cab0`, Delta: `+0x20`)
+- **Current VA**: `0x18009cad0`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 10 48 89 68 18 48 89 70 20 57 41 56 41 57 48 83 EC 40 44 8B 32 49`
 - **Description**: Routine referencing "Double-save to Member '%s'" in SceneFileCache.
 
 ### Tier0::Container_9cbb0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9cbb0_9cbb0`
-- **Current RVA**: `0x0009cbb0` (Baseline: `0x0009cbb0`, Delta: `+0x0`)
-- **Current VA**: `0x18009cbb0`
+- **Current RVA**: `0x0009cbd0` (Baseline: `0x0009cbb0`, Delta: `+0x20`)
+- **Current VA**: `0x18009cbd0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 8B`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9cea0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9cea0_9cea0`
-- **Current RVA**: `0x0009cea0` (Baseline: `0x0009cea0`, Delta: `+0x0`)
-- **Current VA**: `0x18009cea0`
+- **Current RVA**: `0x0009cec0` (Baseline: `0x0009cea0`, Delta: `+0x20`)
+- **Current VA**: `0x18009cec0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 48 89 7C 24 20 55 41 54 41 55 41 56 41 57 48 8B EC 48 83 EC 70 48`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::LogRoutine_9db80 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_logroutine_9db80_9db80`
-- **Current RVA**: `0x0009db80` (Baseline: `0x0009db80`, Delta: `+0x0`)
-- **Current VA**: `0x18009db80`
+- **Current RVA**: `0x0009dba0` (Baseline: `0x0009db80`, Delta: `+0x20`)
+- **Current VA**: `0x18009dba0`
 - **IDA / Ghidra Pattern**: `40 55 57 41 56 48 8D AC 24 90 FD FF`
 - **Description**: Logging-instrumented routine in SceneFileCache.
 
 ### KV3::SceneFileCache_Helper_9e0b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_kv3_scenefilecache_helper_9e0b0_9e0b0`
-- **Current RVA**: `0x0009e0b0` (Baseline: `0x0009e0b0`, Delta: `+0x0`)
-- **Current VA**: `0x18009e0b0`
+- **Current RVA**: `0x0009e0d0` (Baseline: `0x0009e0b0`, Delta: `+0x20`)
+- **Current VA**: `0x18009e0d0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 55 56 57 41 56 41 57 48 83 EC 40`
 - **Description**: KeyValues3 serialization/deserialization helper in SceneFileCache.
 
 ### Tier0::Container_9e470 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9e470_9e470`
-- **Current RVA**: `0x0009e470` (Baseline: `0x0009e470`, Delta: `+0x0`)
+- **Current RVA**: `0x0009e470` (Baseline: `0x0009e470`, Delta: `BROKEN`)
 - **Current VA**: `0x18009e470`
 - **IDA / Ghidra Pattern**: `48 83 EC 38 8B 0D E2 71 0A 00 65 48`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::invalid_parameter_9e5a0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_invalid_parameter_9e5a0_9e5a0`
-- **Current RVA**: `0x0009e5a0` (Baseline: `0x0009e5a0`, Delta: `+0x0`)
+- **Current RVA**: `0x0009e5a0` (Baseline: `0x0009e5a0`, Delta: `BROKEN`)
 - **Current VA**: `0x18009e5a0`
 - **IDA / Ghidra Pattern**: `48 81 EC C8 00 00 00 33 C9 FF 15 B9`
 - **Description**: Routine referencing "invalid_parameter" in SceneFileCache.
 
 ### SceneFileCache::purecall_9e6b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_purecall_9e6b0_9e6b0`
-- **Current RVA**: `0x0009e6b0` (Baseline: `0x0009e6b0`, Delta: `+0x0`)
+- **Current RVA**: `0x0009e6b0` (Baseline: `0x0009e6b0`, Delta: `BROKEN`)
 - **Current VA**: `0x18009e6b0`
 - **IDA / Ghidra Pattern**: `48 81 EC C8 00 00 00 33 C9 FF 15 A9`
 - **Description**: Routine referencing "purecall" in SceneFileCache.
 
 ### SceneFileCache::range_check_failure_9e740 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_range_check_failure_9e740_9e740`
-- **Current RVA**: `0x0009e740` (Baseline: `0x0009e740`, Delta: `+0x0`)
-- **Current VA**: `0x18009e740`
+- **Current RVA**: `0x0009e760` (Baseline: `0x0009e740`, Delta: `+0x20`)
+- **Current VA**: `0x18009e760`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 BA 29 02 00 C0 48 8D 0D`
 - **Description**: Routine referencing "range check failure" in SceneFileCache.
 
 ### Tier0::Container_9f470 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9f470_9f470`
-- **Current RVA**: `0x0009f470` (Baseline: `0x0009f470`, Delta: `+0x0`)
-- **Current VA**: `0x18009f470`
+- **Current RVA**: `0x0009f490` (Baseline: `0x0009f470`, Delta: `+0x20`)
+- **Current VA**: `0x18009f490`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 8B C2 48 8B D1 48 8B`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9f810 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9f810_9f810`
-- **Current RVA**: `0x0009f810` (Baseline: `0x0009f810`, Delta: `+0x0`)
-- **Current VA**: `0x18009f810`
+- **Current RVA**: `0x0009f830` (Baseline: `0x0009f810`, Delta: `+0x20`)
+- **Current VA**: `0x18009f830`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 40 F3 0F 10 01 48 8B`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9f850 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9f850_9f850`
-- **Current RVA**: `0x0009f850` (Baseline: `0x0009f850`, Delta: `+0x0`)
-- **Current VA**: `0x18009f850`
+- **Current RVA**: `0x0009f870` (Baseline: `0x0009f850`, Delta: `+0x20`)
+- **Current VA**: `0x18009f870`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 40 F2 0F 10 01 48 8B`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9f890 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9f890_9f890`
-- **Current RVA**: `0x0009f890` (Baseline: `0x0009f890`, Delta: `+0x0`)
-- **Current VA**: `0x18009f890`
+- **Current RVA**: `0x0009f8b0` (Baseline: `0x0009f890`, Delta: `+0x20`)
+- **Current VA**: `0x18009f8b0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 60 F3 0F`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9f8f0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9f8f0_9f8f0`
-- **Current RVA**: `0x0009f8f0` (Baseline: `0x0009f8f0`, Delta: `+0x0`)
-- **Current VA**: `0x18009f8f0`
+- **Current RVA**: `0x0009f910` (Baseline: `0x0009f8f0`, Delta: `+0x20`)
+- **Current VA**: `0x18009f910`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 81 EC 90 00 00 00 F3 0F 10`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9f970 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9f970_9f970`
-- **Current RVA**: `0x0009f970` (Baseline: `0x0009f970`, Delta: `+0x0`)
-- **Current VA**: `0x18009f970`
+- **Current RVA**: `0x0009f990` (Baseline: `0x0009f970`, Delta: `+0x20`)
+- **Current VA**: `0x18009f990`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 81 EC A0 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9fa10 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9fa10_9fa10`
-- **Current RVA**: `0x0009fa10` (Baseline: `0x0009fa10`, Delta: `+0x0`)
+- **Current RVA**: `0x0009fa10` (Baseline: `0x0009fa10`, Delta: `BROKEN`)
 - **Current VA**: `0x18009fa10`
 - **IDA / Ghidra Pattern**: `48 83 EC 38 48 8B 01 4C 8D 05 A8 63`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9fa70 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9fa70_9fa70`
-- **Current RVA**: `0x0009fa70` (Baseline: `0x0009fa70`, Delta: `+0x0`)
-- **Current VA**: `0x18009fa70`
+- **Current RVA**: `0x0009fa90` (Baseline: `0x0009fa70`, Delta: `+0x20`)
+- **Current VA**: `0x18009fa90`
 - **IDA / Ghidra Pattern**: `48 83 EC 38 44 0F B6 41 01 4C 8B D2`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_9fb10 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_9fb10_9fb10`
-- **Current RVA**: `0x0009fb10` (Baseline: `0x0009fb10`, Delta: `+0x0`)
+- **Current RVA**: `0x0009fb10` (Baseline: `0x0009fb10`, Delta: `BROKEN`)
 - **Current VA**: `0x18009fb10`
 - **IDA / Ghidra Pattern**: `48 83 EC 38 80 39 00 4C 8D 05 B2 62`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### CRT::Runtime_9fdd0 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_9fdd0_9fdd0`
-- **Current RVA**: `0x0009fdd0` (Baseline: `0x0009fdd0`, Delta: `+0x0`)
-- **Current VA**: `0x18009fdd0`
+- **Current RVA**: `0x0009fdf0` (Baseline: `0x0009fdd0`, Delta: `+0x20`)
+- **Current VA**: `0x18009fdf0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 56 48 81 EC 50 02 00`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### Tier0::Container_a0490 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_a0490_a0490`
-- **Current RVA**: `0x000a0490` (Baseline: `0x000a0490`, Delta: `+0x0`)
-- **Current VA**: `0x1800a0490`
+- **Current RVA**: `0x000a04b0` (Baseline: `0x000a0490`, Delta: `+0x20`)
+- **Current VA**: `0x1800a04b0`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 08 48 89 68 10 48 89 70 18 48 89 78 20 41 54 41 56 41 57 48 83 EC 40 45 33 E4`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### InstallSchemaBindings (scenefilecache.dll)
 - **ID**: `scenefilecache_installschemabindings_a0610`
-- **Current RVA**: `0x000a0610` (Baseline: `0x000a0610`, Delta: `+0x0`)
+- **Current RVA**: `0x000a0610` (Baseline: `0x000a0610`, Delta: `BROKEN`)
 - **Current VA**: `0x1800a0610`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B DA 48 8B D1 48 8D 0D 45`
 - **Description**: Exported symbol InstallSchemaBindings in SceneFileCache.
 
 ### GetResourceManifests (scenefilecache.dll)
 - **ID**: `scenefilecache_getresourcemanifests_a0b00`
-- **Current RVA**: `0x000a0b00` (Baseline: `0x000a0b00`, Delta: `+0x0`)
-- **Current VA**: `0x1800a0b00`
+- **Current RVA**: `0x000a0b20` (Baseline: `0x000a0b00`, Delta: `+0x20`)
+- **Current VA**: `0x1800a0b20`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 54 41 56 41 57 48 83 EC 20 48 8B`
 - **Description**: Exported symbol GetResourceManifests in SceneFileCache.
 
 ### Tier0::Container_a13b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_a13b0_a13b0`
-- **Current RVA**: `0x000a13b0` (Baseline: `0x000a13b0`, Delta: `+0x0`)
-- **Current VA**: `0x1800a13b0`
+- **Current RVA**: `0x000a13d0` (Baseline: `0x000a13b0`, Delta: `+0x20`)
+- **Current VA**: `0x1800a13d0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 55 57 41 56 48 8D 6C 24 90 48`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_a1770 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_a1770_a1770`
-- **Current RVA**: `0x000a1770` (Baseline: `0x000a1770`, Delta: `+0x0`)
-- **Current VA**: `0x1800a1770`
+- **Current RVA**: `0x000a1790` (Baseline: `0x000a1770`, Delta: `+0x20`)
+- **Current VA**: `0x1800a1790`
 - **IDA / Ghidra Pattern**: `40 55 56 57 41 54 41 55 41 56 41 57 48 83 EC 20 48 8D 6C 24 20 48 8B F1`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_a1e40 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_a1e40_a1e40`
-- **Current RVA**: `0x000a1e40` (Baseline: `0x000a1e40`, Delta: `+0x0`)
-- **Current VA**: `0x1800a1e40`
+- **Current RVA**: `0x000a1e60` (Baseline: `0x000a1e40`, Delta: `+0x20`)
+- **Current VA**: `0x1800a1e60`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 55 57 41 54 41 56 41 57 48 8D 6C 24 90 48`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_a2110 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_a2110_a2110`
-- **Current RVA**: `0x000a2110` (Baseline: `0x000a2110`, Delta: `+0x0`)
-- **Current VA**: `0x1800a2110`
+- **Current RVA**: `0x000a2130` (Baseline: `0x000a2110`, Delta: `+0x20`)
+- **Current VA**: `0x1800a2130`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 55 41 56 41 57 48 8D 6C 24 90 48 81 EC`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_a22f0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_a22f0_a22f0`
-- **Current RVA**: `0x000a22f0` (Baseline: `0x000a22f0`, Delta: `+0x0`)
-- **Current VA**: `0x1800a22f0`
+- **Current RVA**: `0x000a2310` (Baseline: `0x000a22f0`, Delta: `+0x20`)
+- **Current VA**: `0x1800a2310`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 48 89 7C 24 18 4C 89 74 24 20 55 48 8D 6C`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### SceneFileCache::current_metadata_table_sta_a2450 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_current_metadata_table_sta_a2450_a2450`
-- **Current RVA**: `0x000a2450` (Baseline: `0x000a2450`, Delta: `+0x0`)
-- **Current VA**: `0x1800a2450`
+- **Current RVA**: `0x000a2470` (Baseline: `0x000a2450`, Delta: `+0x20`)
+- **Current VA**: `0x1800a2470`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 48 83 EC 40 48 8D 59 60`
 - **Description**: Routine referencing "__current_metadata_table_stack" in SceneFileCache.
 
 ### SceneFileCache::current_metadata_table_sta_a2550 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_current_metadata_table_sta_a2550_a2550`
-- **Current RVA**: `0x000a2550` (Baseline: `0x000a2550`, Delta: `+0x0`)
-- **Current VA**: `0x1800a2550`
+- **Current RVA**: `0x000a2570` (Baseline: `0x000a2550`, Delta: `+0x20`)
+- **Current VA**: `0x1800a2570`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 40 48`
 - **Description**: Routine referencing "__current_metadata_table_stack" in SceneFileCache.
 
 ### SceneFileCache::GetCurrentPackageId_a2d7c (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_getcurrentpackageid_a2d7c_a2d7c`
-- **Current RVA**: `0x000a2d7c` (Baseline: `0x000a2d7c`, Delta: `+0x0`)
+- **Current RVA**: `0x000a2d7c` (Baseline: `0x000a2d7c`, Delta: `BROKEN`)
 - **Current VA**: `0x1800a2d7c`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8D 0D 9F 72 04`
 - **Description**: Routine referencing "GetCurrentPackageId" in SceneFileCache.
 
 ### SceneFileCache::Access_violation_no_RTTI_dat_a4668 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_access_violation_no_rtti_dat_a466_a4668`
-- **Current RVA**: `0x000a4668` (Baseline: `0x000a4668`, Delta: `+0x0`)
-- **Current VA**: `0x1800a4668`
+- **Current RVA**: `0x000a4688` (Baseline: `0x000a4668`, Delta: `+0x20`)
+- **Current VA**: `0x1800a4688`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 57 41 54 41 55 41`
 - **Description**: Routine referencing "Access violation - no RTTI data!" in SceneFileCache.
 
 ### SceneFileCache::static_a6448 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_static_a6448_a6448`
-- **Current RVA**: `0x000a6448` (Baseline: `0x000a6448`, Delta: `+0x0`)
-- **Current VA**: `0x1800a6448`
+- **Current RVA**: `0x000a6468` (Baseline: `0x000a6448`, Delta: `+0x20`)
+- **Current VA**: `0x1800a6468`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 55 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24`
 - **Description**: Routine referencing "static " in SceneFileCache.
 
 ### SceneFileCache::void_a7b7c (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_void_a7b7c_a7b7c`
-- **Current RVA**: `0x000a7b7c` (Baseline: `0x000a7b7c`, Delta: `+0x0`)
-- **Current VA**: `0x1800a7b7c`
+- **Current RVA**: `0x000a7b9c` (Baseline: `0x000a7b7c`, Delta: `+0x20`)
+- **Current VA**: `0x1800a7b9c`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 55 48 8B EC 48 83 EC 50 48 8B D9`
 - **Description**: Routine referencing "void" in SceneFileCache.
 
 ### SceneFileCache::long_a7c74 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_long_a7c74_a7c74`
-- **Current RVA**: `0x000a7c74` (Baseline: `0x000a7c74`, Delta: `+0x0`)
-- **Current VA**: `0x1800a7c74`
+- **Current RVA**: `0x000a7c94` (Baseline: `0x000a7c74`, Delta: `+0x20`)
+- **Current VA**: `0x1800a7c94`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 08 48 89 70 10 48 89 78 18 4C 89 68 20 55`
 - **Description**: Routine referencing "long" in SceneFileCache.
 
 ### SceneFileCache::volatile_a8394 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_volatile_a8394_a8394`
-- **Current RVA**: `0x000a8394` (Baseline: `0x000a8394`, Delta: `+0x0`)
-- **Current VA**: `0x1800a8394`
+- **Current RVA**: `0x000a83b4` (Baseline: `0x000a8394`, Delta: `+0x20`)
+- **Current VA**: `0x1800a83b4`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 08 48 89 70 10 48 89 78 20 44`
 - **Description**: Routine referencing "volatile " in SceneFileCache.
 
 ### SceneFileCache::void_a8cdc (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_void_a8cdc_a8cdc`
-- **Current RVA**: `0x000a8cdc` (Baseline: `0x000a8cdc`, Delta: `+0x0`)
-- **Current VA**: `0x1800a8cdc`
+- **Current RVA**: `0x000a8cfc` (Baseline: `0x000a8cdc`, Delta: `+0x20`)
+- **Current VA**: `0x1800a8cfc`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 55 48 8B EC 48 83 EC 60 48 8B D9`
 - **Description**: Routine referencing "void" in SceneFileCache.
 
 ### SceneFileCache::unknown_ecsu_a9280 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_unknown_ecsu_a9280_a9280`
-- **Current RVA**: `0x000a9280` (Baseline: `0x000a9280`, Delta: `+0x0`)
-- **Current VA**: `0x1800a9280`
+- **Current RVA**: `0x000a92a0` (Baseline: `0x000a9280`, Delta: `+0x20`)
+- **Current VA**: `0x1800a92a0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 7C 24 10 55 48 8B EC 48 83 EC 70 48 8B`
 - **Description**: Routine referencing "`unknown ecsu'" in SceneFileCache.
 
 ### SceneFileCache::long_a947c (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_long_a947c_a947c`
-- **Current RVA**: `0x000a947c` (Baseline: `0x000a947c`, Delta: `+0x0`)
-- **Current VA**: `0x1800a947c`
+- **Current RVA**: `0x000a949c` (Baseline: `0x000a947c`, Delta: `+0x20`)
+- **Current VA**: `0x1800a949c`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 55 48 8B EC 48 83 EC 50 48 8B 05`
 - **Description**: Routine referencing "long " in SceneFileCache.
 
 ### SceneFileCache::noexcept_aa17c (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_noexcept_aa17c_aa17c`
-- **Current RVA**: `0x000aa17c` (Baseline: `0x000aa17c`, Delta: `+0x0`)
+- **Current RVA**: `0x000aa17c` (Baseline: `0x000aa17c`, Delta: `BROKEN`)
 - **Current VA**: `0x1800aa17c`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B 05 17 B5 09`
 - **Description**: Routine referencing " noexcept" in SceneFileCache.
 
 ### SceneFileCache::operator_aa23c (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_operator_aa23c_aa23c`
-- **Current RVA**: `0x000aa23c` (Baseline: `0x000aa23c`, Delta: `+0x0`)
-- **Current VA**: `0x1800aa23c`
+- **Current RVA**: `0x000aa25c` (Baseline: `0x000aa23c`, Delta: `+0x20`)
+- **Current VA**: `0x1800aa25c`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 08 48 89 70 10 48 89 78 18 4C 89 60 20 55 41 56 41 57 48 8B EC 48`
 - **Description**: Routine referencing "operator" in SceneFileCache.
 
 ### SceneFileCache::volatile_aacd0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_volatile_aacd0_aacd0`
-- **Current RVA**: `0x000aacd0` (Baseline: `0x000aacd0`, Delta: `+0x0`)
-- **Current VA**: `0x1800aacd0`
+- **Current RVA**: `0x000aacf0` (Baseline: `0x000aacd0`, Delta: `+0x20`)
+- **Current VA**: `0x1800aacf0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 7C 24 10 55 48 8B EC 48 83 EC 50 45 33`
 - **Description**: Routine referencing "volatile " in SceneFileCache.
 
 ### SceneFileCache::void_aaf88 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_void_aaf88_aaf88`
-- **Current RVA**: `0x000aaf88` (Baseline: `0x000aaf88`, Delta: `+0x0`)
-- **Current VA**: `0x1800aaf88`
+- **Current RVA**: `0x000aafa8` (Baseline: `0x000aaf88`, Delta: `+0x20`)
+- **Current VA**: `0x1800aafa8`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 7C 24 10 55 48 8B EC 48 83 EC 50 48 8B`
 - **Description**: Routine referencing "void" in SceneFileCache.
 
 ### SceneFileCache::anonymous_namespace_ab54c (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_anonymous_namespace_ab54c_ab54c`
-- **Current RVA**: `0x000ab54c` (Baseline: `0x000ab54c`, Delta: `+0x0`)
-- **Current VA**: `0x1800ab54c`
+- **Current RVA**: `0x000ab56c` (Baseline: `0x000ab54c`, Delta: `+0x20`)
+- **Current VA**: `0x1800ab56c`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 08 48 89 70 10 48 89 78 18 55 41 55 41 56`
 - **Description**: Routine referencing "`anonymous namespace'" in SceneFileCache.
 
 ### SceneFileCache::C_abdf0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_c_abdf0_abdf0`
-- **Current RVA**: `0x000abdf0` (Baseline: `0x000abdf0`, Delta: `+0x0`)
-- **Current VA**: `0x1800abdf0`
+- **Current RVA**: `0x000abe10` (Baseline: `0x000abdf0`, Delta: `+0x20`)
+- **Current VA**: `0x1800abe10`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B D9 48 8B 0D`
 - **Description**: Routine referencing "??_C" in SceneFileCache.
 
 ### SceneFileCache::NULL_ac39c (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_null_ac39c_ac39c`
-- **Current RVA**: `0x000ac39c` (Baseline: `0x000ac39c`, Delta: `+0x0`)
+- **Current RVA**: `0x000ac39c` (Baseline: `0x000ac39c`, Delta: `BROKEN`)
 - **Current VA**: `0x1800ac39c`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 48 89 7C 24 20 55 41 56 41 57 48 8B EC 48 83 EC 70 48 8B 05 82 FB`
 - **Description**: Routine referencing "NULL" in SceneFileCache.
 
 ### SceneFileCache::void_ac8ec (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_void_ac8ec_ac8ec`
-- **Current RVA**: `0x000ac8ec` (Baseline: `0x000ac8ec`, Delta: `+0x0`)
-- **Current VA**: `0x1800ac8ec`
+- **Current RVA**: `0x000ac90c` (Baseline: `0x000ac8ec`, Delta: `+0x20`)
+- **Current VA**: `0x1800ac90c`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 7C 24 18 55 48 8B EC 48 83 EC 70 48 8B`
 - **Description**: Routine referencing "void" in SceneFileCache.
 
 ### SceneFileCache::flat_ad06c (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_flat_ad06c_ad06c`
-- **Current RVA**: `0x000ad06c` (Baseline: `0x000ad06c`, Delta: `+0x0`)
+- **Current RVA**: `0x000ad06c` (Baseline: `0x000ad06c`, Delta: `BROKEN`)
 - **Current VA**: `0x1800ad06c`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B 05 27 86 09`
 - **Description**: Routine referencing "{flat}" in SceneFileCache.
 
 ### SceneFileCache::for_ad2ac (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_for_ad2ac_ad2ac`
-- **Current RVA**: `0x000ad2ac` (Baseline: `0x000ad2ac`, Delta: `+0x0`)
-- **Current VA**: `0x1800ad2ac`
+- **Current RVA**: `0x000ad2cc` (Baseline: `0x000ad2ac`, Delta: `+0x20`)
+- **Current VA**: `0x1800ad2cc`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 8B 02 48 8B D9`
 - **Description**: Routine referencing "{for " in SceneFileCache.
 
 ### SceneFileCache::for_ad328 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_for_ad328_ad328`
-- **Current RVA**: `0x000ad328` (Baseline: `0x000ad328`, Delta: `+0x0`)
-- **Current VA**: `0x1800ad328`
+- **Current RVA**: `0x000ad348` (Baseline: `0x000ad328`, Delta: `+0x20`)
+- **Current VA**: `0x1800ad348`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 7C 24 10 55 48 8D 6C 24 A9`
 - **Description**: Routine referencing "{for " in SceneFileCache.
 
 ### SceneFileCache::template_parameter_ad534 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_template_parameter_ad534_ad534`
-- **Current RVA**: `0x000ad534` (Baseline: `0x000ad534`, Delta: `+0x0`)
-- **Current VA**: `0x1800ad534`
+- **Current RVA**: `0x000ad554` (Baseline: `0x000ad534`, Delta: `+0x20`)
+- **Current VA**: `0x1800ad554`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 55 57 41 56 48 8D 6C 24 B9 48`
 - **Description**: Routine referencing "template-parameter-" in SceneFileCache.
 
 ### SceneFileCache::CV_ad880 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_cv_ad880_ad880`
-- **Current RVA**: `0x000ad880` (Baseline: `0x000ad880`, Delta: `+0x0`)
+- **Current RVA**: `0x000ad880` (Baseline: `0x000ad880`, Delta: `BROKEN`)
 - **Current VA**: `0x1800ad880`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 50 48 8B 05 17 7E 09`
 - **Description**: Routine referencing "CV: " in SceneFileCache.
 
 ### CRT::Runtime_adb94 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_adb94_adb94`
-- **Current RVA**: `0x000adb94` (Baseline: `0x000adb94`, Delta: `+0x0`)
-- **Current VA**: `0x1800adb94`
+- **Current RVA**: `0x000adbb4` (Baseline: `0x000adb94`, Delta: `+0x20`)
+- **Current VA**: `0x1800adbb4`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 83`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_b1088 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_b1088_b1088`
-- **Current RVA**: `0x000b1088` (Baseline: `0x000b1088`, Delta: `+0x0`)
-- **Current VA**: `0x1800b1088`
+- **Current RVA**: `0x000b10a8` (Baseline: `0x000b1088`, Delta: `+0x20`)
+- **Current VA**: `0x1800b10a8`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 57 48 83 EC 20 48 83`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_b10f0 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_b10f0_b10f0`
-- **Current RVA**: `0x000b10f0` (Baseline: `0x000b10f0`, Delta: `+0x0`)
-- **Current VA**: `0x1800b10f0`
+- **Current RVA**: `0x000b1110` (Baseline: `0x000b10f0`, Delta: `+0x20`)
+- **Current VA**: `0x1800b1110`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 48 8B 31 33 FF`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_b115c (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_b115c_b115c`
-- **Current RVA**: `0x000b115c` (Baseline: `0x000b115c`, Delta: `+0x0`)
-- **Current VA**: `0x1800b115c`
+- **Current RVA**: `0x000b117c` (Baseline: `0x000b115c`, Delta: `+0x20`)
+- **Current VA**: `0x1800b117c`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 33 DB 48 8B FA`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### SceneFileCache::sqrtf_b1540 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_sqrtf_b1540_b1540`
-- **Current RVA**: `0x000b1540` (Baseline: `0x000b1540`, Delta: `+0x0`)
-- **Current VA**: `0x1800b1540`
+- **Current RVA**: `0x000b1560` (Baseline: `0x000b1540`, Delta: `+0x20`)
+- **Current VA**: `0x1800b1560`
 - **IDA / Ghidra Pattern**: `F3 0F 11 44 24 08 48 83 EC 58 B9 00`
 - **Description**: Routine referencing "sqrtf" in SceneFileCache.
 
 ### SceneFileCache::sqrt_b15e0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_sqrt_b15e0_b15e0`
-- **Current RVA**: `0x000b15e0` (Baseline: `0x000b15e0`, Delta: `+0x0`)
-- **Current VA**: `0x1800b15e0`
+- **Current RVA**: `0x000b1600` (Baseline: `0x000b15e0`, Delta: `+0x20`)
+- **Current VA**: `0x1800b1600`
 - **IDA / Ghidra Pattern**: `F2 0F 11 44 24 08 48 83 EC 58 48 B9`
 - **Description**: Routine referencing "sqrt" in SceneFileCache.
 
 ### SceneFileCache::null_b387c (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_null_b387c_b387c`
-- **Current RVA**: `0x000b387c` (Baseline: `0x000b387c`, Delta: `+0x0`)
-- **Current VA**: `0x1800b387c`
+- **Current RVA**: `0x000b389c` (Baseline: `0x000b387c`, Delta: `+0x20`)
+- **Current VA**: `0x1800b389c`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 83 41 18 08 48`
 - **Description**: Routine referencing "(null)" in SceneFileCache.
 
 ### CRT::Runtime_b48d4 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_b48d4_b48d4`
-- **Current RVA**: `0x000b48d4` (Baseline: `0x000b48d4`, Delta: `+0x0`)
-- **Current VA**: `0x1800b48d4`
+- **Current RVA**: `0x000b48f4` (Baseline: `0x000b48d4`, Delta: `+0x20`)
+- **Current VA**: `0x1800b48f4`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 08 48 89 68 10 48 89 70 18 48 89 78 20 41 56 48 83 EC 30 45 33 F6 41 8B E9 48`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_b4a50 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_b4a50_b4a50`
-- **Current RVA**: `0x000b4a50` (Baseline: `0x000b4a50`, Delta: `+0x0`)
-- **Current VA**: `0x1800b4a50`
+- **Current RVA**: `0x000b4a70` (Baseline: `0x000b4a50`, Delta: `+0x20`)
+- **Current VA**: `0x1800b4a70`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 40 33 ED 41 8B`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### SceneFileCache::CorExitProcess_b525c (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_corexitprocess_b525c_b525c`
-- **Current RVA**: `0x000b525c` (Baseline: `0x000b525c`, Delta: `+0x0`)
-- **Current VA**: `0x1800b525c`
+- **Current RVA**: `0x000b527c` (Baseline: `0x000b525c`, Delta: `+0x20`)
+- **Current VA**: `0x1800b527c`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 30 48 C7 44 24 20 FE`
 - **Description**: Routine referencing "CorExitProcess" in SceneFileCache.
 
 ### CRT::Runtime_b679c (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_b679c_b679c`
-- **Current RVA**: `0x000b679c` (Baseline: `0x000b679c`, Delta: `+0x0`)
+- **Current RVA**: `0x000b679c` (Baseline: `0x000b679c`, Delta: `BROKEN`)
 - **Current VA**: `0x1800b679c`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 FF 15 BF 2A 01`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_b6914 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_b6914_b6914`
-- **Current RVA**: `0x000b6914` (Baseline: `0x000b6914`, Delta: `+0x0`)
+- **Current RVA**: `0x000b6914` (Baseline: `0x000b6914`, Delta: `BROKEN`)
 - **Current VA**: `0x1800b6914`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 FF 15 47 29 01`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_b6f54 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_b6f54_b6f54`
-- **Current RVA**: `0x000b6f54` (Baseline: `0x000b6f54`, Delta: `+0x0`)
-- **Current VA**: `0x1800b6f54`
+- **Current RVA**: `0x000b6f74` (Baseline: `0x000b6f54`, Delta: `+0x20`)
+- **Current VA**: `0x1800b6f74`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 54 41 55 41 56 41 57 48 83 EC 20 44 8B F9 4C`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### SceneFileCache::AppPolicyGetProcessTerminati_b7114 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_apppolicygetprocessterminati_b711_b7114`
-- **Current RVA**: `0x000b7114` (Baseline: `0x000b7114`, Delta: `+0x0`)
-- **Current VA**: `0x1800b7114`
+- **Current RVA**: `0x000b7134` (Baseline: `0x000b7114`, Delta: `+0x20`)
+- **Current VA**: `0x1800b7134`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B D9 4C 8D 0D`
 - **Description**: Routine referencing "AppPolicyGetProcessTerminationMethod" in SceneFileCache.
 
 ### SceneFileCache::AreFileApisANSI_b716c (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_arefileapisansi_b716c_b716c`
-- **Current RVA**: `0x000b716c` (Baseline: `0x000b716c`, Delta: `+0x0`)
+- **Current RVA**: `0x000b716c` (Baseline: `0x000b716c`, Delta: `BROKEN`)
 - **Current VA**: `0x1800b716c`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 4C 8D 0D 35 69 03 00 33`
 - **Description**: Routine referencing "AreFileApisANSI" in SceneFileCache.
 
 ### SceneFileCache::InitializeCriticalSectionEx_b71d0 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_initializecriticalsectionex_b71d0_b71d0`
-- **Current RVA**: `0x000b71d0` (Baseline: `0x000b71d0`, Delta: `+0x0`)
-- **Current VA**: `0x1800b71d0`
+- **Current RVA**: `0x000b71f0` (Baseline: `0x000b71d0`, Delta: `+0x20`)
+- **Current VA**: `0x1800b71f0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 41 8B F0 4C 8D`
 - **Description**: Routine referencing "InitializeCriticalSectionEx" in SceneFileCache.
 
 ### SceneFileCache::LCMapStringEx_b7240 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_lcmapstringex_b7240_b7240`
-- **Current RVA**: `0x000b7240` (Baseline: `0x000b7240`, Delta: `+0x0`)
-- **Current VA**: `0x1800b7240`
+- **Current RVA**: `0x000b7260` (Baseline: `0x000b7240`, Delta: `+0x20`)
+- **Current VA**: `0x1800b7260`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 50 41 8B D9 49`
 - **Description**: Routine referencing "LCMapStringEx" in SceneFileCache.
 
 ### SceneFileCache::LocaleNameToLCID_b732c (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_localenametolcid_b732c_b732c`
-- **Current RVA**: `0x000b732c` (Baseline: `0x000b732c`, Delta: `+0x0`)
+- **Current RVA**: `0x000b732c` (Baseline: `0x000b732c`, Delta: `BROKEN`)
 - **Current VA**: `0x1800b732c`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 48 83 EC 20 8B FA 4C 8D 0D A9`
 - **Description**: Routine referencing "LocaleNameToLCID" in SceneFileCache.
 
 ### SceneFileCache::e_000_b8028 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_e_000_b8028_b8028`
-- **Current RVA**: `0x000b8028` (Baseline: `0x000b8028`, Delta: `+0x0`)
-- **Current VA**: `0x1800b8028`
+- **Current RVA**: `0x000b8048` (Baseline: `0x000b8028`, Delta: `+0x20`)
+- **Current VA**: `0x1800b8048`
 - **IDA / Ghidra Pattern**: `4C 8B DC 49 89 5B 08 49 89 6B 10 49 89 73 18 49 89 7B 20 41 55 41 56 41`
 - **Description**: Routine referencing "e+000" in SceneFileCache.
 
 ### CRT::Runtime_b8990 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_b8990_b8990`
-- **Current RVA**: `0x000b8990` (Baseline: `0x000b8990`, Delta: `+0x0`)
-- **Current VA**: `0x1800b8990`
+- **Current RVA**: `0x000b89b0` (Baseline: `0x000b8990`, Delta: `+0x20`)
+- **Current VA**: `0x1800b89b0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 18 66 44`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### SceneFileCache::expf_b8e40 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_expf_b8e40_b8e40`
-- **Current RVA**: `0x000b8e40` (Baseline: `0x000b8e40`, Delta: `+0x0`)
-- **Current VA**: `0x1800b8e40`
+- **Current RVA**: `0x000b8e60` (Baseline: `0x000b8e40`, Delta: `+0x20`)
+- **Current VA**: `0x1800b8e60`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 83 EC 68 0F 29 70 E8 0F 28 F1 0F 28`
 - **Description**: Routine referencing "expf" in SceneFileCache.
 
 ### CRT::Runtime_b9c60 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_b9c60_b9c60`
-- **Current RVA**: `0x000b9c60` (Baseline: `0x000b9c60`, Delta: `+0x0`)
-- **Current VA**: `0x1800b9c60`
+- **Current RVA**: `0x000b9c80` (Baseline: `0x000b9c60`, Delta: `+0x20`)
+- **Current VA**: `0x1800b9c80`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 57 8D 81 18 02 FF FF`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_b9db0 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_b9db0_b9db0`
-- **Current RVA**: `0x000b9db0` (Baseline: `0x000b9db0`, Delta: `+0x0`)
-- **Current VA**: `0x1800b9db0`
+- **Current RVA**: `0x000b9dd0` (Baseline: `0x000b9db0`, Delta: `+0x20`)
+- **Current VA**: `0x1800b9dd0`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 08 48 89 68 10 48 89 70 18 48 89 78 20 41 56 48 83 EC 40 45 33 F6`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_ba660 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_ba660_ba660`
-- **Current RVA**: `0x000ba660` (Baseline: `0x000ba660`, Delta: `+0x0`)
-- **Current VA**: `0x1800ba660`
+- **Current RVA**: `0x000ba680` (Baseline: `0x000ba660`, Delta: `+0x20`)
+- **Current VA**: `0x1800ba680`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 10 48 89 7C 24 18 55 48 8D AC 24 60`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_bbf04 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_bbf04_bbf04`
-- **Current RVA**: `0x000bbf04` (Baseline: `0x000bbf04`, Delta: `+0x0`)
-- **Current VA**: `0x1800bbf04`
+- **Current RVA**: `0x000bbf24` (Baseline: `0x000bbf04`, Delta: `+0x20`)
+- **Current VA**: `0x1800bbf24`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 4C 89 4C 24 20 57 48 83 EC 20 49 8B F9 49 8B D8 8B 0A E8 F8 0E 00 00`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_bc024 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_bc024_bc024`
-- **Current RVA**: `0x000bc024` (Baseline: `0x000bc024`, Delta: `+0x0`)
-- **Current VA**: `0x1800bc024`
+- **Current RVA**: `0x000bc044` (Baseline: `0x000bc024`, Delta: `+0x20`)
+- **Current VA**: `0x1800bc044`
 - **IDA / Ghidra Pattern**: `48 8B C4 55 56 57 41 54 41 55 41 56`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_bc4b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_bc4b0_bc4b0`
-- **Current RVA**: `0x000bc4b0` (Baseline: `0x000bc4b0`, Delta: `+0x0`)
-- **Current VA**: `0x1800bc4b0`
+- **Current RVA**: `0x000bc4d0` (Baseline: `0x000bc4b0`, Delta: `+0x20`)
+- **Current VA**: `0x1800bc4d0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 18 56 57 41 56 B8 50 14 00 00 E8 18 71 FE FF`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_bc5b4 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_bc5b4_bc5b4`
-- **Current RVA**: `0x000bc5b4` (Baseline: `0x000bc5b4`, Delta: `+0x0`)
-- **Current VA**: `0x1800bc5b4`
+- **Current RVA**: `0x000bc5d4` (Baseline: `0x000bc5b4`, Delta: `+0x20`)
+- **Current VA**: `0x1800bc5d4`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 18 56 57 41 56 B8 50 14 00 00 E8 14 70 FE FF`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_bc6d0 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_bc6d0_bc6d0`
-- **Current RVA**: `0x000bc6d0` (Baseline: `0x000bc6d0`, Delta: `+0x0`)
-- **Current VA**: `0x1800bc6d0`
+- **Current RVA**: `0x000bc6f0` (Baseline: `0x000bc6d0`, Delta: `+0x20`)
+- **Current VA**: `0x1800bc6f0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 18 56 57 41 54 41 56`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_bc968 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_bc968_bc968`
-- **Current RVA**: `0x000bc968` (Baseline: `0x000bc968`, Delta: `+0x0`)
-- **Current VA**: `0x1800bc968`
+- **Current RVA**: `0x000bc988` (Baseline: `0x000bc968`, Delta: `+0x20`)
+- **Current VA**: `0x1800bc988`
 - **IDA / Ghidra Pattern**: `40 55 53 56 57 41 54 41 55 41 56 41 57 48 8B EC`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### SceneFileCache::1_IND_bd120 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_1_ind_bd120_bd120`
-- **Current RVA**: `0x000bd120` (Baseline: `0x000bd120`, Delta: `+0x0`)
-- **Current VA**: `0x1800bd120`
+- **Current RVA**: `0x000bd140` (Baseline: `0x000bd120`, Delta: `+0x20`)
+- **Current VA**: `0x1800bd140`
 - **IDA / Ghidra Pattern**: `40 55 53 56 57 41 54 41 56 41 57 48 8D AC 24 20`
 - **Description**: Routine referencing "1#IND" in SceneFileCache.
 
 ### CRT::Runtime_be6b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_be6b0_be6b0`
-- **Current RVA**: `0x000be6b0` (Baseline: `0x000be6b0`, Delta: `+0x0`)
-- **Current VA**: `0x1800be6b0`
+- **Current RVA**: `0x000be6d0` (Baseline: `0x000be6b0`, Delta: `+0x20`)
+- **Current VA**: `0x1800be6d0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 30 48 63 F9 49`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_bf604 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_bf604_bf604`
-- **Current RVA**: `0x000bf604` (Baseline: `0x000bf604`, Delta: `+0x0`)
-- **Current VA**: `0x1800bf604`
+- **Current RVA**: `0x000bf624` (Baseline: `0x000bf604`, Delta: `+0x20`)
+- **Current VA**: `0x1800bf624`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 63 F9 48 8B`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### CRT::Runtime_c0134 (scenefilecache.dll)
 - **ID**: `scenefilecache_crt_runtime_c0134_c0134`
-- **Current RVA**: `0x000c0134` (Baseline: `0x000c0134`, Delta: `+0x0`)
-- **Current VA**: `0x1800c0134`
+- **Current RVA**: `0x000c0154` (Baseline: `0x000c0134`, Delta: `+0x20`)
+- **Current VA**: `0x1800c0154`
 - **IDA / Ghidra Pattern**: `48 8B C4 48 89 58 08 48 89 68 10 48 89 70 18 57 48 83 EC 40 48 83 60 D8`
 - **Description**: Statically linked MSVC CRT/Win32 runtime routine.
 
 ### SceneFileCache::log10_c0530 (scenefilecache.dll)
 - **ID**: `scenefilecache_scenefilecache_log10_c0530_c0530`
-- **Current RVA**: `0x000c0530` (Baseline: `0x000c0530`, Delta: `+0x0`)
+- **Current RVA**: `0x000c0530` (Baseline: `0x000c0530`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c0530`
 - **IDA / Ghidra Pattern**: `48 83 EC 38 48 8D 05 D1 D8 02 00 41`
 - **Description**: Routine referencing "log10" in SceneFileCache.
 
 ### Tier0::Container_c17c0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c17c0_c17c0`
-- **Current RVA**: `0x000c17c0` (Baseline: `0x000c17c0`, Delta: `+0x0`)
-- **Current VA**: `0x1800c17c0`
+- **Current RVA**: `0x000c17e0` (Baseline: `0x000c17c0`, Delta: `+0x20`)
+- **Current VA**: `0x1800c17e0`
 - **IDA / Ghidra Pattern**: `48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 81 EC 70`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6180 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6180_c6180`
-- **Current RVA**: `0x000c6180` (Baseline: `0x000c6180`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6180` (Baseline: `0x000c6180`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6180`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 08 73 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6270 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6270_c6270`
-- **Current RVA**: `0x000c6270` (Baseline: `0x000c6270`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6270` (Baseline: `0x000c6270`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6270`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 A0 30 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6350 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6350_c6350`
-- **Current RVA**: `0x000c6350` (Baseline: `0x000c6350`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6350` (Baseline: `0x000c6350`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6350`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 20 30 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6430 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6430_c6430`
-- **Current RVA**: `0x000c6430` (Baseline: `0x000c6430`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6430` (Baseline: `0x000c6430`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6430`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 80 2E 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6520 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6520_c6520`
-- **Current RVA**: `0x000c6520` (Baseline: `0x000c6520`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6520` (Baseline: `0x000c6520`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6520`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 24 2E 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c65b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c65b0_c65b0`
-- **Current RVA**: `0x000c65b0` (Baseline: `0x000c65b0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c65b0` (Baseline: `0x000c65b0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c65b0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 14 41 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c65e0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c65e0_c65e0`
-- **Current RVA**: `0x000c65e0` (Baseline: `0x000c65e0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c65e0` (Baseline: `0x000c65e0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c65e0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 64 43 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6610 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6610_c6610`
-- **Current RVA**: `0x000c6610` (Baseline: `0x000c6610`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6610` (Baseline: `0x000c6610`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6610`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D A4 45 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6640 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6640_c6640`
-- **Current RVA**: `0x000c6640` (Baseline: `0x000c6640`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6640` (Baseline: `0x000c6640`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6640`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D E4 47 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6680 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6680_c6680`
-- **Current RVA**: `0x000c6680` (Baseline: `0x000c6680`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6680` (Baseline: `0x000c6680`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6680`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 E0 2D 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6760 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6760_c6760`
-- **Current RVA**: `0x000c6760` (Baseline: `0x000c6760`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6760` (Baseline: `0x000c6760`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6760`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D B4 4B 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6790 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6790_c6790`
-- **Current RVA**: `0x000c6790` (Baseline: `0x000c6790`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6790` (Baseline: `0x000c6790`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6790`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D F4 4D 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c67c0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c67c0_c67c0`
-- **Current RVA**: `0x000c67c0` (Baseline: `0x000c67c0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c67c0` (Baseline: `0x000c67c0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c67c0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 10 2D 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c68a0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c68a0_c68a0`
-- **Current RVA**: `0x000c68a0` (Baseline: `0x000c68a0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c68a0` (Baseline: `0x000c68a0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c68a0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 A0 2C 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6980 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6980_c6980`
-- **Current RVA**: `0x000c6980` (Baseline: `0x000c6980`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6980` (Baseline: `0x000c6980`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6980`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 94 4E 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c69b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c69b0_c69b0`
-- **Current RVA**: `0x000c69b0` (Baseline: `0x000c69b0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c69b0` (Baseline: `0x000c69b0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c69b0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D D4 50 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c69e0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c69e0_c69e0`
-- **Current RVA**: `0x000c69e0` (Baseline: `0x000c69e0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c69e0` (Baseline: `0x000c69e0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c69e0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 10 2C 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6ac0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6ac0_c6ac0`
-- **Current RVA**: `0x000c6ac0` (Baseline: `0x000c6ac0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6ac0` (Baseline: `0x000c6ac0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6ac0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 90 2B 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6ba0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6ba0_c6ba0`
-- **Current RVA**: `0x000c6ba0` (Baseline: `0x000c6ba0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6ba0` (Baseline: `0x000c6ba0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6ba0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 64 51 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6bd0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6bd0_c6bd0`
-- **Current RVA**: `0x000c6bd0` (Baseline: `0x000c6bd0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6bd0` (Baseline: `0x000c6bd0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6bd0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 14 62 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6c00 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6c00_c6c00`
-- **Current RVA**: `0x000c6c00` (Baseline: `0x000c6c00`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6c00` (Baseline: `0x000c6c00`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6c00`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 74 53 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6c30 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6c30_c6c30`
-- **Current RVA**: `0x000c6c30` (Baseline: `0x000c6c30`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6c30` (Baseline: `0x000c6c30`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6c30`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 24 64 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6c60 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6c60_c6c60`
-- **Current RVA**: `0x000c6c60` (Baseline: `0x000c6c60`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6c60` (Baseline: `0x000c6c60`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6c60`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 84 55 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6ca0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6ca0_c6ca0`
-- **Current RVA**: `0x000c6ca0` (Baseline: `0x000c6ca0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6ca0` (Baseline: `0x000c6ca0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6ca0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D B4 57 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6d00 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6d00_c6d00`
-- **Current RVA**: `0x000c6d00` (Baseline: `0x000c6d00`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6d00` (Baseline: `0x000c6d00`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6d00`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 C0 29 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6df0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6df0_c6df0`
-- **Current RVA**: `0x000c6df0` (Baseline: `0x000c6df0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6df0` (Baseline: `0x000c6df0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6df0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 84 67 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6e20 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6e20_c6e20`
-- **Current RVA**: `0x000c6e20` (Baseline: `0x000c6e20`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6e20` (Baseline: `0x000c6e20`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6e20`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 10 29 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6f00 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6f00_c6f00`
-- **Current RVA**: `0x000c6f00` (Baseline: `0x000c6f00`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6f00` (Baseline: `0x000c6f00`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6f00`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 54 6B 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c6f30 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c6f30_c6f30`
-- **Current RVA**: `0x000c6f30` (Baseline: `0x000c6f30`, Delta: `+0x0`)
+- **Current RVA**: `0x000c6f30` (Baseline: `0x000c6f30`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c6f30`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 70 28 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7010 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7010_c7010`
-- **Current RVA**: `0x000c7010` (Baseline: `0x000c7010`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7010` (Baseline: `0x000c7010`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7010`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 00 28 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c70f0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c70f0_c70f0`
-- **Current RVA**: `0x000c70f0` (Baseline: `0x000c70f0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c70f0` (Baseline: `0x000c70f0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c70f0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D F4 6B 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7120 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7120_c7120`
-- **Current RVA**: `0x000c7120` (Baseline: `0x000c7120`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7120` (Baseline: `0x000c7120`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7120`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 60 27 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7200 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7200_c7200`
-- **Current RVA**: `0x000c7200` (Baseline: `0x000c7200`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7200` (Baseline: `0x000c7200`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7200`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 F0 26 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c72e0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c72e0_c72e0`
-- **Current RVA**: `0x000c72e0` (Baseline: `0x000c72e0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c72e0` (Baseline: `0x000c72e0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c72e0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 94 6C 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7310 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7310_c7310`
-- **Current RVA**: `0x000c7310` (Baseline: `0x000c7310`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7310` (Baseline: `0x000c7310`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7310`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D D4 6E 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7340 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7340_c7340`
-- **Current RVA**: `0x000c7340` (Baseline: `0x000c7340`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7340` (Baseline: `0x000c7340`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7340`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 14 71 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c73b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c73b0_c73b0`
-- **Current RVA**: `0x000c73b0` (Baseline: `0x000c73b0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c73b0` (Baseline: `0x000c73b0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c73b0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 B0 25 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c74b0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c74b0_c74b0`
-- **Current RVA**: `0x000c74b0` (Baseline: `0x000c74b0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c74b0` (Baseline: `0x000c74b0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c74b0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 20 25 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7590 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7590_c7590`
-- **Current RVA**: `0x000c7590` (Baseline: `0x000c7590`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7590` (Baseline: `0x000c7590`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7590`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 A0 24 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7670 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7670_c7670`
-- **Current RVA**: `0x000c7670` (Baseline: `0x000c7670`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7670` (Baseline: `0x000c7670`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7670`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D F4 7E 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c76a0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c76a0_c76a0`
-- **Current RVA**: `0x000c76a0` (Baseline: `0x000c76a0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c76a0` (Baseline: `0x000c76a0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c76a0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 00 24 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7780 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7780_c7780`
-- **Current RVA**: `0x000c7780` (Baseline: `0x000c7780`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7780` (Baseline: `0x000c7780`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7780`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 90 23 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7860 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7860_c7860`
-- **Current RVA**: `0x000c7860` (Baseline: `0x000c7860`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7860` (Baseline: `0x000c7860`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7860`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 94 7F 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7890 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7890_c7890`
-- **Current RVA**: `0x000c7890` (Baseline: `0x000c7890`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7890` (Baseline: `0x000c7890`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7890`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 F0 22 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7990 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7990_c7990`
-- **Current RVA**: `0x000c7990` (Baseline: `0x000c7990`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7990` (Baseline: `0x000c7990`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7990`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 50 22 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7a70 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7a70_c7a70`
-- **Current RVA**: `0x000c7a70` (Baseline: `0x000c7a70`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7a70` (Baseline: `0x000c7a70`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7a70`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D E4 84 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7aa0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7aa0_c7aa0`
-- **Current RVA**: `0x000c7aa0` (Baseline: `0x000c7aa0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7aa0` (Baseline: `0x000c7aa0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7aa0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 B0 21 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7b80 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7b80_c7b80`
-- **Current RVA**: `0x000c7b80` (Baseline: `0x000c7b80`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7b80` (Baseline: `0x000c7b80`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7b80`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 54 86 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7bc0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7bc0_c7bc0`
-- **Current RVA**: `0x000c7bc0` (Baseline: `0x000c7bc0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7bc0` (Baseline: `0x000c7bc0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7bc0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D E4 8A 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7c20 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7c20_c7c20`
-- **Current RVA**: `0x000c7c20` (Baseline: `0x000c7c20`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7c20` (Baseline: `0x000c7c20`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7c20`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 A0 20 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7d00 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7d00_c7d00`
-- **Current RVA**: `0x000c7d00` (Baseline: `0x000c7d00`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7d00` (Baseline: `0x000c7d00`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7d00`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 64 93 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7d30 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7d30_c7d30`
-- **Current RVA**: `0x000c7d30` (Baseline: `0x000c7d30`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7d30` (Baseline: `0x000c7d30`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7d30`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 00 20 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7e20 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7e20_c7e20`
-- **Current RVA**: `0x000c7e20` (Baseline: `0x000c7e20`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7e20` (Baseline: `0x000c7e20`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7e20`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 24 97 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7e70 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7e70_c7e70`
-- **Current RVA**: `0x000c7e70` (Baseline: `0x000c7e70`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7e70` (Baseline: `0x000c7e70`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7e70`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 24 9E 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7ec0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7ec0_c7ec0`
-- **Current RVA**: `0x000c7ec0` (Baseline: `0x000c7ec0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7ec0` (Baseline: `0x000c7ec0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7ec0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 E0 1E 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c7fa0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c7fa0_c7fa0`
-- **Current RVA**: `0x000c7fa0` (Baseline: `0x000c7fa0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c7fa0` (Baseline: `0x000c7fa0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c7fa0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 74 A4 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c8020 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c8020_c8020`
-- **Current RVA**: `0x000c8020` (Baseline: `0x000c8020`, Delta: `+0x0`)
+- **Current RVA**: `0x000c8020` (Baseline: `0x000c8020`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c8020`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 F0 1D 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c8100 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c8100_c8100`
-- **Current RVA**: `0x000c8100` (Baseline: `0x000c8100`, Delta: `+0x0`)
+- **Current RVA**: `0x000c8100` (Baseline: `0x000c8100`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c8100`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D A4 B1 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c8140 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c8140_c8140`
-- **Current RVA**: `0x000c8140` (Baseline: `0x000c8140`, Delta: `+0x0`)
+- **Current RVA**: `0x000c8140` (Baseline: `0x000c8140`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c8140`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 40 1D 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c8220 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c8220_c8220`
-- **Current RVA**: `0x000c8220` (Baseline: `0x000c8220`, Delta: `+0x0`)
+- **Current RVA**: `0x000c8220` (Baseline: `0x000c8220`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c8220`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 D0 1C 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c8300 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c8300_c8300`
-- **Current RVA**: `0x000c8300` (Baseline: `0x000c8300`, Delta: `+0x0`)
+- **Current RVA**: `0x000c8300` (Baseline: `0x000c8300`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c8300`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D B4 B4 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c8380 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c8380_c8380`
-- **Current RVA**: `0x000c8380` (Baseline: `0x000c8380`, Delta: `+0x0`)
+- **Current RVA**: `0x000c8380` (Baseline: `0x000c8380`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c8380`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 84 C2 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c83e0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c83e0_c83e0`
-- **Current RVA**: `0x000c83e0` (Baseline: `0x000c83e0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c83e0` (Baseline: `0x000c83e0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c83e0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 80 1B 05 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c84c0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c84c0_c84c0`
-- **Current RVA**: `0x000c84c0` (Baseline: `0x000c84c0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c84c0` (Baseline: `0x000c84c0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c84c0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 34 CB 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c84f0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c84f0_c84f0`
-- **Current RVA**: `0x000c84f0` (Baseline: `0x000c84f0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c84f0` (Baseline: `0x000c84f0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c84f0`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 74 CD 06 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c8560 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c8560_c8560`
-- **Current RVA**: `0x000c8560` (Baseline: `0x000c8560`, Delta: `+0x0`)
+- **Current RVA**: `0x000c8560` (Baseline: `0x000c8560`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c8560`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 8B 05 E8 32 07 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c8600 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c8600_c8600`
-- **Current RVA**: `0x000c8600` (Baseline: `0x000c8600`, Delta: `+0x0`)
+- **Current RVA**: `0x000c8600` (Baseline: `0x000c8600`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c8600`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 8B 0D 75 46 07 00 48`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c8690 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c8690_c8690`
-- **Current RVA**: `0x000c8690` (Baseline: `0x000c8690`, Delta: `+0x0`)
+- **Current RVA**: `0x000c8690` (Baseline: `0x000c8690`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c8690`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D 4C 58 07 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c86f0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c86f0_c86f0`
-- **Current RVA**: `0x000c86f0` (Baseline: `0x000c86f0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c86f0` (Baseline: `0x000c86f0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c86f0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 48 8B 0D 23 58 07`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c8910 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c8910_c8910`
-- **Current RVA**: `0x000c8910` (Baseline: `0x000c8910`, Delta: `+0x0`)
+- **Current RVA**: `0x000c8910` (Baseline: `0x000c8910`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c8910`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 44 8B 05 A3 35 05`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c89c0 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c89c0_c89c0`
-- **Current RVA**: `0x000c89c0` (Baseline: `0x000c89c0`, Delta: `+0x0`)
+- **Current RVA**: `0x000c89c0` (Baseline: `0x000c89c0`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c89c0`
 - **IDA / Ghidra Pattern**: `40 53 48 83 EC 20 44 8B 05 D3 34 05`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
 
 ### Tier0::Container_c8b60 (scenefilecache.dll)
 - **ID**: `scenefilecache_tier0_container_c8b60_c8b60`
-- **Current RVA**: `0x000c8b60` (Baseline: `0x000c8b60`, Delta: `+0x0`)
+- **Current RVA**: `0x000c8b60` (Baseline: `0x000c8b60`, Delta: `BROKEN`)
 - **Current VA**: `0x1800c8b60`
 - **IDA / Ghidra Pattern**: `48 83 EC 28 48 83 3D F4 02 08 00 00`
 - **Description**: Tier0 memory or container helper in SceneFileCache.
@@ -760064,7 +760064,7 @@ private:
 ```
 
 ================================================================================
-# SECTION 4: KEY SCHEMA CLASS MEMBER OFFSETS (48 CURATED CLASSES, Build 27045800)
+# SECTION 4: KEY SCHEMA CLASS MEMBER OFFSETS (48 CURATED CLASSES, Build 27215354)
 ================================================================================
 
 ### `C_BaseEntity` (`client.dll`, Size: `0x600` / 1536 bytes, Base: `CEntityInstance`)

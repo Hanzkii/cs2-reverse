@@ -1,7 +1,7 @@
 {
-  "build_id": "27045800",
-  "tag": "2026-12-03_27045800",
-  "total_classes_in_profile": 2276,
+  "build_id": "27215354",
+  "tag": "2026-12-07_27215354",
+  "total_classes_in_profile": 2283,
   "curated_modding_classes_count": 48,
   "curated_classes": {
     "C_BaseEntity": {
@@ -14188,406 +14188,406 @@
       "field_count": 2
     },
     "CNewParticleEffect": {
-      "module": "particles.dll",
+      "module": "vconsole2.exe",
       "size": 216,
       "size_hex": "0xd8",
       "base": "IParticleEffect",
       "field_count": 33
     },
     "CPulse_InstructionDebug": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 24,
       "size_hex": "0x18",
       "base": "",
       "field_count": 3
     },
     "CPulse_Chunk": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 96,
       "size_hex": "0x60",
       "base": "",
       "field_count": 4
     },
     "CPulse_TempVarInfo": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 48,
       "size_hex": "0x30",
       "base": "",
       "field_count": 4
     },
     "CPulse_TempVarBankDefinition": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 40,
       "size_hex": "0x28",
       "base": "",
       "field_count": 1
     },
     "CPulse_Variable": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 96,
       "size_hex": "0x60",
       "base": "",
       "field_count": 9
     },
     "CPulse_Constant": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 48,
       "size_hex": "0x30",
       "base": "",
       "field_count": 2
     },
     "CPulse_DomainValue": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 48,
       "size_hex": "0x30",
       "base": "",
       "field_count": 3
     },
     "CPulse_BlackboardReference": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 40,
       "size_hex": "0x28",
       "base": "",
       "field_count": 4
     },
     "CPulseRuntimeMethodArg": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 128,
       "size_hex": "0x80",
       "base": "",
       "field_count": 3
     },
     "CPulse_PublicOutput": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 40,
       "size_hex": "0x28",
       "base": "",
       "field_count": 3
     },
     "CPulse_OutputConnection": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 64,
       "size_hex": "0x40",
       "base": "",
       "field_count": 4
     },
     "CPulse_InvokeBinding": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 176,
       "size_hex": "0xb0",
       "base": "",
       "field_count": 5
     },
     "CPulse_CallInfo": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 96,
       "size_hex": "0x60",
       "base": "",
       "field_count": 8
     },
     "CPulseBreakpointLocation": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 48,
       "size_hex": "0x30",
       "base": "",
       "field_count": 4
     },
     "CPulseGraphDef": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 448,
       "size_hex": "0x1c0",
       "base": "",
       "field_count": 15
     },
     "CPulse_RegisterInfo": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 96,
       "size_hex": "0x60",
       "base": "",
       "field_count": 5
     },
     "CPulse_OutflowConnection": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 72,
       "size_hex": "0x48",
       "base": "",
       "field_count": 4
     },
     "PulseNodeDynamicOutflows_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 24,
       "size_hex": "0x18",
       "base": "",
       "field_count": 1
     },
     "PulseNodeDynamicOutflows_t::DynamicOutflow_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 80,
       "size_hex": "0x50",
       "base": "",
       "field_count": 2
     },
     "PulseRuntimeChunkIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeCallInfoIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeVarIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeOutputIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeStateOffset_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 2,
       "size_hex": "0x2",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeRegisterIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 2,
       "size_hex": "0x2",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeTempVarIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 2,
       "size_hex": "0x2",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeTempVarBankIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 2,
       "size_hex": "0x2",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeConstantIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 2,
       "size_hex": "0x2",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeDomainValueIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 2,
       "size_hex": "0x2",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeBlackboardReferenceIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 2,
       "size_hex": "0x2",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeCellIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeInvokeIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "PulseDocNodeID_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "PulseRuntimeEntrypointIndex_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "PulseGraphInstanceID_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "PulseCursorID_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "PulseCursorYieldToken_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "PulseRegisterMap_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 48,
       "size_hex": "0x30",
       "base": "",
       "field_count": 3
     },
     "PGDInstruction_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 56,
       "size_hex": "0x38",
       "base": "",
       "field_count": 13
     },
     "CPulseCell_BooleanSwitchState": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 504,
       "size_hex": "0x1f8",
       "base": "CPulseCell_BaseState",
       "field_count": 3
     },
     "CPulseCell_WaitForObservable": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 432,
       "size_hex": "0x1b0",
       "base": "CPulseCell_BaseYieldingInflow",
       "field_count": 2
     },
     "PulseGraphExecutionHistoryEntry_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 56,
       "size_hex": "0x38",
       "base": "",
       "field_count": 7
     },
     "PulseGraphExecutionHistoryNodeDesc_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 32,
       "size_hex": "0x20",
       "base": "",
       "field_count": 2
     },
     "PulseGraphExecutionHistoryCursorDesc_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 48,
       "size_hex": "0x30",
       "base": "",
       "field_count": 6
     },
     "CPulseGraphExecutionHistory": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 120,
       "size_hex": "0x78",
       "base": "",
       "field_count": 5
     },
     "CPulseCell_LimitCount::Criteria_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 1,
       "size_hex": "0x1",
       "base": "",
       "field_count": 1
     },
     "CPulseCell_LimitCount::InstanceState_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "OutflowWithRequirements_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 128,
       "size_hex": "0x80",
       "base": "",
       "field_count": 4
     },
     "CPulseCell_IsRequirementValid::Criteria_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 1,
       "size_hex": "0x1",
       "base": "",
       "field_count": 1
     },
     "CPulseCell_InlineNodeSkipSelector": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 176,
       "size_hex": "0xb0",
       "base": "CPulseCell_BaseFlow",
       "field_count": 4
     },
     "CPulseCell_PickBestOutflowSelector": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 104,
       "size_hex": "0x68",
       "base": "CPulseCell_BaseFlow",
       "field_count": 2
     },
     "PulseSelectorOutflowList_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 24,
       "size_hex": "0x18",
       "base": "",
       "field_count": 1
     },
     "CPulseCell_LimitCount": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 80,
       "size_hex": "0x50",
       "base": "CPulseCell_BaseRequirement",
       "field_count": 1
     },
     "CPulseCell_Inflow_EventHandler": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 144,
       "size_hex": "0x90",
       "base": "CPulseCell_Inflow_BaseEntrypoint",
       "field_count": 1
     },
     "CPulseCell_Inflow_GraphHook": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 144,
       "size_hex": "0x90",
       "base": "CPulseCell_Inflow_BaseEntrypoint",
       "field_count": 1
     },
     "CPulseCell_Inflow_EntOutputHandler": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 184,
       "size_hex": "0xb8",
       "base": "CPulseCell_Inflow_BaseEntrypoint",
       "field_count": 3
     },
     "CPulseCell_Inflow_ObservableVariableListener": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 136,
       "size_hex": "0x88",
       "base": "CPulseCell_Inflow_BaseEntrypoint",
@@ -14601,28 +14601,28 @@
       "field_count": 2
     },
     "CPulseCell_BaseLerp": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 288,
       "size_hex": "0x120",
       "base": "CPulseCell_BaseYieldingInflow",
       "field_count": 1
     },
     "CPulseCell_BaseLerp::CursorState_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 8,
       "size_hex": "0x8",
       "base": "",
       "field_count": 2
     },
     "CPulseCell_Step_PublicOutput": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 80,
       "size_hex": "0x50",
       "base": "CPulseCell_BaseFlow",
       "field_count": 1
     },
     "CPulseCell_Inflow_Yield": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 288,
       "size_hex": "0x120",
       "base": "CPulseCell_BaseYieldingInflow",
@@ -14636,49 +14636,49 @@
       "field_count": 1
     },
     "CPulseCell_Outflow_CycleOrdered": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 96,
       "size_hex": "0x60",
       "base": "CPulseCell_BaseFlow",
       "field_count": 1
     },
     "CPulseCell_Outflow_CycleOrdered::InstanceState_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 4,
       "size_hex": "0x4",
       "base": "",
       "field_count": 1
     },
     "CPulseCell_Outflow_CycleRandom": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 96,
       "size_hex": "0x60",
       "base": "CPulseCell_BaseFlow",
       "field_count": 1
     },
     "CPulseCell_Outflow_CycleShuffled": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 96,
       "size_hex": "0x60",
       "base": "CPulseCell_BaseFlow",
       "field_count": 1
     },
     "CPulseCell_Outflow_CycleShuffled::InstanceState_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 40,
       "size_hex": "0x28",
       "base": "",
       "field_count": 2
     },
     "CPulseCell_Step_CallExternalMethod": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 336,
       "size_hex": "0x150",
       "base": "CPulseCell_BaseYieldingInflow",
       "field_count": 5
     },
     "CPulseCell_Unknown": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 88,
       "size_hex": "0x58",
       "base": "CPulseCell_Base",
@@ -14706,77 +14706,77 @@
       "field_count": 1
     },
     "CPulseCell_Value_Curve": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 136,
       "size_hex": "0x88",
       "base": "CPulseCell_BaseValue",
       "field_count": 1
     },
     "CPulseCell_FireCursors": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 320,
       "size_hex": "0x140",
       "base": "CPulseCell_BaseYieldingInflow",
       "field_count": 3
     },
     "CPulseCell_RaceCursors": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 312,
       "size_hex": "0x138",
       "base": "CPulseCell_BaseYieldingInflow",
       "field_count": 2
     },
     "CPulseCell_Value_Gradient": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 96,
       "size_hex": "0x60",
       "base": "CPulseCell_BaseValue",
       "field_count": 1
     },
     "CPulseCell_IntervalTimer": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 360,
       "size_hex": "0x168",
       "base": "CPulseCell_BaseYieldingInflow",
       "field_count": 2
     },
     "CPulseCell_IntervalTimer::CursorState_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 20,
       "size_hex": "0x14",
       "base": "",
       "field_count": 5
     },
     "CPulseCell_Timeline": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 320,
       "size_hex": "0x140",
       "base": "CPulseCell_BaseYieldingInflow",
       "field_count": 3
     },
     "CPulseCell_Timeline::TimelineEvent_t": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 80,
       "size_hex": "0x50",
       "base": "",
       "field_count": 2
     },
     "CPulseCell_WaitForCursorsWithTag": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 304,
       "size_hex": "0x130",
       "base": "CPulseCell_WaitForCursorsWithTagBase",
       "field_count": 2
     },
     "CPulseCell_CursorQueue": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 304,
       "size_hex": "0x130",
       "base": "CPulseCell_WaitForCursorsWithTagBase",
       "field_count": 1
     },
     "CPulseCell_WaitForCursorsWithTagBase": {
-      "module": "server.dll",
+      "module": "vconsole2.exe",
       "size": 296,
       "size_hex": "0x128",
       "base": "CPulseCell_BaseYieldingInflow",
@@ -17701,13 +17701,6 @@
       "base": "",
       "field_count": 5
     },
-    "entitytable_t": {
-      "module": "server.dll",
-      "size": 80,
-      "size_hex": "0x50",
-      "base": "",
-      "field_count": 10
-    },
     "CPlayer_WeaponServices": {
       "module": "server.dll",
       "size": 176,
@@ -18435,13 +18428,6 @@
       "size_hex": "0x18",
       "base": "",
       "field_count": 2
-    },
-    "FourQuaternions": {
-      "module": "server.dll",
-      "size": 64,
-      "size_hex": "0x40",
-      "base": "",
-      "field_count": 4
     },
     "CFuseSymbolTable": {
       "module": "server.dll",
@@ -24617,13 +24603,6 @@
       "base": "",
       "field_count": 2
     },
-    "Extent": {
-      "module": "server.dll",
-      "size": 24,
-      "size_hex": "0x18",
-      "base": "",
-      "field_count": 2
-    },
     "CVMixFlangerProcessorDesc": {
       "module": "soundsystem.dll",
       "size": 88,
@@ -25772,6 +25751,258 @@
       "base": "",
       "field_count": 8
     },
+    "CLightRigBackground": {
+      "module": "vconsole2.exe",
+      "size": 8,
+      "size_hex": "0x8",
+      "base": "",
+      "field_count": 2
+    },
+    "CLightRigGrid": {
+      "module": "vconsole2.exe",
+      "size": 8,
+      "size_hex": "0x8",
+      "base": "",
+      "field_count": 2
+    },
+    "CLightRigExposure": {
+      "module": "vconsole2.exe",
+      "size": 12,
+      "size_hex": "0xc",
+      "base": "",
+      "field_count": 3
+    },
+    "CLightRigPostProcessing": {
+      "module": "vconsole2.exe",
+      "size": 8,
+      "size_hex": "0x8",
+      "base": "",
+      "field_count": 1
+    },
+    "CLightRigLight": {
+      "module": "vconsole2.exe",
+      "size": 64,
+      "size_hex": "0x40",
+      "base": "",
+      "field_count": 11
+    },
+    "CLightRigSpotLight": {
+      "module": "vconsole2.exe",
+      "size": 76,
+      "size_hex": "0x4c",
+      "base": "CLightRigLight",
+      "field_count": 3
+    },
+    "CLightRigSunLight": {
+      "module": "vconsole2.exe",
+      "size": 84,
+      "size_hex": "0x54",
+      "base": "CLightRigLight",
+      "field_count": 5
+    },
+    "CLightRigSky": {
+      "module": "vconsole2.exe",
+      "size": 8,
+      "size_hex": "0x8",
+      "base": "",
+      "field_count": 1
+    },
+    "CLightRigVMap": {
+      "module": "vconsole2.exe",
+      "size": 232,
+      "size_hex": "0xe8",
+      "base": "",
+      "field_count": 3
+    },
+    "CToolSceneLightRig": {
+      "module": "vconsole2.exe",
+      "size": 368,
+      "size_hex": "0x170",
+      "base": "",
+      "field_count": 10
+    },
+    "CVConsoleSubToolsConfig": {
+      "module": "vconsole2.exe",
+      "size": 48,
+      "size_hex": "0x30",
+      "base": "",
+      "field_count": 2
+    },
+    "CVConsoleSubToolInfo": {
+      "module": "vconsole2.exe",
+      "size": 120,
+      "size_hex": "0x78",
+      "base": "",
+      "field_count": 15
+    },
+    "SceneObject_t": {
+      "module": "worldrenderer.dll",
+      "size": 144,
+      "size_hex": "0x90",
+      "base": "",
+      "field_count": 15
+    },
+    "ClutterTile_t": {
+      "module": "worldrenderer.dll",
+      "size": 32,
+      "size_hex": "0x20",
+      "base": "",
+      "field_count": 3
+    },
+    "BakedLightingInfo_t": {
+      "module": "worldrenderer.dll",
+      "size": 72,
+      "size_hex": "0x48",
+      "base": "",
+      "field_count": 12
+    },
+    "AggregateSceneObject_t": {
+      "module": "worldrenderer.dll",
+      "size": 120,
+      "size_hex": "0x78",
+      "base": "",
+      "field_count": 11
+    },
+    "AggregateMeshInfo_t": {
+      "module": "worldrenderer.dll",
+      "size": 44,
+      "size_hex": "0x2c",
+      "base": "",
+      "field_count": 14
+    },
+    "BakedLightingInfo_t::BakedShadowAssignment_t": {
+      "module": "worldrenderer.dll",
+      "size": 12,
+      "size_hex": "0xc",
+      "base": "",
+      "field_count": 3
+    },
+    "RTProxyBLAS_t": {
+      "module": "worldrenderer.dll",
+      "size": 68,
+      "size_hex": "0x44",
+      "base": "",
+      "field_count": 9
+    },
+    "MaterialOverride_t": {
+      "module": "worldrenderer.dll",
+      "size": 40,
+      "size_hex": "0x28",
+      "base": "BaseSceneObjectOverride_t",
+      "field_count": 4
+    },
+    "RTProxyInstanceInfo_t": {
+      "module": "worldrenderer.dll",
+      "size": 76,
+      "size_hex": "0x4c",
+      "base": "",
+      "field_count": 10
+    },
+    "AggregateInstanceStreamOnDiskData_t": {
+      "module": "worldrenderer.dll",
+      "size": 24,
+      "size_hex": "0x18",
+      "base": "",
+      "field_count": 2
+    },
+    "WorldNode_t": {
+      "module": "worldrenderer.dll",
+      "size": 400,
+      "size_hex": "0x190",
+      "base": "",
+      "field_count": 16
+    },
+    "ExtraVertexStreamOverride_t": {
+      "module": "worldrenderer.dll",
+      "size": 48,
+      "size_hex": "0x30",
+      "base": "BaseSceneObjectOverride_t",
+      "field_count": 4
+    },
+    "ClutterSceneObject_t": {
+      "module": "worldrenderer.dll",
+      "size": 176,
+      "size_hex": "0xb0",
+      "base": "",
+      "field_count": 11
+    },
+    "AggregateVertexEmissiveStreamOnDiskData_t": {
+      "module": "worldrenderer.dll",
+      "size": 16,
+      "size_hex": "0x10",
+      "base": "",
+      "field_count": 1
+    },
+    "AggregateRTProxySceneObject_t": {
+      "module": "worldrenderer.dll",
+      "size": 120,
+      "size_hex": "0x78",
+      "base": "",
+      "field_count": 7
+    },
+    "AggregateLODSetup_t": {
+      "module": "worldrenderer.dll",
+      "size": 40,
+      "size_hex": "0x28",
+      "base": "",
+      "field_count": 3
+    },
+    "BaseSceneObjectOverride_t": {
+      "module": "worldrenderer.dll",
+      "size": 4,
+      "size_hex": "0x4",
+      "base": "",
+      "field_count": 1
+    },
+    "AggregateVertexAlbedoStreamOnDiskData_t": {
+      "module": "worldrenderer.dll",
+      "size": 16,
+      "size_hex": "0x10",
+      "base": "",
+      "field_count": 1
+    },
+    "WorldNodeOnDiskBufferData_t": {
+      "module": "worldrenderer.dll",
+      "size": 56,
+      "size_hex": "0x38",
+      "base": "",
+      "field_count": 4
+    },
+    "World_t": {
+      "module": "worldrenderer.dll",
+      "size": 216,
+      "size_hex": "0xd8",
+      "base": "",
+      "field_count": 4
+    },
+    "VoxelVisBlockOffset_t": {
+      "module": "worldrenderer.dll",
+      "size": 8,
+      "size_hex": "0x8",
+      "base": "",
+      "field_count": 2
+    },
+    "CVoxelVisibility": {
+      "module": "worldrenderer.dll",
+      "size": 160,
+      "size_hex": "0xa0",
+      "base": "",
+      "field_count": 13
+    },
+    "NodeData_t": {
+      "module": "worldrenderer.dll",
+      "size": 48,
+      "size_hex": "0x30",
+      "base": "",
+      "field_count": 4
+    },
+    "WorldBuilderParams_t": {
+      "module": "worldrenderer.dll",
+      "size": 96,
+      "size_hex": "0x60",
+      "base": "",
+      "field_count": 6
+    },
     "RnBodyDesc_t": {
       "module": "vphysics2.dll",
       "size": 224,
@@ -26030,13 +26261,6 @@
       "size_hex": "0x38",
       "base": "",
       "field_count": 12
-    },
-    "FourVectors2D": {
-      "module": "vphysics2.dll",
-      "size": 32,
-      "size_hex": "0x20",
-      "base": "",
-      "field_count": 2
     },
     "FeSimdAnimStrayRadius_t": {
       "module": "vphysics2.dll",
@@ -26318,13 +26542,6 @@
       "base": "",
       "field_count": 3
     },
-    "FeAxialEdgeBend_t": {
-      "module": "vphysics2.dll",
-      "size": 40,
-      "size_hex": "0x28",
-      "base": "",
-      "field_count": 5
-    },
     "FeFitMatrix_t": {
       "module": "vphysics2.dll",
       "size": 64,
@@ -26527,174 +26744,6 @@
       "size_hex": "0x38",
       "base": "",
       "field_count": 3
-    },
-    "SceneObject_t": {
-      "module": "worldrenderer.dll",
-      "size": 144,
-      "size_hex": "0x90",
-      "base": "",
-      "field_count": 15
-    },
-    "ClutterTile_t": {
-      "module": "worldrenderer.dll",
-      "size": 32,
-      "size_hex": "0x20",
-      "base": "",
-      "field_count": 3
-    },
-    "BakedLightingInfo_t": {
-      "module": "worldrenderer.dll",
-      "size": 72,
-      "size_hex": "0x48",
-      "base": "",
-      "field_count": 12
-    },
-    "AggregateSceneObject_t": {
-      "module": "worldrenderer.dll",
-      "size": 120,
-      "size_hex": "0x78",
-      "base": "",
-      "field_count": 11
-    },
-    "AggregateMeshInfo_t": {
-      "module": "worldrenderer.dll",
-      "size": 44,
-      "size_hex": "0x2c",
-      "base": "",
-      "field_count": 14
-    },
-    "BakedLightingInfo_t::BakedShadowAssignment_t": {
-      "module": "worldrenderer.dll",
-      "size": 12,
-      "size_hex": "0xc",
-      "base": "",
-      "field_count": 3
-    },
-    "RTProxyBLAS_t": {
-      "module": "worldrenderer.dll",
-      "size": 68,
-      "size_hex": "0x44",
-      "base": "",
-      "field_count": 9
-    },
-    "MaterialOverride_t": {
-      "module": "worldrenderer.dll",
-      "size": 40,
-      "size_hex": "0x28",
-      "base": "BaseSceneObjectOverride_t",
-      "field_count": 4
-    },
-    "AggregateInstanceStreamOnDiskData_t": {
-      "module": "worldrenderer.dll",
-      "size": 24,
-      "size_hex": "0x18",
-      "base": "",
-      "field_count": 2
-    },
-    "RTProxyInstanceInfo_t": {
-      "module": "worldrenderer.dll",
-      "size": 76,
-      "size_hex": "0x4c",
-      "base": "",
-      "field_count": 10
-    },
-    "WorldNode_t": {
-      "module": "worldrenderer.dll",
-      "size": 400,
-      "size_hex": "0x190",
-      "base": "",
-      "field_count": 16
-    },
-    "ExtraVertexStreamOverride_t": {
-      "module": "worldrenderer.dll",
-      "size": 48,
-      "size_hex": "0x30",
-      "base": "BaseSceneObjectOverride_t",
-      "field_count": 4
-    },
-    "AggregateVertexEmissiveStreamOnDiskData_t": {
-      "module": "worldrenderer.dll",
-      "size": 16,
-      "size_hex": "0x10",
-      "base": "",
-      "field_count": 1
-    },
-    "ClutterSceneObject_t": {
-      "module": "worldrenderer.dll",
-      "size": 176,
-      "size_hex": "0xb0",
-      "base": "",
-      "field_count": 11
-    },
-    "AggregateRTProxySceneObject_t": {
-      "module": "worldrenderer.dll",
-      "size": 120,
-      "size_hex": "0x78",
-      "base": "",
-      "field_count": 7
-    },
-    "AggregateLODSetup_t": {
-      "module": "worldrenderer.dll",
-      "size": 40,
-      "size_hex": "0x28",
-      "base": "",
-      "field_count": 3
-    },
-    "BaseSceneObjectOverride_t": {
-      "module": "worldrenderer.dll",
-      "size": 4,
-      "size_hex": "0x4",
-      "base": "",
-      "field_count": 1
-    },
-    "AggregateVertexAlbedoStreamOnDiskData_t": {
-      "module": "worldrenderer.dll",
-      "size": 16,
-      "size_hex": "0x10",
-      "base": "",
-      "field_count": 1
-    },
-    "WorldNodeOnDiskBufferData_t": {
-      "module": "worldrenderer.dll",
-      "size": 56,
-      "size_hex": "0x38",
-      "base": "",
-      "field_count": 4
-    },
-    "World_t": {
-      "module": "worldrenderer.dll",
-      "size": 216,
-      "size_hex": "0xd8",
-      "base": "",
-      "field_count": 4
-    },
-    "VoxelVisBlockOffset_t": {
-      "module": "worldrenderer.dll",
-      "size": 8,
-      "size_hex": "0x8",
-      "base": "",
-      "field_count": 2
-    },
-    "CVoxelVisibility": {
-      "module": "worldrenderer.dll",
-      "size": 160,
-      "size_hex": "0xa0",
-      "base": "",
-      "field_count": 13
-    },
-    "NodeData_t": {
-      "module": "worldrenderer.dll",
-      "size": 48,
-      "size_hex": "0x30",
-      "base": "",
-      "field_count": 4
-    },
-    "WorldBuilderParams_t": {
-      "module": "worldrenderer.dll",
-      "size": 96,
-      "size_hex": "0x60",
-      "base": "",
-      "field_count": 6
     }
   }
 }
