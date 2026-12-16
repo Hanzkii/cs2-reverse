@@ -4327,7 +4327,7 @@
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                 <h2 class="text-lg font-bold text-white">Counter-Strike 2 Patch Changelog</h2>
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-sky-400 border border-slate-700">6 Releases Tracked</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-sky-400 border border-slate-700">${VERSIONS_DATA.length} Releases Tracked</span>
               </div>
               <p class="text-xs text-slate-400 mt-1">
                 Select an update to compare or click any card, stat box, or module below to immediately open detailed views, code deltas, or schema shifts.
@@ -4342,16 +4342,81 @@
             </a>
           </div>
 
-          <!-- PATCH 1: November 23, 2026 (Build 26879581) - LATEST PATCH -->
+          <!-- PATCH 0: December 7, 2026 (Build 27215354) - LATEST PATCH -->
           <div class="bg-[#111827] border-2 border-amber-500/60 rounded-2xl p-6 shadow-2xl space-y-5 relative overflow-hidden">
             <div class="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-            
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-cs2-border pb-4 relative z-10">
               <div>
                 <div class="flex items-center gap-2">
                   <span class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
                     Latest Patch
+                  </span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/10 text-sky-400 border border-sky-500/30">
+                    Patch 1.42.0.1
+                  </span>
+                  <span class="text-slate-500 text-xs font-mono">SourceRevision 11314713 (CL 2000952)</span>
+                </div>
+                <h3 class="text-lg font-bold text-white mt-1.5 flex items-center gap-2">
+                  <span>December 7, 2026 &mdash; Build 27215354</span>
+                  <span class="text-slate-500 font-normal text-sm font-mono">(Vote Kick Player List, Voice Packet Checks &amp; Music Kit Updates)</span>
+                </h3>
+              </div>
+              <div class="flex items-center gap-2 self-start md:self-auto font-mono text-xs">
+                <button onclick="loadPatchDiff('2026-12-03_27045800', '2026-12-07_27215354')" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer">
+                  <span>Compare with Previous</span>
+                  <span>&rarr;</span>
+                </button>
+                <button onclick="loadPatchDiff('2026-10-15_25966348', '2026-12-07_27215354')" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+                  <span>Diff vs Baseline</span>
+                  <span>&rarr;</span>
+                </button>
+              </div>
+            </div>
+            ${renderPatchAiOverviewBox('2026-12-03_27045800', '2026-12-07_27215354')}
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs relative z-10">
+              <div onclick="loadPatchDiff('2026-12-03_27045800', '2026-12-07_27215354', 'binaries')" class="bg-slate-900/80 hover:bg-slate-800/90 p-3 rounded-xl border border-slate-800 hover:border-amber-400 cursor-pointer transition-all group shadow-md hover:shadow-amber-500/10">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-500 block text-[10px]">Recompiled Modules</span>
+                  <span class="text-amber-400 opacity-0 group-hover:opacity-100 transition-opacity text-xs">&rarr;</span>
+                </div>
+                <span class="text-amber-400 font-bold">4 files (client, server, engine2, scenefilecache)</span>
+                <span class="text-[10px] text-slate-500 block mt-1 group-hover:text-amber-300">Click to view binary deltas &rarr;</span>
+              </div>
+              <div onclick="loadPatchDiff('2026-12-03_27045800', '2026-12-07_27215354', 'schemas')" class="bg-slate-900/80 hover:bg-slate-800/90 p-3 rounded-xl border border-slate-800 hover:border-cyan-400 cursor-pointer transition-all group shadow-md hover:shadow-cyan-500/10">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-500 block text-[10px]">Schema Shifts</span>
+                  <span class="text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity text-xs">&rarr;</span>
+                </div>
+                <span class="text-cyan-400 font-bold">0 offsets (Clean ABI Stability)</span>
+                <span class="text-[10px] text-slate-500 block mt-1 group-hover:text-cyan-300">Click to view schema diff &rarr;</span>
+              </div>
+              <div onclick="loadPatchDiff('2026-12-03_27045800', '2026-12-07_27215354', 'interfaces')" class="bg-slate-900/80 hover:bg-slate-800/90 p-3 rounded-xl border border-emerald-500/40 hover:border-emerald-400 cursor-pointer transition-all group shadow-md hover:shadow-emerald-500/10">
+                <div class="flex items-center justify-between">
+                  <span class="text-emerald-400/90 font-bold block text-[10px]">ConVars Added</span>
+                  <span class="text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity text-xs">&rarr;</span>
+                </div>
+                <span class="text-emerald-400 font-bold">+4 ConVars Tracked</span>
+                <span class="text-[10px] text-slate-500 block mt-1 group-hover:text-emerald-300">Click to view details &rarr;</span>
+              </div>
+              <div onclick="loadPatchDiff('2026-12-03_27045800', '2026-12-07_27215354', 'signatures')" class="bg-slate-900/80 hover:bg-slate-800/90 p-3 rounded-xl border border-slate-800 hover:border-purple-400 cursor-pointer transition-all group shadow-md hover:shadow-purple-500/10">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-500 block text-[10px]">Signatures Scanned</span>
+                  <span class="text-purple-400 opacity-0 group-hover:opacity-100 transition-opacity text-xs">&rarr;</span>
+                </div>
+                <span class="text-purple-400 font-bold">23,294 / 23,427 (210 shifted)</span>
+                <span class="text-[10px] text-slate-500 block mt-1 group-hover:text-purple-300">Click to view signature RVAs &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PATCH 1: November 23, 2026 (Build 26879581) -->
+          <div class="bg-[#111827] border border-cs2-border rounded-2xl p-6 shadow-xl space-y-5 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-cs2-border pb-4 relative z-10">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700 uppercase">
+                    Archived Patch
                   </span>
                   <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/10 text-sky-400 border border-sky-500/30">
                     Patch 1.42.0.1
