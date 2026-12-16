@@ -313,6 +313,11 @@ struct CNmClipData {
 
     [[nodiscard]] BoneTransform DecodeTrackPose(size_t trackIdx, uint32_t frame) const noexcept;
     void SamplePose(float timeSec, bool loop, std::vector<BoneTransform>& outLocalPose) const noexcept;
+    void EvaluateModelSpacePose(
+        float timeSec,
+        bool loop,
+        const std::vector<int32_t>& parentIndices,
+        std::vector<BoneTransform>& outModelPose) const noexcept;
 };
 
 } // namespace cs2::animationsystem

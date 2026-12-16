@@ -318,6 +318,7 @@ void CViewModelArmSolver::InitSkeleton(
     const size_t n = std::min({m_boneNames.size(), m_parents.size(), m_localBind.size()});
     m_bindWorld.resize(n);
     m_invBindWorld.resize(n);
+    m_invBindMatrices.resize(n);
     m_left = {};
     m_right = {};
 
@@ -372,6 +373,7 @@ void CViewModelArmSolver::InitSkeleton(
                 m_localBind[i] = m_bindWorld[i];
             }
             m_invBindWorld[i] = InvertRigidTransform(m_bindWorld[i]);
+            m_invBindMatrices[i] = m_invBindWorld[i].ToMatrix3x4();
         }
     } else {
         // Compute world-space bind pose and exact m_invBindPose per bone from parent-space transforms
@@ -383,6 +385,7 @@ void CViewModelArmSolver::InitSkeleton(
                 m_bindWorld[i] = m_localBind[i];
             }
             m_invBindWorld[i] = InvertRigidTransform(m_bindWorld[i]);
+            m_invBindMatrices[i] = m_invBindWorld[i].ToMatrix3x4();
         }
     }
 
@@ -397,6 +400,149 @@ void CViewModelArmSolver::InitSkeleton(
     };
     measureArm(m_left);
     measureArm(m_right);
+}
+
+void CViewModelArmSolver::InitSkeletonWithInvBindPose(
+    const std::vector<std::string>& boneNames,
+    const std::vector<int>& parents,
+    const std::vector<matrix3x4_t>& invBindPoses) noexcept {
+
+    m_boneNames = boneNames;
+    m_parents = parents;
+    const size_t n = std::min({m_boneNames.size(), m_parents.size(), invBindPoses.size()});
+    m_invBindMatrices.assign(invBindPoses.begin(), invBindPoses.begin() + static_cast<std::ptrdiff_t>(n));
+    m_bindWorld.resize(n);
+    m_invBindWorld.resize(n);
+    m_localBind.resize(n);
+    m_left = {};
+    m_right = {};
+
+    auto findBone = [&](const char* target) -> int {
+        for (size_t i = 0; i < n; ++i) {
+            if (m_boneNames[i] == target) return static_cast<int>(i);
+        }
+        return -1;
+    };
+
+    m_left.clavicle     = findBone("clavicle_L");
+    m_left.upper        = findBone("arm_upper_L");
+    m_left.lower        = findBone("arm_lower_L");
+    m_left.hand         = findBone("hand_L");
+    m_left.middleFinger = findBone("finger_middle_2_L");
+    m_left.thumb        = findBone("finger_thumb_2_L");
+
+    m_right.clavicle     = findBone("clavicle_R");
+    m_right.upper        = findBone("arm_upper_R");
+    m_right.lower        = findBone("arm_lower_R");
+    m_right.hand         = findBone("hand_R");
+    m_right.middleFinger = findBone("finger_middle_2_R");
+    m_right.thumb        = findBone("finger_thumb_2_R");
+
+    for (size_t i = 0; i < n; ++i) {
+        const auto& m = m_invBindMatrices[i];
+        float r[3][3]{
+            {m.m[0][0], m.m[1][0], m.m[2][0]},
+            {m.m[0][1], m.m[1][1], m.m[2][1]},
+            {m.m[0][2], m.m[1][2], m.m[2][2]}
+        };
+        float qx = 0.0f, qy = 0.0f, qz = 0.0f, qw = 1.0f;
+        Mat3ToQuat(r, qx, qy, qz, qw);
+        const float px = -(m.m[0][0] * m.m[0][3] + m.m[1][0] * m.m[1][3] + m.m[2][0] * m.m[2][3]);
+        const float py = -(m.m[0][1] * m.m[0][3] + m.m[1][1] * m.m[1][3] + m.m[2][1] * m.m[2][3]);
+        const float pz = -(m.m[0][2] * m.m[0][3] + m.m[1][2] * m.m[1][3] + m.m[2][2] * m.m[2][3]);
+        m_bindWorld[i] = CTransform(qx, qy, qz, qw, px, py, pz, 1.0f);
+        m_invBindWorld[i] = InvertRigidTransform(m_bindWorld[i]);
+    }
+
+    for (size_t i = 0; i < n; ++i) {
+        const int p = m_parents[i];
+        if (p >= 0 && static_cast<size_t>(p) < n) {
+            const CTransform invP = InvertRigidTransform(m_bindWorld[p]);
+            CTransform::ConcatenateTransforms(invP, m_bindWorld[i], &m_localBind[i]);
+        } else {
+            m_localBind[i] = m_bindWorld[i];
+        }
+    }
+
+    auto measureArm = [&](ArmIndices& arm) {
+        if (arm.upper >= 0 && arm.lower >= 0 && arm.hand >= 0) {
+            const Vector3D pU = m_bindWorld[arm.upper].GetPosition();
+            const Vector3D pL = m_bindWorld[arm.lower].GetPosition();
+            const Vector3D pH = m_bindWorld[arm.hand].GetPosition();
+            arm.lenUpper = std::max(1.0f, VecDist(pU, pL));
+            arm.lenLower = std::max(1.0f, VecDist(pL, pH));
+        }
+    };
+    measureArm(m_left);
+    measureArm(m_right);
+}
+
+void CViewModelArmSolver::SolveFromClip(
+    const std::vector<std::string>& clipBoneNames,
+    const std::vector<CTransform>& clipModelPose,
+    int wpnBoneIdx,
+    const Vector3D& weaponOffset,
+    std::vector<matrix3x4_t>& outSkinMatrices) const noexcept {
+
+    const size_t n = m_bindWorld.size();
+    outSkinMatrices.resize(n);
+    if (n == 0) return;
+
+    CTransform invWpn(0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    if (wpnBoneIdx >= 0 && static_cast<size_t>(wpnBoneIdx) < clipModelPose.size()) {
+        invWpn = InvertRigidTransform(clipModelPose[static_cast<size_t>(wpnBoneIdx)]);
+    }
+    const CTransform wpnOffsetXform(0.0f, 0.0f, 0.0f, 1.0f, weaponOffset.x, weaponOffset.y, weaponOffset.z, 1.0f);
+
+    std::vector<CTransform> curWorld = m_bindWorld;
+    std::vector<uint8_t> solved(n, 0);
+
+    const size_t nClip = std::min(clipBoneNames.size(), clipModelPose.size());
+    for (size_t i = 0; i < n; ++i) {
+        if (m_boneNames[i] == "root_motion" || m_boneNames[i] == "wpn") continue;
+        for (size_t ci = 0; ci < nClip; ++ci) {
+            if (m_boneNames[i] == clipBoneNames[ci]) {
+                CTransform rel{};
+                CTransform::ConcatenateTransforms(invWpn, clipModelPose[ci], &rel);
+                CTransform::ConcatenateTransforms(wpnOffsetXform, rel, &curWorld[i]);
+                solved[i] = 1;
+                break;
+            }
+        }
+    }
+
+    // Propagate unmapped child/twist bones (e.g. arm_lower_L_TWIST, arm_upper_L_TWIST) from their solved parents
+    for (size_t pass = 0; pass < n; ++pass) {
+        bool anyProgress = false;
+        for (size_t i = 0; i < n; ++i) {
+            if (solved[i]) continue;
+            const int p = m_parents[i];
+            if (p >= 0 && static_cast<size_t>(p) < n && solved[static_cast<size_t>(p)]) {
+                CTransform::ConcatenateTransforms(curWorld[static_cast<size_t>(p)], m_localBind[i], &curWorld[i]);
+                solved[i] = 1;
+                anyProgress = true;
+            }
+        }
+        if (!anyProgress) break;
+    }
+
+    auto mulMat3x4 = [](const matrix3x4_t& a, const matrix3x4_t& b) -> matrix3x4_t {
+        matrix3x4_t r{};
+        for (int row = 0; row < 3; ++row) {
+            for (int col = 0; col < 3; ++col) {
+                r.m[row][col] = a.m[row][0] * b.m[0][col] + a.m[row][1] * b.m[1][col] + a.m[row][2] * b.m[2][col];
+            }
+            r.m[row][3] = a.m[row][0] * b.m[0][3] + a.m[row][1] * b.m[1][3] + a.m[row][2] * b.m[2][3] + a.m[row][3];
+        }
+        return r;
+    };
+
+    for (size_t i = 0; i < n; ++i) {
+        const matrix3x4_t worldM = curWorld[i].ToMatrix3x4();
+        outSkinMatrices[i] = (i < m_invBindMatrices.size())
+            ? mulMat3x4(worldM, m_invBindMatrices[i])
+            : matrix3x4_t::Identity();
+    }
 }
 
 void CViewModelArmSolver::SolveHandsAndArms(

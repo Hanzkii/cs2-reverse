@@ -338,6 +338,106 @@ int main() {
     }
 
     // =========================================================================
+    // TEST 7: Analytical CapsuleSweepExact (vphysics2.dll @ 0x18016caf0)
+    // =========================================================================
+    totalTests++;
+    PrintTestHeader(7, "Analytical CapsuleSweepExact (vphysics2.dll @ 0x18016caf0)");
+    {
+        // Sphere radius 4.0 swept along +X toward stationary capsule radius 6.0 along Z
+        RayCastResult sweepHit = CRubikonCollision::CapsuleSweepExact(
+            Vector3{-50.0f, 0.0f, 0.0f}, Vector3{100.0f, 0.0f, 0.0f}, 10.0f,
+            Vector3{0.0f, 0.0f, -20.0f}, Vector3{0.0f, 0.0f, 20.0f});
+
+        std::cout << "   Sweep Hit: " << (sweepHit.hit ? "TRUE" : "FALSE")
+                  << " | Fraction: " << std::fixed << std::setprecision(4) << sweepHit.fraction
+                  << " | Normal: (" << sweepHit.normal.x << ", " << sweepHit.normal.y << ", " << sweepHit.normal.z << ")\n";
+
+        if (sweepHit.hit && std::abs(sweepHit.fraction - 0.4f) < 1e-3f && sweepHit.normal.x < -0.99f) {
+            std::cout << "   [PASS] Analytical CapsuleSweepExact TOI=0.4000 verified!\n";
+            testsPassed++;
+        } else {
+            std::cout << "   [FAIL] CapsuleSweepExact discrepancy!\n";
+        }
+    }
+
+    // =========================================================================
+    // TEST 8: Conservative Advancement TOI Solver (vphysics2.dll @ 0x1802dddd0)
+    // =========================================================================
+    totalTests++;
+    PrintTestHeader(8, "Conservative Advancement TOI Solver (vphysics2.dll @ 0x1802dddd0)");
+    {
+        RnSphere_t proj{Vector3{-100.0f, 0.0f, 0.0f}, 5.0f};
+        RnSphere_t wall{Vector3{  20.0f, 0.0f, 0.0f}, 10.0f};
+        SupportSphere supProj(proj);
+        SupportSphere supWall(wall);
+
+        RnTOIResult_t toiRes = CRubikonCollision::SolveConservativeAdvancementTOI(
+            supProj, 5.0f, Vector3{200.0f, 0.0f, 0.0f},
+            supWall, 10.0f, Vector3{0.0f, 0.0f, 0.0f},
+            1.0f, 32);
+
+        std::cout << "   TOI Status: " << static_cast<uint32_t>(toiRes.status)
+                  << " | TOI: " << std::fixed << std::setprecision(5) << toiRes.toi
+                  << " | Iterations: " << toiRes.iterations << "\n";
+
+        if (toiRes.status == RnTOIStatus::CONVERGED && toiRes.toi > 0.45f && toiRes.toi < 0.56f) {
+            std::cout << "   [PASS] Rubikon TOI solver converged with secant/bisection root-finding!\n";
+            testsPassed++;
+        } else {
+            std::cout << "   [FAIL] Rubikon TOI solver failed!\n";
+        }
+    }
+
+    // =========================================================================
+    // TEST 9: PGS Joint Constraint & Angular Limit Solver (vphysics2.dll @ 0x180225b10, 0x180230cc0)
+    // =========================================================================
+    totalTests++;
+    PrintTestHeader(9, "PGS Soft-Spring Distance & Baumgarte Angular Limit Solver");
+    {
+        RnSolverBody_t bodyA{};
+        bodyA.invMass = 1.0f;
+        bodyA.invWorldInertia = Matrix3x3::Identity();
+        bodyA.worldCenterOfMass = Vector3{0.0f, 0.0f, 0.0f};
+
+        RnSolverBody_t bodyB{};
+        bodyB.invMass = 1.0f;
+        bodyB.invWorldInertia = Matrix3x3::Identity();
+        bodyB.worldCenterOfMass = Vector3{15.0f, 0.0f, 0.0f};
+
+        RnConstraintJacobianRow_t distRow{};
+        bool built = CRubikonCollision::BuildDistanceConstraintRow(
+            bodyA, Vector3{0.0f, 0.0f, 0.0f},
+            bodyB, Vector3{0.0f, 0.0f, 0.0f},
+            10.0f, 10.0f, 8.0f, 0.7f, 1.0f / 64.0f, 0.0f, false, distRow);
+
+        float dLambda = 0.0f;
+        if (built) {
+            for (int i = 0; i < 8; ++i) {
+                dLambda = CRubikonCollision::SolveConstraintRowPGS(bodyA, bodyB, distRow);
+            }
+        }
+
+        RnConstraintJacobianRow_t angRow{};
+        CRubikonCollision::BuildAngularLimitRow(
+            bodyA, Vector3{1.0f, 0.0f, 0.0f},
+            bodyB, Vector3{-1.0f, 0.0f, 0.0f},
+            Vector3{0.0f, 0.0f, 1.0f}, 1.0f, 1.0f,
+            0.25f, 0.2f, 1.0f / 64.0f, 0.0f, 100.0f, angRow);
+        float angLambda = CRubikonCollision::SolveConstraintRowPGS(bodyA, bodyB, angRow);
+
+        std::cout << "   Distance Row Built: " << (built ? "TRUE" : "FALSE")
+                  << " | BodyB VelX: " << bodyB.linearVelocity.x
+                  << " | Angular Impulse: " << angLambda << " (last dLambda=" << dLambda << ")\n";
+
+        if (built && bodyB.linearVelocity.x < 0.0f && bodyA.linearVelocity.x > 0.0f && angRow.invEffectiveMass > 0.0f) {
+            std::cout << "   [PASS] PGS soft-spring distance & Baumgarte angular limit solver verified!\n";
+            testsPassed++;
+        } else {
+            std::cout << "   [FAIL] PGS constraint solver failed!\n";
+        }
+    }
+
+    // =========================================================================
     // Summary
     // =========================================================================
     PrintSeparator('=');

@@ -8,6 +8,7 @@
 // ============================================================================
 
 #include "../../sdk/include/panorama/panorama_legacy.hpp"
+#include "panorama_layout.hpp"
 #include <vector>
 #include <deque>
 #include <string_view>

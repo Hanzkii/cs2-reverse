@@ -14,10 +14,27 @@
 
 namespace cs2::navsystem {
 
+// ============================================================================
+// Source 2 Navigation Mesh & Spatial Grid (navsystem.dll & server.dll)
+// Provenance (Build 27215354):
+//   CNavMesh::LoadFromBuffer:              server.dll    @ 0x1814cac00
+//   CNavMeshData::LoadPolygons (v31+):     server.dll    @ 0x1815424c0
+//   CNavArea::LoadData:                    server.dll    @ 0x1814c9f00
+//   CNavArea::LoadGeometry:                server.dll    @ 0x1814cba20
+//   CNavArea::PostLoad:                    server.dll    @ 0x1814cc3b0
+//   CNavLadder::Load:                      server.dll    @ 0x1814f4a00
+//   CNavMesh::ForAllAreasOverlappingExtent:server.dll    @ 0x1814adb80
+//   CNavMesh::GetNavAreaOverlapping:       server.dll    @ 0x1814af3f0
+//   NavAreaBuildPath:                      navsystem.dll @ 0x18003bdf0
+//   CNavMesh::GetNearestNav:               navsystem.dll @ 0x180037470
+// ============================================================================
+
 // Source 2 Navigation Mesh Magic Identifier (0xFEEDFACE)
 constexpr uint32_t NAV_MAGIC = 0xFEEDFACE;
 constexpr uint32_t NAV_VERSION = 36; // Maximum supported in CS2 (0x24)
 constexpr uint32_t NAV_SUBVERSION = 2;
+constexpr float    NAV_GRID_CELL_SIZE = 300.0f; // CNavMesh::m_gridCellSize (+0xC8)
+constexpr uint32_t NAV_AREA_FLAG_MASK_V22 = 0x7F002u; // CNavArea::LoadData @ 0x1814c9f00
 
 // Cardinal traversal directions
 enum NavDirType : uint32_t {
@@ -121,16 +138,35 @@ struct CNavLadder {
     uint32_t m_bottomRightAreaId{0};
 };
 
+// Shared v31+ polygon descriptor (server.dll @ 0x1815424c0, 0x14 bytes)
+struct NavPolygonDesc {
+    uint8_t               m_vertCount{0};
+    std::vector<uint32_t> m_vertexIndices;
+    uint32_t              m_polyTag{0xFFFFFFFFu}; // v35+ per-polygon tag
+};
+
+// Hull generation bounds/parameters block (server.dll @ 0x1814cac00, 0x50 bytes, v30+)
+struct NavHullParams {
+    Vector3  m_mins{};                      // +0x00
+    Vector3  m_maxs{};                      // +0x0C
+    std::array<uint8_t, 0x30> m_params{};   // +0x18
+    uint32_t m_unk48{0xFFFFu};              // +0x48
+    uint8_t  m_unk4C{0};                    // +0x4C
+};
+
 // Single convex polygon region in the navigation mesh
 class CNavArea {
 public:
     uint32_t m_id{0};
+    uint32_t m_polyIndex{0xFFFFFFFFu}; // v31+ index into CNavMesh::m_polygons (+0x08)
     uint32_t m_flags{0};
+    uint8_t  m_hullIndex{0};           // v28+/v34+ compatible hull index (+0x58)
     uint8_t  m_lightIntensity{0};
     Vector3  m_nwCorner{0.0f, 0.0f, 0.0f};
     Vector3  m_seCorner{0.0f, 0.0f, 0.0f};
     float    m_neZ{0.0f};
     float    m_swZ{0.0f};
+    float    m_areaParam{0.0f};        // v24+ float in LoadGeometry (0x1814cba20)
     uint32_t m_placeId{0};
 
     // Source 2 arbitrary polygon vertices (when present)
@@ -138,6 +174,9 @@ public:
 
     // Outgoing directional connections (North, East, South, West)
     std::array<std::vector<NavConnect_t>, NUM_DIRECTIONS> m_adjacentAreas;
+
+    // v31+ per-polygon-edge connections (edge count == m_polyPoints.size())
+    std::vector<std::vector<NavConnect_t>> m_edgeConnections;
 
     // Tactical hiding spots located in this area
     std::vector<HidingSpot> m_hidingSpots;
@@ -207,9 +246,20 @@ public:
     uint32_t m_bspSize{0};
     bool     m_isAnalyzed{false};
 
-    std::vector<std::string> m_places;
-    std::vector<CNavArea>    m_areas;
-    std::vector<CNavLadder>  m_ladders;
+    std::vector<std::string>    m_places;
+    std::vector<Vector3>        m_vertices;   // v31+ shared vertex pool (0x1815424c0)
+    std::vector<NavPolygonDesc> m_polygons;   // v31+ shared polygon pool (0x1815424c0)
+    std::vector<CNavArea>       m_areas;
+    std::vector<CNavLadder>     m_ladders;
+    std::vector<NavHullParams>  m_hullParams; // v30+ hull descriptors (0x1814cac00)
+
+    // 2D Spatial Grid (server.dll @ 0x1814adb80: +0xB8..+0xD8)
+    float    m_gridCellSize{NAV_GRID_CELL_SIZE};
+    int32_t  m_gridSizeX{0};
+    int32_t  m_gridSizeY{0};
+    float    m_minX{0.0f};
+    float    m_minY{0.0f};
+    std::vector<std::vector<CNavArea*>> m_grid;
 
     std::unordered_map<uint32_t, size_t> m_areaIndexMap;
     std::unordered_map<uint32_t, size_t> m_ladderIndexMap;
@@ -217,9 +267,40 @@ public:
     CNavMesh() = default;
 
     /**
-     * @brief Parses a binary .nav file buffer matching Source 2 specifications.
+     * @brief Parses a binary .nav file buffer matching Source 2 specifications (v1-v36).
      */
     bool LoadFromBuffer(const uint8_t* data, size_t dataSize);
+
+    /**
+     * @brief Builds the 2D spatial grid from loaded area AABBs (300u cell size).
+     */
+    void BuildGrid();
+
+    /**
+     * @brief Enumerates all areas overlapping the 2D extent [min, max] expanded by radius.
+     * Reconstructed from CNavMesh::ForAllAreasOverlappingExtent (server.dll @ 0x1814adb80).
+     */
+    template <typename Fn>
+    void ForAllAreasOverlappingExtent(const Vector3& mins, const Vector3& maxs, float expandRadius, Fn&& fn) const {
+        if (m_grid.empty() || m_gridSizeX <= 0 || m_gridSizeY <= 0 || m_gridCellSize <= 0.0f) {
+            return;
+        }
+        const int32_t minGX = std::clamp(static_cast<int32_t>((mins.x - expandRadius - m_minX) / m_gridCellSize), 0, m_gridSizeX - 1);
+        const int32_t maxGX = std::clamp(static_cast<int32_t>((maxs.x + expandRadius - m_minX) / m_gridCellSize), 0, m_gridSizeX - 1);
+        const int32_t minGY = std::clamp(static_cast<int32_t>((mins.y - expandRadius - m_minY) / m_gridCellSize), 0, m_gridSizeY - 1);
+        const int32_t maxGY = std::clamp(static_cast<int32_t>((maxs.y + expandRadius - m_minY) / m_gridCellSize), 0, m_gridSizeY - 1);
+
+        for (int32_t gy = minGY; gy <= maxGY; ++gy) {
+            for (int32_t gx = minGX; gx <= maxGX; ++gx) {
+                const auto& cell = m_grid[static_cast<size_t>(gy) * static_cast<size_t>(m_gridSizeX) + static_cast<size_t>(gx)];
+                for (CNavArea* area : cell) {
+                    if (area) {
+                        fn(area);
+                    }
+                }
+            }
+        }
+    }
 
     /**
      * @brief Retrieves a CNavArea pointer by unique ID.

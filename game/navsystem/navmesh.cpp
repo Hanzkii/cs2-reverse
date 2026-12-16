@@ -156,8 +156,11 @@ bool CNavMesh::LoadFromBuffer(const uint8_t* data, size_t dataSize) {
         if (!reader.Read(m_subVersion)) return false;
     }
 
-    if (m_version >= 4) {
+    // server.dll @ 0x1814cac00: (uVar10 - 4 < 0x19) -> only v4..v28 carry bspSize
+    if (m_version >= 4 && m_version <= 28) {
         if (!reader.Read(m_bspSize)) return false;
+    } else {
+        m_bspSize = 0;
     }
 
     if (m_version >= 14) {
@@ -183,6 +186,39 @@ bool CNavMesh::LoadFromBuffer(const uint8_t* data, size_t dataSize) {
         }
     }
 
+    // 2b. Source 2 v31+ Shared Polygon Vertex & Polygon Pool (server.dll @ 0x1815424c0)
+    m_vertices.clear();
+    m_polygons.clear();
+    if (m_version >= 31 && m_version < 36) {
+        uint32_t vertCount = 0;
+        if (!reader.Read(vertCount)) return false;
+        m_vertices.resize(vertCount);
+        for (uint32_t v = 0; v < vertCount; ++v) {
+            if (!reader.ReadVector3(m_vertices[v])) return false;
+        }
+
+        uint32_t polyCount = 0;
+        if (!reader.Read(polyCount)) return false;
+        m_polygons.resize(polyCount);
+        for (uint32_t p = 0; p < polyCount; ++p) {
+            auto& poly = m_polygons[p];
+            if (!reader.Read(poly.m_vertCount)) return false;
+            poly.m_vertexIndices.resize(poly.m_vertCount);
+            for (uint8_t k = 0; k < poly.m_vertCount; ++k) {
+                if (!reader.Read(poly.m_vertexIndices[k])) return false;
+            }
+            if (m_version >= 35) {
+                if (!reader.Read(poly.m_polyTag)) return false;
+            }
+        }
+
+        if (m_version >= 32) {
+            uint32_t gridFlags = 0;
+            if (!reader.Read(gridFlags)) return false;
+            // Note: if (gridFlags & 1), binary quadtree/grid block follows in full v32+ files
+        }
+    }
+
     // 3. Navigation Areas (CNavArea array)
     uint32_t areaCount = 0;
     if (!reader.Read(areaCount)) return false;
@@ -195,7 +231,7 @@ bool CNavMesh::LoadFromBuffer(const uint8_t* data, size_t dataSize) {
         CNavArea area;
         if (!reader.Read(area.m_id)) return false;
 
-        // Flags
+        // Flags (server.dll @ 0x1814c9f00)
         if (m_version < 9) {
             uint8_t f = 0;
             if (!reader.Read(f)) return false;
@@ -204,26 +240,34 @@ bool CNavMesh::LoadFromBuffer(const uint8_t* data, size_t dataSize) {
             uint16_t f = 0;
             if (!reader.Read(f)) return false;
             area.m_flags = f;
+        } else if (m_version < 22) {
+            uint32_t f = 0;
+            if (!reader.Read(f)) return false;
+            area.m_flags = f & NAV_AREA_FLAG_MASK_V22;
         } else {
-            if (!reader.Read(area.m_flags)) return false;
+            uint64_t f64 = 0;
+            if (!reader.Read(f64)) return false;
+            area.m_flags = static_cast<uint32_t>(f64 & NAV_AREA_FLAG_MASK_V22);
+            if (m_version >= 28) {
+                if (!reader.Read(area.m_hullIndex)) return false;
+            }
         }
 
-        // Bounding extents
+        // Geometry / Bounding extents (server.dll @ 0x1814cba20)
         if (m_version < 20) {
             if (!reader.ReadVector3(area.m_nwCorner)) return false;
             if (!reader.ReadVector3(area.m_seCorner)) return false;
             if (!reader.Read(area.m_neZ)) return false;
             if (!reader.Read(area.m_swZ)) return false;
-        } else {
+        } else if (m_version < 31) {
             uint32_t polyVertCount = 0;
             if (!reader.Read(polyVertCount)) return false;
 
-            if (m_version < 31 && polyVertCount > 0 && polyVertCount < 100) {
+            if (polyVertCount > 0 && polyVertCount < 100) {
                 area.m_polyPoints.resize(polyVertCount);
                 for (uint32_t v = 0; v < polyVertCount; ++v) {
                     if (!reader.ReadVector3(area.m_polyPoints[v])) return false;
                 }
-                // Derive AABB from poly vertices
                 if (!area.m_polyPoints.empty()) {
                     area.m_nwCorner = area.m_polyPoints[0];
                     area.m_seCorner = area.m_polyPoints[0];
@@ -238,27 +282,67 @@ bool CNavMesh::LoadFromBuffer(const uint8_t* data, size_t dataSize) {
                     area.m_neZ = area.m_nwCorner.z;
                     area.m_swZ = area.m_seCorner.z;
                 }
-            } else {
-                if (!reader.ReadVector3(area.m_nwCorner)) return false;
-                if (!reader.ReadVector3(area.m_seCorner)) return false;
-                if (!reader.Read(area.m_neZ)) return false;
-                if (!reader.Read(area.m_swZ)) return false;
+            }
+            if (m_version >= 24) {
+                if (!reader.Read(area.m_areaParam)) return false;
+            }
+        } else {
+            // v31+: CNavArea stores m_polyIndex into CNavMesh::m_polygons
+            if (!reader.Read(area.m_polyIndex)) return false;
+            if (!reader.Read(area.m_areaParam)) return false;
+
+            if (area.m_polyIndex < m_polygons.size()) {
+                const auto& poly = m_polygons[area.m_polyIndex];
+                area.m_polyPoints.reserve(poly.m_vertexIndices.size());
+                for (uint32_t vIdx : poly.m_vertexIndices) {
+                    if (vIdx < m_vertices.size()) {
+                        area.m_polyPoints.push_back(m_vertices[vIdx]);
+                    }
+                }
+                if (!area.m_polyPoints.empty()) {
+                    area.m_nwCorner = area.m_polyPoints[0];
+                    area.m_seCorner = area.m_polyPoints[0];
+                    for (const auto& pt : area.m_polyPoints) {
+                        area.m_nwCorner.x = std::min(area.m_nwCorner.x, pt.x);
+                        area.m_nwCorner.y = std::min(area.m_nwCorner.y, pt.y);
+                        area.m_nwCorner.z = std::min(area.m_nwCorner.z, pt.z);
+                        area.m_seCorner.x = std::max(area.m_seCorner.x, pt.x);
+                        area.m_seCorner.y = std::max(area.m_seCorner.y, pt.y);
+                        area.m_seCorner.z = std::max(area.m_seCorner.z, pt.z);
+                    }
+                    area.m_neZ = area.m_nwCorner.z;
+                    area.m_swZ = area.m_seCorner.z;
+                }
             }
         }
 
-        // Connections in 4 cardinal directions (North, East, South, West)
-        for (uint32_t dir = 0; dir < NUM_DIRECTIONS; ++dir) {
+        // Connections: 4 cardinal directions for legacy, or edgeCount = polyPoints.size() for v31+
+        uint32_t edgeCount = NUM_DIRECTIONS;
+        if (m_version >= 31 && !area.m_polyPoints.empty()) {
+            edgeCount = static_cast<uint32_t>(area.m_polyPoints.size());
+        }
+        area.m_edgeConnections.resize(edgeCount);
+
+        for (uint32_t dir = 0; dir < edgeCount; ++dir) {
             uint32_t connCount = 0;
             if (!reader.Read(connCount)) return false;
 
-            area.m_adjacentAreas[dir].reserve(connCount);
+            area.m_edgeConnections[dir].reserve(connCount);
+            if (dir < NUM_DIRECTIONS) {
+                area.m_adjacentAreas[dir].reserve(connCount);
+            }
             for (uint32_t c = 0; c < connCount; ++c) {
                 NavConnect_t conn;
                 if (!reader.Read(conn.m_areaId)) return false;
                 if (m_version >= 21) {
                     if (!reader.Read(conn.m_edgeId)) return false;
+                } else {
+                    conn.m_edgeId = 0xFFFFFFFFu;
                 }
-                area.m_adjacentAreas[dir].push_back(conn);
+                area.m_edgeConnections[dir].push_back(conn);
+                if (dir < NUM_DIRECTIONS) {
+                    area.m_adjacentAreas[dir].push_back(conn);
+                }
             }
         }
 
@@ -350,7 +434,65 @@ bool CNavMesh::LoadFromBuffer(const uint8_t* data, size_t dataSize) {
         }
     }
 
+    // 5. v30+ Hull Generation Parameter Blocks (server.dll @ 0x1814cac00, 0x50 bytes each)
+    m_hullParams.clear();
+    if (m_version >= 30 && reader.HasBytes(sizeof(uint32_t))) {
+        uint32_t hullCount = 0;
+        if (reader.Read(hullCount) && hullCount > 0 && hullCount <= 64) {
+            m_hullParams.resize(hullCount);
+            for (uint32_t h = 0; h < hullCount; ++h) {
+                if (!reader.ReadVector3(m_hullParams[h].m_mins)) break;
+                if (!reader.ReadVector3(m_hullParams[h].m_maxs)) break;
+                if (!reader.ReadBytes(m_hullParams[h].m_params.data(), m_hullParams[h].m_params.size())) break;
+                m_hullParams[h].m_unk48 = 0xFFFFu;
+                m_hullParams[h].m_unk4C = 0;
+            }
+        }
+    }
+
+    BuildGrid();
     return true;
+}
+
+void CNavMesh::BuildGrid() {
+    m_grid.clear();
+    m_gridSizeX = 0;
+    m_gridSizeY = 0;
+    m_minX = 0.0f;
+    m_minY = 0.0f;
+
+    if (m_areas.empty() || m_gridCellSize <= 0.0f) {
+        return;
+    }
+
+    float maxX = -std::numeric_limits<float>::max();
+    float maxY = -std::numeric_limits<float>::max();
+    m_minX = std::numeric_limits<float>::max();
+    m_minY = std::numeric_limits<float>::max();
+
+    for (const auto& area : m_areas) {
+        m_minX = std::min(m_minX, area.m_nwCorner.x);
+        m_minY = std::min(m_minY, area.m_nwCorner.y);
+        maxX = std::max(maxX, area.m_seCorner.x);
+        maxY = std::max(maxY, area.m_seCorner.y);
+    }
+
+    m_gridSizeX = std::max(1, static_cast<int32_t>((maxX - m_minX) / m_gridCellSize) + 1);
+    m_gridSizeY = std::max(1, static_cast<int32_t>((maxY - m_minY) / m_gridCellSize) + 1);
+    m_grid.resize(static_cast<size_t>(m_gridSizeX) * static_cast<size_t>(m_gridSizeY));
+
+    for (auto& area : m_areas) {
+        const int32_t minGX = std::clamp(static_cast<int32_t>((area.m_nwCorner.x - m_minX) / m_gridCellSize), 0, m_gridSizeX - 1);
+        const int32_t maxGX = std::clamp(static_cast<int32_t>((area.m_seCorner.x - m_minX) / m_gridCellSize), 0, m_gridSizeX - 1);
+        const int32_t minGY = std::clamp(static_cast<int32_t>((area.m_nwCorner.y - m_minY) / m_gridCellSize), 0, m_gridSizeY - 1);
+        const int32_t maxGY = std::clamp(static_cast<int32_t>((area.m_seCorner.y - m_minY) / m_gridCellSize), 0, m_gridSizeY - 1);
+
+        for (int32_t gy = minGY; gy <= maxGY; ++gy) {
+            for (int32_t gx = minGX; gx <= maxGX; ++gx) {
+                m_grid[static_cast<size_t>(gy) * static_cast<size_t>(m_gridSizeX) + static_cast<size_t>(gx)].push_back(&area);
+            }
+        }
+    }
 }
 
 CNavArea* CNavMesh::GetAreaByID(uint32_t id) noexcept {
@@ -381,24 +523,45 @@ CNavArea* CNavMesh::GetNearestNavArea(
     CNavArea* bestArea = nullptr;
     float bestDistSq = maxDistance * maxDistance;
 
-    for (auto& area : m_areas) {
-        if (excludedFlags != 0 && (area.m_flags & excludedFlags) != 0) {
-            continue;
+    auto evalArea = [&](CNavArea* area) -> bool {
+        if (!area) return false;
+        if (excludedFlags != 0 && (area->m_flags & excludedFlags) != 0) {
+            return false;
         }
 
-        if (area.Contains(pos)) {
-            float areaZ = area.ComputeZ(pos.x, pos.y);
+        if (area->Contains(pos)) {
+            float areaZ = area->ComputeZ(pos.x, pos.y);
             float dz = std::abs(pos.z - areaZ);
             if (dz <= 71.0f) { // Source 2 player eye/origin tolerance
-                return &area;
+                bestArea = area;
+                return true;
             }
         }
 
-        Vector3 center = area.GetCenter();
+        Vector3 center = area->GetCenter();
         float distSq = (pos - center).LengthSqr();
         if (distSq < bestDistSq) {
             bestDistSq = distSq;
-            bestArea = &area;
+            bestArea = area;
+        }
+        return false;
+    };
+
+    if (!m_grid.empty()) {
+        bool exactMatch = false;
+        ForAllAreasOverlappingExtent(pos, pos, maxDistance, [&](CNavArea* area) {
+            if (!exactMatch && evalArea(area)) {
+                exactMatch = true;
+            }
+        });
+        if (bestArea != nullptr) {
+            return bestArea;
+        }
+    }
+
+    for (auto& area : m_areas) {
+        if (evalArea(&area)) {
+            return bestArea;
         }
     }
 
@@ -491,34 +654,46 @@ bool CNavMesh::FindPath(
 
         Vector3 currentPos = (current->m_parent == nullptr) ? startPos : current->m_area->GetCenter();
 
-        // 1. Expand cardinal adjacent area connections
-        for (uint32_t dir = 0; dir < NUM_DIRECTIONS; ++dir) {
-            for (const auto& conn : current->m_area->m_adjacentAreas[dir]) {
-                CNavArea* neighborArea = GetAreaByID(conn.m_areaId);
-                if (!neighborArea) continue;
+        // 1. Expand adjacent area connections (per-edge v31+ or 4 cardinal directions)
+        const auto expandConn = [&](const NavConnect_t& conn) {
+            CNavArea* neighborArea = GetAreaByID(conn.m_areaId);
+            if (!neighborArea) return;
 
-                AStarNode* neighborNode = getNode(neighborArea);
-                if (neighborNode->m_closed) continue;
+            AStarNode* neighborNode = getNode(neighborArea);
+            if (neighborNode->m_closed) return;
 
-                Vector3 neighborPos = (neighborArea == goalArea) ? goalPos : neighborArea->GetCenter();
-                float dist = currentPos.DistTo(neighborPos);
+            Vector3 neighborPos = (neighborArea == goalArea) ? goalPos : neighborArea->GetCenter();
+            float dist = currentPos.DistTo(neighborPos);
 
-                float traversalCost = costFunc.GroundCost(current->m_area, neighborArea, dist);
-                if (traversalCost < 0.0f) continue; // Obstacle / blocked
+            float traversalCost = costFunc.GroundCost(current->m_area, neighborArea, dist);
+            if (traversalCost < 0.0f) return; // Obstacle / blocked
 
-                float tentativeG = current->m_gCost + traversalCost;
+            float tentativeG = current->m_gCost + traversalCost;
 
-                if (!neighborNode->m_open || tentativeG < neighborNode->m_gCost) {
-                    neighborNode->m_parent = current;
-                    neighborNode->m_ladder = nullptr;
-                    neighborNode->m_gCost = tentativeG;
-                    neighborNode->m_hCost = ComputeHeuristicDistance(neighborPos, goalPos) * inadmissibleHeuristicFactor;
-                    neighborNode->m_totalCost = neighborNode->m_gCost + neighborNode->m_hCost;
+            if (!neighborNode->m_open || tentativeG < neighborNode->m_gCost) {
+                neighborNode->m_parent = current;
+                neighborNode->m_ladder = nullptr;
+                neighborNode->m_gCost = tentativeG;
+                neighborNode->m_hCost = ComputeHeuristicDistance(neighborPos, goalPos) * inadmissibleHeuristicFactor;
+                neighborNode->m_totalCost = neighborNode->m_gCost + neighborNode->m_hCost;
 
-                    if (!neighborNode->m_open) {
-                        neighborNode->m_open = true;
-                        openList.push(neighborNode);
-                    }
+                if (!neighborNode->m_open) {
+                    neighborNode->m_open = true;
+                    openList.push(neighborNode);
+                }
+            }
+        };
+
+        if (!current->m_area->m_edgeConnections.empty()) {
+            for (const auto& edgeList : current->m_area->m_edgeConnections) {
+                for (const auto& conn : edgeList) {
+                    expandConn(conn);
+                }
+            }
+        } else {
+            for (uint32_t dir = 0; dir < NUM_DIRECTIONS; ++dir) {
+                for (const auto& conn : current->m_area->m_adjacentAreas[dir]) {
+                    expandConn(conn);
                 }
             }
         }

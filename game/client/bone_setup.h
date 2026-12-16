@@ -216,6 +216,28 @@ public:
         const std::vector<CTransform>& localBindPose,
         bool bindPoseIsWorldSpace = false) noexcept;
 
+    /**
+     * @brief Initializes skeleton directly from MDAT SkeletonBoneBounds_t::m_invBindPose matrices.
+     * Provenance: meshsystem.dll @ 0x1800894d0 (SkeletonBoneBounds_t::Deserialize).
+     */
+    void InitSkeletonWithInvBindPose(
+        const std::vector<std::string>& boneNames,
+        const std::vector<int>& parents,
+        const std::vector<matrix3x4_t>& invBindPoses) noexcept;
+
+    /**
+     * @brief Evaluates first-person arm/glove/sleeve skinning matrices from a decoded .vnmclip_c pose.
+     * Provenance: animationsystem.dll @ 0x180398ca0 (CNmClip::DecodeTrackPose),
+     *             client.dll @ 0x180b3d820 (CBoneMergeCache),
+     *             meshsystem.dll @ 0x1800894d0 (m_invBindPose).
+     */
+    void SolveFromClip(
+        const std::vector<std::string>& clipBoneNames,
+        const std::vector<CTransform>& clipModelPose,
+        int wpnBoneIdx,
+        const Vector3D& weaponOffset,
+        std::vector<matrix3x4_t>& outSkinMatrices) const noexcept;
+
     void SolveHandsAndArms(
         const HandTarget& leftHand,
         const HandTarget& rightHand,
@@ -238,6 +260,7 @@ private:
     std::vector<CTransform> m_localBind;
     std::vector<CTransform> m_bindWorld;
     std::vector<CTransform> m_invBindWorld;
+    std::vector<matrix3x4_t> m_invBindMatrices;
     ArmIndices m_left{};
     ArmIndices m_right{};
 };

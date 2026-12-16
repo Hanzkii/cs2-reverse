@@ -4,7 +4,7 @@ echo ========================================================================
 echo Building CS2 Pulse VM Simulator (C++20 MSVC x64)
 echo ========================================================================
 
-cl.exe /std:c++20 /O2 /EHsc /W4 /WX /Fe:cs2_pulse_vm_sim.exe cs2_pulse_vm_sim.cpp
+cl.exe /std:c++20 /O2 /EHsc /W4 /WX /Fe:cs2_pulse_vm_sim.exe cs2_pulse_vm_sim.cpp ..\..\game\pulse_system\pulse_interpreter.cpp
 if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Compilation failed with error code %ERRORLEVEL%
     exit /b %ERRORLEVEL%

@@ -3,15 +3,15 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27215354).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91662 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 89 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91765 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 89 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~92% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
-- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 91662 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
+- [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 91765 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
 - [Engine Factory Interfaces (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json): 4,059 exported CreateInterface subsystem tokens across all 33 modular DLLs.
 - [Virtual Method Tables / VTables (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.
 - [Reconstructed C++20 SDK (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across 98 modules.
 - [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,283 classes.
-- [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 32 standalone verification simulation suites.
+- [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 33 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
 - [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 89 reverse engineering reports.
 - [Latest Patch Diff Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/latest_diff.json): Differential RVA shifts, schema offset drifts, and newly added ConVars.
@@ -48,9 +48,9 @@ def resolve_new_rva(dll_path: str, ida_pattern: str):
   4. Clean-room C++20 headers are provided in `game/schemasystem/schemasystem.h` and `game/interfaces/schemasystem_interface.h` (inside `sdk.json` and `llms-full.txt`).
 
 ### 3. Full Local Repository Resync (~30 Seconds, Zero Ghidra Required)
-If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 91662 function RVAs, 2,283+ schema classes, 4,802+ ConVars, and local API files:
+If you have shell access to the user's machine with CS2 installed (`<STEAM_LIBRARY>/Counter-Strike Global Offensive`), clone the repo and run the static PE crawlers to regenerate all 91765 function RVAs, 2,283+ schema classes, 4,802+ ConVars, and local API files:
 ```bash
-# 1. Rescan all 91662 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
+# 1. Rescan all 91765 byte patterns against local Steam CS2 binaries and update data/function_signatures.json:
 python tools/scan_signatures.py --bin-dir "<STEAM_LIBRARY>/Counter-Strike Global Offensive" --update-db
 
 # 2. Crawl local PE binaries to extract all 2,283+ Schema classes, Interfaces, and ConVars:
@@ -118,7 +118,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **client.dll** (`game/client/`): `bone_setup.cpp`, `bone_setup.h`, `camera_services.cpp`, `camera_services.h`, `client.cpp`, `client.hpp`, `damage_prediction.cpp`, `damage_prediction.h`, `entity_system.cpp`, `entity_system.h`, `fire_environment.cpp`, `fire_environment.h`, `gpu_culling.h`, `inventory_schema.cpp`, `inventory_schema.h`, `movement.cpp`, `movement.h`, `scene_node.cpp`, `scene_node.h`, `subtick_prediction.cpp`, `subtick_prediction.h`, `usercmd_wire.cpp`, `usercmd_wire.h`, `viewmatrix.cpp`, `viewmatrix.h`, `weapon_accuracy.cpp`, `weapon_accuracy.h`, `weapon_services.cpp`, `weapon_services.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/client)
 - **cs2_exe.dll** (`game/cs2_exe/`): `cs2_launcher.cpp`, `cs2_launcher.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/cs2_exe)
 - **engine.dll** (`game/engine/`): `clock_drift.cpp`, `clock_drift.h`, `parallel_snapshot.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine)
-- **engine2.dll** (`game/engine2/`): `cvar_engine.cpp`, `cvar_engine.h`, `engine2.cpp`, `engine2.hpp`, `game_events.cpp`, `game_events.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine2)
+- **engine2.dll** (`game/engine2/`): `cvar_engine.cpp`, `cvar_engine.h`, `demo_player.cpp`, `demo_player.hpp`, `engine2.cpp`, `engine2.hpp`, `game_events.cpp`, `game_events.h`, `string_table.cpp`, `string_table.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/engine2)
 - **filesystem_stdio.dll** (`game/filesystem_stdio/`): `filesystem_stdio.cpp`, `filesystem_stdio.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/filesystem_stdio)
 - **helpsystem.dll** (`game/helpsystem/`): `helpsystem.cpp`, `helpsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/helpsystem)
 - **host.dll** (`game/host/`): `host.cpp`, `host.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/host)
@@ -129,10 +129,10 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **matchmaking.dll** (`game/matchmaking/`): `matchmaking.cpp`, `matchmaking.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/matchmaking)
 - **materialsystem2.dll** (`game/materialsystem2/`): `material_system2.cpp`, `material_system2.h`, `materialsystem2.cpp`, `materialsystem2.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/materialsystem2)
 - **meshsystem.dll** (`game/meshsystem/`): `meshopt_decoder.hpp`, `meshsystem.cpp`, `meshsystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/meshsystem)
-- **navsystem.dll** (`game/navsystem/`): `navmesh.cpp`, `navmesh.h`, `navsystem.cpp`, `navsystem.hpp`, `pathfinder.cpp`, `pathfinder.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/navsystem)
+- **navsystem.dll** (`game/navsystem/`): `bot_navigator.hpp`, `navmesh.cpp`, `navmesh.h`, `navsystem.cpp`, `navsystem.hpp`, `pathfinder.cpp`, `pathfinder.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/navsystem)
 - **network.dll** (`game/network/`): `packet_entities_coalescer.cpp`, `packet_entities_coalescer.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/network)
 - **networksystem.dll** (`game/networksystem/`): `demo_reader.cpp`, `demo_reader.h`, `entity_delta_codec.cpp`, `entity_delta_codec.h`, `flattened_serializers.cpp`, `flattened_serializers.h`, `netmessage_framing.cpp`, `netmessage_framing.h`, `networksystem.cpp`, `networksystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/networksystem)
-- **panorama.dll** (`game/panorama/`): `panorama.cpp`, `panorama.hpp`, `panorama_engine.cpp`, `panorama_engine.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/panorama)
+- **panorama.dll** (`game/panorama/`): `panorama.cpp`, `panorama.hpp`, `panorama_engine.cpp`, `panorama_engine.h`, `panorama_layout.cpp`, `panorama_layout.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/panorama)
 - **panorama_text_pango.dll** (`game/panorama_text_pango/`): `panorama_text_pango.cpp`, `panorama_text_pango.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/panorama_text_pango)
 - **panoramauiclient.dll** (`game/panoramauiclient/`): `panoramauiclient.cpp`, `panoramauiclient.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/panoramauiclient)
 - **particles.dll** (`game/particles/`): `inferno_fire_grid.cpp`, `inferno_fire_grid.h`, `particle_operators.cpp`, `particle_operators.h`, `particle_system.cpp`, `particle_system.h`, `particles.cpp`, `particles.hpp`, `smoke_voxels.cpp`, `smoke_voxels.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/particles)
@@ -143,7 +143,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - **rendersystemvulkan.dll** (`game/rendersystemvulkan/`): `rendersystemvulkan.cpp`, `rendersystemvulkan.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/rendersystemvulkan)
 - **resourcesystem.dll** (`game/resourcesystem/`): `kv3_parser.cpp`, `kv3_parser.h`, `resourcesystem.cpp`, `resourcesystem.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/resourcesystem)
 - **scenefilecache.dll** (`game/scenefilecache/`): `scenefilecache.cpp`, `scenefilecache.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/scenefilecache)
-- **scenesystem.dll** (`game/scenesystem/`): `scene_system.cpp`, `scene_system.h`, `scenesystem.cpp`, `scenesystem.hpp`, `shadow_atlas.cpp`, `shadow_atlas.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/scenesystem)
+- **scenesystem.dll** (`game/scenesystem/`): `depth_pyramid.cpp`, `depth_pyramid.h`, `scene_system.cpp`, `scene_system.h`, `scenesystem.cpp`, `scenesystem.hpp`, `shadow_atlas.cpp`, `shadow_atlas.h`, `volumetric_smoke.cpp`, `volumetric_smoke.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/scenesystem)
 - **schemasystem.dll** (`game/schemasystem/`): `schemasystem.cpp`, `schemasystem.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/schemasystem)
 - **server.dll** (`game/server/`): `baseentity.h`, `bullet_penetration.cpp`, `bullet_penetration.h`, `controller_pawn.cpp`, `controller_pawn.h`, `hit_registration_damage.cpp`, `hit_registration_damage.h`, `lagcompensation.cpp`, `lagcompensation.h`, `player_controller.h`, `server.cpp`, `server.hpp` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/server)
 - **shared** (`game/shared/`): `entity_handle.h`, `hitbox.h`, `math_types.h`, `ray_trace.h`, `schema_classes/CBaseAnimGraph.h`, `schema_classes/CBaseEntity.h`, `schema_classes/CBaseModelEntity.h`, `schema_classes/CBasePlayerController.h`, `schema_classes/CCSPlayerController.h`, `schema_classes/CEntityInstance.h`, `schema_classes/CGameSceneNode.h`, `schema_classes/C_BaseCSGrenadeProjectile.h`, `schema_classes/C_BaseCombatCharacter.h`, `schema_classes/C_BaseEntity.h`, `schema_classes/C_BaseGrenade.h`, `schema_classes/C_BaseModelEntity.h`, `schema_classes/C_BasePlayerPawn.h`, `schema_classes/C_BasePlayerWeapon.h`, `schema_classes/C_CSPlayerPawn.h`, `schema_classes/C_CSPlayerPawnBase.h`, `schema_classes/C_CSWeaponBase.h`, `schema_classes/C_EconEntity.h`, `schema_classes/C_PlantedC4.h`, `schema_classes/C_SmokeGrenadeProjectile.h`, `schema_classes/schema_classes.h`, `schema_classes/schema_types.h`, `skeleton.h`, `usercmd.h`, `weapon_vdata.h` — [View on GitHub](https://github.com/Hanzkii/cs2-reverse/tree/main/game/shared)
@@ -8488,10 +8488,10 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `scenefilecache.dll` | `SceneFileCache::LogRoutine_7ebc0` | `0x0007ebc0` | `0x18007ebc0` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::LogRoutine_7f050` | `0x0007f060` | `0x18007f060` | Scene & Choreography |
 | `scenefilecache.dll` | `Tier0::Container_7ff40` | `0x0007ff60` | `0x18007ff60` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_80120` | `0x00080120` | `0x180080120` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_802f0` | `0x000802f0` | `0x1800802f0` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_80950` | `0x00080950` | `0x180080950` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_80a80` | `0x00080a80` | `0x180080a80` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_80120` | `0x00080140` | `0x180080140` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_802f0` | `0x00080310` | `0x180080310` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_80950` | `0x00080970` | `0x180080970` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_80a80` | `0x00080aa0` | `0x180080aa0` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_80bb0` | `0x00080bd0` | `0x180080bd0` | Tier0 & Containers |
 | `scenefilecache.dll` | `SceneFileCache::classname_80d00` | `0x00080d20` | `0x180080d20` | Scene & Choreography |
 | `scenefilecache.dll` | `Tier0::Container_811b0` | `0x000811d0` | `0x1800811d0` | Tier0 & Containers |
@@ -8503,15 +8503,15 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `scenefilecache.dll` | `Tier0::Container_82ce0` | `0x00082d00` | `0x180082d00` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_82ec0` | `0x00082ee0` | `0x180082ee0` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_84830` | `0x00084850` | `0x180084850` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_84990` | `0x00084990` | `0x180084990` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_84b60` | `0x00084b60` | `0x180084b60` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_84d30` | `0x00084d30` | `0x180084d30` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_84f00` | `0x00084f00` | `0x180084f00` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_84990` | `0x000849b0` | `0x1800849b0` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_84b60` | `0x00084b80` | `0x180084b80` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_84d30` | `0x00084d50` | `0x180084d50` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::s_allocation_count_overflow_84f00` | `0x00084f20` | `0x180084f20` | Scene & Choreography |
 | `scenefilecache.dll` | `Tier0::Container_850d0` | `0x000850f0` | `0x1800850f0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_85150` | `0x00085150` | `0x180085150` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_85280` | `0x00085280` | `0x180085280` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_853b0` | `0x000853b0` | `0x1800853b0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_854e0` | `0x000854e0` | `0x1800854e0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_85150` | `0x00085170` | `0x180085170` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_85280` | `0x000852a0` | `0x1800852a0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_853b0` | `0x000853d0` | `0x1800853d0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_854e0` | `0x00085500` | `0x180085500` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_85eb0` | `0x00085ed0` | `0x180085ed0` | Tier0 & Containers |
 | `scenefilecache.dll` | `SceneFileCache::C_buildworker_csgo_rel_win64_860d0` | `0x000860f0` | `0x1800860f0` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::scripts_s_86440` | `0x00086460` | `0x180086460` | Scene & Choreography |
@@ -8525,14 +8525,14 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `scenefilecache.dll` | `Tier0::Container_88da0` | `0x00088dc0` | `0x180088dc0` | Tier0 & Containers |
 | `scenefilecache.dll` | `SceneFileCache::AI_ResponseSystem_Unxpected_89170` | `0x00089190` | `0x180089190` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::LogRoutine_89350` | `0x00089370` | `0x180089370` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_89f80` | `0x00089f80` | `0x180089f80` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_89f80` | `0x00089fa0` | `0x180089fa0` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_8a4e0` | `0x0008a500` | `0x18008a500` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_8a5c0` | `0x0008a5e0` | `0x18008a5e0` | Tier0 & Containers |
 | `scenefilecache.dll` | `SceneFileCache::class_8a780` | `0x0008a7a0` | `0x18008a7a0` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::empty_member_name_8a870` | `0x0008a890` | `0x18008a890` | Scene & Choreography |
-| `scenefilecache.dll` | `Tier0::Container_8ab00` | `0x0008ab00` | `0x18008ab00` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_8abe0` | `0x0008abe0` | `0x18008abe0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_8acd0` | `0x0008acd0` | `0x18008acd0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_8ab00` | `0x0008ab20` | `0x18008ab20` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_8abe0` | `0x0008ac00` | `0x18008ac00` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_8acd0` | `0x0008acf0` | `0x18008acf0` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_8b2c0` | `0x0008b2e0` | `0x18008b2e0` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_8b5b0` | `0x0008b5d0` | `0x18008b5d0` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_8b740` | `0x0008b760` | `0x18008b760` | Tier0 & Containers |
@@ -8566,9 +8566,9 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `scenefilecache.dll` | `Tier0::Container_9cea0` | `0x0009cec0` | `0x18009cec0` | Tier0 & Containers |
 | `scenefilecache.dll` | `SceneFileCache::LogRoutine_9db80` | `0x0009dba0` | `0x18009dba0` | Scene & Choreography |
 | `scenefilecache.dll` | `KV3::SceneFileCache_Helper_9e0b0` | `0x0009e0d0` | `0x18009e0d0` | KeyValues3 & Serialization |
-| `scenefilecache.dll` | `Tier0::Container_9e470` | `0x0009e470` | `0x18009e470` | Tier0 & Containers |
-| `scenefilecache.dll` | `SceneFileCache::invalid_parameter_9e5a0` | `0x0009e5a0` | `0x18009e5a0` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::purecall_9e6b0` | `0x0009e6b0` | `0x18009e6b0` | Scene & Choreography |
+| `scenefilecache.dll` | `Tier0::Container_9e470` | `0x0009e490` | `0x18009e490` | Tier0 & Containers |
+| `scenefilecache.dll` | `SceneFileCache::invalid_parameter_9e5a0` | `0x0009e5c0` | `0x18009e5c0` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::purecall_9e6b0` | `0x0009e6d0` | `0x18009e6d0` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::range_check_failure_9e740` | `0x0009e760` | `0x18009e760` | Scene & Choreography |
 | `scenefilecache.dll` | `Tier0::Container_9f470` | `0x0009f490` | `0x18009f490` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_9f810` | `0x0009f830` | `0x18009f830` | Tier0 & Containers |
@@ -8576,12 +8576,12 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `scenefilecache.dll` | `Tier0::Container_9f890` | `0x0009f8b0` | `0x18009f8b0` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_9f8f0` | `0x0009f910` | `0x18009f910` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_9f970` | `0x0009f990` | `0x18009f990` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9fa10` | `0x0009fa10` | `0x18009fa10` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9fa10` | `0x0009fa30` | `0x18009fa30` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_9fa70` | `0x0009fa90` | `0x18009fa90` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_9fb10` | `0x0009fb10` | `0x18009fb10` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_9fb10` | `0x0009fb30` | `0x18009fb30` | Tier0 & Containers |
 | `scenefilecache.dll` | `CRT::Runtime_9fdd0` | `0x0009fdf0` | `0x18009fdf0` | CRT & Runtime |
 | `scenefilecache.dll` | `Tier0::Container_a0490` | `0x000a04b0` | `0x1800a04b0` | Tier0 & Containers |
-| `scenefilecache.dll` | `InstallSchemaBindings` | `0x000a0610` | `0x1800a0610` | Engine Interface |
+| `scenefilecache.dll` | `InstallSchemaBindings` | `0x000a0630` | `0x1800a0630` | Engine Interface |
 | `scenefilecache.dll` | `GetResourceManifests` | `0x000a0b20` | `0x1800a0b20` | Engine Interface |
 | `scenefilecache.dll` | `Tier0::Container_a13b0` | `0x000a13d0` | `0x1800a13d0` | Tier0 & Containers |
 | `scenefilecache.dll` | `Tier0::Container_a1770` | `0x000a1790` | `0x1800a1790` | Tier0 & Containers |
@@ -8590,7 +8590,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `scenefilecache.dll` | `Tier0::Container_a22f0` | `0x000a2310` | `0x1800a2310` | Tier0 & Containers |
 | `scenefilecache.dll` | `SceneFileCache::current_metadata_table_sta_a2450` | `0x000a2470` | `0x1800a2470` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::current_metadata_table_sta_a2550` | `0x000a2570` | `0x1800a2570` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::GetCurrentPackageId_a2d7c` | `0x000a2d7c` | `0x1800a2d7c` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::GetCurrentPackageId_a2d7c` | `0x000a2d9c` | `0x1800a2d9c` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::Access_violation_no_RTTI_dat_a4668` | `0x000a4688` | `0x1800a4688` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::static_a6448` | `0x000a6468` | `0x1800a6468` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::void_a7b7c` | `0x000a7b9c` | `0x1800a7b9c` | Scene & Choreography |
@@ -8599,19 +8599,19 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `scenefilecache.dll` | `SceneFileCache::void_a8cdc` | `0x000a8cfc` | `0x1800a8cfc` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::unknown_ecsu_a9280` | `0x000a92a0` | `0x1800a92a0` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::long_a947c` | `0x000a949c` | `0x1800a949c` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::noexcept_aa17c` | `0x000aa17c` | `0x1800aa17c` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::noexcept_aa17c` | `0x000aa19c` | `0x1800aa19c` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::operator_aa23c` | `0x000aa25c` | `0x1800aa25c` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::volatile_aacd0` | `0x000aacf0` | `0x1800aacf0` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::void_aaf88` | `0x000aafa8` | `0x1800aafa8` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::anonymous_namespace_ab54c` | `0x000ab56c` | `0x1800ab56c` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::C_abdf0` | `0x000abe10` | `0x1800abe10` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::NULL_ac39c` | `0x000ac39c` | `0x1800ac39c` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::NULL_ac39c` | `0x000ac3bc` | `0x1800ac3bc` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::void_ac8ec` | `0x000ac90c` | `0x1800ac90c` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::flat_ad06c` | `0x000ad06c` | `0x1800ad06c` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::flat_ad06c` | `0x000ad08c` | `0x1800ad08c` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::for_ad2ac` | `0x000ad2cc` | `0x1800ad2cc` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::for_ad328` | `0x000ad348` | `0x1800ad348` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::template_parameter_ad534` | `0x000ad554` | `0x1800ad554` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::CV_ad880` | `0x000ad880` | `0x1800ad880` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::CV_ad880` | `0x000ad8a0` | `0x1800ad8a0` | Scene & Choreography |
 | `scenefilecache.dll` | `CRT::Runtime_adb94` | `0x000adbb4` | `0x1800adbb4` | CRT & Runtime |
 | `scenefilecache.dll` | `CRT::Runtime_b1088` | `0x000b10a8` | `0x1800b10a8` | CRT & Runtime |
 | `scenefilecache.dll` | `CRT::Runtime_b10f0` | `0x000b1110` | `0x1800b1110` | CRT & Runtime |
@@ -8622,14 +8622,14 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `scenefilecache.dll` | `CRT::Runtime_b48d4` | `0x000b48f4` | `0x1800b48f4` | CRT & Runtime |
 | `scenefilecache.dll` | `CRT::Runtime_b4a50` | `0x000b4a70` | `0x1800b4a70` | CRT & Runtime |
 | `scenefilecache.dll` | `SceneFileCache::CorExitProcess_b525c` | `0x000b527c` | `0x1800b527c` | Scene & Choreography |
-| `scenefilecache.dll` | `CRT::Runtime_b679c` | `0x000b679c` | `0x1800b679c` | CRT & Runtime |
-| `scenefilecache.dll` | `CRT::Runtime_b6914` | `0x000b6914` | `0x1800b6914` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_b679c` | `0x000b67bc` | `0x1800b67bc` | CRT & Runtime |
+| `scenefilecache.dll` | `CRT::Runtime_b6914` | `0x000b6934` | `0x1800b6934` | CRT & Runtime |
 | `scenefilecache.dll` | `CRT::Runtime_b6f54` | `0x000b6f74` | `0x1800b6f74` | CRT & Runtime |
 | `scenefilecache.dll` | `SceneFileCache::AppPolicyGetProcessTerminati_b7114` | `0x000b7134` | `0x1800b7134` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::AreFileApisANSI_b716c` | `0x000b716c` | `0x1800b716c` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::AreFileApisANSI_b716c` | `0x000b718c` | `0x1800b718c` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::InitializeCriticalSectionEx_b71d0` | `0x000b71f0` | `0x1800b71f0` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::LCMapStringEx_b7240` | `0x000b7260` | `0x1800b7260` | Scene & Choreography |
-| `scenefilecache.dll` | `SceneFileCache::LocaleNameToLCID_b732c` | `0x000b732c` | `0x1800b732c` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::LocaleNameToLCID_b732c` | `0x000b734c` | `0x1800b734c` | Scene & Choreography |
 | `scenefilecache.dll` | `SceneFileCache::e_000_b8028` | `0x000b8048` | `0x1800b8048` | Scene & Choreography |
 | `scenefilecache.dll` | `CRT::Runtime_b8990` | `0x000b89b0` | `0x1800b89b0` | CRT & Runtime |
 | `scenefilecache.dll` | `SceneFileCache::expf_b8e40` | `0x000b8e60` | `0x1800b8e60` | Scene & Choreography |
@@ -8646,80 +8646,80 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `scenefilecache.dll` | `CRT::Runtime_be6b0` | `0x000be6d0` | `0x1800be6d0` | CRT & Runtime |
 | `scenefilecache.dll` | `CRT::Runtime_bf604` | `0x000bf624` | `0x1800bf624` | CRT & Runtime |
 | `scenefilecache.dll` | `CRT::Runtime_c0134` | `0x000c0154` | `0x1800c0154` | CRT & Runtime |
-| `scenefilecache.dll` | `SceneFileCache::log10_c0530` | `0x000c0530` | `0x1800c0530` | Scene & Choreography |
+| `scenefilecache.dll` | `SceneFileCache::log10_c0530` | `0x000c0550` | `0x1800c0550` | Scene & Choreography |
 | `scenefilecache.dll` | `Tier0::Container_c17c0` | `0x000c17e0` | `0x1800c17e0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6180` | `0x000c6180` | `0x1800c6180` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6270` | `0x000c6270` | `0x1800c6270` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6350` | `0x000c6350` | `0x1800c6350` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6430` | `0x000c6430` | `0x1800c6430` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6520` | `0x000c6520` | `0x1800c6520` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c65b0` | `0x000c65b0` | `0x1800c65b0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c65e0` | `0x000c65e0` | `0x1800c65e0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6610` | `0x000c6610` | `0x1800c6610` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6640` | `0x000c6640` | `0x1800c6640` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6680` | `0x000c6680` | `0x1800c6680` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6760` | `0x000c6760` | `0x1800c6760` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6790` | `0x000c6790` | `0x1800c6790` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c67c0` | `0x000c67c0` | `0x1800c67c0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c68a0` | `0x000c68a0` | `0x1800c68a0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6980` | `0x000c6980` | `0x1800c6980` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c69b0` | `0x000c69b0` | `0x1800c69b0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c69e0` | `0x000c69e0` | `0x1800c69e0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6ac0` | `0x000c6ac0` | `0x1800c6ac0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6ba0` | `0x000c6ba0` | `0x1800c6ba0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6bd0` | `0x000c6bd0` | `0x1800c6bd0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6c00` | `0x000c6c00` | `0x1800c6c00` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6c30` | `0x000c6c30` | `0x1800c6c30` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6c60` | `0x000c6c60` | `0x1800c6c60` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6ca0` | `0x000c6ca0` | `0x1800c6ca0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6d00` | `0x000c6d00` | `0x1800c6d00` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6df0` | `0x000c6df0` | `0x1800c6df0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6e20` | `0x000c6e20` | `0x1800c6e20` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6f00` | `0x000c6f00` | `0x1800c6f00` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c6f30` | `0x000c6f30` | `0x1800c6f30` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7010` | `0x000c7010` | `0x1800c7010` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c70f0` | `0x000c70f0` | `0x1800c70f0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7120` | `0x000c7120` | `0x1800c7120` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7200` | `0x000c7200` | `0x1800c7200` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c72e0` | `0x000c72e0` | `0x1800c72e0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7310` | `0x000c7310` | `0x1800c7310` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7340` | `0x000c7340` | `0x1800c7340` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c73b0` | `0x000c73b0` | `0x1800c73b0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c74b0` | `0x000c74b0` | `0x1800c74b0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7590` | `0x000c7590` | `0x1800c7590` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7670` | `0x000c7670` | `0x1800c7670` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c76a0` | `0x000c76a0` | `0x1800c76a0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7780` | `0x000c7780` | `0x1800c7780` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7860` | `0x000c7860` | `0x1800c7860` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7890` | `0x000c7890` | `0x1800c7890` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7990` | `0x000c7990` | `0x1800c7990` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7a70` | `0x000c7a70` | `0x1800c7a70` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7aa0` | `0x000c7aa0` | `0x1800c7aa0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7b80` | `0x000c7b80` | `0x1800c7b80` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7bc0` | `0x000c7bc0` | `0x1800c7bc0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7c20` | `0x000c7c20` | `0x1800c7c20` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7d00` | `0x000c7d00` | `0x1800c7d00` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7d30` | `0x000c7d30` | `0x1800c7d30` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7e20` | `0x000c7e20` | `0x1800c7e20` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7e70` | `0x000c7e70` | `0x1800c7e70` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7ec0` | `0x000c7ec0` | `0x1800c7ec0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c7fa0` | `0x000c7fa0` | `0x1800c7fa0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c8020` | `0x000c8020` | `0x1800c8020` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c8100` | `0x000c8100` | `0x1800c8100` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c8140` | `0x000c8140` | `0x1800c8140` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c8220` | `0x000c8220` | `0x1800c8220` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c8300` | `0x000c8300` | `0x1800c8300` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c8380` | `0x000c8380` | `0x1800c8380` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c83e0` | `0x000c83e0` | `0x1800c83e0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c84c0` | `0x000c84c0` | `0x1800c84c0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c84f0` | `0x000c84f0` | `0x1800c84f0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c8560` | `0x000c8560` | `0x1800c8560` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c8600` | `0x000c8600` | `0x1800c8600` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c8690` | `0x000c8690` | `0x1800c8690` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c86f0` | `0x000c86f0` | `0x1800c86f0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c8910` | `0x000c8910` | `0x1800c8910` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c89c0` | `0x000c89c0` | `0x1800c89c0` | Tier0 & Containers |
-| `scenefilecache.dll` | `Tier0::Container_c8b60` | `0x000c8b60` | `0x1800c8b60` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6180` | `0x000c61a0` | `0x1800c61a0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6270` | `0x000c6290` | `0x1800c6290` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6350` | `0x000c6370` | `0x1800c6370` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6430` | `0x000c6450` | `0x1800c6450` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6520` | `0x000c6540` | `0x1800c6540` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c65b0` | `0x000c65d0` | `0x1800c65d0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c65e0` | `0x000c6600` | `0x1800c6600` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6610` | `0x000c6630` | `0x1800c6630` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6640` | `0x000c6660` | `0x1800c6660` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6680` | `0x000c66a0` | `0x1800c66a0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6760` | `0x000c6780` | `0x1800c6780` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6790` | `0x000c67b0` | `0x1800c67b0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c67c0` | `0x000c67e0` | `0x1800c67e0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c68a0` | `0x000c68c0` | `0x1800c68c0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6980` | `0x000c69a0` | `0x1800c69a0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c69b0` | `0x000c69d0` | `0x1800c69d0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c69e0` | `0x000c6a00` | `0x1800c6a00` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6ac0` | `0x000c6ae0` | `0x1800c6ae0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6ba0` | `0x000c6bc0` | `0x1800c6bc0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6bd0` | `0x000c6bf0` | `0x1800c6bf0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6c00` | `0x000c6c20` | `0x1800c6c20` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6c30` | `0x000c6c50` | `0x1800c6c50` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6c60` | `0x000c6c80` | `0x1800c6c80` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6ca0` | `0x000c6cc0` | `0x1800c6cc0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6d00` | `0x000c6d20` | `0x1800c6d20` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6df0` | `0x000c6e10` | `0x1800c6e10` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6e20` | `0x000c6e40` | `0x1800c6e40` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6f00` | `0x000c6f20` | `0x1800c6f20` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c6f30` | `0x000c6f50` | `0x1800c6f50` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7010` | `0x000c7030` | `0x1800c7030` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c70f0` | `0x000c7110` | `0x1800c7110` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7120` | `0x000c7140` | `0x1800c7140` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7200` | `0x000c7220` | `0x1800c7220` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c72e0` | `0x000c7300` | `0x1800c7300` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7310` | `0x000c7330` | `0x1800c7330` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7340` | `0x000c7360` | `0x1800c7360` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c73b0` | `0x000c73d0` | `0x1800c73d0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c74b0` | `0x000c74d0` | `0x1800c74d0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7590` | `0x000c75b0` | `0x1800c75b0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7670` | `0x000c7690` | `0x1800c7690` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c76a0` | `0x000c76c0` | `0x1800c76c0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7780` | `0x000c77a0` | `0x1800c77a0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7860` | `0x000c7880` | `0x1800c7880` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7890` | `0x000c78b0` | `0x1800c78b0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7990` | `0x000c79b0` | `0x1800c79b0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7a70` | `0x000c7a90` | `0x1800c7a90` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7aa0` | `0x000c7ac0` | `0x1800c7ac0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7b80` | `0x000c7ba0` | `0x1800c7ba0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7bc0` | `0x000c7be0` | `0x1800c7be0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7c20` | `0x000c7c40` | `0x1800c7c40` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7d00` | `0x000c7d20` | `0x1800c7d20` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7d30` | `0x000c7d50` | `0x1800c7d50` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7e20` | `0x000c7e40` | `0x1800c7e40` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7e70` | `0x000c7e90` | `0x1800c7e90` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7ec0` | `0x000c7ee0` | `0x1800c7ee0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c7fa0` | `0x000c7fc0` | `0x1800c7fc0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c8020` | `0x000c8040` | `0x1800c8040` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c8100` | `0x000c8120` | `0x1800c8120` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c8140` | `0x000c8160` | `0x1800c8160` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c8220` | `0x000c8240` | `0x1800c8240` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c8300` | `0x000c8320` | `0x1800c8320` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c8380` | `0x000c83a0` | `0x1800c83a0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c83e0` | `0x000c8400` | `0x1800c8400` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c84c0` | `0x000c84e0` | `0x1800c84e0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c84f0` | `0x000c8510` | `0x1800c8510` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c8560` | `0x000c8580` | `0x1800c8580` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c8600` | `0x000c8620` | `0x1800c8620` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c8690` | `0x000c86b0` | `0x1800c86b0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c86f0` | `0x000c8710` | `0x1800c8710` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c8910` | `0x000c8930` | `0x1800c8930` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c89c0` | `0x000c89e0` | `0x1800c89e0` | Tier0 & Containers |
+| `scenefilecache.dll` | `Tier0::Container_c8b60` | `0x000c8b80` | `0x1800c8b80` | Tier0 & Containers |
 | `host.dll` | `Tier0::Container_16a0` | `0x000016a0` | `0x1800016a0` | Tier0 & Containers |
 | `host.dll` | `Tier0::Container_16f0` | `0x000016f0` | `0x1800016f0` | Tier0 & Containers |
 | `host.dll` | `Tier0::Container_1770` | `0x00001770` | `0x180001770` | Tier0 & Containers |
@@ -23593,6 +23593,109 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `client.dll` | `CWeaponRecoilPattern::GenerateRecoilTable` | `0x007caab0` | `0x1807caab0` | Weapon Accuracy & Recoil |
 | `client.dll` | `CPlayer_AimPunchServices::EvaluateAimPunchDecay` | `0x0084daf0` | `0x18084daf0` | Weapon Accuracy & Recoil |
 | `client.dll` | `C_CSWeaponBase::ApplyRecoilKick` | `0x00822870` | `0x180822870` | Weapon Accuracy & Recoil |
+| `v8system.dll` | `CV8System::RemovePromiseRejectCallback` | `0x000024f0` | `0x1800024f0` | Scripting & VM |
+| `v8system.dll` | `CV8System::LowMemoryNotification` | `0x000029b0` | `0x1800029b0` | Scripting & VM |
+| `v8system.dll` | `CV8System::GetTier` | `0x00002690` | `0x180002690` | Scripting & VM |
+| `vscript.dll` | `CLuaVM::Disable` | `0x0000e7d0` | `0x18000e7d0` | Scripting & VM |
+| `vscript.dll` | `CLuaVM::GetLanguageName` | `0x0000dd90` | `0x18000dd90` | Scripting & VM |
+| `vscript.dll` | `CLuaVM::CompileScript_NoWait` | `0x0000f0f0` | `0x18000f0f0` | Scripting & VM |
+| `vscript.dll` | `CLuaVM::GetCurrentScope` | `0x0000f2a0` | `0x18000f2a0` | Scripting & VM |
+| `vscript.dll` | `CLuaVM::ReleaseScope` | `0x0000eba0` | `0x18000eba0` | Scripting & VM |
+| `vscript.dll` | `CLuaVM::ReleaseFunction` | `0x0000f4a0` | `0x18000f4a0` | Scripting & VM |
+| `vscript.dll` | `CLuaVM::SetOutputCallback` | `0x0000e7e0` | `0x18000e7e0` | Scripting & VM |
+| `vscript.dll` | `CLuaVM::SetErrorCallback` | `0x0000e7f0` | `0x18000e7f0` | Scripting & VM |
+| `vscript.dll` | `CLuaVM::TypeToString` | `0x0000cae0` | `0x18000cae0` | Scripting & VM |
+| `server.dll` | `CNavMesh::LoadFromBuffer` | `0x014cac00` | `0x1814cac00` | Navigation & Pathfinding |
+| `server.dll` | `CNavMeshData::LoadPolygons` | `0x015424c0` | `0x1815424c0` | Navigation & Pathfinding |
+| `server.dll` | `CNavArea::LoadData` | `0x014c9f00` | `0x1814c9f00` | Navigation & Pathfinding |
+| `server.dll` | `CNavArea::LoadGeometry` | `0x014cba20` | `0x1814cba20` | Navigation & Pathfinding |
+| `server.dll` | `CNavArea::PostLoad` | `0x014cc3b0` | `0x1814cc3b0` | Navigation & Pathfinding |
+| `server.dll` | `CNavLadder::Load` | `0x014f4a00` | `0x1814f4a00` | Navigation & Pathfinding |
+| `server.dll` | `CNavMesh::ForAllAreasOverlappingExtent` | `0x014adb80` | `0x1814adb80` | Navigation & Pathfinding |
+| `server.dll` | `CNavMesh::GetNavAreaOverlapping` | `0x014af3f0` | `0x1814af3f0` | Navigation & Pathfinding |
+| `server.dll` | `CCSBot::Update` | `0x002e6000` | `0x1802e6000` | Tactical Agent AI |
+| `server.dll` | `CCSBot::ComputePath` | `0x002bed70` | `0x1802bed70` | Tactical Agent AI |
+| `server.dll` | `CCSBot::UpdatePathMovement` | `0x002e90a0` | `0x1802e90a0` | Tactical Agent AI |
+| `server.dll` | `Path::ComputeInternal` | `0x010b2f90` | `0x1810b2f90` | Navigation & Pathfinding |
+| `pulse_system.dll` | `PulseExecuteInstruction` | `0x000b3d60` | `0x1800b3d60` | Scripting & VM |
+| `pulse_system.dll` | `CPulseExecCursor_Execute` | `0x00055bd0` | `0x180055bd0` | Scripting & VM |
+| `pulse_system.dll` | `CPulseExecCursor_JumpToInstruction` | `0x000515b0` | `0x1800515b0` | Scripting & VM |
+| `pulse_system.dll` | `CPulseExecCursor_CallAsyncFire` | `0x0004fae0` | `0x18004fae0` | Scripting & VM |
+| `pulse_system.dll` | `CPulseExecCursor_CreateChildCursorOutflow` | `0x0004d7e0` | `0x18004d7e0` | Scripting & VM |
+| `pulse_system.dll` | `CPulseExecCursor_ReturnValue` | `0x00050850` | `0x180050850` | Scripting & VM |
+| `pulse_system.dll` | `CPulseExecCursor_Terminate` | `0x000505a0` | `0x1800505a0` | Scripting & VM |
+| `soundsystem.dll` | `CSosOperatorStack::Execute` | `0x001baec0` | `0x1801baec0` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorStack::BuildExecutionTable` | `0x001ba810` | `0x1801ba810` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorFloat::Execute` | `0x000ed200` | `0x1800ed200` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorCurve4::Execute` | `0x000fbf80` | `0x1800fbf80` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorDBToGain::Execute` | `0x0011abd0` | `0x18011abd0` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorClampFloat::Execute` | `0x00119220` | `0x180119220` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorMathAverage8::Execute` | `0x0011a0e0` | `0x18011a0e0` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorCalcDoppler::Execute` | `0x0011e990` | `0x18011e990` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorDistance::Execute` | `0x000f3fa0` | `0x1800f3fa0` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorOcclusion::Execute` | `0x0013d520` | `0x18013d520` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorOcclusion2::Execute` | `0x0013e4b0` | `0x18013e4b0` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorStackControl::Execute` | `0x0015d210` | `0x18015d210` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorSoundEventParam::Execute` | `0x00174c40` | `0x180174c40` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorSteamAudio::Execute` | `0x0017da80` | `0x18017da80` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorSteamAudioReverb::Execute` | `0x0017ee80` | `0x18017ee80` | Audio & Acoustics |
+| `soundsystem.dll` | `CSosOperatorVMixInput::Execute` | `0x001a3780` | `0x1801a3780` | Audio & Acoustics |
+| `steamaudio.dll` | `CSteamAudio::EvaluatePathing` | `0x0006a410` | `0x18006a410` | Audio & Acoustics |
+| `steamaudio.dll` | `CSteamAudio::EvaluateDirectOcclusion` | `0x0006af70` | `0x18006af70` | Audio & Acoustics |
+| `client.dll` | `CDepthPyramidComputeRenderer::RenderMultiPass` | `0x01215820` | `0x181215820` | Rendering & Math |
+| `client.dll` | `CRenderingPipelineCsgo::SetupDepthPyramid` | `0x011d89ca` | `0x1811d89ca` | Rendering & Math |
+| `client.dll` | `CSmokeVoxelGrid::IsVoxelDense6Tap` | `0x007c45f0` | `0x1807c45f0` | Rendering & Math |
+| `client.dll` | `C_SmokeGrenadeProjectile::DeserializeVoxelFrameData` | `0x007c82d7` | `0x1807c82d7` | Rendering & Math |
+| `client.dll` | `CSmokeVolumeSceneObjectDesc::DrawMask` | `0x00d1f050` | `0x180d1f050` | Rendering & Math |
+| `scenesystem.dll` | `CSceneSystem::InitGfxObjects` | `0x000c07e0` | `0x1800c07e0` | Rendering & Math |
+| `scenesystem.dll` | `CSceneSystem::CreateOcclusionProxyBuffers` | `0x000be870` | `0x1800be870` | Rendering & Math |
+| `panorama.dll` | `Panorama::CUIPanel::DesiredLayoutSizeTraverse` | `0x000fcb60` | `0x1800fcb60` | UI & Panorama |
+| `panorama.dll` | `Panorama::CUIPanel::LayoutTraverse` | `0x000ff330` | `0x1800ff330` | UI & Panorama |
+| `panorama.dll` | `Panorama::CUIPanel::AdjustPositionForAlignment` | `0x00100030` | `0x180100030` | UI & Panorama |
+| `panorama.dll` | `Panorama::CUIPanel::LayoutChildren` | `0x00100670` | `0x180100670` | UI & Panorama |
+| `panorama.dll` | `Panorama::CUIPanel::ApplyStyles` | `0x000f0d80` | `0x1800f0d80` | UI & Panorama |
+| `panorama.dll` | `Panorama::CUIPanel::MatchSelectors` | `0x000f1f90` | `0x1800f1f90` | UI & Panorama |
+| `panorama.dll` | `Panorama::CTopLevelWindow::PerformLayout` | `0x001161f0` | `0x1801161f0` | UI & Panorama |
+| `panorama.dll` | `Panorama::CPanelStyle::CascadeProperties` | `0x00160bb0` | `0x180160bb0` | UI & Panorama |
+| `panorama.dll` | `Panorama::CStyleSymbol::Register` | `0x0016d860` | `0x18016d860` | UI & Panorama |
+| `panorama.dll` | `Panorama::CPanelStyle::LookupProperty` | `0x00192e80` | `0x180192e80` | UI & Panorama |
+| `panorama.dll` | `Panorama::CUIEngine::DispatchEventJS` | `0x000a5850` | `0x1800a5850` | UI & Panorama |
+| `panorama.dll` | `Panorama::CUIEngine::DispatchEvent` | `0x000bd040` | `0x1800bd040` | UI & Panorama |
+| `panorama.dll` | `Panorama::CUIEngine::DispatchEventInternal` | `0x000bd0c0` | `0x1800bd0c0` | UI & Panorama |
+| `engine2.dll` | `CDemoFile::ReadMessageType` | `0x001ff800` | `0x1801ff800` | Demo & Replay |
+| `engine2.dll` | `CDemoFile::ReadMessage` | `0x001ff920` | `0x1801ff920` | Demo & Replay |
+| `engine2.dll` | `CDemoFile::ReadDemoHeader` | `0x00200290` | `0x180200290` | Demo & Replay |
+| `engine2.dll` | `CDemoFile::Open` | `0x00200960` | `0x180200960` | Demo & Replay |
+| `engine2.dll` | `CDemoPlayer::SkipToTick` | `0x00029500` | `0x180029500` | Demo & Replay |
+| `engine2.dll` | `CDemoPlayer::InternalReadPacket` | `0x0002bc80` | `0x18002bc80` | Demo & Replay |
+| `engine2.dll` | `CDemoPlayer::ReadNextDemoCommand` | `0x0002d540` | `0x18002d540` | Demo & Replay |
+| `engine2.dll` | `CDemoPlayer::StartPlayback` | `0x00033c00` | `0x180033c00` | Demo & Replay |
+| `engine2.dll` | `CDemoRecorder::ParseMessage` | `0x00028290` | `0x180028290` | Demo & Replay |
+| `engine2.dll` | `CDemoRecorder::WriteNetMessage` | `0x00028a90` | `0x180028a90` | Demo & Replay |
+| `engine2.dll` | `CNetworkStringTable::ReadUserDataSize` | `0x00106ee0` | `0x180106ee0` | StringTables & Serialization |
+| `engine2.dll` | `CNetworkStringTableClient::ParseUpdate` | `0x001072c0` | `0x1801072c0` | StringTables & Serialization |
+| `engine2.dll` | `CNetworkStringTable::AddString` | `0x00107fc0` | `0x180107fc0` | StringTables & Serialization |
+| `engine2.dll` | `CNetworkStringTableContainer::CreateStringTable` | `0x00109510` | `0x180109510` | StringTables & Serialization |
+| `engine2.dll` | `CNetworkStringTableItem::SetUserData` | `0x0010cd30` | `0x18010cd30` | StringTables & Serialization |
+| `vphysics2.dll` | `CRnWorld::SolveTOIBodies` | `0x002001b0` | `0x1802001b0` | Physics & Collision |
+| `vphysics2.dll` | `CRnBody::SolveTOI` | `0x001be330` | `0x1801be330` | Physics & Collision |
+| `vphysics2.dll` | `CRnWorld::Collide` | `0x001f6980` | `0x1801f6980` | Physics & Collision |
+| `vphysics2.dll` | `CRnDistanceJoint::LoadVelocityConstraints` | `0x00225b10` | `0x180225b10` | Physics & Collision |
+| `vphysics2.dll` | `CRnPulleyJoint::LoadVelocityConstraints` | `0x00227830` | `0x180227830` | Physics & Collision |
+| `vphysics2.dll` | `CRnGenericJoint::LoadVelocityConstraints` | `0x00231950` | `0x180231950` | Physics & Collision |
+| `vphysics2.dll` | `RnInvertEffectiveMass3x3` | `0x0020a4e0` | `0x18020a4e0` | Physics & Collision |
+| `vphysics2.dll` | `CRnNullJoint::LoadVelocityConstraints` | `0x00313b30` | `0x180313b30` | Physics & Collision |
+| `networksystem.dll` | `CFieldPathHuffman::Init` | `0x001cfe60` | `0x1801cfe60` | Delta Compression |
+| `networksystem.dll` | `CFieldPathHuffman::BuildTree` | `0x001d0100` | `0x1801d0100` | Delta Compression |
+| `networksystem.dll` | `CFieldPathHuffman::AssignCodes` | `0x001d2180` | `0x1801d2180` | Delta Compression |
+| `networksystem.dll` | `GetFieldPathOpName` | `0x001d2530` | `0x1801d2530` | Delta Compression |
+| `networksystem.dll` | `QuantizedFloat::Decode` | `0x000d76b0` | `0x1800d76b0` | Delta Compression |
+| `networksystem.dll` | `ReadBitVec3Normal` | `0x000d9d20` | `0x1800d9d20` | Delta Compression |
+| `networksystem.dll` | `ReadBitQAngle` | `0x000dacb0` | `0x1800dacb0` | Delta Compression |
+| `engine2.dll` | `CEntityReadInfo::NextUpdate` | `0x00045bb0` | `0x180045bb0` | Networking & Wire Protocol |
+| `engine2.dll` | `CEntityReadInfo::SkipEnterPVS` | `0x00046010` | `0x180046010` | Networking & Wire Protocol |
+| `engine2.dll` | `CNetworkGameClient::ReadPacketEntities` | `0x0008a780` | `0x18008a780` | Networking & Wire Protocol |
+| `engine2.dll` | `CBitRead::ReadUBitVarInternal` | `0x00401400` | `0x180401400` | Networking & Wire Protocol |
 | `animationsystem.dll` | `AnimationSystem::LogRoutine_1660` | `0x00001660` | `0x180001660` | Animation & Audio |
 | `animationsystem.dll` | `AnimationSystem::Force_BatchAnimationDecode_t_16a0` | `0x000016a0` | `0x1800016a0` | Animation & Audio |
 | `animationsystem.dll` | `Tier0::Container_1750` | `0x00001750` | `0x180001750` | Tier0 & Containers |

@@ -194,6 +194,25 @@ public:
         WriteVarUInt32(encoded);
     }
 
+    /**
+     * @brief Encodes an unsigned 32-bit integer using Source 2 UBitVar (6-bit header + 0/4/8/28 extra bits).
+     * Provenance: engine2.dll @ 0x180401400 (inverse of CBitRead::ReadUBitVarInternal).
+     */
+    void WriteUBitVar(uint32_t val) {
+        if (val < 16) {
+            WriteUBits(val, 6);
+        } else if (val < 256) {
+            WriteUBits((val & 0x0Fu) | 0x10u, 6);
+            WriteUBits(val >> 4, 4);
+        } else if (val < 4096) {
+            WriteUBits((val & 0x0Fu) | 0x20u, 6);
+            WriteUBits(val >> 4, 8);
+        } else {
+            WriteUBits((val & 0x0Fu) | 0x30u, 6);
+            WriteUBits(val >> 4, 28);
+        }
+    }
+
     void WriteQuantizedFloat(float value, float minVal, float maxVal, size_t bitCount) {
         assert(bitCount >= 1 && bitCount <= 32);
         float clamped = std::clamp(value, minVal, maxVal);
@@ -293,6 +312,20 @@ public:
         return static_cast<int32_t>((raw >> 1) ^ (-(static_cast<int32_t>(raw & 1))));
     }
 
+    /**
+     * @brief Decodes a Source 2 UBitVar (6-bit header + 0/4/8/28 extra bits).
+     * Provenance: engine2.dll @ 0x180401400 (CBitRead::ReadUBitVarInternal).
+     */
+    uint32_t ReadUBitVar() {
+        const uint32_t ret = ReadUBits(6);
+        const uint32_t selector = (ret >> 4) & 3u;
+        if (selector == 0) {
+            return ret;
+        }
+        const size_t extraBits = (selector == 1) ? 4u : ((selector == 2) ? 8u : 28u);
+        return (ReadUBits(extraBits) << 4) | (ret & 0x0Fu);
+    }
+
     float ReadQuantizedFloat(float minVal, float maxVal, size_t bitCount) {
         assert(bitCount >= 1 && bitCount <= 32);
         uint32_t quantized = ReadUBits(bitCount);
@@ -357,11 +390,30 @@ private:
 // 4. Complete 40-Operation FieldPath Huffman Codec & Virtual Machine
 // ============================================================================
 
+inline constexpr uint8_t QFLOAT_ENCODE_LOW     = 0x01; // 1-bit flag for exact lowValue (networksystem.dll @ 0x1800d76b0)
+inline constexpr uint8_t QFLOAT_ENCODE_HIGH    = 0x02; // 1-bit flag for exact highValue
+inline constexpr uint8_t QFLOAT_ENCODE_ZERO    = 0x04; // 1-bit flag for exact 0.0f
+inline constexpr uint8_t QFLOAT_ENCODE_NOSCALE = 0x08; // Raw 32-bit IEEE-754 float
+
 struct HuffmanCode {
-    uint32_t code{0};
-    uint8_t bitLength{0};
+    uint32_t code{0};     // LSB-first bit sequence (bit 0 is first bit on wire)
+    uint8_t bitLength{0}; // Code length in bits (1..17)
 };
 
+struct HuffmanTreeNode {
+    int32_t left{-1};
+    int32_t right{-1};
+    int32_t symbol{-1};
+};
+
+/**
+ * @brief 40-Operation FieldPath Huffman Codec reconstructed from networksystem.dll.
+ * Provenance:
+ *   - networksystem.dll @ 0x1801cfe60 (40-op static weights)
+ *   - networksystem.dll @ 0x1801d0100 (min-heap Huffman tree builder)
+ *   - networksystem.dll @ 0x1801d2377 (heap tie-breaker: smaller weight, then larger sequence num)
+ *   - networksystem.dll @ 0x1801d2180 (LSB-first code assignment: 0=left, 1=right)
+ */
 class FieldPathHuffmanCodec {
 public:
     FieldPathHuffmanCodec();
@@ -375,7 +427,9 @@ public:
 
 private:
     void BuildCanonicalTable();
-    HuffmanCode m_CodeTable[40];
+    HuffmanCode m_CodeTable[40]{};
+    std::vector<HuffmanTreeNode> m_TreeNodes;
+    int32_t m_RootNode{-1};
 };
 
 /**
@@ -544,8 +598,8 @@ public:
     static uint32_t ReadEntityIndexDelta(CBitReadStream& stream, uint32_t prevIndex);
     static void WriteEntityIndexDelta(CBitWriteStream& stream, uint32_t currentIndex, uint32_t prevIndex);
 
-    static EntityDeltaHeader ReadEntityHeader(CBitReadStream& stream, uint32_t prevIndex, bool isDelta);
-    static void WriteEntityHeader(CBitWriteStream& stream, const EntityDeltaHeader& header, uint32_t prevIndex, bool isDelta);
+    static EntityDeltaHeader ReadEntityHeader(CBitReadStream& stream, uint32_t prevIndex, bool isDelta, uint32_t classIdBits = 0);
+    static void WriteEntityHeader(CBitWriteStream& stream, const EntityDeltaHeader& header, uint32_t prevIndex, bool isDelta, uint32_t classIdBits = 0);
 
     [[nodiscard]] uint32_t GetServerTick() const noexcept { return m_nServerTick; }
 

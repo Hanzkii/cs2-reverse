@@ -395,6 +395,78 @@ struct CcdResult_t {
     int iterations{0};
 };
 
+/**
+ * @brief Rubikon TOI Conservative Advancement return status (vphysics2.dll @ 0x1802dddd0).
+ */
+enum class RnTOIStatus : uint32_t {
+    CONVERGED          = 0,
+    INITIAL_PENETRATION = 2,
+    INITIAL_CONTACT    = 3,
+    MISS               = 4
+};
+
+struct RnTOIResult_t {
+    RnTOIStatus status{RnTOIStatus::MISS};
+    float toi{1.0f};
+    Vector3 contactNormal{0.0f, 0.0f, 0.0f};
+    Vector3 contactPointA{0.0f, 0.0f, 0.0f};
+    Vector3 contactPointB{0.0f, 0.0f, 0.0f};
+    int iterations{0};
+};
+
+/**
+ * @brief 80-byte MotionPair_t for continuous SLERP/LERP TOI queries (vphysics2.dll @ 0x1802dddd0).
+ */
+struct alignas(16) RnMotionPair_t {
+    float q0[4]{0.0f, 0.0f, 0.0f, 1.0f};       // +0x00: Initial orientation quaternion (x,y,z,w)
+    float q1[4]{0.0f, 0.0f, 0.0f, 1.0f};       // +0x10: Final orientation quaternion (x,y,z,w)
+    float localCenter[4]{0.0f, 0.0f, 0.0f, 0.0f}; // +0x20: Local center of mass offset
+    float pos0[4]{0.0f, 0.0f, 0.0f, 0.0f};     // +0x30: Initial world position
+    float pos1[4]{0.0f, 0.0f, 0.0f, 0.0f};     // +0x40: Final world position
+};
+static_assert(sizeof(RnMotionPair_t) == 0x50, "RnMotionPair_t must be 80 bytes (0x50)");
+
+// ============================================================================
+// 5b. Rubikon PGS Constraint Solver Data Structures
+//     Provenance: vphysics2.dll @ 0x180225b10, 0x180227830, 0x180230cc0, 0x180231950
+// ============================================================================
+
+/**
+ * @brief 192-byte (0xC0) Rubikon solver body state (vphysics2.dll @ 0x180225b10).
+ */
+struct alignas(16) RnSolverBody_t {
+    Vector3 linearVelocity{0.0f, 0.0f, 0.0f};     // +0x00
+    Vector3 angularVelocity{0.0f, 0.0f, 0.0f};    // +0x0C
+    Matrix3x3 invWorldInertia{};                  // +0x18..+0x3B (36 bytes)
+    uint8_t pad3C[0x40]{};                        // +0x3C..+0x7B (includes orientation quat at +0x60)
+    Vector3 worldCenterOfMass{0.0f, 0.0f, 0.0f};  // +0x7C
+    float invMass{0.0f};                          // +0x88
+    float scale{1.0f};                            // +0x8C
+    uint8_t pad90[0x30]{};                        // +0x90..+0xBF
+};
+static_assert(sizeof(RnSolverBody_t) == 0xC0, "RnSolverBody_t must be 192 bytes (0xC0)");
+
+/**
+ * @brief 120-byte (0x78) Rubikon PGS constraint Jacobian row (vphysics2.dll @ 0x180227830).
+ */
+struct RnConstraintJacobianRow_t {
+    Vector3 jLinA{0.0f, 0.0f, 0.0f};              // +0x00 (pfVar16[0..2])
+    Vector3 jAngA{0.0f, 0.0f, 0.0f};              // +0x0C (pfVar16[3..5])
+    Vector3 jLinB{0.0f, 0.0f, 0.0f};              // +0x18 (pfVar16[6..8])
+    Vector3 jAngB{0.0f, 0.0f, 0.0f};              // +0x24 (pfVar16[9..11])
+    float bias{0.0f};                             // +0x30 (pfVar16[12])
+    float gamma{0.0f};                            // +0x34 (pfVar16[13])
+    float accumulatedImpulse{0.0f};               // +0x38 (pfVar16[14])
+    float invEffectiveMass{0.0f};                 // +0x3C (pfVar16[15])
+    float minImpulse{-3.4028235e+38f};            // +0x40 (pfVar16[16])
+    float maxImpulse{ 3.4028235e+38f};            // +0x44 (pfVar16[17])
+    Vector3 invMassJLinA{0.0f, 0.0f, 0.0f};       // +0x48 (pfVar16[18..20])
+    Vector3 invInertiaJAngA{0.0f, 0.0f, 0.0f};    // +0x54 (pfVar16[21..23])
+    Vector3 invMassJLinB{0.0f, 0.0f, 0.0f};       // +0x60 (pfVar16[24..26])
+    Vector3 invInertiaJAngB{0.0f, 0.0f, 0.0f};    // +0x6C (pfVar16[27..29])
+};
+static_assert(sizeof(RnConstraintJacobianRow_t) == 0x78, "RnConstraintJacobianRow_t must be 120 bytes (0x78)");
+
 // ============================================================================
 // 6. Rubikon Collision Filtering Bitmasks & Groups
 // ============================================================================
@@ -479,7 +551,13 @@ enum class CollisionGroup_t : uint32_t {
 
 class CRubikonCollision {
 public:
-    static constexpr float kSkinMargin = 0.03125f; // 1/32th of an inch Source 2 standard skin
+    static constexpr float kSkinMargin = 0.03125f;         // 1/32th of an inch Source 2 standard skin (vphysics2.dll @ 0x1802544a0)
+    static constexpr float kTOIContactOffset = 0.09375f;   // 3/32" TOI margin offset (vphysics2.dll @ 0x1802dddd0)
+    static constexpr float kTOIConvergenceBand = 0.0078125f; // 1/128" TOI contact band (vphysics2.dll @ 0x1802dddd0)
+    static constexpr float kTOIRootTolerance = 0.00078125f;  // 1/1280" TOI secant/bisection tolerance (vphysics2.dll @ 0x1802dddd0)
+    static constexpr float kPulleyMinSegment = 0.3125f;    // 5/16" minimum pulley rope segment (vphysics2.dll @ 0x180227830)
+    static constexpr float kTwoPi = 6.2831855f;            // 2*pi angular frequency factor (vphysics2.dll @ 0x180225b10)
+    static constexpr float kEffMassSingularitySq = 1.17549435e-35f; // Effective mass singularity guard (vphysics2.dll @ 0x180230cc0)
 
     /**
      * @brief Ray vs Box intersection with Rubikon skin expansion.
@@ -492,6 +570,13 @@ public:
     static RayCastResult SweepSphereAgainstCapsule(
         const Vector3& sphereStart, const Vector3& sphereEnd, float sphereRadius,
         const Vector3& capP0, const Vector3& capP1, float capRadius);
+
+    /**
+     * @brief Analytical swept sphere vs stationary capsule (vphysics2.dll @ 0x18016caf0).
+     */
+    static RayCastResult CapsuleSweepExact(
+        const Vector3& sphereStart, const Vector3& delta, float combinedRadius,
+        const Vector3& capP0, const Vector3& capP1);
 
     /**
      * @brief Traverses a Rubikon BVH tree node array against a ray.
@@ -519,6 +604,43 @@ public:
         const ISupportShape& shapeA, const Vector3& linearVelA,
         const ISupportShape& shapeB, const Vector3& linearVelB,
         float dt = 1.0f, float contactTolerance = 1e-3f, int maxIterations = 32);
+
+    /**
+     * @brief Rubikon TOI solver with 0.09375f/0.0078125f/0.00078125f tolerances and secant/bisection root-finding (vphysics2.dll @ 0x1802dddd0).
+     */
+    static RnTOIResult_t SolveConservativeAdvancementTOI(
+        const ISupportShape& shapeA, float radiusA, const Vector3& deltaA,
+        const ISupportShape& shapeB, float radiusB, const Vector3& deltaB,
+        float maxTOI = 1.0f, int maxIterations = 32);
+
+    /**
+     * @brief Builds a soft-spring / hard-limit distance constraint row (vphysics2.dll @ 0x180225b10).
+     */
+    static bool BuildDistanceConstraintRow(
+        RnSolverBody_t& bodyA, const Vector3& localAnchorA,
+        RnSolverBody_t& bodyB, const Vector3& localAnchorB,
+        float minDist, float maxDist,
+        float frequencyHz, float dampingRatio, float dt,
+        float accumulatedImpulse, bool warmStart,
+        RnConstraintJacobianRow_t& outRow) noexcept;
+
+    /**
+     * @brief Builds an angular limit constraint row with Baumgarte/softness (vphysics2.dll @ 0x180230cc0).
+     */
+    static void BuildAngularLimitRow(
+        const RnSolverBody_t& bodyA, const Vector3& rA,
+        const RnSolverBody_t& bodyB, const Vector3& rB,
+        const Vector3& axis, float invMassScaleA, float invMassScaleB,
+        float angularError, float baumgarteBeta, float dt,
+        float minImpulse, float maxImpulse,
+        RnConstraintJacobianRow_t& outRow) noexcept;
+
+    /**
+     * @brief Solves a single 120-byte Jacobian row via Projected Gauss-Seidel (PGS).
+     */
+    static float SolveConstraintRowPGS(
+        RnSolverBody_t& bodyA, RnSolverBody_t& bodyB,
+        RnConstraintJacobianRow_t& row) noexcept;
 
     /**
      * @brief Swept capsule continuous collision query against stationary or moving capsule.

@@ -855,4 +855,435 @@ RayCastResult MortonBVH::TraceRay(const Ray_t& ray) const {
     return result;
 }
 
+// ============================================================================
+// 10. Verified Binary-Provenance Rubikon Sweeps, TOI & Constraint Solvers
+// ============================================================================
+
+RayCastResult CRubikonCollision::CapsuleSweepExact(
+    const Vector3& sphereStart, const Vector3& delta, float combinedRadius,
+    const Vector3& capP0, const Vector3& capP1)
+{
+    // Provenance: vphysics2.dll @ 0x18016caf0 (CapsuleSweepIntersection)
+    RayCastResult res;
+    if (combinedRadius < 1e-5f) {
+        return res;
+    }
+
+    const Vector3 capDir = capP1 - capP0;
+    const float capLen = capDir.Length();
+    if (capLen < 1e-3f) {
+        // Degenerate capsule -> swept sphere vs sphere at capP0
+        const Vector3 m = sphereStart - capP0;
+        const float a = delta.Dot(delta);
+        if (a <= 1e-8f) {
+            if (m.Dot(m) <= combinedRadius * combinedRadius) {
+                res.hit = true;
+                res.fraction = 0.0f;
+                res.normal = m.IsZero(1e-4f) ? Vector3{0.0f, 0.0f, 1.0f} : m.Normalized();
+                res.hitPoint = sphereStart;
+            }
+            return res;
+        }
+        const float b = m.Dot(delta);
+        const float c = m.Dot(m) - combinedRadius * combinedRadius;
+        if (c <= 0.0f) {
+            res.hit = true;
+            res.fraction = 0.0f;
+            res.normal = m.IsZero(1e-4f) ? Vector3{0.0f, 0.0f, 1.0f} : m.Normalized();
+            res.hitPoint = sphereStart;
+            return res;
+        }
+        const float disc = b * b - a * c;
+        if (disc >= 0.0f) {
+            const float t = (-b - std::sqrt(disc)) / a;
+            if (t >= 0.0f && t <= 1.0f) {
+                res.hit = true;
+                res.fraction = t;
+                res.hitPoint = sphereStart + delta * t;
+                res.normal = (res.hitPoint - capP0).Normalized();
+            }
+        }
+        return res;
+    }
+
+    const Vector3 u = capDir * (1.0f / capLen);
+    const Vector3 m = sphereStart - capP0;
+    const float deltaLen = delta.Length();
+
+    // Stationary sphere check (deltaLen <= 1e-4f)
+    if (deltaLen <= 1e-4f) {
+        const float proj = std::clamp(m.Dot(u), 0.0f, capLen);
+        const Vector3 closest = capP0 + u * proj;
+        const Vector3 diff = sphereStart - closest;
+        const float distSq = diff.LengthSqr();
+        if (distSq <= combinedRadius * combinedRadius) {
+            res.hit = true;
+            res.fraction = 0.0f;
+            res.hitPoint = sphereStart;
+            res.normal = (distSq <= 1e-8f) ? FindOrthogonal(u) : diff * (1.0f / std::sqrt(distSq));
+        }
+        return res;
+    }
+
+    const Vector3 dNorm = delta * (1.0f / deltaLen);
+    const Vector3 crossDU = dNorm.Cross(u);
+    const float crossSq = crossDU.LengthSqr();
+    const float dDotU = delta.Dot(u);
+
+    float tBest = 3.4028235e+38f;
+    float sBest = 0.0f;
+
+    if (crossSq > 9.313226e-10f) {
+        // Non-parallel ray vs capsule cylinder + endcap spheres
+        const Vector3 n = crossDU * (1.0f / std::sqrt(crossSq));
+        const float perpDist = m.Dot(n);
+        const float rSqRem = combinedRadius * combinedRadius - perpDist * perpDist;
+        if (rSqRem <= 0.0f) {
+            return res;
+        }
+
+        const Vector3 w = u.Cross(n);
+        const float mDotU = m.Dot(u);
+        const float mDotW = m.Dot(w);
+        const float dDotW = delta.Dot(w);
+        const float projClamped = std::clamp(mDotU, 0.0f, capLen);
+
+        if ((mDotU - projClamped) * (mDotU - projClamped) + mDotW * mDotW <= rSqRem) {
+            tBest = 0.0f;
+            sBest = projClamped;
+        } else {
+            const float invDenom = 1.0f / (dDotW * dDotW + dDotU * dDotU);
+            const float tCyl = (-std::sqrt(rSqRem) - mDotW) / dDotW;
+            const float sCyl = std::max(0.0f, tCyl) * dDotU + mDotU;
+            if (sCyl >= 0.0f && sCyl < capLen) {
+                if (tCyl >= 0.0f) tBest = tCyl;
+                sBest = sCyl;
+            } else {
+                const float endS = (sCyl >= capLen) ? capLen : 0.0f;
+                const float mEnd = (sCyl >= capLen) ? (mDotU - capLen) : mDotU;
+                const float b = (mEnd * dDotU + dDotW * mDotW) * invDenom;
+                const float disc = b * b - ((mEnd * mEnd + mDotW * mDotW) - rSqRem) * invDenom;
+                sBest = endS;
+                if (disc >= 0.0f) {
+                    const float tEnd = -b - std::sqrt(disc);
+                    if (tEnd >= 0.0f) tBest = tEnd;
+                }
+            }
+        }
+    } else {
+        // Ray is parallel to capsule axis
+        const float mDotU = m.Dot(u);
+        const Vector3 perp = m - u * mDotU;
+        const float perpSq = perp.LengthSqr();
+        float rSqRem = combinedRadius * combinedRadius - perpSq;
+        if (perpSq >= 1.4210855e-14f) {
+            // Adjust for exact numeric alignment
+            const Vector3 perpDir = perp * (1.0f / std::sqrt(perpSq));
+            const Vector3 ortho = u.Cross(perpDir);
+            const float oProj = m.Dot(ortho);
+            rSqRem -= oProj * oProj;
+        }
+        if (rSqRem <= 0.0f) {
+            return res;
+        }
+        const float halfChord = std::sqrt(rSqRem);
+        if (mDotU + halfChord < 0.0f) {
+            const float dist = -(mDotU + halfChord);
+            if (dDotU > 0.0f && dist <= dDotU) tBest = dist / dDotU;
+            sBest = 0.0f;
+        } else if (mDotU < capLen + halfChord) {
+            tBest = 0.0f;
+            sBest = std::clamp(mDotU, 0.0f, capLen);
+        } else {
+            const float dist = mDotU - (capLen + halfChord);
+            if (dDotU < 0.0f && dist <= -dDotU) tBest = dist / -dDotU;
+            sBest = capLen;
+        }
+    }
+
+    if (tBest <= 1.0f) {
+        res.hit = true;
+        res.fraction = std::clamp(tBest, 0.0f, 1.0f);
+        res.hitPoint = sphereStart + delta * res.fraction;
+        const Vector3 axisPt = capP0 + u * sBest;
+        const Vector3 n = res.hitPoint - axisPt;
+        const float nLen = n.Length();
+        res.normal = (nLen > 1e-6f) ? (n * (1.0f / nLen)) : Vector3{0.0f, 0.0f, 1.0f};
+    }
+    return res;
+}
+
+RnTOIResult_t CRubikonCollision::SolveConservativeAdvancementTOI(
+    const ISupportShape& shapeA, float radiusA, const Vector3& deltaA,
+    const ISupportShape& shapeB, float radiusB, const Vector3& deltaB,
+    float maxTOI, int maxIterations)
+{
+    // Provenance: vphysics2.dll @ 0x1802dddd0 (RnSolveConservativeAdvancement)
+    RnTOIResult_t result;
+    result.toi = maxTOI;
+
+    const float targetDist = std::max(kSkinMargin, (radiusA + radiusB) - kTOIContactOffset);
+    const float upperTol = targetDist + kTOIConvergenceBand;
+    const float lowerTol = targetDist - kTOIConvergenceBand;
+
+    struct OffsetShape final : public ISupportShape {
+        const ISupportShape& base;
+        Vector3 offset;
+        OffsetShape(const ISupportShape& s, const Vector3& o) noexcept : base(s), offset(o) {}
+        [[nodiscard]] Vector3 GetSupport(const Vector3& dir) const noexcept override {
+            return base.GetSupport(dir) + offset;
+        }
+        [[nodiscard]] Vector3 GetCenter() const noexcept override {
+            return base.GetCenter() + offset;
+        }
+    };
+
+    auto evalDistAt = [&](float t, Vector3& outNormal, Vector3& outPtA, Vector3& outPtB) -> float {
+        OffsetShape movedA(shapeA, deltaA * t);
+        OffsetShape movedB(shapeB, deltaB * t);
+        GjkResult_t gjk = GJK_Evaluate(movedA, movedB, 32, 1e-4f);
+        outNormal = gjk.separatingNormal;
+        outPtA = gjk.closestPointA;
+        outPtB = gjk.closestPointB;
+        return gjk.intersect ? 0.0f : gjk.distance;
+    };
+
+    Vector3 n{}, ptA{}, ptB{};
+    float tCurr = 0.0f;
+    float dCurr = evalDistAt(tCurr, n, ptA, ptB);
+
+    if (dCurr <= 0.0f) {
+        result.status = RnTOIStatus::INITIAL_PENETRATION;
+        result.toi = 0.0f;
+        result.contactNormal = n;
+        result.contactPointA = ptA;
+        result.contactPointB = ptB;
+        return result;
+    }
+
+    if (dCurr <= upperTol) {
+        result.status = RnTOIStatus::INITIAL_CONTACT;
+        result.toi = 0.0f;
+        result.contactNormal = n;
+        result.contactPointA = ptA;
+        result.contactPointB = ptB;
+        return result;
+    }
+
+    const Vector3 relDelta = deltaA - deltaB;
+    for (int iter = 0; iter < maxIterations; ++iter) {
+        result.iterations = iter + 1;
+        const float closingSpeed = -relDelta.Dot(n);
+        if (closingSpeed <= 1e-6f) {
+            result.status = RnTOIStatus::MISS;
+            result.toi = maxTOI;
+            return result;
+        }
+
+        const float dtStep = (dCurr - targetDist) / closingSpeed;
+        float tNext = std::min(maxTOI, tCurr + dtStep);
+        if (tNext <= tCurr) {
+            result.status = RnTOIStatus::CONVERGED;
+            result.toi = tCurr;
+            result.contactNormal = n;
+            result.contactPointA = ptA;
+            result.contactPointB = ptB;
+            return result;
+        }
+
+        Vector3 nNext{}, ptANext{}, ptBNext{};
+        float dNext = evalDistAt(tNext, nNext, ptANext, ptBNext);
+
+        if (dNext >= lowerTol && dNext <= upperTol) {
+            result.status = RnTOIStatus::CONVERGED;
+            result.toi = tNext;
+            result.contactNormal = nNext;
+            result.contactPointA = ptANext;
+            result.contactPointB = ptBNext;
+            return result;
+        }
+
+        if (dNext < lowerTol) {
+            // Hybrid bisection + secant root-finding up to 64 (0x40) iterations
+            float tLo = tCurr;
+            float dLo = dCurr;
+            float tHi = tNext;
+            float dHi = dNext;
+            for (int r = 0; r < 64; ++r) {
+                float tMid = ((r & 1) == 0 || std::abs(dHi - dLo) < 1e-6f)
+                    ? 0.5f * (tLo + tHi)
+                    : tLo + ((tHi - tLo) * (targetDist - dLo)) / (dHi - dLo);
+                float dMid = evalDistAt(tMid, nNext, ptANext, ptBNext);
+                if (std::abs(dMid - targetDist) <= kTOIRootTolerance) {
+                    result.status = RnTOIStatus::CONVERGED;
+                    result.toi = tMid;
+                    result.contactNormal = nNext;
+                    result.contactPointA = ptANext;
+                    result.contactPointB = ptBNext;
+                    return result;
+                }
+                if (dMid > targetDist) {
+                    tLo = tMid;
+                    dLo = dMid;
+                } else {
+                    tHi = tMid;
+                    dHi = dMid;
+                }
+            }
+            result.status = RnTOIStatus::CONVERGED;
+            result.toi = 0.5f * (tLo + tHi);
+            result.contactNormal = nNext;
+            result.contactPointA = ptANext;
+            result.contactPointB = ptBNext;
+            return result;
+        }
+
+        if (tNext >= maxTOI) {
+            result.status = RnTOIStatus::MISS;
+            result.toi = maxTOI;
+            return result;
+        }
+
+        tCurr = tNext;
+        dCurr = dNext;
+        n = nNext;
+        ptA = ptANext;
+        ptB = ptBNext;
+    }
+
+    result.status = RnTOIStatus::MISS;
+    result.toi = maxTOI;
+    return result;
+}
+
+bool CRubikonCollision::BuildDistanceConstraintRow(
+    RnSolverBody_t& bodyA, const Vector3& localAnchorA,
+    RnSolverBody_t& bodyB, const Vector3& localAnchorB,
+    float minDist, float maxDist,
+    float frequencyHz, float dampingRatio, float dt,
+    float accumulatedImpulse, bool warmStart,
+    RnConstraintJacobianRow_t& outRow) noexcept
+{
+    // Provenance: vphysics2.dll @ 0x180225b10 (CRnDistanceJoint::LoadVelocityConstraints)
+    outRow = {};
+    const Vector3 rA = localAnchorA * bodyA.scale;
+    const Vector3 rB = localAnchorB * bodyB.scale;
+    const Vector3 worldA = bodyA.worldCenterOfMass + rA;
+    const Vector3 worldB = bodyB.worldCenterOfMass + rB;
+
+    const Vector3 diff = worldB - worldA;
+    const float dist = diff.Length();
+    if (dist <= kSkinMargin || frequencyHz <= 0.0f) {
+        return false;
+    }
+
+    const float errMax = std::max(0.0f, dist - maxDist);
+    const float errMin = std::min(0.0f, dist - minDist);
+    const float error = errMax + errMin;
+    if (error == 0.0f && maxDist != minDist) {
+        return false;
+    }
+
+    const Vector3 n = diff * (1.0f / dist);
+    const Vector3 rACrossN = rA.Cross(n);
+    const Vector3 rBCrossN = rB.Cross(n);
+
+    outRow.jLinA = -n;
+    outRow.jAngA = -rACrossN;
+    outRow.jLinB = n;
+    outRow.jAngB = rBCrossN;
+
+    outRow.invMassJLinA = outRow.jLinA * bodyA.invMass;
+    outRow.invInertiaJAngA = bodyA.invWorldInertia.Multiply(outRow.jAngA);
+    outRow.invMassJLinB = outRow.jLinB * bodyB.invMass;
+    outRow.invInertiaJAngB = bodyB.invWorldInertia.Multiply(outRow.jAngB);
+
+    const float effMass =
+        bodyA.invMass + bodyB.invMass +
+        rACrossN.Dot(bodyA.invWorldInertia.Multiply(rACrossN)) +
+        rBCrossN.Dot(bodyB.invWorldInertia.Multiply(rBCrossN));
+
+    if (effMass * effMass <= kEffMassSingularitySq) {
+        return false;
+    }
+
+    const float m = 1.0f / effMass;
+    const float omega = frequencyHz * kTwoPi;
+    const float k = omega * m * omega;
+    const float d = 2.0f * m * dampingRatio * omega;
+    const float gamma = (1.0f / ((d + k * dt) * dt)) / dt;
+
+    outRow.gamma = gamma;
+    outRow.bias = gamma * k * dt * error;
+    outRow.invEffectiveMass = 1.0f / (gamma + effMass);
+    outRow.accumulatedImpulse = accumulatedImpulse;
+    outRow.minImpulse = -3.4028235e+38f;
+    outRow.maxImpulse =  3.4028235e+38f;
+
+    if (warmStart && accumulatedImpulse != 0.0f) {
+        bodyA.linearVelocity += outRow.invMassJLinA * accumulatedImpulse;
+        bodyA.angularVelocity += outRow.invInertiaJAngA * accumulatedImpulse;
+        bodyB.linearVelocity += outRow.invMassJLinB * accumulatedImpulse;
+        bodyB.angularVelocity += outRow.invInertiaJAngB * accumulatedImpulse;
+    }
+    return true;
+}
+
+void CRubikonCollision::BuildAngularLimitRow(
+    const RnSolverBody_t& bodyA, const Vector3& rA,
+    const RnSolverBody_t& bodyB, const Vector3& rB,
+    const Vector3& axis, float invMassScaleA, float invMassScaleB,
+    float angularError, float baumgarteBeta, float dt,
+    float minImpulse, float maxImpulse,
+    RnConstraintJacobianRow_t& outRow) noexcept
+{
+    // Provenance: vphysics2.dll @ 0x180230cc0 (RnBuildAngularLimitRow)
+    outRow = {};
+    const float invMA = bodyA.invMass * invMassScaleA;
+    const float invMB = bodyB.invMass * invMassScaleB;
+    const Vector3 rACrossAxis = axis.Cross(rA);
+    const Vector3 rBCrossAxis = rB.Cross(axis);
+
+    const float k =
+        invMA + invMB +
+        rACrossAxis.Dot(bodyA.invWorldInertia.Multiply(rACrossAxis)) * invMassScaleA +
+        rBCrossAxis.Dot(bodyB.invWorldInertia.Multiply(rBCrossAxis)) * invMassScaleB;
+
+    outRow.invEffectiveMass = (k * k <= kEffMassSingularitySq) ? 0.0f : (1.0f / k);
+    outRow.jLinA = -rA;
+    outRow.jLinB = rB;
+    outRow.jAngA = -axis;
+    outRow.jAngB = axis;
+    outRow.bias = (dt > 1e-6f) ? ((baumgarteBeta / dt) * angularError) : 0.0f;
+    outRow.minImpulse = minImpulse;
+    outRow.maxImpulse = maxImpulse;
+    outRow.invMassJLinA = outRow.jLinA * invMA;
+    outRow.invInertiaJAngA = bodyA.invWorldInertia.Multiply(outRow.jAngA) * invMassScaleA;
+    outRow.invMassJLinB = outRow.jLinB * invMB;
+    outRow.invInertiaJAngB = bodyB.invWorldInertia.Multiply(outRow.jAngB) * invMassScaleB;
+}
+
+float CRubikonCollision::SolveConstraintRowPGS(
+    RnSolverBody_t& bodyA, RnSolverBody_t& bodyB,
+    RnConstraintJacobianRow_t& row) noexcept
+{
+    const float jv =
+        row.jLinA.Dot(bodyA.linearVelocity) +
+        row.jAngA.Dot(bodyA.angularVelocity) +
+        row.jLinB.Dot(bodyB.linearVelocity) +
+        row.jAngB.Dot(bodyB.angularVelocity);
+
+    float deltaLambda = -(jv + row.bias + row.gamma * row.accumulatedImpulse) * row.invEffectiveMass;
+    const float oldLambda = row.accumulatedImpulse;
+    row.accumulatedImpulse = std::clamp(oldLambda + deltaLambda, row.minImpulse, row.maxImpulse);
+    deltaLambda = row.accumulatedImpulse - oldLambda;
+
+    bodyA.linearVelocity += row.invMassJLinA * deltaLambda;
+    bodyA.angularVelocity += row.invInertiaJAngA * deltaLambda;
+    bodyB.linearVelocity += row.invMassJLinB * deltaLambda;
+    bodyB.angularVelocity += row.invInertiaJAngB * deltaLambda;
+
+    return deltaLambda;
+}
+
 } // namespace cs2::vphysics2

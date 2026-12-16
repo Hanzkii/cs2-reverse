@@ -59,6 +59,7 @@ std::string PropertyValue::ToString() const {
 
 // ============================================================================
 // 2. 40-Operation FieldPath Huffman Codec Implementation
+//    Provenance: networksystem.dll @ 0x1801cfe60, 0x1801d0100, 0x1801d2180
 // ============================================================================
 
 FieldPathHuffmanCodec::FieldPathHuffmanCodec() {
@@ -66,55 +67,113 @@ FieldPathHuffmanCodec::FieldPathHuffmanCodec() {
 }
 
 void FieldPathHuffmanCodec::BuildCanonicalTable() {
+    // Exact 40-op weights from networksystem.dll @ 0x1801cfeb8..0x1801d004f
+    // Unspecified ops default to weight 1 (cmovg r15d, 1 at 0x1801d0163).
+    int32_t weights[40];
     for (size_t i = 0; i < 40; ++i) {
+        weights[i] = 1;
         m_CodeTable[i] = {0, 0};
     }
 
-    m_CodeTable[static_cast<size_t>(FieldPathOp::PlusOne)]                          = {0b0, 1};
-    m_CodeTable[static_cast<size_t>(FieldPathOp::FieldPathEncodeFinish)]            = {0b10, 2};
-    m_CodeTable[static_cast<size_t>(FieldPathOp::PushOneLeftDeltaZeroRightZero)]    = {0b110, 3};
-    m_CodeTable[static_cast<size_t>(FieldPathOp::PopOnePlusOne)]                    = {0b1110, 4};
-    m_CodeTable[static_cast<size_t>(FieldPathOp::PlusTwo)]                          = {0b11110, 5};
-    m_CodeTable[static_cast<size_t>(FieldPathOp::PlusThree)]                        = {0b111110, 6};
-    m_CodeTable[static_cast<size_t>(FieldPathOp::PlusFour)]                         = {0b1111110, 7};
-    m_CodeTable[static_cast<size_t>(FieldPathOp::PlusN)]                            = {0b11111110, 8};
-    m_CodeTable[static_cast<size_t>(FieldPathOp::PushOneLeftDeltaOneRightZero)]     = {0b111111110, 9};
-    m_CodeTable[static_cast<size_t>(FieldPathOp::PushOneLeftDeltaNRightZero)]       = {0b1111111110, 10};
-    m_CodeTable[static_cast<size_t>(FieldPathOp::PopOnePlusN)]                      = {0b11111111110, 11};
-    m_CodeTable[static_cast<size_t>(FieldPathOp::NonTopoComplexPack4Bits)]          = {0b111111111110, 12};
+    weights[static_cast<size_t>(FieldPathOp::PlusOne)]                                = 36271; // 0x8daf
+    weights[static_cast<size_t>(FieldPathOp::PlusTwo)]                                = 10334; // 0x285e
+    weights[static_cast<size_t>(FieldPathOp::PlusThree)]                              = 1375;  // 0x55f
+    weights[static_cast<size_t>(FieldPathOp::PlusFour)]                               = 646;   // 0x286
+    weights[static_cast<size_t>(FieldPathOp::PlusN)]                                  = 4128;  // 0x1020
+    weights[static_cast<size_t>(FieldPathOp::PushOneLeftDeltaZeroRightZero)]          = 35;    // 0x23
+    weights[static_cast<size_t>(FieldPathOp::PushOneLeftDeltaZeroRightNonZero)]       = 3;     // 0x3
+    weights[static_cast<size_t>(FieldPathOp::PushOneLeftDeltaOneRightZero)]           = 521;   // 0x209
+    weights[static_cast<size_t>(FieldPathOp::PushOneLeftDeltaOneRightNonZero)]        = 2942;  // 0xb7e
+    weights[static_cast<size_t>(FieldPathOp::PushOneLeftDeltaNRightZero)]             = 560;   // 0x230
+    weights[static_cast<size_t>(FieldPathOp::PushOneLeftDeltaNRightNonZero)]          = 471;   // 0x1d7
+    weights[static_cast<size_t>(FieldPathOp::PushOneLeftDeltaNRightNonZeroPack6Bits)] = 10530; // 0x2922
+    weights[static_cast<size_t>(FieldPathOp::PushOneLeftDeltaNRightNonZeroPack8Bits)] = 251;   // 0xfb
+    weights[static_cast<size_t>(FieldPathOp::PushNAndNonTopographical)]               = 310;   // 0x136
+    weights[static_cast<size_t>(FieldPathOp::PopOnePlusOne)]                          = 2;     // 0x2
+    weights[static_cast<size_t>(FieldPathOp::PopAllButOnePlusOne)]                    = 1837;  // 0x72d
+    weights[static_cast<size_t>(FieldPathOp::PopAllButOnePlusN)]                      = 149;   // 0x95
+    weights[static_cast<size_t>(FieldPathOp::PopAllButOnePlusNPack3Bits)]             = 300;   // 0x12c
+    weights[static_cast<size_t>(FieldPathOp::PopAllButOnePlusNPack6Bits)]             = 634;   // 0x27a
+    weights[static_cast<size_t>(FieldPathOp::PopNAndNonTopographical)]                = 1;     // 0x1
+    weights[static_cast<size_t>(FieldPathOp::NonTopoComplex)]                         = 76;    // 0x4c
+    weights[static_cast<size_t>(FieldPathOp::NonTopoPenultimatePluseOne)]             = 271;   // 0x10f
+    weights[static_cast<size_t>(FieldPathOp::NonTopoComplexPack4Bits)]                = 99;    // 0x63
+    weights[static_cast<size_t>(FieldPathOp::FieldPathEncodeFinish)]                  = 25474; // 0x6382
 
-    // Populate remaining ops in canonical prefix space
-    uint32_t prefixBase = 0b111111111111;
-    uint32_t subIndex = 0;
-    for (size_t i = 0; i < 40; ++i) {
-        if (m_CodeTable[i].bitLength == 0) {
-            m_CodeTable[i] = {(prefixBase << 5) | (subIndex & 0x1Fu), 17};
-            ++subIndex;
-        }
+    struct HeapEntry {
+        int32_t weight;
+        int32_t seqNum;
+        int32_t nodeIdx;
+    };
+
+    // Min-heap comparator from networksystem.dll @ 0x1801d2377:
+    // smaller weight has higher priority; on tie, LARGER seqNum has higher priority.
+    auto cmp = [](const HeapEntry& a, const HeapEntry& b) noexcept {
+        if (a.weight != b.weight) return a.weight > b.weight;
+        return a.seqNum < b.seqNum;
+    };
+
+    m_TreeNodes.clear();
+    m_TreeNodes.reserve(79);
+    std::vector<HeapEntry> heap;
+    heap.reserve(40);
+
+    int32_t nextSeq = 1;
+    for (int32_t op = 0; op < 40; ++op) {
+        int32_t nodeIdx = static_cast<int32_t>(m_TreeNodes.size());
+        m_TreeNodes.push_back(HuffmanTreeNode{-1, -1, op});
+        heap.push_back(HeapEntry{weights[op], nextSeq++, nodeIdx});
+        std::push_heap(heap.begin(), heap.end(), cmp);
     }
+
+    while (heap.size() > 1) {
+        std::pop_heap(heap.begin(), heap.end(), cmp);
+        HeapEntry left = heap.back();
+        heap.pop_back();
+
+        std::pop_heap(heap.begin(), heap.end(), cmp);
+        HeapEntry right = heap.back();
+        heap.pop_back();
+
+        int32_t parentIdx = static_cast<int32_t>(m_TreeNodes.size());
+        m_TreeNodes.push_back(HuffmanTreeNode{left.nodeIdx, right.nodeIdx, -1});
+        heap.push_back(HeapEntry{left.weight + right.weight, nextSeq++, parentIdx});
+        std::push_heap(heap.begin(), heap.end(), cmp);
+    }
+
+    m_RootNode = heap.empty() ? -1 : heap.front().nodeIdx;
+
+    // Assign LSB-first codes (networksystem.dll @ 0x1801d2180: 0=left, 1=right)
+    auto assignCodes = [&](auto& self, int32_t nodeIdx, uint32_t code, uint8_t len) -> void {
+        if (nodeIdx < 0) return;
+        const auto& node = m_TreeNodes[static_cast<size_t>(nodeIdx)];
+        if (node.symbol >= 0) {
+            m_CodeTable[static_cast<size_t>(node.symbol)] = {code, len};
+            return;
+        }
+        self(self, node.left, code, static_cast<uint8_t>(len + 1));
+        self(self, node.right, code | (1u << len), static_cast<uint8_t>(len + 1));
+    };
+    assignCodes(assignCodes, m_RootNode, 0u, 0u);
 }
 
 void FieldPathHuffmanCodec::EncodeOp(BitWriter& writer, FieldPathOp op) const {
     const auto& hc = m_CodeTable[static_cast<size_t>(op)];
     assert(hc.bitLength > 0);
-    for (int i = static_cast<int>(hc.bitLength) - 1; i >= 0; --i) {
+    // Write LSB-first (bit 0 first on wire, matching networksystem.dll @ 0x180087ad0)
+    for (uint8_t i = 0; i < hc.bitLength; ++i) {
         writer.WriteBit((hc.code & (1u << i)) != 0);
     }
 }
 
 FieldPathOp FieldPathHuffmanCodec::DecodeOp(BitReader& reader) const {
-    uint32_t currentBits = 0;
-    uint8_t length = 0;
-
-    while (length < 20 && !reader.HasOverflowed()) {
-        currentBits = (currentBits << 1) | (reader.ReadBit() ? 1u : 0u);
-        ++length;
-
-        for (size_t i = 0; i < 40; ++i) {
-            if (m_CodeTable[i].bitLength == length && m_CodeTable[i].code == currentBits) {
-                return static_cast<FieldPathOp>(i);
-            }
+    int32_t nodeIdx = m_RootNode;
+    while (nodeIdx >= 0 && !reader.HasOverflowed()) {
+        const auto& node = m_TreeNodes[static_cast<size_t>(nodeIdx)];
+        if (node.symbol >= 0) {
+            return static_cast<FieldPathOp>(node.symbol);
         }
+        nodeIdx = reader.ReadBit() ? node.right : node.left;
     }
     return FieldPathOp::FieldPathEncodeFinish;
 }
@@ -670,50 +729,45 @@ CEntitySnapshot* CEntityDeltaCodec::GetEntityMutable(uint32_t entityIndex) {
 }
 
 uint32_t CEntityDeltaCodec::ReadEntityIndexDelta(CBitReadStream& stream, uint32_t prevIndex) {
-    if (stream.ReadUBits(1) == 0) {
-        return prevIndex + 1;
+    // Provenance: engine2.dll @ 0x18008a780 & 0x180401400 (UBitVar entity index delta)
+    const uint32_t ret = stream.ReadUBits(6);
+    const uint32_t selector = (ret >> 4) & 3u;
+    uint32_t delta = ret;
+    if (selector != 0) {
+        const size_t extraBits = (selector == 1) ? 4u : ((selector == 2) ? 8u : 28u);
+        delta = (stream.ReadUBits(extraBits) << 4) | (ret & 0x0Fu);
     }
-    const uint32_t tier = stream.ReadUBits(2);
-    switch (tier) {
-    case 0: return prevIndex + 2 + stream.ReadUBits(3);
-    case 1: return prevIndex + 10 + stream.ReadUBits(6);
-    case 2: return prevIndex + 74 + stream.ReadUBits(9);
-    case 3: return stream.ReadUBits(14); // Absolute index
-    default: return prevIndex + 1;
-    }
+    return prevIndex + 1u + delta;
 }
 
 void CEntityDeltaCodec::WriteEntityIndexDelta(CBitWriteStream& stream, uint32_t currentIndex, uint32_t prevIndex) {
-    if (currentIndex == prevIndex + 1) {
-        stream.WriteUBits(0, 1);
-        return;
-    }
-
-    stream.WriteUBits(1, 1);
-    const uint32_t delta = currentIndex - prevIndex;
-    if (delta >= 2 && delta < 10) {
-        stream.WriteUBits(0, 2);
-        stream.WriteUBits(delta - 2, 3);
-    } else if (delta >= 10 && delta < 74) {
-        stream.WriteUBits(1, 2);
-        stream.WriteUBits(delta - 10, 6);
-    } else if (delta >= 74 && delta < 586) {
-        stream.WriteUBits(2, 2);
-        stream.WriteUBits(delta - 74, 9);
+    const uint32_t delta = (currentIndex > prevIndex) ? (currentIndex - prevIndex - 1u) : 0u;
+    if (delta < 16u) {
+        stream.WriteUBits(delta, 6);
+    } else if (delta < 256u) {
+        stream.WriteUBits((delta & 0x0Fu) | 0x10u, 6);
+        stream.WriteUBits(delta >> 4, 4);
+    } else if (delta < 4096u) {
+        stream.WriteUBits((delta & 0x0Fu) | 0x20u, 6);
+        stream.WriteUBits(delta >> 4, 8);
     } else {
-        stream.WriteUBits(3, 2);
-        stream.WriteUBits(currentIndex & 0x3FFF, 14);
+        stream.WriteUBits((delta & 0x0Fu) | 0x30u, 6);
+        stream.WriteUBits(delta >> 4, 28);
     }
 }
 
-EntityDeltaHeader CEntityDeltaCodec::ReadEntityHeader(CBitReadStream& stream, uint32_t prevIndex, bool isDelta) {
+EntityDeltaHeader CEntityDeltaCodec::ReadEntityHeader(CBitReadStream& stream, uint32_t prevIndex, bool isDelta, uint32_t classIdBits) {
     EntityDeltaHeader header;
     header.entityIndex = ReadEntityIndexDelta(stream, prevIndex);
 
+    auto readClassId = [&]() -> uint32_t {
+        return (classIdBits > 0) ? stream.ReadUBits(classIdBits) : static_cast<uint32_t>(stream.ReadVarInt32());
+    };
+
     if (!isDelta) {
         header.updateType = EntityUpdateType::EnterPVS;
-        header.classId = stream.ReadVarInt32();
-        header.serialNumber = stream.ReadUBits(17);
+        header.classId = readClassId();
+        header.serialNumber = stream.ReadUBits(17); // 0x11 bits (engine2.dll @ 0x18008a780)
         return header;
     }
 
@@ -730,7 +784,7 @@ EntityDeltaHeader CEntityDeltaCodec::ReadEntityHeader(CBitReadStream& stream, ui
         break;
     case 2:
         header.updateType = EntityUpdateType::EnterPVS;
-        header.classId = stream.ReadVarInt32();
+        header.classId = readClassId();
         header.serialNumber = stream.ReadUBits(17);
         break;
     case 3:
@@ -743,12 +797,20 @@ EntityDeltaHeader CEntityDeltaCodec::ReadEntityHeader(CBitReadStream& stream, ui
 }
 
 void CEntityDeltaCodec::WriteEntityHeader(CBitWriteStream& stream, const EntityDeltaHeader& header,
-                                         uint32_t prevIndex, bool isDelta) {
+                                         uint32_t prevIndex, bool isDelta, uint32_t classIdBits) {
     WriteEntityIndexDelta(stream, header.entityIndex, prevIndex);
 
+    auto writeClassId = [&](uint32_t id) {
+        if (classIdBits > 0) {
+            stream.WriteUBits(id, classIdBits);
+        } else {
+            stream.WriteVarInt32(static_cast<int32_t>(id));
+        }
+    };
+
     if (!isDelta) {
-        stream.WriteVarInt32(header.classId);
-        stream.WriteUBits(header.serialNumber & 0x1FFFF, 17);
+        writeClassId(header.classId);
+        stream.WriteUBits(header.serialNumber & 0x1FFFFu, 17);
         return;
     }
 
@@ -766,14 +828,161 @@ void CEntityDeltaCodec::WriteEntityHeader(CBitWriteStream& stream, const EntityD
         break;
     case EntityUpdateType::EnterPVS:
         stream.WriteUBits(2, 2);
-        stream.WriteVarInt32(header.classId);
-        stream.WriteUBits(header.serialNumber & 0x1FFFF, 17);
+        writeClassId(header.classId);
+        stream.WriteUBits(header.serialNumber & 0x1FFFFu, 17);
         break;
     case EntityUpdateType::DeltaUpdate:
         stream.WriteUBits(3, 2);
         break;
     }
 }
+
+namespace {
+
+// Provenance: networksystem.dll @ 0x1800d76b0 (QuantizedFloat::Decode)
+float ReadQuantizedFloatField(CBitReadStream& stream, const SerializedFieldInfo& fieldInfo) {
+    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_NOSCALE) != 0 || fieldInfo.bitCount <= 0 || fieldInfo.bitCount >= 32) {
+        const uint32_t raw = stream.ReadUBits(32);
+        float fVal = 0.0f;
+        std::memcpy(&fVal, &raw, sizeof(fVal));
+        return fVal;
+    }
+    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_LOW) != 0 && stream.ReadUBits(1) != 0) {
+        return fieldInfo.lowValue;
+    }
+    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_HIGH) != 0 && stream.ReadUBits(1) != 0) {
+        return fieldInfo.highValue;
+    }
+    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_ZERO) != 0 && stream.ReadUBits(1) != 0) {
+        return 0.0f;
+    }
+    const auto bits = static_cast<size_t>(fieldInfo.bitCount);
+    const uint32_t rawBits = stream.ReadUBits(bits);
+    const double mult = 1.0 / static_cast<double>((1ULL << bits) - 1ULL);
+    const double range = static_cast<double>(fieldInfo.highValue) - static_cast<double>(fieldInfo.lowValue);
+    float val = static_cast<float>(static_cast<double>(rawBits) * mult * range + static_cast<double>(fieldInfo.lowValue));
+    if (val >= fieldInfo.highValue) {
+        val = fieldInfo.highValue;
+    }
+    return val;
+}
+
+void WriteQuantizedFloatField(CBitWriteStream& stream, const SerializedFieldInfo& fieldInfo, float value) {
+    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_NOSCALE) != 0 || fieldInfo.bitCount <= 0 || fieldInfo.bitCount >= 32) {
+        uint32_t raw = 0;
+        std::memcpy(&raw, &value, sizeof(raw));
+        stream.WriteUBits(raw, 32);
+        return;
+    }
+    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_LOW) != 0) {
+        if (value <= fieldInfo.lowValue) {
+            stream.WriteUBits(1, 1);
+            return;
+        }
+        stream.WriteUBits(0, 1);
+    }
+    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_HIGH) != 0) {
+        if (value >= fieldInfo.highValue) {
+            stream.WriteUBits(1, 1);
+            return;
+        }
+        stream.WriteUBits(0, 1);
+    }
+    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_ZERO) != 0) {
+        if (value == 0.0f) {
+            stream.WriteUBits(1, 1);
+            return;
+        }
+        stream.WriteUBits(0, 1);
+    }
+    const auto bits = static_cast<size_t>(fieldInfo.bitCount);
+    stream.WriteUBits(QuantizeFloat(value, fieldInfo.lowValue, fieldInfo.highValue, bits), bits);
+}
+
+// Source 2 BitCoord (networksystem.dll @ 0x1800dacb0 / 0x1800de0f0)
+float ReadBitCoord(CBitReadStream& stream) {
+    const bool hasInt = (stream.ReadUBits(1) != 0);
+    const bool hasFrac = (stream.ReadUBits(1) != 0);
+    if (!hasInt && !hasFrac) {
+        return 0.0f;
+    }
+    const bool sign = (stream.ReadUBits(1) != 0);
+    uint32_t intVal = 0;
+    uint32_t fracVal = 0;
+    if (hasInt) {
+        intVal = stream.ReadUBits(14) + 1u;
+    }
+    if (hasFrac) {
+        fracVal = stream.ReadUBits(5);
+    }
+    float res = static_cast<float>(intVal) + static_cast<float>(fracVal) * (1.0f / 32.0f);
+    return sign ? -res : res;
+}
+
+void WriteBitCoord(CBitWriteStream& stream, float value) {
+    const bool sign = (value < 0.0f);
+    const float absVal = std::abs(value);
+    const uint32_t intVal = static_cast<uint32_t>(absVal);
+    const uint32_t fracVal = static_cast<uint32_t>((absVal - static_cast<float>(intVal)) * 32.0f + 0.5f) & 0x1Fu;
+    const bool hasInt = (intVal > 0);
+    const bool hasFrac = (fracVal > 0);
+    stream.WriteUBits(hasInt ? 1u : 0u, 1);
+    stream.WriteUBits(hasFrac ? 1u : 0u, 1);
+    if (!hasInt && !hasFrac) return;
+    stream.WriteUBits(sign ? 1u : 0u, 1);
+    if (hasInt) {
+        stream.WriteUBits((intVal - 1u) & 0x3FFFu, 14);
+    }
+    if (hasFrac) {
+        stream.WriteUBits(fracVal, 5);
+    }
+}
+
+// Provenance: networksystem.dll @ 0x1800d9d20 (ReadBitVec3Normal)
+Vector3_t ReadBitVec3Normal(CBitReadStream& stream, size_t bitCount) {
+    const size_t bits = (bitCount > 0 && bitCount <= 32) ? bitCount : 11u;
+    const float scale = 1.0f / static_cast<float>((1ULL << bits) - 1ULL);
+    const bool hasX = (stream.ReadUBits(1) != 0);
+    const bool hasY = (stream.ReadUBits(1) != 0);
+    Vector3_t v{};
+    if (hasX) {
+        const bool signX = (stream.ReadUBits(1) != 0);
+        v.x = static_cast<float>(stream.ReadUBits(bits)) * scale;
+        if (signX) v.x = -v.x;
+    }
+    if (hasY) {
+        const bool signY = (stream.ReadUBits(1) != 0);
+        v.y = static_cast<float>(stream.ReadUBits(bits)) * scale;
+        if (signY) v.y = -v.y;
+    }
+    const bool signZ = (stream.ReadUBits(1) != 0);
+    const float xySq = v.x * v.x + v.y * v.y;
+    v.z = (xySq < 1.0f) ? std::sqrt(1.0f - xySq) : 0.0f;
+    if (signZ) v.z = -v.z;
+    return v;
+}
+
+void WriteBitVec3Normal(CBitWriteStream& stream, const Vector3_t& v, size_t bitCount) {
+    const size_t bits = (bitCount > 0 && bitCount <= 32) ? bitCount : 11u;
+    const uint64_t maxSteps = (1ULL << bits) - 1ULL;
+    const bool hasX = (std::abs(v.x) > 1e-6f);
+    const bool hasY = (std::abs(v.y) > 1e-6f);
+    stream.WriteUBits(hasX ? 1u : 0u, 1);
+    stream.WriteUBits(hasY ? 1u : 0u, 1);
+    if (hasX) {
+        stream.WriteUBits(v.x < 0.0f ? 1u : 0u, 1);
+        const float mag = std::clamp(std::abs(v.x), 0.0f, 1.0f);
+        stream.WriteUBits(static_cast<uint32_t>(std::round(mag * static_cast<float>(maxSteps))), bits);
+    }
+    if (hasY) {
+        stream.WriteUBits(v.y < 0.0f ? 1u : 0u, 1);
+        const float mag = std::clamp(std::abs(v.y), 0.0f, 1.0f);
+        stream.WriteUBits(static_cast<uint32_t>(std::round(mag * static_cast<float>(maxSteps))), bits);
+    }
+    stream.WriteUBits(v.z < 0.0f ? 1u : 0u, 1);
+}
+
+} // namespace
 
 PropertyValue CEntityDeltaCodec::DecodeFieldValue(CBitReadStream& stream, const SerializedFieldInfo& fieldInfo) {
     const std::string& type = fieldInfo.varType;
@@ -795,41 +1004,46 @@ PropertyValue CEntityDeltaCodec::DecodeFieldValue(CBitReadStream& stream, const 
         const uint64_t high = stream.ReadUBits(32);
         return PropertyValue(static_cast<uint64_t>(low | (high << 32)));
     }
-    if (type == "float32" || type == "float") {
-        if (fieldInfo.bitCount > 0 && fieldInfo.bitCount <= 32) {
-            const uint32_t rawBits = stream.ReadUBits(static_cast<size_t>(fieldInfo.bitCount));
-            const float val = DequantizeFloat(rawBits, fieldInfo.lowValue, fieldInfo.highValue, static_cast<size_t>(fieldInfo.bitCount));
-            return PropertyValue(val);
-        }
-        const uint32_t raw = stream.ReadUBits(32);
-        float fVal = 0.0f;
-        std::memcpy(&fVal, &raw, sizeof(fVal));
-        return PropertyValue(fVal);
+    if (type == "CUtlStringToken") {
+        // Provenance: networksystem.dll @ 0x180234198 (32-bit hashcode)
+        return PropertyValue(stream.ReadUBits(32));
+    }
+    if (type == "float32" || type == "float" || type == "CNetworkedQuantizedFloat") {
+        return PropertyValue(ReadQuantizedFloatField(stream, fieldInfo));
     }
     if (type == "Vector" || type == "Vector3") {
-        Vector3_t v{};
-        if (fieldInfo.bitCount > 0) {
-            const auto bits = static_cast<size_t>(fieldInfo.bitCount);
-            v.x = DequantizeFloat(stream.ReadUBits(bits), fieldInfo.lowValue, fieldInfo.highValue, bits);
-            v.y = DequantizeFloat(stream.ReadUBits(bits), fieldInfo.lowValue, fieldInfo.highValue, bits);
-            v.z = DequantizeFloat(stream.ReadUBits(bits), fieldInfo.lowValue, fieldInfo.highValue, bits);
-        } else {
-            uint32_t rx = stream.ReadUBits(32);
-            uint32_t ry = stream.ReadUBits(32);
-            uint32_t rz = stream.ReadUBits(32);
-            std::memcpy(&v.x, &rx, sizeof(float));
-            std::memcpy(&v.y, &ry, sizeof(float));
-            std::memcpy(&v.z, &rz, sizeof(float));
+        if (fieldInfo.fieldEncoder == "normal") {
+            return PropertyValue(ReadBitVec3Normal(stream, static_cast<size_t>(std::max(0, fieldInfo.bitCount))));
         }
+        if (fieldInfo.fieldEncoder == "coord") {
+            Vector3_t v{};
+            v.x = ReadBitCoord(stream);
+            v.y = ReadBitCoord(stream);
+            v.z = ReadBitCoord(stream);
+            return PropertyValue(v);
+        }
+        Vector3_t v{};
+        v.x = ReadQuantizedFloatField(stream, fieldInfo);
+        v.y = ReadQuantizedFloatField(stream, fieldInfo);
+        v.z = ReadQuantizedFloatField(stream, fieldInfo);
         return PropertyValue(v);
     }
     if (type == "QAngle") {
+        // Provenance: networksystem.dll @ 0x1800dacb0
         QAngle_t a{};
-        if (fieldInfo.bitCount > 0) {
+        if (fieldInfo.bitCount > 0 && fieldInfo.bitCount < 32) {
             const auto bits = static_cast<size_t>(fieldInfo.bitCount);
-            a.pitch = DequantizeFloat(stream.ReadUBits(bits), fieldInfo.lowValue, fieldInfo.highValue, bits);
-            a.yaw   = DequantizeFloat(stream.ReadUBits(bits), fieldInfo.lowValue, fieldInfo.highValue, bits);
-            a.roll  = DequantizeFloat(stream.ReadUBits(bits), fieldInfo.lowValue, fieldInfo.highValue, bits);
+            const float scale = 360.0f / static_cast<float>(1ULL << bits);
+            a.pitch = static_cast<float>(stream.ReadUBits(bits)) * scale;
+            a.yaw   = static_cast<float>(stream.ReadUBits(bits)) * scale;
+            a.roll  = static_cast<float>(stream.ReadUBits(bits)) * scale;
+        } else if (fieldInfo.bitCount == 0) {
+            const bool hasPitch = (stream.ReadUBits(1) != 0);
+            const bool hasYaw   = (stream.ReadUBits(1) != 0);
+            const bool hasRoll  = (stream.ReadUBits(1) != 0);
+            if (hasPitch) a.pitch = ReadBitCoord(stream);
+            if (hasYaw)   a.yaw   = ReadBitCoord(stream);
+            if (hasRoll)  a.roll  = ReadBitCoord(stream);
         } else {
             uint32_t rp = stream.ReadUBits(32);
             uint32_t ry = stream.ReadUBits(32);
@@ -870,7 +1084,7 @@ void CEntityDeltaCodec::EncodeFieldValue(CBitWriteStream& stream, const Serializ
         stream.WriteUBits(val.u32Val & 0xFFFF, 16);
         return;
     }
-    if (type == "uint32" || type == "int32") {
+    if (type == "uint32" || type == "int32" || type == "CUtlStringToken") {
         stream.WriteUBits(val.u32Val, 32);
         return;
     }
@@ -879,41 +1093,48 @@ void CEntityDeltaCodec::EncodeFieldValue(CBitWriteStream& stream, const Serializ
         stream.WriteUBits(static_cast<uint32_t>(val.u64Val >> 32), 32);
         return;
     }
-    if (type == "float32" || type == "float") {
-        if (fieldInfo.bitCount > 0 && fieldInfo.bitCount <= 32) {
-            const auto bits = static_cast<size_t>(fieldInfo.bitCount);
-            const uint32_t raw = QuantizeFloat(val.fVal, fieldInfo.lowValue, fieldInfo.highValue, bits);
-            stream.WriteUBits(raw, bits);
-            return;
-        }
-        uint32_t raw = 0;
-        std::memcpy(&raw, &val.fVal, sizeof(raw));
-        stream.WriteUBits(raw, 32);
+    if (type == "float32" || type == "float" || type == "CNetworkedQuantizedFloat") {
+        WriteQuantizedFloatField(stream, fieldInfo, val.fVal);
         return;
     }
     if (type == "Vector" || type == "Vector3") {
-        if (fieldInfo.bitCount > 0) {
-            const auto bits = static_cast<size_t>(fieldInfo.bitCount);
-            stream.WriteUBits(QuantizeFloat(val.vecVal.x, fieldInfo.lowValue, fieldInfo.highValue, bits), bits);
-            stream.WriteUBits(QuantizeFloat(val.vecVal.y, fieldInfo.lowValue, fieldInfo.highValue, bits), bits);
-            stream.WriteUBits(QuantizeFloat(val.vecVal.z, fieldInfo.lowValue, fieldInfo.highValue, bits), bits);
-        } else {
-            uint32_t rx = 0, ry = 0, rz = 0;
-            std::memcpy(&rx, &val.vecVal.x, sizeof(float));
-            std::memcpy(&ry, &val.vecVal.y, sizeof(float));
-            std::memcpy(&rz, &val.vecVal.z, sizeof(float));
-            stream.WriteUBits(rx, 32);
-            stream.WriteUBits(ry, 32);
-            stream.WriteUBits(rz, 32);
+        if (fieldInfo.fieldEncoder == "normal") {
+            WriteBitVec3Normal(stream, val.vecVal, static_cast<size_t>(std::max(0, fieldInfo.bitCount)));
+            return;
         }
+        if (fieldInfo.fieldEncoder == "coord") {
+            WriteBitCoord(stream, val.vecVal.x);
+            WriteBitCoord(stream, val.vecVal.y);
+            WriteBitCoord(stream, val.vecVal.z);
+            return;
+        }
+        WriteQuantizedFloatField(stream, fieldInfo, val.vecVal.x);
+        WriteQuantizedFloatField(stream, fieldInfo, val.vecVal.y);
+        WriteQuantizedFloatField(stream, fieldInfo, val.vecVal.z);
         return;
     }
     if (type == "QAngle") {
-        if (fieldInfo.bitCount > 0) {
+        if (fieldInfo.bitCount > 0 && fieldInfo.bitCount < 32) {
             const auto bits = static_cast<size_t>(fieldInfo.bitCount);
-            stream.WriteUBits(QuantizeFloat(val.angVal.pitch, fieldInfo.lowValue, fieldInfo.highValue, bits), bits);
-            stream.WriteUBits(QuantizeFloat(val.angVal.yaw,   fieldInfo.lowValue, fieldInfo.highValue, bits), bits);
-            stream.WriteUBits(QuantizeFloat(val.angVal.roll,  fieldInfo.lowValue, fieldInfo.highValue, bits), bits);
+            const uint64_t steps = 1ULL << bits;
+            auto encAngle = [steps](float deg) -> uint32_t {
+                float wrapped = std::fmod(deg, 360.0f);
+                if (wrapped < 0.0f) wrapped += 360.0f;
+                return static_cast<uint32_t>(std::round((wrapped / 360.0f) * static_cast<float>(steps))) & static_cast<uint32_t>(steps - 1ULL);
+            };
+            stream.WriteUBits(encAngle(val.angVal.pitch), bits);
+            stream.WriteUBits(encAngle(val.angVal.yaw),   bits);
+            stream.WriteUBits(encAngle(val.angVal.roll),  bits);
+        } else if (fieldInfo.bitCount == 0) {
+            const bool hasPitch = (val.angVal.pitch != 0.0f);
+            const bool hasYaw   = (val.angVal.yaw   != 0.0f);
+            const bool hasRoll  = (val.angVal.roll  != 0.0f);
+            stream.WriteUBits(hasPitch ? 1u : 0u, 1);
+            stream.WriteUBits(hasYaw   ? 1u : 0u, 1);
+            stream.WriteUBits(hasRoll  ? 1u : 0u, 1);
+            if (hasPitch) WriteBitCoord(stream, val.angVal.pitch);
+            if (hasYaw)   WriteBitCoord(stream, val.angVal.yaw);
+            if (hasRoll)  WriteBitCoord(stream, val.angVal.roll);
         } else {
             uint32_t rp = 0, ry = 0, rr = 0;
             std::memcpy(&rp, &val.angVal.pitch, sizeof(float));

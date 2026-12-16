@@ -88,23 +88,25 @@ bool KV3Value::operator==(const KV3Value& other) const {
 // CLZ4Codec: Pure C++20 Standard LZ4 Block Codec
 // ============================================================================
 
-bool CLZ4Codec::Decompress(std::span<const std::uint8_t> src, std::span<std::uint8_t> dst) {
+bool CLZ4Codec::Decompress(std::span<const std::uint8_t> src, std::span<std::uint8_t> dst,
+                           std::size_t* outSrcConsumed, std::size_t dstStart, std::size_t dstEnd) {
     std::size_t srcPos = 0;
-    std::size_t dstPos = 0;
+    std::size_t dstPos = dstStart;
+    const std::size_t targetEnd = (dstEnd > 0 && dstEnd <= dst.size()) ? dstEnd : dst.size();
 
-    while (srcPos < src.size()) {
+    while (srcPos < src.size() && dstPos < targetEnd) {
         const std::uint8_t token = src[srcPos++];
         std::size_t literalLen = static_cast<std::size_t>(token >> 4);
 
         if (literalLen == 15) {
-            while (srcPos < src.size()) {
+            while (srcPos < src.size() && dstPos < targetEnd) {
                 const std::uint8_t extra = src[srcPos++];
                 literalLen += extra;
                 if (extra != 255) break;
             }
         }
 
-        if (srcPos + literalLen > src.size() || dstPos + literalLen > dst.size()) {
+        if (srcPos + literalLen > src.size() || dstPos + literalLen > targetEnd) {
             return false;
         }
 
@@ -112,8 +114,8 @@ bool CLZ4Codec::Decompress(std::span<const std::uint8_t> src, std::span<std::uin
             dst[dstPos++] = src[srcPos++];
         }
 
-        if (srcPos >= src.size()) {
-            break; // Finished at end of stream
+        if (srcPos >= src.size() || dstPos == targetEnd) {
+            break; // Finished at end of stream or exact target size
         }
 
         if (srcPos + 2 > src.size()) {
@@ -132,14 +134,14 @@ bool CLZ4Codec::Decompress(std::span<const std::uint8_t> src, std::span<std::uin
 
         std::size_t matchLen = static_cast<std::size_t>((token & 0x0F) + 4);
         if ((token & 0x0F) == 15) {
-            while (srcPos < src.size()) {
+            while (srcPos < src.size() && dstPos < targetEnd) {
                 const std::uint8_t extra = src[srcPos++];
                 matchLen += extra;
                 if (extra != 255) break;
             }
         }
 
-        if (dstPos + matchLen > dst.size()) {
+        if (dstPos + matchLen > targetEnd) {
             return false;
         }
 
@@ -149,7 +151,8 @@ bool CLZ4Codec::Decompress(std::span<const std::uint8_t> src, std::span<std::uin
         }
     }
 
-    return dstPos == dst.size();
+    if (outSrcConsumed) *outSrcConsumed = srcPos;
+    return dstPos == targetEnd;
 }
 
 std::vector<std::uint8_t> CLZ4Codec::Compress(std::span<const std::uint8_t> src) {

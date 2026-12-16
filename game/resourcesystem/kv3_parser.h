@@ -280,7 +280,10 @@ struct KV3Header_t {
  */
 class CLZ4Codec {
 public:
-    static bool Decompress(std::span<const std::uint8_t> src, std::span<std::uint8_t> dst);
+    static bool Decompress(std::span<const std::uint8_t> src, std::span<std::uint8_t> dst,
+                           std::size_t* outSrcConsumed = nullptr,
+                           std::size_t dstStart = 0,
+                           std::size_t dstEnd = 0);
     static std::vector<std::uint8_t> Compress(std::span<const std::uint8_t> src);
 };
 

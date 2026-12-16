@@ -758,4 +758,201 @@ const ActiveSoundInstance* CSoundManager::FindSound(std::uint64_t guid) const no
     return nullptr;
 }
 
+// ----------------------------------------------------------------------------
+// CSosOperatorStackVM & Verified SOS Operator Implementations
+// ----------------------------------------------------------------------------
+void CSosOperatorStackVM::Reset() noexcept {
+    m_operators.clear();
+    m_memPool.clear();
+    m_deltaTime = 0.0f;
+    m_elapsedTime = 0.0f;
+    m_hasExecutedOnce = false;
+}
+
+std::size_t CSosOperatorStackVM::AddOperator(SosOperatorNode node) {
+    if (node.memSize < sizeof(SosOperatorHeader_t)) {
+        node.memSize = sizeof(SosOperatorHeader_t);
+    }
+    node.memOffset = m_memPool.size();
+    m_memPool.resize(node.memOffset + node.memSize, 0);
+    auto* hdr = reinterpret_cast<SosOperatorHeader_t*>(m_memPool.data() + node.memOffset);
+    hdr->m_flInputExecute = 1.0f;
+    m_operators.push_back(std::move(node));
+    return m_operators.size() - 1;
+}
+
+// Reconstructed from soundsystem.dll @ 0x1801baec0 (CSosOperatorStack::Execute)
+bool CSosOperatorStackVM::Execute(float deltaTimeSeconds) {
+    m_deltaTime = deltaTimeSeconds;
+    m_elapsedTime += deltaTimeSeconds;
+
+    const std::size_t opCount = m_operators.size();
+    std::size_t i = 0;
+    std::size_t safetyLimit = opCount * 8 + 16;
+
+    while (i < opCount && safetyLimit-- > 0) {
+        const auto& op = m_operators[i];
+        std::uint8_t* opMem = m_memPool.data() + op.memOffset;
+        auto* hdr = reinterpret_cast<SosOperatorHeader_t*>(opMem);
+
+        for (const auto& copy : op.inputCopies) {
+            if (copy.m_nSrcOffset + copy.m_nSize <= m_memPool.size() &&
+                copy.m_nDstOffset + copy.m_nSize <= op.memSize) {
+                std::copy_n(m_memPool.data() + copy.m_nSrcOffset, copy.m_nSize, opMem + copy.m_nDstOffset);
+            }
+        }
+
+        const bool shouldRun = op.alwaysExecute ||
+            (hdr->m_flInputExecute > 0.0f && (hdr->m_flExecuteOnce <= 0.0f || hdr->m_bHasExecuted == 0));
+
+        if (shouldRun) {
+            hdr->m_flStatus = 0.0f;
+            if (op.executeFn != nullptr) {
+                op.executeFn(opMem, *this, i);
+            }
+            if (!op.alwaysExecute) {
+                hdr->m_bHasExecuted = 1;
+            }
+            if (op.isFlowControl && hdr->m_flStatus == 0.0f) {
+                const float target = *reinterpret_cast<const float*>(opMem + 0x10);
+                if (std::isnan(target)) {
+                    break;
+                }
+                const int targetIdx = static_cast<int>(target);
+                if (target == 0.0f) {
+                    i = 0;
+                    continue;
+                }
+                if (targetIdx >= 0 && static_cast<std::size_t>(targetIdx) < opCount) {
+                    i = static_cast<std::size_t>(targetIdx);
+                    continue;
+                }
+                break;
+            }
+        }
+        ++i;
+    }
+
+    const bool firstExec = !m_hasExecutedOnce;
+    m_hasExecutedOnce = true;
+    return firstExec;
+}
+
+// Reconstructed from soundsystem.dll @ 0x1800ed200 (CSosOperatorFloat::Execute)
+float CSosOperatorStackVM::EvaluateMathFloat(float input1, float input2, SosOperatorFloatOp op) noexcept {
+    switch (op) {
+        case SosOperatorFloatOp::Copy:               return input1;
+        case SosOperatorFloatOp::Add:                return input1 + input2;
+        case SosOperatorFloatOp::Subtract:           return input1 - input2;
+        case SosOperatorFloatOp::Multiply:           return input1 * input2;
+        case SosOperatorFloatOp::Divide:             return (input2 > 0.0f) ? (input1 / input2) : 0.0f;
+        case SosOperatorFloatOp::Modulo:             return (input2 > 0.0f) ? std::fmod(input1, input2) : 0.0f;
+        case SosOperatorFloatOp::Max:                return std::max(input1, input2);
+        case SosOperatorFloatOp::Min:                return std::min(input1, input2);
+        case SosOperatorFloatOp::Invert:             return 1.0f - input1;
+        case SosOperatorFloatOp::GreaterThan:        return (input1 > input2) ? 1.0f : 0.0f;
+        case SosOperatorFloatOp::LessThan:           return (input1 < input2) ? 1.0f : 0.0f;
+        case SosOperatorFloatOp::GreaterThanOrEqual: return (input1 >= input2) ? 1.0f : 0.0f;
+        case SosOperatorFloatOp::LessThanOrEqual:    return (input1 <= input2) ? 1.0f : 0.0f;
+        case SosOperatorFloatOp::Equal:              return (input1 == input2) ? 1.0f : 0.0f;
+        case SosOperatorFloatOp::NotEqual:           return (input1 != input2) ? 1.0f : 0.0f;
+        case SosOperatorFloatOp::ScreenBlend:        return 1.0f - (1.0f - input2) * (1.0f - input1);
+        case SosOperatorFloatOp::Pow:                return std::pow(input1, input2);
+        case SosOperatorFloatOp::And:                return ((input1 != 0.0f) && (input2 != 0.0f)) ? 1.0f : 0.0f;
+        case SosOperatorFloatOp::Or:                 return ((input1 != 0.0f) || (input2 != 0.0f)) ? 1.0f : 0.0f;
+        case SosOperatorFloatOp::Xor:                return ((input1 != 0.0f) != (input2 != 0.0f)) ? 1.0f : 0.0f;
+        default:                                     return 0.0f;
+    }
+}
+
+// Reconstructed from soundsystem.dll @ 0x18011abd0 (CSosOperatorDBToGain::Execute)
+float CSosOperatorStackVM::EvaluateDbToGain(float db) noexcept {
+    return std::pow(10.0f, db / 20.0f);
+}
+
+// Reconstructed from soundsystem.dll @ 0x180119220 (CSosOperatorClampFloat::Execute)
+float CSosOperatorStackVM::EvaluateClampFloat(float val, float minVal, float maxVal) noexcept {
+    return std::clamp(val, minVal, maxVal);
+}
+
+// Reconstructed from soundsystem.dll @ 0x18011a0e0 (CSosOperatorMathAverage8::Execute)
+float CSosOperatorStackVM::EvaluateMathAverage8(const float* values, float count) noexcept {
+    if (values == nullptr || count == 0.0f) {
+        return 0.0f;
+    }
+    float sum = 0.0f;
+    for (int idx = 0; idx < 8; ++idx) {
+        if (static_cast<float>(idx + 1) <= count) {
+            sum += values[idx];
+        } else {
+            break;
+        }
+    }
+    return sum / count;
+}
+
+// Reconstructed from soundsystem.dll @ 0x1800fbf80 (CSosOperatorCurve4::Execute)
+float CSosOperatorStackVM::EvaluateCurve4(
+    const std::array<float, 4>& x,
+    const std::array<float, 4>& y,
+    float inputX,
+    float xScale,
+    float yScale,
+    int interpType) noexcept {
+    float scaledX = inputX;
+    if (xScale != 1.0f && xScale > 0.0f) {
+        scaledX *= (1.0f / xScale);
+    }
+
+    float outY = y[3];
+    if (scaledX < x[3]) {
+        outY = y[0];
+        if (x[0] < scaledX) {
+            std::size_t seg = 0;
+            while (seg < 3) {
+                if (x[seg] <= scaledX && scaledX < x[seg + 1]) {
+                    break;
+                }
+                ++seg;
+            }
+            if (interpType == 1) {
+                outY = y[seg];
+            } else if (interpType == 2) {
+                const float denom = x[seg] - x[seg + 1];
+                const float t = (denom != 0.0f) ? ((x[seg] - scaledX) / denom) : 0.0f;
+                outY = t * (y[seg + 1] - y[seg]) + y[seg];
+            } else {
+                outY = 0.0f;
+            }
+        }
+    }
+    return (yScale != 1.0f) ? (outY * yScale) : outY;
+}
+
+// Reconstructed from soundsystem.dll @ 0x18013e4b0 & 0x1800b9cc0 (CSosOperatorOcclusion2)
+float CSosOperatorStackVM::EvaluateOcclusion2Gain(
+    float primaryFraction,
+    const std::array<float, 8>& probeFractions,
+    float minGain,
+    float maxGain,
+    float weight) noexcept {
+    if (weight == 0.0f) {
+        return 1.0f;
+    }
+    float traceGain = 1.0f;
+    if (primaryFraction < 0.99f && minGain <= maxGain) {
+        float minDb = (minGain > 3.2e-05f) ? (20.0f * std::log10(minGain)) : -90.0f;
+        const float maxDb = (maxGain > 3.2e-05f) ? (20.0f * std::log10(maxGain)) : -90.0f;
+        float outDb = minDb;
+        for (int i = 0; i < 8; ++i) {
+            if (probeFractions[static_cast<std::size_t>(i)] > 0.98f) {
+                outDb = (i > 3) ? (maxDb - 6.0f) : maxDb;
+                break;
+            }
+        }
+        traceGain = (outDb > -90.0f) ? std::pow(10.0f, outDb * 0.05f) : 0.0f;
+    }
+    return 1.0f - (1.0f - traceGain) * weight;
+}
+
 } // namespace cs2::soundsystem

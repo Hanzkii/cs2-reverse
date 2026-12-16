@@ -444,4 +444,49 @@ void CNmClipData::SamplePose(float timeSec, bool loop, std::vector<BoneTransform
     }
 }
 
+void CNmClipData::EvaluateModelSpacePose(
+    float timeSec,
+    bool loop,
+    const std::vector<int32_t>& parentIndices,
+    std::vector<BoneTransform>& outModelPose) const noexcept {
+
+    std::vector<BoneTransform> localPose;
+    SamplePose(timeSec, loop, localPose);
+    const size_t n = std::min(localPose.size(), parentIndices.size());
+    outModelPose.resize(n);
+    if (n == 0) return;
+
+    std::vector<uint8_t> done(n, 0);
+    auto concatBone = [](const BoneTransform& parent, const BoneTransform& child) -> BoneTransform {
+        BoneTransform res;
+        res.rotation = (parent.rotation * child.rotation).Normalized();
+        const Vector3 rotated = parent.rotation.RotateVector(child.translation);
+        res.translation = {
+            parent.translation.x + parent.scale * rotated.x,
+            parent.translation.y + parent.scale * rotated.y,
+            parent.translation.z + parent.scale * rotated.z
+        };
+        res.scale = parent.scale * child.scale;
+        return res;
+    };
+
+    for (size_t pass = 0; pass < n; ++pass) {
+        bool anyProgress = false;
+        for (size_t i = 0; i < n; ++i) {
+            if (done[i]) continue;
+            const int32_t p = parentIndices[i];
+            if (p < 0 || static_cast<size_t>(p) >= n) {
+                outModelPose[i] = localPose[i];
+                done[i] = 1;
+                anyProgress = true;
+            } else if (done[static_cast<size_t>(p)]) {
+                outModelPose[i] = concatBone(outModelPose[static_cast<size_t>(p)], localPose[i]);
+                done[i] = 1;
+                anyProgress = true;
+            }
+        }
+        if (!anyProgress) break;
+    }
+}
+
 } // namespace cs2::animationsystem

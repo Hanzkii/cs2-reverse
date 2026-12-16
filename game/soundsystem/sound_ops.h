@@ -510,6 +510,113 @@ private:
     bool                                        m_initialized{ false };
 };
 
+// ----------------------------------------------------------------------------
+// Sound Operator System (SOS) Stack VM & Verified Operators
+// Provenance:
+//   CSosOperatorStack::Execute:             soundsystem.dll @ 0x1801baec0
+//   CSosOperatorStack::BuildExecutionTable: soundsystem.dll @ 0x1801ba810
+//   CSosOperatorFloat::Execute:             soundsystem.dll @ 0x1800ed200
+//   CSosOperatorCurve4::Execute:            soundsystem.dll @ 0x1800fbf80
+//   CSosOperatorDBToGain::Execute:          soundsystem.dll @ 0x18011abd0
+//   CSosOperatorClampFloat::Execute:        soundsystem.dll @ 0x180119220
+//   CSosOperatorMathAverage8::Execute:      soundsystem.dll @ 0x18011a0e0
+//   CSosOperatorCalcDoppler::Execute:       soundsystem.dll @ 0x18011e990
+//   CSosOperatorOcclusion2::Execute:        soundsystem.dll @ 0x18013e4b0
+// ----------------------------------------------------------------------------
+inline constexpr float SOS_SPEED_OF_SOUND_MS = 343.2f; // soundsystem.dll @ 0x18011e990
+
+// Per-operator 16-byte memory pool header (soundsystem.dll @ 0x1801baec0)
+struct SosOperatorHeader_t {
+    float        m_flInputExecute{ 1.0f }; // +0x00: > 0.0f enables execution
+    float        m_flStatus{ 0.0f };       // +0x04: cleared to 0.0f before Execute; 0.0f triggers flow-control jump
+    float        m_flExecuteOnce{ 0.0f };  // +0x08: > 0.0f runs only when m_bHasExecuted == 0
+    std::uint8_t m_bHasExecuted{ 0 };      // +0x0C: set to 1 after first execution
+    std::uint8_t m_pad0[3]{};              // +0x0D..+0x0F
+};
+static_assert(sizeof(SosOperatorHeader_t) == 0x10);
+
+// Opvar copy entry executed prior to operator dispatch (soundsystem.dll @ 0x1801ba810, stride 0x0C)
+struct SosOpCopyEntry_t {
+    std::uint32_t m_nSrcOffset{ 0 }; // +0x00: byte offset in stack mempool
+    std::uint32_t m_nDstOffset{ 0 }; // +0x04: byte offset within target operator block
+    std::uint32_t m_nSize{ 0 };      // +0x08: byte count
+};
+static_assert(sizeof(SosOpCopyEntry_t) == 0x0C);
+
+// math_float opcodes (CSosOperatorFloat::Execute, soundsystem.dll @ 0x1800ed200)
+enum class SosOperatorFloatOp : std::int32_t {
+    Copy               = 1,
+    Add                = 2,
+    Subtract           = 3,
+    Multiply           = 4,
+    Divide             = 5,
+    Modulo             = 6,
+    Max                = 7,
+    Min                = 8,
+    Invert             = 9,
+    GreaterThan        = 11,
+    LessThan           = 12,
+    GreaterThanOrEqual = 13,
+    LessThanOrEqual    = 14,
+    Equal              = 15,
+    NotEqual           = 16,
+    ScreenBlend        = 17,
+    Pow                = 18,
+    And                = 19,
+    Or                 = 20,
+    Xor                = 21,
+};
+
+struct SosOperatorNode {
+    using ExecuteFn = void(*)(std::uint8_t* opMem, class CSosOperatorStackVM& stack, std::size_t opIndex);
+
+    std::string  name{};
+    std::size_t  memOffset{ 0 };
+    std::size_t  memSize{ sizeof(SosOperatorHeader_t) };
+    bool         alwaysExecute{ false }; // pOp + 0xCF
+    bool         isFlowControl{ false }; // pOp + 0xCD
+    ExecuteFn    executeFn{ nullptr };
+    std::vector<SosOpCopyEntry_t> inputCopies{};
+};
+
+class CSosOperatorStackVM {
+public:
+    void Reset() noexcept;
+    std::size_t AddOperator(SosOperatorNode node);
+    bool Execute(float deltaTimeSeconds);
+
+    [[nodiscard]] std::uint8_t* GetMemPool() noexcept { return m_memPool.data(); }
+    [[nodiscard]] const std::uint8_t* GetMemPool() const noexcept { return m_memPool.data(); }
+    [[nodiscard]] float GetDeltaTime() const noexcept { return m_deltaTime; }
+    [[nodiscard]] float GetElapsedTime() const noexcept { return m_elapsedTime; }
+
+    // Verified SOS Operator Math & Acoustic Evaluators
+    [[nodiscard]] static float EvaluateMathFloat(float input1, float input2, SosOperatorFloatOp op) noexcept;
+    [[nodiscard]] static float EvaluateDbToGain(float db) noexcept;
+    [[nodiscard]] static float EvaluateClampFloat(float val, float minVal, float maxVal) noexcept;
+    [[nodiscard]] static float EvaluateMathAverage8(const float* values, float count) noexcept;
+    [[nodiscard]] static float EvaluateCurve4(
+        const std::array<float, 4>& x,
+        const std::array<float, 4>& y,
+        float inputX,
+        float xScale,
+        float yScale,
+        int interpType) noexcept;
+    [[nodiscard]] static float EvaluateOcclusion2Gain(
+        float primaryFraction,
+        const std::array<float, 8>& probeFractions,
+        float minGain,
+        float maxGain,
+        float weight) noexcept;
+
+private:
+    std::vector<SosOperatorNode> m_operators{};
+    std::vector<std::uint8_t>    m_memPool{};
+    float                        m_deltaTime{ 0.0f };
+    float                        m_elapsedTime{ 0.0f };
+    bool                         m_hasExecutedOnce{ false };
+};
+
 } // namespace cs2::soundsystem
 
 #endif // CS2_SOUNDSYSTEM_SOUND_OPS_H

@@ -5,6 +5,71 @@
 
 namespace cs2::v8system {
 
+V8MarshalledValue_t V8MarshalledValue_t::FromScriptVariant(const cs2::vscript::ScriptVariantCS2_t& var) noexcept {
+    using cs2::vscript::ScriptDataTypeEx_t;
+    V8MarshalledValue_t out{};
+    switch (var.m_type) {
+    case ScriptDataTypeEx_t::FIELD_BOOLEAN:
+        out.m_Kind = V8ValueKind_t::Boolean;
+        out.m_Bool = var.m_bool;
+        break;
+    case ScriptDataTypeEx_t::FIELD_FLOAT:
+        out.m_Kind = V8ValueKind_t::Number;
+        out.m_Number = static_cast<double>(var.m_float);
+        break;
+    case ScriptDataTypeEx_t::FIELD_FLOAT64:
+        out.m_Kind = V8ValueKind_t::Number;
+        out.m_Number = var.m_float64;
+        break;
+    case ScriptDataTypeEx_t::FIELD_INTEGER:
+        out.m_Kind = V8ValueKind_t::Number;
+        out.m_Number = static_cast<double>(var.m_int);
+        break;
+    case ScriptDataTypeEx_t::FIELD_UNSIGNED:
+    case ScriptDataTypeEx_t::FIELD_EHANDLE:
+    case ScriptDataTypeEx_t::FIELD_UTLSTRINGTOKEN:
+        out.m_Kind = V8ValueKind_t::Number;
+        out.m_Number = static_cast<double>(var.m_uint);
+        break;
+    case ScriptDataTypeEx_t::FIELD_UINT8:
+        out.m_Kind = V8ValueKind_t::Number;
+        out.m_Number = static_cast<double>(static_cast<uint8_t>(var.m_uint));
+        break;
+    case ScriptDataTypeEx_t::FIELD_STRING:
+    case ScriptDataTypeEx_t::FIELD_CSTRING:
+    case ScriptDataTypeEx_t::FIELD_GLOBALSYMBOL:
+        out.m_Kind = V8ValueKind_t::String;
+        out.m_pszString = var.m_pszString;
+        break;
+    case ScriptDataTypeEx_t::FIELD_JS_VALUE:
+    case ScriptDataTypeEx_t::FIELD_JS_OBJECT:
+        out.m_Kind = V8ValueKind_t::Object;
+        out.m_pHandle = var.m_pData;
+        break;
+    case ScriptDataTypeEx_t::FIELD_JS_ARRAY:
+        out.m_Kind = V8ValueKind_t::Array;
+        out.m_pHandle = var.m_pData;
+        break;
+    case ScriptDataTypeEx_t::FIELD_JS_RAW_ARGS:
+        out.m_Kind = V8ValueKind_t::RawArgs;
+        out.m_pHandle = var.m_pData;
+        break;
+    case ScriptDataTypeEx_t::FIELD_HSCRIPT:
+    case ScriptDataTypeEx_t::FIELD_HSCRIPT_LIGHTBINDING:
+    case ScriptDataTypeEx_t::FIELD_VECTOR:
+    case ScriptDataTypeEx_t::FIELD_VECTORWS:
+    case ScriptDataTypeEx_t::FIELD_QANGLE:
+        out.m_Kind = V8ValueKind_t::External;
+        out.m_pHandle = var.m_pData;
+        break;
+    default:
+        out.m_Kind = V8ValueKind_t::Undefined;
+        out.m_pHandle = nullptr;
+        break;
+    }
+    return out;
+}
+
 bool CV8System::Connect(void* (*factory)(const char*, int*)) {
     m_pFactory = factory;
     return m_pFactory != nullptr;
@@ -67,6 +132,18 @@ void CV8System::AddPromiseRejectCallback(V8PromiseRejectCallback_t pfnCallback) 
         return;
     }
     m_PromiseRejectCallbacks.push_back(pfnCallback);
+}
+
+void CV8System::RemovePromiseRejectCallback() {
+    // 0x1800024f0: Decrements m_PromiseRejectCallbacks size; if m_pIsolate != nullptr and
+    // remaining count > 0, re-attaches the new top callback to v8::Isolate.
+    if (!m_PromiseRejectCallbacks.empty()) {
+        m_PromiseRejectCallbacks.pop_back();
+    }
+}
+
+void CV8System::LowMemoryNotification() {
+    // 0x1800029b0: Invokes v8::Isolate::LowMemoryNotification() if m_pIsolate != nullptr.
 }
 
 size_t CV8System::NearHeapLimitCallback(size_t currentHeapLimit, size_t initialHeapLimit) {

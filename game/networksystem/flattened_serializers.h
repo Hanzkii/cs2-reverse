@@ -12,7 +12,7 @@ namespace cs2::networksystem {
 
 /**
  * @brief Complete 40-operation FieldPath instruction set in Source 2 entity state serialization.
- * Reconstructed from networksystem.dll (40-operation Huffman decoder @ 0x180272420 / 0x18026D420).
+ * Provenance: networksystem.dll @ 0x18026d420 (op name table), 0x1801d2530 (GetFieldPathOpName).
  */
 enum class FieldPathOp : uint8_t {
     PlusOne                                = 0,
@@ -73,12 +73,14 @@ struct FieldPath {
 };
 
 struct SerializedFieldInfo {
-    uint32_t fieldIndex;
-    std::string varName;
-    std::string varType;
-    int32_t bitCount;
-    float lowValue;
-    float highValue;
+    uint32_t fieldIndex{0};
+    std::string varName{};
+    std::string varType{};
+    int32_t bitCount{0};
+    float lowValue{0.0f};
+    float highValue{0.0f};
+    uint8_t encodeFlags{0};     // QuantizedFloat flags: bit 0=low, bit 1=high, bit 2=zero, bit 3=noscale (networksystem.dll @ 0x1800d76b0)
+    std::string fieldEncoder{}; // Optional encoder hint: "coord", "normal", "cell_coord", "simtime" (networksystem.dll @ 0x1800e1760)
 };
 
 /**
