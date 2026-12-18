@@ -326,6 +326,14 @@ public:
         return (ReadUBits(extraBits) << 4) | (ret & 0x0Fu);
     }
 
+    uint32_t ReadUBitVarFP() {
+        if (ReadBit()) return ReadUBits(2);
+        if (ReadBit()) return ReadUBits(4);
+        if (ReadBit()) return ReadUBits(10);
+        if (ReadBit()) return ReadUBits(17);
+        return ReadUBits(31);
+    }
+
     float ReadQuantizedFloat(float minVal, float maxVal, size_t bitCount) {
         assert(bitCount >= 1 && bitCount <= 32);
         uint32_t quantized = ReadUBits(bitCount);
@@ -562,7 +570,21 @@ public:
     CEntityDeltaCodec() = default;
 
     void RegisterSerializer(uint32_t classId, CFlattenedSerializer serializer);
+    void RegisterSerializerByName(std::string name, CFlattenedSerializer serializer) {
+        std::string verKey = name + "#" + std::to_string(serializer.GetVersion());
+        m_SerializersByName.emplace(std::move(verKey), serializer);
+        m_SerializersByName.emplace(std::move(name), std::move(serializer));
+    }
     [[nodiscard]] const CFlattenedSerializer* GetSerializer(uint32_t classId) const;
+    [[nodiscard]] const CFlattenedSerializer* GetSerializerByName(const std::string& name) const {
+        auto it = m_SerializersByName.find(name);
+        return (it != m_SerializersByName.end()) ? &it->second : nullptr;
+    }
+    [[nodiscard]] const CFlattenedSerializer* GetSerializerByName(const std::string& name, uint32_t version) const {
+        auto it = m_SerializersByName.find(name + "#" + std::to_string(version));
+        if (it != m_SerializersByName.end()) return &it->second;
+        return GetSerializerByName(name);
+    }
 
     [[nodiscard]] CEntityBaselineStorage& GetBaselineStorage() noexcept { return m_BaselineStorage; }
     [[nodiscard]] const CEntityBaselineStorage& GetBaselineStorage() const noexcept { return m_BaselineStorage; }
@@ -601,15 +623,19 @@ public:
     static EntityDeltaHeader ReadEntityHeader(CBitReadStream& stream, uint32_t prevIndex, bool isDelta, uint32_t classIdBits = 0);
     static void WriteEntityHeader(CBitWriteStream& stream, const EntityDeltaHeader& header, uint32_t prevIndex, bool isDelta, uint32_t classIdBits = 0);
 
+    void SetServerClassBits(uint32_t bits) noexcept { m_nServerClassBits = bits; }
+    [[nodiscard]] uint32_t GetServerClassBits() const noexcept { return m_nServerClassBits; }
     [[nodiscard]] uint32_t GetServerTick() const noexcept { return m_nServerTick; }
 
 private:
     bool DecodeSingleEntity(CBitReadStream& stream, const EntityDeltaHeader& header, int32_t baselineIndex);
 
     uint32_t m_nServerTick{0};
+    uint32_t m_nServerClassBits{0};
     CEntityBaselineStorage m_BaselineStorage;
     CFieldChangeDispatcher m_Dispatcher;
     std::unordered_map<uint32_t, CFlattenedSerializer> m_Serializers;
+    std::unordered_map<std::string, CFlattenedSerializer> m_SerializersByName;
     std::unordered_map<uint32_t, CEntitySnapshot> m_ActiveEntities;
 };
 

@@ -81,6 +81,9 @@ struct SerializedFieldInfo {
     float highValue{0.0f};
     uint8_t encodeFlags{0};     // QuantizedFloat flags: bit 0=low, bit 1=high, bit 2=zero, bit 3=noscale (networksystem.dll @ 0x1800d76b0)
     std::string fieldEncoder{}; // Optional encoder hint: "coord", "normal", "cell_coord", "simtime" (networksystem.dll @ 0x1800e1760)
+    std::string fieldSerializerName{}; // Nested CFlattenedSerializer name (ProtoFlattenedSerializerField_t::field_serializer_name_sym)
+    uint32_t fieldSerializerVersion{0}; // Nested CFlattenedSerializer version (ProtoFlattenedSerializerField_t::field_serializer_version)
+    bool isPolymorphic{false}; // True if ProtoFlattenedSerializerField_t::polymorphic_types (field 11) is present
 };
 
 /**

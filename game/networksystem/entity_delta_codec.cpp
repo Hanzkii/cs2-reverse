@@ -342,7 +342,7 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         path.path.back() += 4;
         break;
     case FieldPathOp::PlusN: {
-        uint32_t delta = reader.ReadVarUInt32();
+        uint32_t delta = reader.ReadUBitVarFP() + 5u;
         path.path.back() += static_cast<int32_t>(delta);
         break;
     }
@@ -350,7 +350,7 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         path.path.push_back(0);
         break;
     case FieldPathOp::PushOneLeftDeltaZeroRightNonZero: {
-        uint32_t right = reader.ReadVarUInt32();
+        uint32_t right = reader.ReadUBitVarFP();
         path.path.push_back(static_cast<int32_t>(right));
         break;
     }
@@ -359,41 +359,41 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         path.path.push_back(0);
         break;
     case FieldPathOp::PushOneLeftDeltaOneRightNonZero: {
-        uint32_t right = reader.ReadVarUInt32();
+        uint32_t right = reader.ReadUBitVarFP();
         path.path.back() += 1;
         path.path.push_back(static_cast<int32_t>(right));
         break;
     }
     case FieldPathOp::PushOneLeftDeltaNRightZero: {
-        uint32_t left = reader.ReadVarUInt32();
+        uint32_t left = reader.ReadUBitVarFP();
         path.path.back() += static_cast<int32_t>(left);
         path.path.push_back(0);
         break;
     }
     case FieldPathOp::PushOneLeftDeltaNRightNonZero: {
-        uint32_t left = reader.ReadVarUInt32();
-        uint32_t right = reader.ReadVarUInt32();
+        uint32_t left = reader.ReadUBitVarFP() + 2u;
+        uint32_t right = reader.ReadUBitVarFP() + 1u;
         path.path.back() += static_cast<int32_t>(left);
         path.path.push_back(static_cast<int32_t>(right));
         break;
     }
     case FieldPathOp::PushOneLeftDeltaNRightNonZeroPack6Bits: {
-        uint32_t left = reader.ReadUBits(3);
-        uint32_t right = reader.ReadUBits(3);
+        uint32_t left = reader.ReadUBits(3) + 2u;
+        uint32_t right = reader.ReadUBits(3) + 1u;
         path.path.back() += static_cast<int32_t>(left);
         path.path.push_back(static_cast<int32_t>(right));
         break;
     }
     case FieldPathOp::PushOneLeftDeltaNRightNonZeroPack8Bits: {
-        uint32_t left = reader.ReadUBits(4);
-        uint32_t right = reader.ReadUBits(4);
+        uint32_t left = reader.ReadUBits(4) + 2u;
+        uint32_t right = reader.ReadUBits(4) + 1u;
         path.path.back() += static_cast<int32_t>(left);
         path.path.push_back(static_cast<int32_t>(right));
         break;
     }
     case FieldPathOp::PushTwoLeftDeltaZero: {
-        uint32_t v1 = reader.ReadVarUInt32();
-        uint32_t v2 = reader.ReadVarUInt32();
+        uint32_t v1 = reader.ReadUBitVarFP();
+        uint32_t v2 = reader.ReadUBitVarFP();
         path.path.push_back(static_cast<int32_t>(v1));
         path.path.push_back(static_cast<int32_t>(v2));
         break;
@@ -406,9 +406,9 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         break;
     }
     case FieldPathOp::PushThreeLeftDeltaZero: {
-        uint32_t v1 = reader.ReadVarUInt32();
-        uint32_t v2 = reader.ReadVarUInt32();
-        uint32_t v3 = reader.ReadVarUInt32();
+        uint32_t v1 = reader.ReadUBitVarFP();
+        uint32_t v2 = reader.ReadUBitVarFP();
+        uint32_t v3 = reader.ReadUBitVarFP();
         path.path.push_back(static_cast<int32_t>(v1));
         path.path.push_back(static_cast<int32_t>(v2));
         path.path.push_back(static_cast<int32_t>(v3));
@@ -424,8 +424,8 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         break;
     }
     case FieldPathOp::PushTwoLeftDeltaOne: {
-        uint32_t v1 = reader.ReadVarUInt32();
-        uint32_t v2 = reader.ReadVarUInt32();
+        uint32_t v1 = reader.ReadUBitVarFP();
+        uint32_t v2 = reader.ReadUBitVarFP();
         path.path.back() += 1;
         path.path.push_back(static_cast<int32_t>(v1));
         path.path.push_back(static_cast<int32_t>(v2));
@@ -440,9 +440,9 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         break;
     }
     case FieldPathOp::PushThreeLeftDeltaOne: {
-        uint32_t v1 = reader.ReadVarUInt32();
-        uint32_t v2 = reader.ReadVarUInt32();
-        uint32_t v3 = reader.ReadVarUInt32();
+        uint32_t v1 = reader.ReadUBitVarFP();
+        uint32_t v2 = reader.ReadUBitVarFP();
+        uint32_t v3 = reader.ReadUBitVarFP();
         path.path.back() += 1;
         path.path.push_back(static_cast<int32_t>(v1));
         path.path.push_back(static_cast<int32_t>(v2));
@@ -460,16 +460,16 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         break;
     }
     case FieldPathOp::PushTwoLeftDeltaN: {
-        uint32_t delta = reader.ReadVarUInt32();
-        uint32_t v1 = reader.ReadVarUInt32();
-        uint32_t v2 = reader.ReadVarUInt32();
+        uint32_t delta = reader.ReadUBitVar() + 2u;
+        uint32_t v1 = reader.ReadUBitVarFP();
+        uint32_t v2 = reader.ReadUBitVarFP();
         path.path.back() += static_cast<int32_t>(delta);
         path.path.push_back(static_cast<int32_t>(v1));
         path.path.push_back(static_cast<int32_t>(v2));
         break;
     }
     case FieldPathOp::PushTwoPack5LeftDeltaN: {
-        uint32_t delta = reader.ReadUBits(5);
+        uint32_t delta = reader.ReadUBits(5) + 2u;
         uint32_t v1 = reader.ReadUBits(5);
         uint32_t v2 = reader.ReadUBits(5);
         path.path.back() += static_cast<int32_t>(delta);
@@ -478,10 +478,10 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         break;
     }
     case FieldPathOp::PushThreeLeftDeltaN: {
-        uint32_t delta = reader.ReadVarUInt32();
-        uint32_t v1 = reader.ReadVarUInt32();
-        uint32_t v2 = reader.ReadVarUInt32();
-        uint32_t v3 = reader.ReadVarUInt32();
+        uint32_t delta = reader.ReadUBitVar() + 2u;
+        uint32_t v1 = reader.ReadUBitVarFP();
+        uint32_t v2 = reader.ReadUBitVarFP();
+        uint32_t v3 = reader.ReadUBitVarFP();
         path.path.back() += static_cast<int32_t>(delta);
         path.path.push_back(static_cast<int32_t>(v1));
         path.path.push_back(static_cast<int32_t>(v2));
@@ -500,18 +500,31 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         break;
     }
     case FieldPathOp::PushN: {
-        uint32_t count = reader.ReadVarUInt32();
-        uint32_t delta = reader.ReadVarUInt32();
+        // Provenance: networksystem.dll @ 0x1801ced80
+        uint32_t count = reader.ReadUBitVar();
+        uint32_t delta = reader.ReadUBitVar();
         path.path.back() += static_cast<int32_t>(delta);
-        for (uint32_t i = 0; i < count; ++i) {
-            path.path.push_back(static_cast<int32_t>(reader.ReadVarUInt32()));
+        if (path.path.size() >= 10u || count > 10u - path.path.size()) {
+            return;
+        }
+        for (uint32_t i = 0; i < count && !reader.HasOverflowed(); ++i) {
+            path.path.push_back(static_cast<int32_t>(reader.ReadUBitVarFP()));
         }
         break;
     }
     case FieldPathOp::PushNAndNonTopographical: {
-        uint32_t count = reader.ReadUBits(3);
-        for (uint32_t i = 0; i < count; ++i) {
-            path.path.push_back(static_cast<int32_t>(reader.ReadVarUInt32()));
+        for (size_t i = 0; i < path.path.size(); ++i) {
+            if (reader.ReadBit()) {
+                path.path[i] += reader.ReadVarInt32() + 1;
+            }
+        }
+        // Provenance: networksystem.dll @ 0x1801cef2b (ReadUBitVar for count, max depth 10 @ 0x1801cef7c)
+        uint32_t count = reader.ReadUBitVar();
+        if (path.path.size() >= 10u || count > 10u - path.path.size()) {
+            return;
+        }
+        for (uint32_t i = 0; i < count && !reader.HasOverflowed(); ++i) {
+            path.path.push_back(static_cast<int32_t>(reader.ReadUBitVarFP()));
         }
         break;
     }
@@ -525,7 +538,7 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         if (path.path.size() > 1) {
             path.path.pop_back();
         }
-        uint32_t delta = reader.ReadVarUInt32();
+        uint32_t delta = reader.ReadUBitVarFP() + 1u;
         path.path.back() += static_cast<int32_t>(delta);
         break;
     }
@@ -539,7 +552,7 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         while (path.path.size() > 1) {
             path.path.pop_back();
         }
-        uint32_t delta = reader.ReadVarUInt32();
+        uint32_t delta = reader.ReadUBitVarFP() + 1u;
         path.path.back() += static_cast<int32_t>(delta);
         break;
     }
@@ -547,7 +560,7 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         while (path.path.size() > 1) {
             path.path.pop_back();
         }
-        uint32_t delta = reader.ReadUBits(3);
+        uint32_t delta = reader.ReadUBits(3) + 1u;
         path.path.back() += static_cast<int32_t>(delta);
         break;
     }
@@ -555,12 +568,12 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         while (path.path.size() > 1) {
             path.path.pop_back();
         }
-        uint32_t delta = reader.ReadUBits(6);
+        uint32_t delta = reader.ReadUBits(6) + 1u;
         path.path.back() += static_cast<int32_t>(delta);
         break;
     }
     case FieldPathOp::PopNPlusOne: {
-        uint32_t count = reader.ReadUBits(3);
+        uint32_t count = reader.ReadUBitVarFP();
         while (count-- > 0 && path.path.size() > 1) {
             path.path.pop_back();
         }
@@ -568,22 +581,23 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         break;
     }
     case FieldPathOp::PopNPlusN: {
-        uint32_t count = reader.ReadUBits(3);
+        // Provenance: networksystem.dll @ 0x1801cf410
+        uint32_t count = reader.ReadUBitVarFP();
         while (count-- > 0 && path.path.size() > 1) {
             path.path.pop_back();
         }
-        uint32_t delta = reader.ReadVarUInt32();
-        path.path.back() += static_cast<int32_t>(delta);
+        int32_t delta = reader.ReadVarInt32();
+        path.path.back() += delta;
         break;
     }
     case FieldPathOp::PopNAndNonTopographical: {
-        uint32_t count = reader.ReadUBits(3);
+        uint32_t count = reader.ReadUBitVarFP();
         while (count-- > 0 && path.path.size() > 1) {
             path.path.pop_back();
         }
         for (size_t i = 0; i < path.path.size(); ++i) {
             if (reader.ReadBit()) {
-                path.path[i] += static_cast<int32_t>(reader.ReadVarUInt32());
+                path.path[i] += reader.ReadVarInt32();
             }
         }
         break;
@@ -591,7 +605,7 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
     case FieldPathOp::NonTopoComplex: {
         for (size_t i = 0; i < path.path.size(); ++i) {
             if (reader.ReadBit()) {
-                path.path[i] += static_cast<int32_t>(reader.ReadVarUInt32());
+                path.path[i] += reader.ReadVarInt32();
             }
         }
         break;
@@ -602,11 +616,10 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         }
         break;
     case FieldPathOp::NonTopoComplexPack4Bits: {
-        uint32_t parentDelta = reader.ReadUBits(4);
-        uint32_t childVal = reader.ReadUBits(4);
-        if (path.path.size() >= 2) {
-            path.path[0] += static_cast<int32_t>(parentDelta);
-            path.path[1] = static_cast<int32_t>(childVal);
+        for (size_t i = 0; i < path.path.size(); ++i) {
+            if (reader.ReadBit()) {
+                path.path[i] += static_cast<int32_t>(reader.ReadUBits(4)) - 7;
+            }
         }
         break;
     }
@@ -764,7 +777,7 @@ EntityDeltaHeader CEntityDeltaCodec::ReadEntityHeader(CBitReadStream& stream, ui
         return (classIdBits > 0) ? stream.ReadUBits(classIdBits) : static_cast<uint32_t>(stream.ReadVarInt32());
     };
 
-    if (!isDelta) {
+    if (!isDelta && classIdBits == 0) {
         header.updateType = EntityUpdateType::EnterPVS;
         header.classId = readClassId();
         header.serialNumber = stream.ReadUBits(17); // 0x11 bits (engine2.dll @ 0x18008a780)
@@ -772,24 +785,23 @@ EntityDeltaHeader CEntityDeltaCodec::ReadEntityHeader(CBitReadStream& stream, ui
     }
 
     const uint32_t pvsFlag = stream.ReadUBits(2);
+    // Provenance: engine2.dll @ 0x18008a780 (CNetworkGameClient_ReadPacketEntities)
     switch (pvsFlag) {
     case 0:
-        header.updateType = EntityUpdateType::Preserve;
+        header.updateType = EntityUpdateType::DeltaUpdate;
         break;
     case 1:
         header.updateType = EntityUpdateType::LeavePVS;
-        if (stream.ReadUBits(1) != 0) {
-            header.updateType = EntityUpdateType::Delete;
-        }
         break;
     case 2:
         header.updateType = EntityUpdateType::EnterPVS;
         header.classId = readClassId();
         header.serialNumber = stream.ReadUBits(17);
+        if (classIdBits > 0) (void)stream.ReadVarInt32(); // spawngroup/baseline handle (engine2.dll @ 0x180046010)
         break;
     case 3:
     default:
-        header.updateType = EntityUpdateType::DeltaUpdate;
+        header.updateType = EntityUpdateType::Delete;
         break;
     }
 
@@ -840,6 +852,7 @@ void CEntityDeltaCodec::WriteEntityHeader(CBitWriteStream& stream, const EntityD
 namespace {
 
 // Provenance: networksystem.dll @ 0x1800d76b0 (QuantizedFloat::Decode)
+// Note: SendTable encodeFlags bits: 1=ROUNDDOWN, 2=ROUNDUP, 4=ENCODE_ZERO, 8=ENCODE_INTEGERS (no wire flag bits for ROUNDDOWN/ROUNDUP).
 float ReadQuantizedFloatField(CBitReadStream& stream, const SerializedFieldInfo& fieldInfo) {
     if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_NOSCALE) != 0 || fieldInfo.bitCount <= 0 || fieldInfo.bitCount >= 32) {
         const uint32_t raw = stream.ReadUBits(32);
@@ -847,22 +860,31 @@ float ReadQuantizedFloatField(CBitReadStream& stream, const SerializedFieldInfo&
         std::memcpy(&fVal, &raw, sizeof(fVal));
         return fVal;
     }
-    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_LOW) != 0 && stream.ReadUBits(1) != 0) {
-        return fieldInfo.lowValue;
-    }
-    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_HIGH) != 0 && stream.ReadUBits(1) != 0) {
-        return fieldInfo.highValue;
-    }
-    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_ZERO) != 0 && stream.ReadUBits(1) != 0) {
-        return 0.0f;
-    }
     const auto bits = static_cast<size_t>(fieldInfo.bitCount);
+    const uint64_t steps = 1ULL << bits;
+    float low = fieldInfo.lowValue;
+    float high = fieldInfo.highValue;
+    if ((fieldInfo.encodeFlags & 1u) != 0) { // QFLOAT_ROUNDDOWN
+        high -= (high - low) / static_cast<float>(steps);
+    }
+    if ((fieldInfo.encodeFlags & 2u) != 0) { // QFLOAT_ROUNDUP
+        low += (high - low) / static_cast<float>(steps);
+    }
+    const double mult = 1.0 / static_cast<double>(steps - 1ULL);
+    const double range = static_cast<double>(high) - static_cast<double>(low);
+    if ((fieldInfo.encodeFlags & 4u) != 0 && low < 0.0f && high > 0.0f) {
+        const double q0 = std::round((0.0 - static_cast<double>(low)) / (range * mult));
+        const double dq0 = q0 * mult * range + static_cast<double>(low);
+        if (std::abs(dq0) > 1e-6) {
+            if (stream.ReadUBits(1) != 0) {
+                return 0.0f;
+            }
+        }
+    }
     const uint32_t rawBits = stream.ReadUBits(bits);
-    const double mult = 1.0 / static_cast<double>((1ULL << bits) - 1ULL);
-    const double range = static_cast<double>(fieldInfo.highValue) - static_cast<double>(fieldInfo.lowValue);
-    float val = static_cast<float>(static_cast<double>(rawBits) * mult * range + static_cast<double>(fieldInfo.lowValue));
-    if (val >= fieldInfo.highValue) {
-        val = fieldInfo.highValue;
+    float val = static_cast<float>(static_cast<double>(rawBits) * mult * range + static_cast<double>(low));
+    if (val >= high) {
+        val = high;
     }
     return val;
 }
@@ -984,34 +1006,78 @@ void WriteBitVec3Normal(CBitWriteStream& stream, const Vector3_t& v, size_t bitC
 
 } // namespace
 
-PropertyValue CEntityDeltaCodec::DecodeFieldValue(CBitReadStream& stream, const SerializedFieldInfo& fieldInfo) {
-    const std::string& type = fieldInfo.varType;
+static uint64_t ReadVarUInt64Field(CBitReadStream& stream) {
+    // Provenance: networksystem.dll @ 0x1801c51b0 (called by Type[1][0] @ 0x1800d7a20 & Type[2][0] @ 0x1800d7ab0)
+    uint64_t val = 0;
+    uint32_t shift = 0;
+    for (int i = 0; i < 10; ++i) {
+        const uint32_t b = stream.ReadUBits(8);
+        val |= static_cast<uint64_t>(b & 0x7Fu) << shift;
+        if ((b & 0x80u) == 0) break;
+        shift += 7;
+    }
+    return val;
+}
 
+PropertyValue CEntityDeltaCodec::DecodeFieldValue(CBitReadStream& stream, const SerializedFieldInfo& fieldInfo) {
+    std::string baseType = fieldInfo.varType;
+    if (baseType.rfind("char[", 0) != 0) {
+        const size_t bracket = baseType.find('[');
+        if (bracket != std::string::npos) {
+            baseType.resize(bracket);
+        }
+    }
+    const std::string& type = baseType;
+
+    if (!type.empty() && type.back() == '*') {
+        // Pointer field: 1-bit non-null flag; if polymorphic (ffn == 11) & non-null, read UBitVar subtype index.
+        const uint32_t nonNull = stream.ReadUBits(1);
+        if (nonNull != 0 && fieldInfo.isPolymorphic) {
+            BitReader br(stream);
+            const uint32_t subIdx = br.ReadUBitVar();
+            stream.SetBitsRead(br.GetBitPosition());
+            return PropertyValue(subIdx);
+        }
+        return PropertyValue(nonNull);
+    }
     if (type == "bool") {
         return PropertyValue(stream.ReadUBits(1) != 0);
     }
-    if (type == "uint8" || type == "int8") {
-        return PropertyValue(stream.ReadUBits(8));
+    if (type == "uint8" || type == "uint16" || type == "uint32" || type == "GameTick_t") {
+        return PropertyValue(fieldInfo.fieldEncoder == "fixed32"
+            ? stream.ReadUBits(32)
+            : static_cast<uint32_t>(ReadVarUInt64Field(stream)));
     }
-    if (type == "uint16" || type == "int16") {
-        return PropertyValue(stream.ReadUBits(16));
+    if (type == "int8" || type == "int16" || type == "int32") {
+        if (fieldInfo.fieldEncoder == "fixed32") return PropertyValue(static_cast<int32_t>(stream.ReadUBits(32)));
+        const uint64_t raw = ReadVarUInt64Field(stream);
+        return PropertyValue(static_cast<int32_t>((raw >> 1) ^ (~(raw & 1ULL) + 1ULL)));
     }
-    if (type == "uint32" || type == "int32") {
-        return PropertyValue(stream.ReadUBits(32));
-    }
-    if (type == "uint64" || type == "int64") {
-        const uint64_t low = stream.ReadUBits(32);
-        const uint64_t high = stream.ReadUBits(32);
-        return PropertyValue(static_cast<uint64_t>(low | (high << 32)));
+    if (type == "uint64" || type == "int64" || type.rfind("CStrongHandle<", 0) == 0) {
+        if (fieldInfo.fieldEncoder == "fixed64") {
+            const uint64_t low = stream.ReadUBits(32);
+            const uint64_t high = stream.ReadUBits(32);
+            return PropertyValue(static_cast<uint64_t>(low | (high << 32)));
+        }
+        return PropertyValue(ReadVarUInt64Field(stream));
     }
     if (type == "CUtlStringToken") {
-        // Provenance: networksystem.dll @ 0x180234198 (32-bit hashcode)
-        return PropertyValue(stream.ReadUBits(32));
+        return PropertyValue(static_cast<uint32_t>(ReadVarUInt64Field(stream)));
     }
-    if (type == "float32" || type == "float" || type == "CNetworkedQuantizedFloat") {
+    if (type == "float32" || type == "float" || type == "CNetworkedQuantizedFloat" || type == "GameTime_t") {
+        if (fieldInfo.varName == "m_flSimulationTime" || fieldInfo.varName == "m_flAnimTime" ||
+            fieldInfo.fieldEncoder == "simtime") {
+            return PropertyValue(static_cast<float>(stream.ReadVarInt32()));
+        }
         return PropertyValue(ReadQuantizedFloatField(stream, fieldInfo));
     }
-    if (type == "Vector" || type == "Vector3") {
+    if (type == "Vector2D") {
+        Vector3_t v{};
+        v.x = ReadQuantizedFloatField(stream, fieldInfo);
+        v.y = ReadQuantizedFloatField(stream, fieldInfo);
+        return PropertyValue(v);
+    }
+    if (type == "Vector" || type == "Vector3" || type == "VectorWS") {
         if (fieldInfo.fieldEncoder == "normal") {
             return PropertyValue(ReadBitVec3Normal(stream, static_cast<size_t>(std::max(0, fieldInfo.bitCount))));
         }
@@ -1041,9 +1107,16 @@ PropertyValue CEntityDeltaCodec::DecodeFieldValue(CBitReadStream& stream, const 
             const bool hasPitch = (stream.ReadUBits(1) != 0);
             const bool hasYaw   = (stream.ReadUBits(1) != 0);
             const bool hasRoll  = (stream.ReadUBits(1) != 0);
-            if (hasPitch) a.pitch = ReadBitCoord(stream);
-            if (hasYaw)   a.yaw   = ReadBitCoord(stream);
-            if (hasRoll)  a.roll  = ReadBitCoord(stream);
+            if (fieldInfo.fieldEncoder == "qangle_precise") {
+                constexpr double scale20 = 360.0 / static_cast<double>(1ULL << 20);
+                if (hasPitch) a.pitch = static_cast<float>(static_cast<double>(stream.ReadUBits(20)) * scale20) - 180.0f;
+                if (hasYaw)   a.yaw   = static_cast<float>(static_cast<double>(stream.ReadUBits(20)) * scale20) - 180.0f;
+                if (hasRoll)  a.roll  = static_cast<float>(static_cast<double>(stream.ReadUBits(20)) * scale20) - 180.0f;
+            } else {
+                if (hasPitch) a.pitch = ReadBitCoord(stream);
+                if (hasYaw)   a.yaw   = ReadBitCoord(stream);
+                if (hasRoll)  a.roll  = ReadBitCoord(stream);
+            }
         } else {
             uint32_t rp = stream.ReadUBits(32);
             uint32_t ry = stream.ReadUBits(32);
@@ -1054,19 +1127,36 @@ PropertyValue CEntityDeltaCodec::DecodeFieldValue(CBitReadStream& stream, const 
         }
         return PropertyValue(a);
     }
-    if (type == "CEntityHandle" || type == "CHandle") {
-        return PropertyValue::FromHandle(stream.ReadUBits(32));
+    if (type == "CEntityHandle" || type == "CHandle" || type.rfind("CHandle<", 0) == 0 ||
+        type == "CGameSceneNodeHandle" || type == "CPlayerSlot" || type == "CAttachmentNameSymbolWithStorage") {
+        return PropertyValue::FromHandle(static_cast<uint32_t>(ReadVarUInt64Field(stream)));
     }
-    if (type == "CUtlString" || type == "string") {
-        const uint32_t len = stream.ReadVarInt32();
-        std::vector<uint8_t> strBytes(len);
-        if (stream.ReadBytes(strBytes.data(), len)) {
-            return PropertyValue(std::string(reinterpret_cast<char*>(strBytes.data()), len));
+    if (type.find("CUtlVector") != std::string::npos || type.find("CNetworkUtlVectorBase") != std::string::npos) {
+        return PropertyValue(static_cast<uint32_t>(ReadVarUInt64Field(stream)));
+    }
+    if (type.rfind("char[", 0) == 0 || type == "char*" || type == "CUtlSymbol" || type == "CUtlSymbolLarge" ||
+        type == "CUtlString" || type == "string") {
+        std::string s;
+        for (int i = 0; i < 1024; ++i) {
+            const uint8_t ch = static_cast<uint8_t>(stream.ReadUBits(8));
+            if (ch == 0 || stream.HasOverflowed()) break;
+            s.push_back(static_cast<char>(ch));
         }
-        return PropertyValue(std::string{});
+        return PropertyValue(std::move(s));
+    }
+    if (type == "CUtlBinaryBlock") {
+        const uint32_t len = static_cast<uint32_t>(ReadVarUInt64Field(stream));
+        std::string bytes(len, '\0');
+        if (len > 0 && !stream.ReadBytes(reinterpret_cast<uint8_t*>(bytes.data()), len)) {
+            bytes.clear();
+        }
+        return PropertyValue(std::move(bytes));
+    }
+    if (type == "Color" || type == "color32") {
+        return PropertyValue(static_cast<uint32_t>(ReadVarUInt64Field(stream)));
     }
 
-    return PropertyValue(stream.ReadUBits(32));
+    return PropertyValue(static_cast<uint32_t>(ReadVarUInt64Field(stream)));
 }
 
 void CEntityDeltaCodec::EncodeFieldValue(CBitWriteStream& stream, const SerializedFieldInfo& fieldInfo, const PropertyValue& val) {
@@ -1097,7 +1187,7 @@ void CEntityDeltaCodec::EncodeFieldValue(CBitWriteStream& stream, const Serializ
         WriteQuantizedFloatField(stream, fieldInfo, val.fVal);
         return;
     }
-    if (type == "Vector" || type == "Vector3") {
+    if (type == "Vector" || type == "Vector3" || type == "VectorWS") {
         if (fieldInfo.fieldEncoder == "normal") {
             WriteBitVec3Normal(stream, val.vecVal, static_cast<size_t>(std::max(0, fieldInfo.bitCount)));
             return;
@@ -1210,17 +1300,54 @@ bool CEntityDeltaCodec::DecodeSingleEntity(CBitReadStream& stream, const EntityD
 
     // Decode changed field paths from bitstream using 40-op Huffman VM
     const std::vector<FieldPath> fieldPaths = CFlattenedSerializer::DecodeFieldPaths(stream);
-    const auto& serializerFields = pSerializer->GetFields();
 
     for (const auto& fp : fieldPaths) {
         if (fp.path.empty()) continue;
 
-        const auto fieldIdx = static_cast<size_t>(fp.path[0]);
-        if (fieldIdx >= serializerFields.size()) {
-            continue;
+        const CFlattenedSerializer* curSer = pSerializer;
+        const SerializedFieldInfo* leafField = nullptr;
+        SerializedFieldInfo elemFieldBuf;
+        for (size_t d = 0; d < fp.path.size(); ++d) {
+            if (!curSer) break;
+            const auto& fields = curSer->GetFields();
+            const int32_t idx = fp.path[d];
+            if (idx < 0 || static_cast<size_t>(idx) >= fields.size()) {
+                leafField = nullptr;
+                break;
+            }
+            const auto& f = fields[static_cast<size_t>(idx)];
+            if (d + 1 == fp.path.size()) {
+                leafField = &f;
+            } else {
+                const bool isDynArray = (f.varType.find("CUtlVector") != std::string::npos ||
+                                         f.varType.find("CNetworkUtlVectorBase") != std::string::npos);
+                if (isDynArray && d + 2 < fp.path.size()) {
+                    ++d; // skip array element index
+                }
+                if (!f.fieldSerializerName.empty()) {
+                    curSer = GetSerializerByName(f.fieldSerializerName, f.fieldSerializerVersion);
+                } else {
+                    if (isDynArray && d + 2 == fp.path.size()) {
+                        const size_t lt = f.varType.find('<');
+                        const size_t gt = f.varType.rfind('>');
+                        if (lt != std::string::npos && gt != std::string::npos && gt > lt + 1) {
+                            elemFieldBuf = f;
+                            std::string inner = f.varType.substr(lt + 1, gt - lt - 1);
+                            while (!inner.empty() && inner.front() == ' ') inner.erase(inner.begin());
+                            while (!inner.empty() && inner.back() == ' ') inner.pop_back();
+                            elemFieldBuf.varType = std::move(inner);
+                            leafField = &elemFieldBuf;
+                            break;
+                        }
+                    }
+                    leafField = &f;
+                    break;
+                }
+            }
         }
+        if (!leafField) continue;
 
-        const auto& fieldInfo = serializerFields[fieldIdx];
+        const auto& fieldInfo = *leafField;
         const PropertyValue newVal = DecodeFieldValue(stream, fieldInfo);
 
         PropertyValue oldVal;
@@ -1230,14 +1357,14 @@ bool CEntityDeltaCodec::DecodeSingleEntity(CBitReadStream& stream, const EntityD
         }
 
         pEntity->m_Properties[fieldInfo.varName] = newVal;
-        pEntity->m_DirtyBitmask.Set(fieldIdx);
+        pEntity->m_DirtyBitmask.Set(static_cast<size_t>(fp.path[0]));
 
         if (oldVal != newVal) {
             m_Dispatcher.Dispatch(header.entityIndex, fieldInfo.varName, fp, oldVal, newVal);
         }
     }
 
-    return true;
+    return !stream.HasOverflowed();
 }
 
 bool CEntityDeltaCodec::DecodePacketEntities(const sdk::CSVCMsg_PacketEntities& msg,
@@ -1254,11 +1381,11 @@ bool CEntityDeltaCodec::DecodePacketEntities(const sdk::CSVCMsg_PacketEntities& 
     const bool isDelta = !msg.pending_full_frame && msg.legacy_is_delta;
     const int32_t baselineIdx = msg.baseline;
 
-    uint32_t currentEntityIndex = 0;
+    uint32_t currentEntityIndex = (m_nServerClassBits > 0) ? 0xFFFFFFFFu : 0u;
     int32_t entriesRead = 0;
 
     while (entriesRead < totalUpdated && !stream.HasOverflowed() && stream.GetBitsRead() < stream.GetTotalBits()) {
-        const EntityDeltaHeader header = ReadEntityHeader(stream, currentEntityIndex, isDelta);
+        const EntityDeltaHeader header = ReadEntityHeader(stream, currentEntityIndex, isDelta, m_nServerClassBits);
         currentEntityIndex = header.entityIndex;
 
         if (!DecodeSingleEntity(stream, header, baselineIdx)) {
@@ -1273,7 +1400,7 @@ bool CEntityDeltaCodec::DecodePacketEntities(const sdk::CSVCMsg_PacketEntities& 
         }
     }
 
-    return true;
+    return !stream.HasOverflowed();
 }
 
 bool CEntityDeltaCodec::EncodePacketEntities(const std::vector<uint32_t>& updatedEntityIndices,
