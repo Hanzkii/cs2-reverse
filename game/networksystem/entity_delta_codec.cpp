@@ -1046,11 +1046,14 @@ PropertyValue CEntityDeltaCodec::DecodeFieldValue(CBitReadStream& stream, const 
         return PropertyValue(stream.ReadUBits(1) != 0);
     }
     if (type == "uint8" || type == "uint16" || type == "uint32" || type == "GameTick_t") {
-        return PropertyValue(fieldInfo.fieldEncoder == "fixed32"
-            ? stream.ReadUBits(32)
-            : static_cast<uint32_t>(ReadVarUInt64Field(stream)));
+        if (fieldInfo.fieldEncoder == "fixed8")  return PropertyValue(stream.ReadUBits(8));
+        if (fieldInfo.fieldEncoder == "fixed16") return PropertyValue(stream.ReadUBits(16));
+        if (fieldInfo.fieldEncoder == "fixed32") return PropertyValue(stream.ReadUBits(32));
+        return PropertyValue(static_cast<uint32_t>(ReadVarUInt64Field(stream)));
     }
     if (type == "int8" || type == "int16" || type == "int32") {
+        if (fieldInfo.fieldEncoder == "fixed8")  return PropertyValue(static_cast<int32_t>(static_cast<int8_t>(stream.ReadUBits(8))));
+        if (fieldInfo.fieldEncoder == "fixed16") return PropertyValue(static_cast<int32_t>(static_cast<int16_t>(stream.ReadUBits(16))));
         if (fieldInfo.fieldEncoder == "fixed32") return PropertyValue(static_cast<int32_t>(stream.ReadUBits(32)));
         const uint64_t raw = ReadVarUInt64Field(stream);
         return PropertyValue(static_cast<int32_t>((raw >> 1) ^ (~(raw & 1ULL) + 1ULL)));
@@ -1137,7 +1140,7 @@ PropertyValue CEntityDeltaCodec::DecodeFieldValue(CBitReadStream& stream, const 
         return PropertyValue(static_cast<uint32_t>(ReadVarUInt64Field(stream)));
     }
     if (type.rfind("char[", 0) == 0 || type == "char*" || type == "CUtlSymbol" || type == "CUtlSymbolLarge" ||
-        type == "CUtlString" || type == "string") {
+        type == "CGlobalSymbol" || type == "CUtlString" || type == "string") {
         std::string s;
         for (int i = 0; i < 1024; ++i) {
             const uint8_t ch = static_cast<uint8_t>(stream.ReadUBits(8));
