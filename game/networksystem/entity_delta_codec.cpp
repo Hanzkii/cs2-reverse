@@ -469,7 +469,8 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         break;
     }
     case FieldPathOp::PushTwoPack5LeftDeltaN: {
-        uint32_t delta = reader.ReadUBits(5) + 2u;
+        // Provenance: networksystem.dll @ 0x1801ce3f0 (ReadUBitVar() + 2 for delta, then 2x ReadUBits(5))
+        uint32_t delta = reader.ReadUBitVar() + 2u;
         uint32_t v1 = reader.ReadUBits(5);
         uint32_t v2 = reader.ReadUBits(5);
         path.path.back() += static_cast<int32_t>(delta);
@@ -489,7 +490,8 @@ void FieldPathStreamEngine::ExecuteOp(BitReader& reader, FieldPath& path, FieldP
         break;
     }
     case FieldPathOp::PushThreePack5LeftDeltaN: {
-        uint32_t delta = reader.ReadUBits(5);
+        // Provenance: networksystem.dll @ 0x1801ceb40 (ReadUBitVar() + 2 for delta, then 3x ReadUBits(5))
+        uint32_t delta = reader.ReadUBitVar() + 2u;
         uint32_t v1 = reader.ReadUBits(5);
         uint32_t v2 = reader.ReadUBits(5);
         uint32_t v3 = reader.ReadUBits(5);
