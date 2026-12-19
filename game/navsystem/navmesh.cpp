@@ -186,12 +186,37 @@ bool CNavMesh::LoadFromBuffer(const uint8_t* data, size_t dataSize) {
         }
     }
 
+    if (m_version >= 35) {
+        uint8_t headerPad = 0;
+        if (!reader.Read(headerPad)) return false;
+    }
+
     // 2b. Source 2 v31+ Shared Polygon Vertex & Polygon Pool (server.dll @ 0x1815424c0)
+    // Verified against live CS2 map VPKs:
+    //   v35 (ar_pool_day.nav): vertex pool starts at 0x10
+    //   v36 (de_mirage.nav / de_ancient.nav / de_dust2.nav): KV3 v5 metadata block precedes vertex pool at 0x10
     m_vertices.clear();
     m_polygons.clear();
-    if (m_version >= 31 && m_version < 36) {
+    if (m_version >= 31 && m_version <= 36) {
+        if (m_version == 36 && reader.HasBytes(120)) {
+            uint32_t kvMagic = 0;
+            std::memcpy(&kvMagic, data + reader.GetPos(), 4);
+            if (kvMagic == 0x4B563305U) {
+                uint32_t comp = 0, u1 = 0, c1 = 0, u2 = 0, c2 = 0;
+                std::memcpy(&comp, data + reader.GetPos() + 0x14, 4);
+                std::memcpy(&u1,   data + reader.GetPos() + 0x48, 4);
+                std::memcpy(&c1,   data + reader.GetPos() + 0x4C, 4);
+                std::memcpy(&u2,   data + reader.GetPos() + 0x50, 4);
+                std::memcpy(&c2,   data + reader.GetPos() + 0x54, 4);
+                const size_t skip = 120u + static_cast<size_t>(comp == 0 ? (u1 + u2) : (c1 + c2));
+                if (!reader.HasBytes(skip)) return false;
+                reader.Seek(reader.GetPos() + skip);
+            }
+        }
+
         uint32_t vertCount = 0;
         if (!reader.Read(vertCount)) return false;
+        if (vertCount > 500000u || !reader.HasBytes(static_cast<size_t>(vertCount) * 12u)) return false;
         m_vertices.resize(vertCount);
         for (uint32_t v = 0; v < vertCount; ++v) {
             if (!reader.ReadVector3(m_vertices[v])) return false;
@@ -199,17 +224,84 @@ bool CNavMesh::LoadFromBuffer(const uint8_t* data, size_t dataSize) {
 
         uint32_t polyCount = 0;
         if (!reader.Read(polyCount)) return false;
+        if (polyCount > 500000u) return false;
         m_polygons.resize(polyCount);
         for (uint32_t p = 0; p < polyCount; ++p) {
             auto& poly = m_polygons[p];
             if (!reader.Read(poly.m_vertCount)) return false;
+            if (poly.m_vertCount < 3 || poly.m_vertCount > 64) return false;
             poly.m_vertexIndices.resize(poly.m_vertCount);
             for (uint8_t k = 0; k < poly.m_vertCount; ++k) {
                 if (!reader.Read(poly.m_vertexIndices[k])) return false;
+                if (poly.m_vertexIndices[k] >= vertCount) return false;
             }
             if (m_version >= 35) {
                 if (!reader.Read(poly.m_polyTag)) return false;
             }
+        }
+
+        // Build CNavArea graph directly from verified CS2 v35/v36 polygon pool + shared-edge adjacency
+        if (m_version >= 35 && !m_polygons.empty()) {
+            m_areas.clear();
+            m_areas.reserve(m_polygons.size());
+            m_areaIndexMap.clear();
+            m_ladders.clear();
+            m_ladderIndexMap.clear();
+
+            std::unordered_map<uint64_t, std::vector<uint32_t>> edgeToPolys;
+            edgeToPolys.reserve(m_polygons.size() * 4u);
+
+            for (uint32_t pi = 0; pi < static_cast<uint32_t>(m_polygons.size()); ++pi) {
+                const auto& poly = m_polygons[pi];
+                CNavArea area;
+                area.m_id = pi + 1u;
+                area.m_polyPoints.reserve(poly.m_vertCount);
+
+                Vector3 minC = m_vertices[poly.m_vertexIndices[0]];
+                Vector3 maxC = minC;
+                Vector3 sum{};
+                for (uint8_t k = 0; k < poly.m_vertCount; ++k) {
+                    const uint32_t v0 = poly.m_vertexIndices[k];
+                    const uint32_t v1 = poly.m_vertexIndices[(k + 1u) % poly.m_vertCount];
+                    const Vector3& pt = m_vertices[v0];
+                    area.m_polyPoints.push_back(pt);
+                    minC.x = std::min(minC.x, pt.x); minC.y = std::min(minC.y, pt.y); minC.z = std::min(minC.z, pt.z);
+                    maxC.x = std::max(maxC.x, pt.x); maxC.y = std::max(maxC.y, pt.y); maxC.z = std::max(maxC.z, pt.z);
+                    sum = sum + pt;
+
+                    const uint32_t a = std::min(v0, v1);
+                    const uint32_t b = std::max(v0, v1);
+                    const uint64_t edgeKey = (static_cast<uint64_t>(a) << 32) | static_cast<uint64_t>(b);
+                    edgeToPolys[edgeKey].push_back(pi);
+                }
+                area.m_nwCorner = minC;
+                area.m_seCorner = maxC;
+                area.m_neZ = (minC.z + maxC.z) * 0.5f;
+                area.m_swZ = area.m_neZ;
+                area.m_polyIndex = pi;
+                (void)sum;
+
+                m_areaIndexMap[area.m_id] = m_areas.size();
+                m_areas.push_back(std::move(area));
+            }
+
+            // Link polygons sharing an edge (bidirectional adjacency for A* traversal)
+            for (const auto& [edgeKey, polys] : edgeToPolys) {
+                (void)edgeKey;
+                if (polys.size() < 2) continue;
+                for (size_t i = 0; i < polys.size(); ++i) {
+                    for (size_t j = i + 1; j < polys.size(); ++j) {
+                        const uint32_t pA = polys[i];
+                        const uint32_t pB = polys[j];
+                        if (pA == pB) continue;
+                        m_areas[pA].m_adjacentAreas[NORTH].push_back({pB + 1u, 0u});
+                        m_areas[pB].m_adjacentAreas[NORTH].push_back({pA + 1u, 0u});
+                    }
+                }
+            }
+
+            BuildGrid();
+            return true;
         }
 
         if (m_version >= 32) {
