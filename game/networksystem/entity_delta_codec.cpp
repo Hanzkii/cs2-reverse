@@ -856,7 +856,9 @@ namespace {
 // Provenance: networksystem.dll @ 0x1800d76b0 (QuantizedFloat::Decode)
 // Note: SendTable encodeFlags bits: 1=ROUNDDOWN, 2=ROUNDUP, 4=ENCODE_ZERO, 8=ENCODE_INTEGERS (no wire flag bits for ROUNDDOWN/ROUNDUP).
 float ReadQuantizedFloatField(CBitReadStream& stream, const SerializedFieldInfo& fieldInfo) {
-    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_NOSCALE) != 0 || fieldInfo.bitCount <= 0 || fieldInfo.bitCount >= 32) {
+    // Note: SendTable encodeFlags bit 0x08 is QFLOAT_ENCODE_INTEGERS (NOT NOSCALE);
+    // only bitCount <= 0 or bitCount >= 32 encodes a raw 32-bit IEEE-754 float.
+    if (fieldInfo.bitCount <= 0 || fieldInfo.bitCount >= 32) {
         const uint32_t raw = stream.ReadUBits(32);
         float fVal = 0.0f;
         std::memcpy(&fVal, &raw, sizeof(fVal));
@@ -892,7 +894,7 @@ float ReadQuantizedFloatField(CBitReadStream& stream, const SerializedFieldInfo&
 }
 
 void WriteQuantizedFloatField(CBitWriteStream& stream, const SerializedFieldInfo& fieldInfo, float value) {
-    if ((fieldInfo.encodeFlags & QFLOAT_ENCODE_NOSCALE) != 0 || fieldInfo.bitCount <= 0 || fieldInfo.bitCount >= 32) {
+    if (fieldInfo.bitCount <= 0 || fieldInfo.bitCount >= 32) {
         uint32_t raw = 0;
         std::memcpy(&raw, &value, sizeof(raw));
         stream.WriteUBits(raw, 32);
