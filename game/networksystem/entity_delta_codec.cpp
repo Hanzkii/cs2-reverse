@@ -1314,6 +1314,7 @@ bool CEntityDeltaCodec::DecodeSingleEntity(CBitReadStream& stream, const EntityD
         const CFlattenedSerializer* curSer = pSerializer;
         const SerializedFieldInfo* leafField = nullptr;
         SerializedFieldInfo elemFieldBuf;
+        std::string fullName;
         for (size_t d = 0; d < fp.path.size(); ++d) {
             if (!curSer) break;
             const auto& fields = curSer->GetFields();
@@ -1323,6 +1324,8 @@ bool CEntityDeltaCodec::DecodeSingleEntity(CBitReadStream& stream, const EntityD
                 break;
             }
             const auto& f = fields[static_cast<size_t>(idx)];
+            if (!fullName.empty()) fullName.push_back('.');
+            fullName += f.varName;
             if (d + 1 == fp.path.size()) {
                 leafField = &f;
             } else {
@@ -1363,7 +1366,24 @@ bool CEntityDeltaCodec::DecodeSingleEntity(CBitReadStream& stream, const EntityD
             oldVal = propIt->second;
         }
 
-        pEntity->m_Properties[fieldInfo.varName] = newVal;
+        pEntity->m_Properties[fullName] = newVal;
+        const bool isOriginVecComp = (fieldInfo.varName == "m_vecX" || fieldInfo.varName == "m_vecY" || fieldInfo.varName == "m_vecZ");
+        const bool isOriginCellComp = (fieldInfo.varName == "m_cellX" || fieldInfo.varName == "m_cellY" || fieldInfo.varName == "m_cellZ");
+        const bool fromBody = (fullName.rfind("m_CBodyComponent.", 0) == 0 || fullName.rfind("CBodyComponent.", 0) == 0);
+        if (isOriginVecComp) {
+            // In CS2 CCSPlayerPawn, m_vecOrigin.m_vecX/Y/Z (bc=32) shares bare varName with
+            // m_vecAbsVelocity (bc=20, [-16384..16384]) and m_vecViewOffset (bc=10/12, [-64..64]).
+            // Never let velocity or view-offset overwrite the world origin components.
+            if (fromBody || (fieldInfo.bitCount == 32 && fieldInfo.varType == "CNetworkedQuantizedFloat")) {
+                pEntity->m_Properties[fieldInfo.varName] = newVal;
+            }
+        } else if (isOriginCellComp) {
+            if (fromBody || fp.path.size() == 1) {
+                pEntity->m_Properties[fieldInfo.varName] = newVal;
+            }
+        } else {
+            pEntity->m_Properties[fieldInfo.varName] = newVal;
+        }
         pEntity->m_DirtyBitmask.Set(static_cast<size_t>(fp.path[0]));
 
         if (oldVal != newVal) {
