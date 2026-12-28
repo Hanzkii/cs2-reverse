@@ -604026,36 +604026,34 @@
     }
   },
   "ai_overview": {
-    "title": "CS2 Update 27459479 Automated AI Intelligence Briefing",
-    "executive_summary": "CS2 Update (Build 27459479) introduces targeted engine adjustments across 42 modified PE binaries. Comparative telemetry reveals 1280 shifted SDK function signatures and 2405 broken patterns. Attention required: 2405 signatures need pattern refinement.",
+    "title": "CS2 Update 27459479 (Patch 1.42.0.2) \u2014 Hidden z3 Codec & VCS3 Discovery",
+    "executive_summary": "Publicly announced as Singapore 2026 Major Champions stickers, Cache/Mirage/Inferno map fixes, and 2027 Service Medals \u2014 but binary diffing & Ghidra decompilation uncovered two major undocumented (hidden) engine additions: (1) tier0.dll (+1,150.50 KB) adds a new parallel, dictionary-capable compression codec named z3 v0.9.0 (CCompressZ3, Z3D1/Z3D2 dictionary format, new PE sections z3text & z3const, 46 V_z3_* C API exports, wired into keyvalues3_binarywriter.cpp); (2) materialsystem2.dll (+128.00 KB) introduces the VCS3 compiled shader container with two embedded Z3D2 dictionaries (modes 6 & 7). 42 PE binaries were recompiled with 0 schema offset shifts; 2,397/2,398 broken signature patterns were un-wildcarded auto-generated entries (only 5 core canonical symbols outside resourcesystem.dll broke).",
     "items_added": [
-      "1280 Shifted Function Signatures: AngleVectors, CTransform::ConcatenateTransforms, CSGOInput::CreateMove, FX_CalculateSpread",
-      "42 Recompiled PE Binaries: animationsystem.dll, bugreporter_filequeue.dll, client.dll, engine2.dll"
+      "HIDDEN [tier0.dll +1,150.50 KB]: New z3 v0.9.0 compression codec (CCompressZ3 / Z3D1 / Z3D2, AVX2 suffix-tree/binary-tree/DP parser, FSE & HUF entropy coding) with new PE sections z3text (23,363 B) & z3const (13,056 B) and 46 V_z3_* exports.",
+      "HIDDEN [materialsystem2.dll +128.00 KB]: New VCS3 compiled shader format (CVfx::CreateFromVcs / CVfxStaticComboData::Decompress @ 0x1800aaaf0) importing 6 V_z3_* functions with embedded Z3D2 dicts for modes 6 (65,377 B, id=0xe60c546c) & 7 (65,365 B, id=0xc832b0cc).",
+      "1,582 Shifted Function Signatures (AngleVectors, CTransform::ConcatenateTransforms, CSGOInput::CreateMove, FX_CalculateSpread); 0 SchemaSystem offset shifts.",
+      "42 Recompiled PE Binaries (largest: tier0.dll +1.15 MB, materialsystem2.dll +128 KB, panoramauiclient.dll -2.5 KB, client.dll +2.0 KB, networksystem.dll +1.0 KB)."
     ],
     "subsystems": [
       {
-        "name": "Graphics & Rendering Pipeline",
-        "status": "REFACTORED",
-        "badge": "rendersystemdx11.dll, rendersystemempty.dll",
-        "description": "DirectX / Vulkan rendering backend recompiled with updated driver pipeline routines."
+        "name": "tier0.dll \u2014 z3 v0.9.0 Codec",
+        "impact": "NEW / HIDDEN",
+        "detail": "Added z3text/z3const PE sections, 46 V_z3_* exports, Z3D1/Z3D2 dicts, and KeyValues3 CCompressZ3::CompressFrame."
       },
       {
-        "name": "Networking & Serialization",
-        "status": "REFACTORED",
-        "badge": "networksystem.dll",
-        "description": "Network packet encoding and wire protocol serialization updated."
+        "name": "materialsystem2.dll \u2014 VCS3 Shaders",
+        "impact": "NEW / HIDDEN",
+        "detail": "Added VCS3 DATA block parser and dictionary decompression (modes 6 & 7) via V_z3_decompress_using_ddict."
       },
       {
-        "name": "Combat & Game Logic",
-        "status": "REFACTORED",
-        "badge": "client.dll, panoramauiclient.dll",
-        "description": "Player controller, weapon dynamics, and game state entities updated."
+        "name": "Networking & Game Logic",
+        "impact": "REFACTORED",
+        "detail": "client.dll (+2 KB), networksystem.dll (+1 KB), and panoramauiclient.dll (-2.5 KB) recompiled; 0 schema shifts."
       },
       {
-        "name": "Engine Core & Memory Management",
-        "status": "MAINTENANCE",
-        "badge": "engine2.dll, tier0.dll",
-        "description": "Core host loop, memory allocator, and console variable registry recompiled."
+        "name": "Signature Health Triage",
+        "impact": "MAINTENANCE",
+        "detail": "19,539 unchanged, 1,582 shifted; 95.5% of 2,398 broken patterns are un-wildcarded auto-generated entries."
       }
     ],
     "key_discoveries": [

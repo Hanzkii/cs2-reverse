@@ -3,7 +3,7 @@
 > Authoritative clean-room C++20 SDK, byte-level function signatures, runtime SchemaSystem offsets, ConVars, and architectural documentation for Valve's Counter-Strike 2 (Source 2 Engine, Build 27459479).
 
 ## Quick AI & Modding Context Links
-- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91765 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 89 architecture docs.
+- [Full AI Context Bundle (llms-full.txt)](https://hanzkii.github.io/cs2-reverse/docs/llms-full.txt): Single-file concatenation of all 91765 function signatures, VTables, C++20 SDK headers, key Schema offsets, and 90 architecture docs.
 - [API Master Index (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/index.json): Discoverable JSON endpoints for programmatic AI tool-calling.
 - [Engine Reversal Progress Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json): Live empirical progress breakdown (~92% Competitive Core / 100% Reflection & ABI / ~3% Full Binary Codebase) computed dynamically across all 5 engine layers.
 - [Function Signatures & RVAs (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json): 91765 verified unique IDA/Ghidra byte patterns with baseline and current RVAs/VAs.
@@ -13,7 +13,7 @@
 - [Core Modding Schemas & Offsets (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json): Exact field byte offsets for 48 curated modding classes + index of all 2,283 classes.
 - [Standalone C++20 Simulators (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json): 33 standalone verification simulation suites.
 - [ConVars & Commands Database (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/convars.json): 4,802 categorized Source 2 console variables with FCVAR flags and descriptions.
-- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 89 reverse engineering reports.
+- [Architecture Specs Catalog (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/docs.json): Structured catalog of all 90 reverse engineering reports.
 - [Latest Patch Diff Telemetry (JSON)](https://hanzkii.github.io/cs2-reverse/docs/api/v1/latest_diff.json): Differential RVA shifts, schema offset drifts, and newly added ConVars.
 
 ## Post-Patch Self-Recovery Protocol (If CS2 Updates Before GitHub Is Updated)
@@ -91932,7 +91932,7 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 | `vphysics2.dll` | `Tier0::Container_3cdf30` | `0x003cdf30` | `0x1803cdf30` | Tier0 & Containers |
 | `vphysics2.dll` | `Tier0::Container_3cdfe0` | `0x003cdfe0` | `0x1803cdfe0` | Tier0 & Containers |
 
-## Architecture Documentation Reports (89 Documents in `docs/*.md`)
+## Architecture Documentation Reports (90 Documents in `docs/*.md`)
 - [00_tooling_and_methodology.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/00_tooling_and_methodology.md)
 - [01_network_framing.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/01_network_framing.md)
 - [02_flattened_serializers.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/02_flattened_serializers.md)
@@ -92022,3 +92022,4 @@ python tools/generate_docs_bundle.py && python tools/generate_portal_data.py
 - [volumetric_smoke_voxel_grid.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/volumetric_smoke_voxel_grid.md)
 - [vtable_resolution_pipeline.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/vtable_resolution_pipeline.md)
 - [weapon_spread_recoil_physics.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/weapon_spread_recoil_physics.md)
+- [z3-compression-codec-27459479.md](https://github.com/Hanzkii/cs2-reverse/blob/main/docs/z3-compression-codec-27459479.md)

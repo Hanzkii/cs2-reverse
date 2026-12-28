@@ -1,5 +1,5 @@
 {
-  "count": 89,
+  "count": 90,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -623,6 +623,13 @@
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/weapon_spread_recoil_physics.md",
       "size_bytes": 28489,
       "lines": 496
+    },
+    {
+      "filename": "z3-compression-codec-27459479.md",
+      "title": "Build 27459479 Discovery: `tier0.dll` `z3` Compression Codec & `materialsystem2.dll` `VCS3`",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/z3-compression-codec-27459479.md",
+      "size_bytes": 10952,
+      "lines": 144
     }
   ]
 }
