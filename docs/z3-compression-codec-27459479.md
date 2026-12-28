@@ -70,3 +70,75 @@ Scanned 23,530 signatures in `0.388s` via `tools/scan_signatures.exe`:
 - `SHIFTED`: `1,582`
 - `BROKEN`: `2,398` (top DLLs: `panoramauiclient.dll` 985, `steamaudio.dll` 566, `networksystem.dll` 342, `materialsystem2.dll` 147, `rendersystemvulkan.dll` 111, `resourcesystem.dll` 102, `worldrenderer.dll` 82, `rendersystemdx11.dll` 46)
 - `AMBIGUOUS`: `11`
+
+## Decompilation Findings
+
+All addresses below are exact virtual addresses observed directly in Ghidra for `/2026-12-16_27459479/tier0.dll` and `/2026-12-16_27459479/materialsystem2.dll` (image base `0x180000000`).
+
+### 1. `tier0.dll` — Exported `z3` API Thunks & Core Functions
+
+| Export | Thunk VA | Target VA | Observed Behavior |
+| :--- | :--- | :--- | :--- |
+| `V_z3_version_number` | `0x18018de90` | `0x18022d0a0` | Returns `900` (`0x384`). |
+| `V_z3_version_string` | `0x18018dea0` | `0x18022d0b0` | Returns `"0.9.0"`. |
+| `V_z3_get_frame_content_size` | `0x18018dfb0` | `0x18022cfb0` | Validates frame header byte 0 and decodes LEB128 uncompressed content size (`uint64_t`). Returns `0xfffffffffffffffe` (`-2`) on invalid header, EOF, or overflow. |
+| `V_z3_get_dict_id` | `0x18018e180` | `0x18022cd30` | Invokes dictionary parser `FUN_18022b980` and returns the parsed 32-bit `dict_id` (or `0` on parse failure). |
+| `V_z3_get_dict_id_from_frame` | `0x18018e190` | `0x18022ce00` | Validates frame header byte 0 (`has_dict_id` flag), skips LEB128 content size (and a second LEB128 varint if `content_size > 0x100000`), and reads a 4-byte LE `uint32_t` dict ID. Returns `0` on mismatch, EOF, or overflow. |
+
+### 2. `tier0.dll` — `z3` Frame Header Layout
+
+Observed directly in `V_z3_get_frame_content_size` (`0x18022cfb0`) and `V_z3_get_dict_id_from_frame` (`0x18022ce00`):
+
+- **Byte 0 (header/flags byte):**
+  - Low nibble `(b0 & 0x0f) == 7` (required frame magic/version nibble).
+  - Flag bit `0x10` (`has_dict_id`): when set, `V_z3_get_frame_content_size` also enforces `b0 < 0x40` (bits 6–7 must be `0`), and `V_z3_get_dict_id_from_frame` proceeds to parse the dict ID field.
+- **Uncompressed Content Size:** Unsigned LEB128 varint starting at offset `1` (up to 64 bits; overflow rejected if `shift > 0x3e && byte > 1`).
+- **Optional Second Varint (when `has_dict_id` is set):** If decoded `content_size > 0x100000` (1 MiB), a second unsigned LEB128 varint is skipped before the dict ID.
+- **Optional Dictionary ID (when `has_dict_id` is set):** 4-byte little-endian `uint32_t`.
+
+### 3. `tier0.dll` — `Z3D1` / `Z3D2` Dictionary Container Format
+
+Observed in writer `FUN_1802dc140` (`0x1802dc140`) and parser `FUN_18022b980` (`0x18022b980`):
+
+- **Magic (4 bytes LE):**
+  - `0x3144335a` (`"Z3D1"`): `dict_id == 0`, 4-byte header (no ID field).
+  - `0x3244335a` (`"Z3D2"`): `dict_id != 0`, 8-byte header (`magic` + non-zero 4-byte LE `uint32_t dict_id`).
+- **Codebook / Table Section:** `0x11` (17) sequential entries of `0x101` (257) bytes each (`4,369` bytes total):
+  - `uint8_t enabled` (normalized to `0` or `1` via `byte != 0`).
+  - `uint8_t data[0x100]` (256 bytes).
+- **Content / History Buffer:**
+  - `uint32_t content_len` (at offset `hdr_len + 0x1111`; parser enforces `(size - hdr_len) - 0x1115 == content_len` and `(content_len & 3) == 0`).
+  - `uint8_t content[content_len]`.
+
+### 4. `tier0.dll` — `CCompressZ3::CompressFrame` Dispatch
+
+In two call sites referencing the `CCompressZ3::CompressFrame(), ...\src\tier0\keyvalues3_binarywriter.cpp:1203` string (`0x180427b40`):
+
+- **Single-threaded / fallback path (`0x1800c7b58`–`0x1800c7b77`):** Calls `V_z3_compress2` (`0x18022c400`).
+- **Parallel job paths (`0x1800c7b7c`–`0x1800c7c1f`, `0x1800ca3f7`–`0x1800ca499`):**
+  - Calls `V_z3_cctx_set_parameter` (`0x18022c320`) prior to job creation at `0x1800ca3f7`.
+  - Calls `V_z3_create_cjob` (`0x18022c5f0`) with worker count argument `R9D = 4`.
+  - Submits the job lambda through the thread pool (`[0x1804b1410]` vtable `+0x98`) tagged with the `keyvalues3_binarywriter.cpp:1203` string.
+  - Frees the job handle via `V_z3_free_cjob` (`0x18022cd00`) and validates the return value with `V_z3_is_error` (`0x18022d020`).
+
+### 5. `materialsystem2.dll` — `VCS3` Shader Loader & `CVfxStaticComboData::Decompress`
+
+- **VCS3 Resource Reader (`FUN_1800b7510` @ `0x1800b7510`):**
+  - Checks `*(short *)(hdr + 4) == 0x0c` (12) and `*(ushort *)(hdr + 6) == 0x48` (72).
+  - Locates the `0x41544144` (`"DATA"`) block via `FUN_180084fe0` and reads it into the output `CUtlBuffer`.
+  - On missing `DATA` block, logs `"VCS3 %s Load Failure: Could not find DATA block\n"` (`0x1800fd8b0`).
+- **`CVfx::CreateFromVcs` (`0x1800a7880`–`0x1800a9114`):**
+  - Calls `FUN_1800b7510` at `0x1800a8446` to extract the `VCS3` `DATA` block.
+  - Logs `"CVfx::CreateFromVcs(8308): VCS3 %s Load Failure: %s\n"` (`0x1800fd9a8`, call site `0x1800a8c7f`), `"CVfx::CreateFromVcs(8321): VCS3 %s Load Failure: %s\n"` (`0x1800fd9e0`, call site `0x1800a8e7f`), and `"CVfx::CreateFromVcs(8350): VCS %s Unserialize hit EOF\n"` (`0x1800fda18`, call site `0x1800a8d8d`).
+- **`CVfxStaticComboData::Decompress` (`FUN_1800aaaf0` @ `0x1800aaaf0`):**
+  - Dispatches on negated 32-bit compression mode (`mode = -header_int32`):
+    - `1`: Uncompressed raw copy
+    - `2`: `V_ZSTD_decompress`
+    - `3`, `5`: `V_ZSTD_decompress_usingDDict` (two embedded `0x10000`-byte ZSTD dicts at `0x1800ff030` and `0x18010f040`)
+    - `4`: `V_LZ4_decompress_safe`
+    - **`6`, `7` (new `z3` modes):** Uses two lazily initialized embedded `Z3D2` dictionaries via `V_z3_create_ddict` and `V_z3_get_dict_id`:
+      - Mode `6`: `.rdata` @ `0x18011f050`, size `0xff61` (`65,377` B), magic `"Z3D2"`, `dict_id = 0xe60c546c` (`3859567724`).
+      - Mode `7`: `.rdata` @ `0x18012efc0`, size `0xff55` (`65,365` B), magic `"Z3D2"`, `dict_id = 0xc832b0cc` (`3358765260`).
+  - Before decompressing, verifies **both** `V_z3_get_frame_content_size(src, src_size) == expected_size` and `V_z3_get_dict_id_from_frame(src, src_size) == expected_dict_id` (logs `"Error decompressing static combo data (meta)\n"` on mismatch).
+  - Reserves output buffer capacity, fetches the thread-local decompression context via `V_z3_get_thread_dctx()`, and invokes `V_z3_decompress_using_ddict(dctx, dst, expected_size, src, src_size, ddict)`.
+  - Verifies the returned byte count equals `expected_size` (logs `"Error decompressing static combo data (%i)\n"` on failure).
