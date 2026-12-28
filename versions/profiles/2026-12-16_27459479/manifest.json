@@ -1,0 +1,277 @@
+{
+  "tag": "2026-12-16_27459479",
+  "build_id": "27459479",
+  "date": "2026-12-16",
+  "binaries": {
+    "animationsystem.dll": {
+      "size": 9328792,
+      "sha256": "ddb93ff64abc09dcde5f61d98b0214056a4ceea69b0a7b419c55e65c6e08a220",
+      "timestamp": 1797295473,
+      "sections": {".text": 6543136, ".rdata": 1660578, ".data": 3790976, ".pdata": 379524, ".reloc": 108040}
+    },
+    "bugreporter_filequeue.dll": {
+      "size": 167576,
+      "sha256": "a7bc5f96a62a339439f11876b98c896116d59d47690b6c6806ebf09f53407d31",
+      "timestamp": 1797295077,
+      "sections": {".text": 95614, ".rdata": 46108, ".data": 7684, ".pdata": 5880, ".reloc": 1804}
+    },
+    "client.dll": {
+      "size": 39175832,
+      "sha256": "edbc26e5cc465fd161cd5cd6f83c2ad2e6b549adc82b198431d2df671108c1df",
+      "timestamp": 1797295495,
+      "sections": {".text": 27971552, ".rdata": 7385040, ".data": 6174348, ".pdata": 1538004, ".reloc": 528116}
+    },
+    "cs2.exe": {
+      "size": 2968216,
+      "sha256": "3020e5ee5d625bebb971e7a853acf9bc3c70f77ade540ffc2a04ee2669280ba2",
+      "timestamp": 1794417598,
+      "sections": {".text": 169509, ".rdata": 73522, ".data": 1953440, ".pdata": 8568, ".rsrc": 2176592, ".reloc": 1736}
+    },
+    "engine2.dll": {
+      "size": 7457944,
+      "sha256": "59de55b55ab138f7a24e0338fda0747626ac74ed43dd9c06ebc5893ae782bac2",
+      "timestamp": 1797371649,
+      "sections": {".text": 5294986, ".rdata": 1680396, ".data": 3225476, ".pdata": 264636, "_RDATA": 48, ".reloc": 44460}
+    },
+    "filesystem_stdio.dll": {
+      "size": 2260120,
+      "sha256": "00456b69e3394f3b0b833bde6c93daae7bd87b8dd79345f90748fcf15df3f076",
+      "timestamp": 1797295189,
+      "sections": {".text": 1392062, ".rdata": 476072, ".data": 305324, ".pdata": 67920, ".reloc": 23044}
+    },
+    "helpsystem.dll": {
+      "size": 755864,
+      "sha256": "89ea47ce47364fbe775ccba59b6c065fdc7bdb9a8cef03bf7f4a621b3496be00",
+      "timestamp": 1797295454,
+      "sections": {".text": 422382, ".rdata": 252446, ".data": 42364, ".pdata": 24372, ".reloc": 11368}
+    },
+    "host.dll": {
+      "size": 1388184,
+      "sha256": "df1d65c90713bdb7cd9d7a0a1a721b19d19b8bc2da9cc1daa29b3be8d202cc4a",
+      "timestamp": 1797295347,
+      "sections": {".text": 1020752, ".rdata": 263614, ".data": 82036, ".pdata": 48924, ".reloc": 9164}
+    },
+    "imemanager.dll": {
+      "size": 248472,
+      "sha256": "12049ac9ed1d441fe54e8e9803777669682d9c471b7f670e3276671ebff353c5",
+      "timestamp": 1797295190,
+      "sections": {".text": 140382, ".rdata": 73192, ".data": 14868, ".pdata": 9396, ".reloc": 3268}
+    },
+    "inputsystem.dll": {
+      "size": 302232,
+      "sha256": "12eac8374dc8039e10ca95314512a304f8ac40dd1050a98cb25769665b5b3d12",
+      "timestamp": 1797295187,
+      "sections": {".text": 182766, ".rdata": 82312, ".data": 44196, ".pdata": 10188, ".reloc": 4620}
+    },
+    "localize.dll": {
+      "size": 382104,
+      "sha256": "27a6827c674ebdd077c58f354a6ef54e97fb2be9c3251960a943ba445b8162e6",
+      "timestamp": 1797295196,
+      "sections": {".text": 253790, ".rdata": 90766, ".data": 13884, ".pdata": 14004, ".reloc": 3340}
+    },
+    "matchmaking.dll": {
+      "size": 1888920,
+      "sha256": "4fba7257dfadca1275c5bbd143ae8078d2ad96d47dd9a49f74465f1b815f93b5",
+      "timestamp": 1797295218,
+      "sections": {".text": 1379835, ".rdata": 360432, ".data": 223664, ".pdata": 75564, ".reloc": 13836}
+    },
+    "materialsystem2.dll": {
+      "size": 1560216,
+      "sha256": "52af7bda08a78abe895e918973a25f4b9e96a79717c284947ee1977615363765",
+      "timestamp": 1797295221,
+      "sections": {".text": 1000956, ".rdata": 460236, ".data": 192716, ".pdata": 49464, ".reloc": 6104}
+    },
+    "meshsystem.dll": {
+      "size": 1664664,
+      "sha256": "69506c5eac631620d83bb88ecdfffb764480e27a7e15ccd3a106eada3fb18810",
+      "timestamp": 1797295477,
+      "sections": {".text": 1262720, ".rdata": 249932, ".data": 604968, ".pdata": 66996, ".reloc": 10464}
+    },
+    "navsystem.dll": {
+      "size": 1314968,
+      "sha256": "229add2a842f7b9415152dec1b3da98630cb5d307cef580756cf53369cfdb7b1",
+      "timestamp": 1797295459,
+      "sections": {".text": 1020656, ".rdata": 184812, ".data": 108208, ".pdata": 43128, ".reloc": 5448}
+    },
+    "networksystem.dll": {
+      "size": 2820248,
+      "sha256": "28adf14bb098a31bc4b1810959bcb712ca9e68dfc3ba365e4c0fe68aff0318a9",
+      "timestamp": 1797371632,
+      "sections": {".text": 2092268, ".rdata": 437980, ".data": 221880, ".pdata": 101580, ".reloc": 16228}
+    },
+    "panorama.dll": {
+      "size": 6108824,
+      "sha256": "fc2a62423f1506535747be93eb8bfd7d3606845cd089d3ccb6dc25c3833d40a9",
+      "timestamp": 1797295217,
+      "sections": {".text": 4469692, ".rdata": 1022322, ".data": 730028, ".pdata": 208200, ".rsrc": 1032, ".reloc": 38712}
+    },
+    "panorama_text_pango.dll": {
+      "size": 2997912,
+      "sha256": "87f0881df547d1b143b1136192414ab3278f3a92b9af3221be08fde548e8add7",
+      "timestamp": 1797295186,
+      "sections": {".text": 1993172, ".rdata": 577048, ".data": 314460, ".pdata": 93060, ".reloc": 25472}
+    },
+    "panoramauiclient.dll": {
+      "size": 2743960,
+      "sha256": "b0c601b3bbebb17ba3221f4f48298bbf62e36715695012afbf73b0df3e0d394c",
+      "timestamp": 1797295221,
+      "sections": {".text": 2018752, ".rdata": 504344, ".data": 154472, ".pdata": 122700, ".reloc": 30324}
+    },
+    "particles.dll": {
+      "size": 6459544,
+      "sha256": "f5dfe9d7089d1e83c65e25b6716eecb8ceeb3615c618c3a7e3b7b139d4e33261",
+      "timestamp": 1797295530,
+      "sections": {".text": 4610784, ".rdata": 1185508, ".data": 2807148, ".pdata": 171840, ".reloc": 104300}
+    },
+    "propertyeditor.dll": {
+      "size": 1522840,
+      "sha256": "a3926bbe067313fb5ef41a09410ef1f74a31559ceb51a9e61c0a7ee3121f6394",
+      "timestamp": 1797295503,
+      "sections": {".text": 924872, ".rdata": 433384, ".data": 378576, ".pdata": 53436, ".reloc": 23684}
+    },
+    "pulse_system.dll": {
+      "size": 2032280,
+      "sha256": "cff7be0f8bfe57d7189a30b37b2ffa7782eb7813edd63f39590869896a3dd301",
+      "timestamp": 1797295200,
+      "sections": {".text": 1284378, ".rdata": 532954, ".data": 659980, ".pdata": 76248, ".reloc": 19388}
+    },
+    "rendersystemdx11.dll": {
+      "size": 4545688,
+      "sha256": "779e22cfb3d88fcf9e60473875d4828fb99cbe8d0f0e4d2fba1f122fe7c3b91b",
+      "timestamp": 1797295227,
+      "sections": {".text": 2001824, ".rdata": 2358212, ".data": 453260, ".pdata": 87948, ".reloc": 17980}
+    },
+    "rendersystemempty.dll": {
+      "size": 1774744,
+      "sha256": "4e3bb0eba4d92fcc6e83b7c124a38a4e052e8b6a66487c2957976e82880b77f0",
+      "timestamp": 1797295218,
+      "sections": {".text": 1259056, ".rdata": 399550, ".data": 419084, ".pdata": 53580, ".reloc": 9044}
+    },
+    "rendersystemvulkan.dll": {
+      "size": 6249624,
+      "sha256": "425e34cb5ce784e5b50055727a4952207f3126d11efe2d4ce0152a9ef89233aa",
+      "timestamp": 1797295235,
+      "sections": {".text": 2974256, ".rdata": 3028912, ".data": 477868, ".pdata": 125460, ".reloc": 19296}
+    },
+    "resourcesystem.dll": {
+      "size": 532632,
+      "sha256": "015d634fb35b1d4abd114256bf627a5f1866ea7251b26b860568bc4956cae073",
+      "timestamp": 1797295192,
+      "sections": {".text": 348506, ".rdata": 122216, ".data": 99812, ".pdata": 22368, ".reloc": 5072}
+    },
+    "scenefilecache.dll": {
+      "size": 1297048,
+      "sha256": "1343f76cabcc8fa7b19c270b76028a64dbd2b56850ece55b01b18db4431e8b9e",
+      "timestamp": 1797295452,
+      "sections": {".text": 818336, ".rdata": 325212, ".data": 207180, ".pdata": 44304, ".reloc": 29540}
+    },
+    "scenesystem.dll": {
+      "size": 7094424,
+      "sha256": "d9f3e436ecb88231a292fdd5426cf322318c02458e8c1caa56323e8a2542bc56",
+      "timestamp": 1797295510,
+      "sections": {".text": 5718192, ".rdata": 977048, ".data": 2950724, ".pdata": 242784, ".reloc": 22868}
+    },
+    "schemasystem.dll": {
+      "size": 445592,
+      "sha256": "0dbae4d8936b3fb221e1738ba4b5d925205ba6de076241730ef856a26ae8cc8c",
+      "timestamp": 1797295192,
+      "sections": {".text": 295658, ".rdata": 101558, ".data": 81920, ".pdata": 16764, ".rsrc": 968, ".reloc": 4176}
+    },
+    "server.dll": {
+      "size": 34572952,
+      "sha256": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026",
+      "timestamp": 1797295483,
+      "sections": {".text": 24503696, ".rdata": 6464830, ".data": 6357204, ".pdata": 1303356, ".reloc": 563700}
+    },
+    "soundsystem.dll": {
+      "size": 5839000,
+      "sha256": "175f3179d013658798f9c2b1b8359e136ee4a4999f1cb53b086490ee8b8bd58e",
+      "timestamp": 1797295512,
+      "sections": {".text": 4160196, ".rdata": 1162198, ".data": 1457116, ".pdata": 186780, "_RDATA": 48, ".reloc": 70268}
+    },
+    "steamaudio.dll": {
+      "size": 3545752,
+      "sha256": "cc8d5e304ea8f78be26f4dce6c9fb7143e28405a90e0c3638197c8a8ea00737f",
+      "timestamp": 1797295377,
+      "sections": {".text": 2219018, ".rdata": 784874, ".data": 595588, ".pdata": 107004, ".reloc": 62396}
+    },
+    "steamnetworkingsockets.dll": {
+      "size": 4304536,
+      "sha256": "4e3b672036cf3a158ba9d27fb41281a2c7945b1ac9b3c20a6271f60e3593fe46",
+      "timestamp": 1790643009,
+      "sections": {".text": 3135108, ".rdata": 922512, ".data": 91476, ".pdata": 138768, ".fptable": 256, ".reloc": 31320}
+    },
+    "tier0.dll": {
+      "size": 5157528,
+      "sha256": "5739de6115cbe50c8d275ef2c83811a0f84339d3f7d0c019e0670a30d66b20d4",
+      "timestamp": 1797295062,
+      "sections": {".text": 4078244, "z3text": 23363, ".rdata": 790094, ".data": 293292, ".pdata": 147636, "z3const": 13056, ".rsrc": 16296, ".reloc": 12968}
+    },
+    "v8system.dll": {
+      "size": 233624,
+      "sha256": "f610bc846d9fc49042c426b21cfe7df14739ee31c09cfdf0bbba77020e99bcf4",
+      "timestamp": 1797295184,
+      "sections": {".text": 135934, ".rdata": 65394, ".data": 13604, ".pdata": 8844, ".reloc": 2980}
+    },
+    "valve_avi.dll": {
+      "size": 194200,
+      "sha256": "f091dced8205a71d38baf10a36f2386deeb0934edfe1941ec92e2de1994183ee",
+      "timestamp": 1797295201,
+      "sections": {".text": 108014, ".rdata": 56980, ".data": 11796, ".pdata": 7692, ".reloc": 2376}
+    },
+    "valve_wmf.dll": {
+      "size": 177304,
+      "sha256": "a3dc0a50f69b8637b0cb00eb9df8905e1aa423ff0f10dc46cf84cb24d498e66b",
+      "timestamp": 1797295183,
+      "sections": {".text": 96046, ".rdata": 55022, ".data": 10180, ".pdata": 6624, ".reloc": 2180}
+    },
+    "vconcomm.dll": {
+      "size": 259736,
+      "sha256": "60bbdc8f4e8a38c41b4fddb526d1810f9958583ce8744dfa92dc5bf52b70ed01",
+      "timestamp": 1797295195,
+      "sections": {".text": 154062, ".rdata": 70830, ".data": 15716, ".pdata": 10752, ".reloc": 2864}
+    },
+    "vconsole2.exe": {
+      "size": 5104280,
+      "sha256": "0e7f9f9ca207dc95728cabd58ad35e8b12dd5fd1b1996887ddd9fee20609ccad",
+      "timestamp": 1797295477,
+      "sections": {".text": 3284410, ".rdata": 1402202, ".data": 1030932, ".pdata": 167040, ".rsrc": 38560, ".reloc": 37492}
+    },
+    "vfx_dx11.dll": {
+      "size": 1327256,
+      "sha256": "c959252d2fd2c1136deca9a9c3ef6089f34ce5db135a2dd1ee5ea4d6b5a5ec44",
+      "timestamp": 1797295482,
+      "sections": {".text": 458110, ".rdata": 787010, ".data": 66652, ".pdata": 23004, ".reloc": 10816}
+    },
+    "video64.dll": {
+      "size": 4610448,
+      "sha256": "bd0b26c5ce10647ab04bdedc8d33d7850e678f1a285748b46290c669e2f187fb",
+      "timestamp": 1655473075,
+      "sections": {".text": 3222020, ".rdata": 1114318, ".data": 1314868, ".pdata": 143592, "_RDATA": 244, ".reloc": 39180}
+    },
+    "visbuilder.dll": {
+      "size": 1855640,
+      "sha256": "12bd5be2e23cb7952e4d9ecc1859a6f5d31f144ecb4ad8f83c15f8cc17ffafe5",
+      "timestamp": 1797295480,
+      "sections": {".text": 1415360, ".rdata": 307444, ".data": 200932, ".pdata": 68112, ".reloc": 9676}
+    },
+    "vphysics2.dll": {
+      "size": 4829848,
+      "sha256": "8d999a079acb11d8e2c1ff891bf6c3aa82f286ad66505b25e3641a3397301750",
+      "timestamp": 1797295550,
+      "sections": {".text": 3985792, ".rdata": 497408, ".data": 1156788, ".pdata": 177768, ".reloc": 21408}
+    },
+    "vscript.dll": {
+      "size": 1352856,
+      "sha256": "9c90042d9525e825802a40e8ddf61a4a2941ab028cfec9b19bcb4a0ab27ec38e",
+      "timestamp": 1797295197,
+      "sections": {".text": 1029758, ".rdata": 254242, ".data": 44100, ".pdata": 39396, ".reloc": 5196}
+    },
+    "worldrenderer.dll": {
+      "size": 2029720,
+      "sha256": "8282cd5325c6db78e121de0a3c2ab2877d3cc2d2f3eb6168d5b2caedb674754d",
+      "timestamp": 1797295370,
+      "sections": {".text": 1313098, ".rdata": 559224, ".data": 569124, ".pdata": 72396, ".reloc": 9980}
+    }
+  }
+}

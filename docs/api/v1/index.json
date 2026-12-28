@@ -2,9 +2,9 @@
   "name": "CS2 (Source 2) Reverse Engineering & Modding API",
   "version": "1.1.0",
   "latest_build": {
-    "tag": "2026-12-07_27215354",
-    "build_id": "27215354",
-    "date": "2026-12-07",
+    "tag": "2026-12-16_27459479",
+    "build_id": "27459479",
+    "date": "2026-12-16",
     "binaries_count": 45,
     "signatures_count": 91765,
     "schema_classes_count": 2283,
@@ -17,7 +17,7 @@
     "vtables_count": 8,
     "competitive_core_progress": "~92%",
     "reflection_abi_progress": "100%",
-    "full_binary_codebase_progress": "100.00%",
+    "full_binary_codebase_progress": "99.75%",
     "research_scope_progress": "~84%"
   },
   "ai_context_files": {

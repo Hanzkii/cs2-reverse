@@ -1,6 +1,6 @@
 {
-  "build_id": "27215354",
-  "tag": "2026-12-07_27215354",
+  "build_id": "27459479",
+  "tag": "2026-12-16_27459479",
   "total_classes_in_profile": 2283,
   "curated_modding_classes_count": 48,
   "curated_classes": {
@@ -17407,18 +17407,18 @@
       "base": "C_BaseEntity",
       "field_count": 5
     },
-    "CCSPlayer_PingServices": {
-      "module": "server.dll",
-      "size": 96,
-      "size_hex": "0x60",
-      "base": "CPlayerPawnComponent",
-      "field_count": 2
-    },
     "CCSPlayerLegacyJump": {
       "module": "server.dll",
       "size": 24,
       "size_hex": "0x18",
       "base": "",
+      "field_count": 2
+    },
+    "CCSPlayer_PingServices": {
+      "module": "server.dll",
+      "size": 96,
+      "size_hex": "0x60",
+      "base": "CPlayerPawnComponent",
       "field_count": 2
     },
     "CDamageRecord": {
@@ -21621,6 +21621,20 @@
       "base": "",
       "field_count": 2
     },
+    "CSSDSMsg_ViewTarget": {
+      "module": "scenesystem.dll",
+      "size": 48,
+      "size_hex": "0x30",
+      "base": "",
+      "field_count": 10
+    },
+    "CSSDSMsg_ViewTargetList": {
+      "module": "scenesystem.dll",
+      "size": 48,
+      "size_hex": "0x30",
+      "base": "",
+      "field_count": 3
+    },
     "CSSDSMsg_EndFrame": {
       "module": "scenesystem.dll",
       "size": 24,
@@ -21655,20 +21669,6 @@
       "size_hex": "0x10",
       "base": "",
       "field_count": 2
-    },
-    "CSSDSMsg_ViewTarget": {
-      "module": "scenesystem.dll",
-      "size": 48,
-      "size_hex": "0x30",
-      "base": "",
-      "field_count": 10
-    },
-    "CSSDSMsg_ViewTargetList": {
-      "module": "scenesystem.dll",
-      "size": 48,
-      "size_hex": "0x30",
-      "base": "",
-      "field_count": 3
     },
     "CSchemaSystemInternalRegistration": {
       "module": "schemasystem.dll",
@@ -25891,19 +25891,19 @@
       "base": "BaseSceneObjectOverride_t",
       "field_count": 4
     },
-    "RTProxyInstanceInfo_t": {
-      "module": "worldrenderer.dll",
-      "size": 76,
-      "size_hex": "0x4c",
-      "base": "",
-      "field_count": 10
-    },
     "AggregateInstanceStreamOnDiskData_t": {
       "module": "worldrenderer.dll",
       "size": 24,
       "size_hex": "0x18",
       "base": "",
       "field_count": 2
+    },
+    "RTProxyInstanceInfo_t": {
+      "module": "worldrenderer.dll",
+      "size": 76,
+      "size_hex": "0x4c",
+      "base": "",
+      "field_count": 10
     },
     "WorldNode_t": {
       "module": "worldrenderer.dll",

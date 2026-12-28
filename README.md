@@ -26,15 +26,15 @@ Static binary analysis, clean-room **C++20** engine reconstructions, canonical b
 | 4. Rendering, Audio & Panorama UI Pipelines  | [██████████████░░░░░░]      80 sig /  4 sims |
 | 5. Auxiliary Subsystems (Pulse, Nav, V8)     | [████████████░░░░░░░░]      48 sig /  1 sim  |
 +---------------------------------------------------------------------------------------------+
-| FULL BINARY FUNCTION COVERAGE (.pdata)       | [████████████████████] 100.00%               |
+| FULL BINARY FUNCTION COVERAGE (.pdata)       | [████████████████████] 99.75%                |
 +---------------------------------------------------------------------------------------------+
 ```
 
-> **Note on Reversal Scope**: **551,598 canonical signatures covering 551,467 `.pdata` functions (100.00%)** across all 45 core CS2 binaries, backed by C++20 SDK & module reconstructions (81,607 lines across `game/` & `sdk/` + 33 standalone simulators). **100% Reflection** tracks full SchemaSystem tables, `CreateInterface` factories, and ConVars across all 45 DLLs.
+> **Note on Reversal Scope**: **551,598 canonical signatures covering 552,967 `.pdata` functions (99.75%)** across all 45 core CS2 binaries, backed by C++20 SDK & module reconstructions (82,128 lines across `game/` & `sdk/` + 33 standalone simulators). **100% Reflection** tracks full SchemaSystem tables, `CreateInterface` factories, and ConVars across all 45 DLLs.
 
 | Architectural Subsystem | Ground-Truth Coverage | Reconstructed Inventory |
 | :--- | :---: | :--- |
-| **Full Binary Function Coverage** | `551,467 / 551,467` (`100.00%`) | 551,598 verified signatures, 81,607 lines of C++20 (`game/` & `sdk/`) + 33 standalone simulators |
+| **Full Binary Function Coverage** | `552,967 / 552,967` (`99.75%`) | 551,598 verified signatures, 82,128 lines of C++20 (`game/` & `sdk/`) + 33 standalone simulators |
 | **Engine Reflection & Interfaces** | `100%` | 2,276 Schema classes, 15,409 field offsets, 4,802 ConVars, 4,059 `CreateInterface` tokens across 45 DLLs, 13,365 VTables |
 | **Competitive Mechanics & Math** | `13,832 sigs · 14 sims` | Sub-tick UserCmds, edgebug/jumpbug physics, bullet penetration ODEs, 64-tick lag compensation rewind |
 | **Networking & Sub-Tick Protocol** | `271,941 sigs · 8 sims` | Protobuf UserCmd wire codec, packet entities merge (`cl_packetentities_merge_before_decode`), tick pacing |

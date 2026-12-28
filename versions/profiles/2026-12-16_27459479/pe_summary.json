@@ -1,0 +1,508 @@
+{
+  "animationsystem.dll": {
+    "size": 9328792,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 6543136, "rva": 4096, "rsize": 6543360, "roff": 1024, "sha256_short": "34748328e1ca1f6e"},
+      {"name": ".rdata", "vsize": 1660578, "rva": 6549504, "rsize": 1660928, "roff": 6544384, "sha256_short": "02bb18fe98227d50"},
+      {"name": ".data", "vsize": 3790976, "rva": 8212480, "rsize": 623616, "roff": 8205312, "sha256_short": "265941fc196fe275"},
+      {"name": ".pdata", "vsize": 379524, "rva": 12005376, "rsize": 379904, "roff": 8828928, "sha256_short": "73c233e88ed53da2"},
+      {"name": ".reloc", "vsize": 108040, "rva": 12386304, "rsize": 108544, "roff": 9208832, "sha256_short": "3f75eab1b5481f9f"}
+    ]
+  },
+  "bugreporter_filequeue.dll": {
+    "size": 167576,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 95614, "rva": 4096, "rsize": 95744, "roff": 1024, "sha256_short": "4a1f871e4616616b"},
+      {"name": ".rdata", "vsize": 46108, "rva": 102400, "rsize": 46592, "roff": 96768, "sha256_short": "7cc225d69216961f"},
+      {"name": ".data", "vsize": 7684, "rva": 151552, "rsize": 4608, "roff": 143360, "sha256_short": "a247d62ff6461316"},
+      {"name": ".pdata", "vsize": 5880, "rva": 159744, "rsize": 6144, "roff": 147968, "sha256_short": "d4d6dfb64e4aff57"},
+      {"name": ".reloc", "vsize": 1804, "rva": 167936, "rsize": 2048, "roff": 154112, "sha256_short": "5e093a3eba833e30"}
+    ]
+  },
+  "client.dll": {
+    "size": 39175832,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 27971552, "rva": 4096, "rsize": 27971584, "roff": 1024, "sha256_short": "68e7c41c22ec0d4b"},
+      {"name": ".rdata", "vsize": 7385040, "rva": 27975680, "rsize": 7385088, "roff": 27972608, "sha256_short": "57eaadcb8635b5aa"},
+      {"name": ".data", "vsize": 6174348, "rva": 35360768, "rsize": 1740288, "roff": 35357696, "sha256_short": "e71af8919b013b27"},
+      {"name": ".pdata", "vsize": 1538004, "rva": 41537536, "rsize": 1538048, "roff": 37097984, "sha256_short": "59205614bba8ab9b"},
+      {"name": ".reloc", "vsize": 528116, "rva": 43077632, "rsize": 528384, "roff": 38636032, "sha256_short": "03b67490c4a1f7ea"}
+    ]
+  },
+  "cs2.exe": {
+    "size": 2968216,
+    "image_base": "0x140000000",
+    "sections": [
+      {"name": ".text", "vsize": 169509, "rva": 4096, "rsize": 169984, "roff": 1024, "sha256_short": "4f6dd0fff10621fe"},
+      {"name": ".rdata", "vsize": 73522, "rva": 176128, "rsize": 73728, "roff": 171008, "sha256_short": "96f37a69959836a4"},
+      {"name": ".data", "vsize": 1953440, "rva": 249856, "rsize": 524288, "roff": 244736, "sha256_short": "528beb2a85b670e4"},
+      {"name": ".pdata", "vsize": 8568, "rva": 2203648, "rsize": 8704, "roff": 769024, "sha256_short": "d1137893000dccaa"},
+      {"name": ".rsrc", "vsize": 2176592, "rva": 2215936, "rsize": 2177024, "roff": 777728, "sha256_short": "4f4b44f3c127ebeb"},
+      {"name": ".reloc", "vsize": 1736, "rva": 4395008, "rsize": 2048, "roff": 2954752, "sha256_short": "ad168e4df3dcff8b"}
+    ]
+  },
+  "engine2.dll": {
+    "size": 7457944,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 5294986, "rva": 4096, "rsize": 5295104, "roff": 1024, "sha256_short": "5dd7d49d75232b48"},
+      {"name": ".rdata", "vsize": 1680396, "rva": 5300224, "rsize": 1680896, "roff": 5296128, "sha256_short": "2ee2a4c7cd1c15da"},
+      {"name": ".data", "vsize": 3225476, "rva": 6983680, "rsize": 159744, "roff": 6977024, "sha256_short": "8c5c695b21e29a69"},
+      {"name": ".pdata", "vsize": 264636, "rva": 10211328, "rsize": 264704, "roff": 7136768, "sha256_short": "55ff02ceba7679a4"},
+      {"name": "_RDATA", "vsize": 48, "rva": 10477568, "rsize": 512, "roff": 7401472, "sha256_short": "463b156b15235f34"},
+      {"name": ".reloc", "vsize": 44460, "rva": 10481664, "rsize": 44544, "roff": 7401984, "sha256_short": "e331ffc179934bd9"}
+    ]
+  },
+  "filesystem_stdio.dll": {
+    "size": 2260120,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 1392062, "rva": 4096, "rsize": 1392128, "roff": 1024, "sha256_short": "1da2136811bad4a8"},
+      {"name": ".rdata", "vsize": 476072, "rva": 1396736, "rsize": 476160, "roff": 1393152, "sha256_short": "c2a370ddb189ac65"},
+      {"name": ".data", "vsize": 305324, "rva": 1875968, "rsize": 287744, "roff": 1869312, "sha256_short": "6eff447ceb0ff4fd"},
+      {"name": ".pdata", "vsize": 67920, "rva": 2183168, "rsize": 68096, "roff": 2157056, "sha256_short": "4fb938a568cf53b7"},
+      {"name": ".reloc", "vsize": 23044, "rva": 2252800, "rsize": 23552, "roff": 2225152, "sha256_short": "8b5a47b7c19c3607"}
+    ]
+  },
+  "helpsystem.dll": {
+    "size": 755864,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 422382, "rva": 4096, "rsize": 422400, "roff": 1024, "sha256_short": "e744fcdf575946f6"},
+      {"name": ".rdata", "vsize": 252446, "rva": 430080, "rsize": 252928, "roff": 423424, "sha256_short": "5edb29a9efb25b76"},
+      {"name": ".data", "vsize": 42364, "rva": 684032, "rsize": 31744, "roff": 676352, "sha256_short": "96eb5b636a0a3620"},
+      {"name": ".pdata", "vsize": 24372, "rva": 729088, "rsize": 24576, "roff": 708096, "sha256_short": "43d2116461de1b45"},
+      {"name": ".reloc", "vsize": 11368, "rva": 753664, "rsize": 11776, "roff": 732672, "sha256_short": "a5feb16b30ea8bda"}
+    ]
+  },
+  "host.dll": {
+    "size": 1388184,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 1020752, "rva": 4096, "rsize": 1020928, "roff": 1024, "sha256_short": "fedd003db4786e21"},
+      {"name": ".rdata", "vsize": 263614, "rva": 1028096, "rsize": 263680, "roff": 1021952, "sha256_short": "3a5ea429cb321e29"},
+      {"name": ".data", "vsize": 82036, "rva": 1294336, "rsize": 32768, "roff": 1285632, "sha256_short": "df63443fbd710406"},
+      {"name": ".pdata", "vsize": 48924, "rva": 1380352, "rsize": 49152, "roff": 1318400, "sha256_short": "153d36fc5ea588e1"},
+      {"name": ".reloc", "vsize": 9164, "rva": 1429504, "rsize": 9216, "roff": 1367552, "sha256_short": "fd0b03741080aca6"}
+    ]
+  },
+  "imemanager.dll": {
+    "size": 248472,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 140382, "rva": 4096, "rsize": 140800, "roff": 1024, "sha256_short": "7dc3b093ad16e087"},
+      {"name": ".rdata", "vsize": 73192, "rva": 147456, "rsize": 73216, "roff": 141824, "sha256_short": "527b4710b6aaed2e"},
+      {"name": ".data", "vsize": 14868, "rva": 221184, "rsize": 8704, "roff": 215040, "sha256_short": "06e7e16c66701802"},
+      {"name": ".pdata", "vsize": 9396, "rva": 237568, "rsize": 9728, "roff": 223744, "sha256_short": "4b1f824dda33f918"},
+      {"name": ".reloc", "vsize": 3268, "rva": 249856, "rsize": 3584, "roff": 233472, "sha256_short": "a08d17598383953a"}
+    ]
+  },
+  "inputsystem.dll": {
+    "size": 302232,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 182766, "rva": 4096, "rsize": 182784, "roff": 1024, "sha256_short": "181b7e63cf9b4ae3"},
+      {"name": ".rdata", "vsize": 82312, "rva": 188416, "rsize": 82432, "roff": 183808, "sha256_short": "4173d1c38a7365c7"},
+      {"name": ".data", "vsize": 44196, "rva": 274432, "rsize": 9216, "roff": 266240, "sha256_short": "33e4fd00a2e82586"},
+      {"name": ".pdata", "vsize": 10188, "rva": 319488, "rsize": 10240, "roff": 275456, "sha256_short": "0702ec4e4fcf6519"},
+      {"name": ".reloc", "vsize": 4620, "rva": 331776, "rsize": 5120, "roff": 285696, "sha256_short": "3e60c60161e3d498"}
+    ]
+  },
+  "localize.dll": {
+    "size": 382104,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 253790, "rva": 4096, "rsize": 253952, "roff": 1024, "sha256_short": "561d70627bca55db"},
+      {"name": ".rdata", "vsize": 90766, "rva": 258048, "rsize": 91136, "roff": 254976, "sha256_short": "6c86e334fd2a8d7e"},
+      {"name": ".data", "vsize": 13884, "rva": 352256, "rsize": 6656, "roff": 346112, "sha256_short": "838dc530493ff453"},
+      {"name": ".pdata", "vsize": 14004, "rva": 368640, "rsize": 14336, "roff": 352768, "sha256_short": "b16b9cc4ccd55b87"},
+      {"name": ".reloc", "vsize": 3340, "rva": 385024, "rsize": 3584, "roff": 367104, "sha256_short": "e4c29ab3d3d142ae"}
+    ]
+  },
+  "matchmaking.dll": {
+    "size": 1888920,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 1379835, "rva": 4096, "rsize": 1379840, "roff": 1024, "sha256_short": "a50975ac896570a3"},
+      {"name": ".rdata", "vsize": 360432, "rva": 1384448, "rsize": 360448, "roff": 1380864, "sha256_short": "23fa58ed864cb6b6"},
+      {"name": ".data", "vsize": 223664, "rva": 1744896, "rsize": 46080, "roff": 1741312, "sha256_short": "c7249f1f8e5ffb3f"},
+      {"name": ".pdata", "vsize": 75564, "rva": 1970176, "rsize": 75776, "roff": 1787392, "sha256_short": "14033490ab6359d4"},
+      {"name": ".reloc", "vsize": 13836, "rva": 2048000, "rsize": 14336, "roff": 1863168, "sha256_short": "03fc489c0d8ad9ce"}
+    ]
+  },
+  "materialsystem2.dll": {
+    "size": 1560216,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 1000956, "rva": 4096, "rsize": 1000960, "roff": 1024, "sha256_short": "a01e41c6e9bbd283"},
+      {"name": ".rdata", "vsize": 460236, "rva": 1007616, "rsize": 460288, "roff": 1001984, "sha256_short": "96eea0adab79f65a"},
+      {"name": ".data", "vsize": 192716, "rva": 1470464, "rsize": 30720, "roff": 1462272, "sha256_short": "80f8f57f58bd6ede"},
+      {"name": ".pdata", "vsize": 49464, "rva": 1667072, "rsize": 49664, "roff": 1492992, "sha256_short": "7bdedd0c86a9f2c1"},
+      {"name": ".reloc", "vsize": 6104, "rva": 1720320, "rsize": 6144, "roff": 1542656, "sha256_short": "f2c520598e520768"}
+    ]
+  },
+  "meshsystem.dll": {
+    "size": 1664664,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 1262720, "rva": 4096, "rsize": 1263104, "roff": 1024, "sha256_short": "e305a0a5d018a9a5"},
+      {"name": ".rdata", "vsize": 249932, "rva": 1269760, "rsize": 250368, "roff": 1264128, "sha256_short": "d42058f173e59c15"},
+      {"name": ".data", "vsize": 604968, "rva": 1523712, "rsize": 60928, "roff": 1514496, "sha256_short": "d3601d8ea9f27960"},
+      {"name": ".pdata", "vsize": 66996, "rva": 2129920, "rsize": 67072, "roff": 1575424, "sha256_short": "fbe44baed0f796a7"},
+      {"name": ".reloc", "vsize": 10464, "rva": 2199552, "rsize": 10752, "roff": 1642496, "sha256_short": "d49e34d47622be43"}
+    ]
+  },
+  "navsystem.dll": {
+    "size": 1314968,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 1020656, "rva": 4096, "rsize": 1020928, "roff": 1024, "sha256_short": "2e5507e302f62b9b"},
+      {"name": ".rdata", "vsize": 184812, "rva": 1028096, "rsize": 184832, "roff": 1021952, "sha256_short": "8c6b7f6e87f563c1"},
+      {"name": ".data", "vsize": 108208, "rva": 1216512, "rsize": 47616, "roff": 1206784, "sha256_short": "6b68898511bbe9e5"},
+      {"name": ".pdata", "vsize": 43128, "rva": 1327104, "rsize": 43520, "roff": 1254400, "sha256_short": "8f84ae89a21bce3a"},
+      {"name": ".reloc", "vsize": 5448, "rva": 1372160, "rsize": 5632, "roff": 1297920, "sha256_short": "11c15828213f473d"}
+    ]
+  },
+  "networksystem.dll": {
+    "size": 2820248,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 2092268, "rva": 4096, "rsize": 2092544, "roff": 1024, "sha256_short": "222c6d8524590195"},
+      {"name": ".rdata", "vsize": 437980, "rva": 2097152, "rsize": 438272, "roff": 2093568, "sha256_short": "3196d73c86af3e9e"},
+      {"name": ".data", "vsize": 221880, "rva": 2535424, "rsize": 158720, "roff": 2531840, "sha256_short": "4c9975131256730d"},
+      {"name": ".pdata", "vsize": 101580, "rva": 2760704, "rsize": 101888, "roff": 2690560, "sha256_short": "cca8ec01ae62b7e1"},
+      {"name": ".reloc", "vsize": 16228, "rva": 2863104, "rsize": 16384, "roff": 2792448, "sha256_short": "176f822f263f0aca"}
+    ]
+  },
+  "panorama.dll": {
+    "size": 6108824,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 4469692, "rva": 4096, "rsize": 4469760, "roff": 1024, "sha256_short": "ccdb1a3b0ad785fe"},
+      {"name": ".rdata", "vsize": 1022322, "rva": 4476928, "rsize": 1022464, "roff": 4470784, "sha256_short": "9633e71947075786"},
+      {"name": ".data", "vsize": 730028, "rva": 5500928, "rsize": 355328, "roff": 5493248, "sha256_short": "948803101f479b80"},
+      {"name": ".pdata", "vsize": 208200, "rva": 6234112, "rsize": 208384, "roff": 5848576, "sha256_short": "c260717de2244e42"},
+      {"name": ".rsrc", "vsize": 1032, "rva": 6443008, "rsize": 1536, "roff": 6056960, "sha256_short": "46e039aac4b32ef4"},
+      {"name": ".reloc", "vsize": 38712, "rva": 6447104, "rsize": 38912, "roff": 6058496, "sha256_short": "6ec86bf543a84dd4"}
+    ]
+  },
+  "panorama_text_pango.dll": {
+    "size": 2997912,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 1993172, "rva": 4096, "rsize": 1993216, "roff": 1024, "sha256_short": "4e4280dcbb5abe50"},
+      {"name": ".rdata", "vsize": 577048, "rva": 1998848, "rsize": 577536, "roff": 1994240, "sha256_short": "42c3c70ba45a36c1"},
+      {"name": ".data", "vsize": 314460, "rva": 2576384, "rsize": 295936, "roff": 2571776, "sha256_short": "3ba76a64684d9499"},
+      {"name": ".pdata", "vsize": 93060, "rva": 2891776, "rsize": 93184, "roff": 2867712, "sha256_short": "18a0a856e9c08614"},
+      {"name": ".reloc", "vsize": 25472, "rva": 2985984, "rsize": 25600, "roff": 2960896, "sha256_short": "e643d311dbf0b147"}
+    ]
+  },
+  "panoramauiclient.dll": {
+    "size": 2743960,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 2018752, "rva": 4096, "rsize": 2018816, "roff": 1024, "sha256_short": "46caab1b8ed7e806"},
+      {"name": ".rdata", "vsize": 504344, "rva": 2023424, "rsize": 504832, "roff": 2019840, "sha256_short": "2d1f61c20183f885"},
+      {"name": ".data", "vsize": 154472, "rva": 2531328, "rsize": 54272, "roff": 2524672, "sha256_short": "2666ee983dba3429"},
+      {"name": ".pdata", "vsize": 122700, "rva": 2686976, "rsize": 122880, "roff": 2578944, "sha256_short": "db07dfdb44bd54d8"},
+      {"name": ".reloc", "vsize": 30324, "rva": 2809856, "rsize": 30720, "roff": 2701824, "sha256_short": "e0fbe0156290846d"}
+    ]
+  },
+  "particles.dll": {
+    "size": 6459544,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 4610784, "rva": 4096, "rsize": 4611072, "roff": 1024, "sha256_short": "f0efe245f87bce7d"},
+      {"name": ".rdata", "vsize": 1185508, "rva": 4616192, "rsize": 1185792, "roff": 4612096, "sha256_short": "a9e9a58c96411e7c"},
+      {"name": ".data", "vsize": 2807148, "rva": 5804032, "rsize": 373760, "roff": 5797888, "sha256_short": "a6e18dfda450a453"},
+      {"name": ".pdata", "vsize": 171840, "rva": 8613888, "rsize": 172032, "roff": 6171648, "sha256_short": "38d1da5a6a0e4bba"},
+      {"name": ".reloc", "vsize": 104300, "rva": 8785920, "rsize": 104448, "roff": 6343680, "sha256_short": "74735b7debb9f8ec"}
+    ]
+  },
+  "propertyeditor.dll": {
+    "size": 1522840,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 924872, "rva": 4096, "rsize": 925184, "roff": 1024, "sha256_short": "f74302aea0dc17a7"},
+      {"name": ".rdata", "vsize": 433384, "rva": 929792, "rsize": 433664, "roff": 926208, "sha256_short": "0fa55b9351fcc5fb"},
+      {"name": ".data", "vsize": 378576, "rva": 1363968, "rsize": 73728, "roff": 1359872, "sha256_short": "2f3fafeb30865893"},
+      {"name": ".pdata", "vsize": 53436, "rva": 1744896, "rsize": 53760, "roff": 1433600, "sha256_short": "9c72be064c3fdafe"},
+      {"name": ".reloc", "vsize": 23684, "rva": 1802240, "rsize": 24064, "roff": 1487360, "sha256_short": "67a606d1dea57588"}
+    ]
+  },
+  "pulse_system.dll": {
+    "size": 2032280,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 1284378, "rva": 4096, "rsize": 1284608, "roff": 1024, "sha256_short": "6538c0b9f093b075"},
+      {"name": ".rdata", "vsize": 532954, "rva": 1290240, "rsize": 532992, "roff": 1285632, "sha256_short": "4067504ccb5a27e8"},
+      {"name": ".data", "vsize": 659980, "rva": 1826816, "rsize": 106496, "roff": 1818624, "sha256_short": "6064aba17c1e0976"},
+      {"name": ".pdata", "vsize": 76248, "rva": 2490368, "rsize": 76288, "roff": 1925120, "sha256_short": "f790114fb17fef90"},
+      {"name": ".reloc", "vsize": 19388, "rva": 2568192, "rsize": 19456, "roff": 2001408, "sha256_short": "823aea4ea11f3e45"}
+    ]
+  },
+  "rendersystemdx11.dll": {
+    "size": 4545688,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 2001824, "rva": 4096, "rsize": 2001920, "roff": 1024, "sha256_short": "0d745c4b7ddf50ba"},
+      {"name": ".rdata", "vsize": 2358212, "rva": 2007040, "rsize": 2358272, "roff": 2002944, "sha256_short": "267a927da42aeba9"},
+      {"name": ".data", "vsize": 453260, "rva": 4366336, "rsize": 66560, "roff": 4361216, "sha256_short": "9eb3be5277a0abaa"},
+      {"name": ".pdata", "vsize": 87948, "rva": 4820992, "rsize": 88064, "roff": 4427776, "sha256_short": "40d29626bb09dd85"},
+      {"name": ".reloc", "vsize": 17980, "rva": 4911104, "rsize": 18432, "roff": 4515840, "sha256_short": "3918daad0bb9b2b0"}
+    ]
+  },
+  "rendersystemempty.dll": {
+    "size": 1774744,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 1259056, "rva": 4096, "rsize": 1259520, "roff": 1024, "sha256_short": "9cc5d02c6ea36c79"},
+      {"name": ".rdata", "vsize": 399550, "rva": 1265664, "rsize": 399872, "roff": 1260544, "sha256_short": "adbd32e62fb0b6fc"},
+      {"name": ".data", "vsize": 419084, "rva": 1667072, "rsize": 39936, "roff": 1660416, "sha256_short": "c3402ff4d1956442"},
+      {"name": ".pdata", "vsize": 53580, "rva": 2088960, "rsize": 53760, "roff": 1700352, "sha256_short": "05318ddb2d76e1a2"},
+      {"name": ".reloc", "vsize": 9044, "rva": 2146304, "rsize": 9216, "roff": 1754112, "sha256_short": "22de1f827e5ffe4e"}
+    ]
+  },
+  "rendersystemvulkan.dll": {
+    "size": 6249624,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 2974256, "rva": 4096, "rsize": 2974720, "roff": 1024, "sha256_short": "7e7cf5872b562ed2"},
+      {"name": ".rdata", "vsize": 3028912, "rva": 2981888, "rsize": 3028992, "roff": 2975744, "sha256_short": "45325e86cb8cb4dd"},
+      {"name": ".data", "vsize": 477868, "rva": 6012928, "rsize": 88064, "roff": 6004736, "sha256_short": "99130274d70be2d7"},
+      {"name": ".pdata", "vsize": 125460, "rva": 6492160, "rsize": 125952, "roff": 6092800, "sha256_short": "1972ea99d5b4310e"},
+      {"name": ".reloc", "vsize": 19296, "rva": 6619136, "rsize": 19456, "roff": 6218752, "sha256_short": "408a5949fb21bcc8"}
+    ]
+  },
+  "resourcesystem.dll": {
+    "size": 532632,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 348506, "rva": 4096, "rsize": 348672, "roff": 1024, "sha256_short": "e89f09eff6c358f6"},
+      {"name": ".rdata", "vsize": 122216, "rva": 356352, "rsize": 122368, "roff": 349696, "sha256_short": "3299038b2507a42b"},
+      {"name": ".data", "vsize": 99812, "rva": 479232, "rsize": 21504, "roff": 472064, "sha256_short": "b337fc2aa8c86dd0"},
+      {"name": ".pdata", "vsize": 22368, "rva": 581632, "rsize": 22528, "roff": 493568, "sha256_short": "acd62cb22f4cd802"},
+      {"name": ".reloc", "vsize": 5072, "rva": 606208, "rsize": 5120, "roff": 516096, "sha256_short": "9b9acc3134b5af10"}
+    ]
+  },
+  "scenefilecache.dll": {
+    "size": 1297048,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 818336, "rva": 4096, "rsize": 818688, "roff": 1024, "sha256_short": "4e36ef5a094dd02c"},
+      {"name": ".rdata", "vsize": 325212, "rva": 823296, "rsize": 325632, "roff": 819712, "sha256_short": "9e545049add3f5cd"},
+      {"name": ".data", "vsize": 207180, "rva": 1150976, "rsize": 66048, "roff": 1145344, "sha256_short": "4748e9b5406c3077"},
+      {"name": ".pdata", "vsize": 44304, "rva": 1359872, "rsize": 44544, "roff": 1211392, "sha256_short": "08a693dfddb6674e"},
+      {"name": ".reloc", "vsize": 29540, "rva": 1404928, "rsize": 29696, "roff": 1255936, "sha256_short": "bfbe66b76cd02ae3"}
+    ]
+  },
+  "scenesystem.dll": {
+    "size": 7094424,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 5718192, "rva": 4096, "rsize": 5718528, "roff": 1024, "sha256_short": "3038a73af44e02f9"},
+      {"name": ".rdata", "vsize": 977048, "rva": 5726208, "rsize": 977408, "roff": 5719552, "sha256_short": "2b56c347be413b93"},
+      {"name": ".data", "vsize": 2950724, "rva": 6705152, "rsize": 119808, "roff": 6696960, "sha256_short": "9862ba20a0ba57ab"},
+      {"name": ".pdata", "vsize": 242784, "rva": 9658368, "rsize": 243200, "roff": 6816768, "sha256_short": "c6ef206756c3ac11"},
+      {"name": ".reloc", "vsize": 22868, "rva": 9904128, "rsize": 23040, "roff": 7059968, "sha256_short": "e5a392a622673f8e"}
+    ]
+  },
+  "schemasystem.dll": {
+    "size": 445592,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 295658, "rva": 4096, "rsize": 295936, "roff": 1024, "sha256_short": "13e5faf39d0a0e1a"},
+      {"name": ".rdata", "vsize": 101558, "rva": 303104, "rsize": 101888, "roff": 296960, "sha256_short": "7bb46b2d8106c430"},
+      {"name": ".data", "vsize": 81920, "rva": 405504, "rsize": 12800, "roff": 398848, "sha256_short": "cdbda61b16e9200b"},
+      {"name": ".pdata", "vsize": 16764, "rva": 487424, "rsize": 16896, "roff": 411648, "sha256_short": "67aa534b3c39525e"},
+      {"name": ".rsrc", "vsize": 968, "rva": 507904, "rsize": 1024, "roff": 428544, "sha256_short": "b15e4f9494dc4ef6"},
+      {"name": ".reloc", "vsize": 4176, "rva": 512000, "rsize": 4608, "roff": 429568, "sha256_short": "44cdba66ba30f246"}
+    ]
+  },
+  "server.dll": {
+    "size": 34572952,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 24503696, "rva": 4096, "rsize": 24503808, "roff": 1024, "sha256_short": "326770febbec1c99"},
+      {"name": ".rdata", "vsize": 6464830, "rva": 24510464, "rsize": 6465024, "roff": 24504832, "sha256_short": "e1bc2e250b3090a5"},
+      {"name": ".data", "vsize": 6357204, "rva": 30978048, "rsize": 1724416, "roff": 30969856, "sha256_short": "ee51449b2496ad44"},
+      {"name": ".pdata", "vsize": 1303356, "rva": 37339136, "rsize": 1303552, "roff": 32694272, "sha256_short": "90ec4deb26b3b5d4"},
+      {"name": ".reloc", "vsize": 563700, "rva": 38645760, "rsize": 563712, "roff": 33997824, "sha256_short": "bcb883160c30262f"}
+    ]
+  },
+  "soundsystem.dll": {
+    "size": 5839000,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 4160196, "rva": 4096, "rsize": 4160512, "roff": 1024, "sha256_short": "ae642f37d8178fdd"},
+      {"name": ".rdata", "vsize": 1162198, "rva": 4165632, "rsize": 1162240, "roff": 4161536, "sha256_short": "2756ff368f8ef9f3"},
+      {"name": ".data", "vsize": 1457116, "rva": 5328896, "rsize": 245760, "roff": 5323776, "sha256_short": "34ad2cf7d31e23b7"},
+      {"name": ".pdata", "vsize": 186780, "rva": 6787072, "rsize": 186880, "roff": 5569536, "sha256_short": "0d6ab338ce1ba71b"},
+      {"name": "_RDATA", "vsize": 48, "rva": 6975488, "rsize": 512, "roff": 5756416, "sha256_short": "463b156b15235f34"},
+      {"name": ".reloc", "vsize": 70268, "rva": 6979584, "rsize": 70656, "roff": 5756928, "sha256_short": "96fd92fd18b0bae3"}
+    ]
+  },
+  "steamaudio.dll": {
+    "size": 3545752,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 2219018, "rva": 4096, "rsize": 2219520, "roff": 1024, "sha256_short": "e3a77b6da6a5c542"},
+      {"name": ".rdata", "vsize": 784874, "rva": 2224128, "rsize": 784896, "roff": 2220544, "sha256_short": "500802bd69c26ac4"},
+      {"name": ".data", "vsize": 595588, "rva": 3010560, "rsize": 359424, "roff": 3005440, "sha256_short": "ae49028983d2ca1c"},
+      {"name": ".pdata", "vsize": 107004, "rva": 3608576, "rsize": 107008, "roff": 3364864, "sha256_short": "d9ad292d358a2e4d"},
+      {"name": ".reloc", "vsize": 62396, "rva": 3719168, "rsize": 62464, "roff": 3471872, "sha256_short": "6795633ff84c3ec3"}
+    ]
+  },
+  "steamnetworkingsockets.dll": {
+    "size": 4304536,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 3135108, "rva": 4096, "rsize": 3135488, "roff": 1024, "sha256_short": "2ad171b31ed20c74"},
+      {"name": ".rdata", "vsize": 922512, "rva": 3141632, "rsize": 922624, "roff": 3136512, "sha256_short": "c40d68e5a83a26c4"},
+      {"name": ".data", "vsize": 91476, "rva": 4067328, "rsize": 62464, "roff": 4059136, "sha256_short": "5188d56651e4e8d4"},
+      {"name": ".pdata", "vsize": 138768, "rva": 4161536, "rsize": 139264, "roff": 4121600, "sha256_short": "4d739318a5fc5410"},
+      {"name": ".fptable", "vsize": 256, "rva": 4300800, "rsize": 512, "roff": 4260864, "sha256_short": "076a27c79e5ace2a"},
+      {"name": ".reloc", "vsize": 31320, "rva": 4304896, "rsize": 31744, "roff": 4261376, "sha256_short": "563ba27f511c116b"}
+    ]
+  },
+  "tier0.dll": {
+    "size": 5157528,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 4078244, "rva": 4096, "rsize": 4078592, "roff": 1024, "sha256_short": "42fc10e1b1982c53"},
+      {"name": "z3text", "vsize": 23363, "rva": 4083712, "rsize": 23552, "roff": 4079616, "sha256_short": "8c00efe6214866ac"},
+      {"name": ".rdata", "vsize": 790094, "rva": 4108288, "rsize": 790528, "roff": 4103168, "sha256_short": "8e463c9ec78c389e"},
+      {"name": ".data", "vsize": 293292, "rva": 4898816, "rsize": 61440, "roff": 4893696, "sha256_short": "d1ef9559e163b668"},
+      {"name": ".pdata", "vsize": 147636, "rva": 5193728, "rsize": 147968, "roff": 4955136, "sha256_short": "c6d2e904773a4bdc"},
+      {"name": "z3const", "vsize": 13056, "rva": 5345280, "rsize": 13312, "roff": 5103104, "sha256_short": "321f9e09bf729997"},
+      {"name": ".rsrc", "vsize": 16296, "rva": 5361664, "rsize": 16384, "roff": 5116416, "sha256_short": "119f804a2205ec69"},
+      {"name": ".reloc", "vsize": 12968, "rva": 5378048, "rsize": 13312, "roff": 5132800, "sha256_short": "347e12d497dc89eb"}
+    ]
+  },
+  "v8system.dll": {
+    "size": 233624,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 135934, "rva": 4096, "rsize": 136192, "roff": 1024, "sha256_short": "56dfe36165287e34"},
+      {"name": ".rdata", "vsize": 65394, "rva": 143360, "rsize": 65536, "roff": 137216, "sha256_short": "2dfab07296007926"},
+      {"name": ".data", "vsize": 13604, "rva": 208896, "rsize": 7168, "roff": 202752, "sha256_short": "e12ee24f859017aa"},
+      {"name": ".pdata", "vsize": 8844, "rva": 225280, "rsize": 9216, "roff": 209920, "sha256_short": "b7c618ce947ea44b"},
+      {"name": ".reloc", "vsize": 2980, "rva": 237568, "rsize": 3072, "roff": 219136, "sha256_short": "4636107d1ee61f22"}
+    ]
+  },
+  "valve_avi.dll": {
+    "size": 194200,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 108014, "rva": 4096, "rsize": 108032, "roff": 1024, "sha256_short": "cb8c9876ca7b7214"},
+      {"name": ".rdata", "vsize": 56980, "rva": 114688, "rsize": 57344, "roff": 109056, "sha256_short": "a9ca3aa669f699dd"},
+      {"name": ".data", "vsize": 11796, "rva": 172032, "rsize": 5632, "roff": 166400, "sha256_short": "e0c4842d7d422413"},
+      {"name": ".pdata", "vsize": 7692, "rva": 184320, "rsize": 8192, "roff": 172032, "sha256_short": "e7e0f2327f44a89c"},
+      {"name": ".reloc", "vsize": 2376, "rva": 192512, "rsize": 2560, "roff": 180224, "sha256_short": "548d9f0bb2dfc30d"}
+    ]
+  },
+  "valve_wmf.dll": {
+    "size": 177304,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 96046, "rva": 4096, "rsize": 96256, "roff": 1024, "sha256_short": "4561e048f9d09b73"},
+      {"name": ".rdata", "vsize": 55022, "rva": 102400, "rsize": 55296, "roff": 97280, "sha256_short": "f892ebe92b096972"},
+      {"name": ".data", "vsize": 10180, "rva": 159744, "rsize": 4096, "roff": 152576, "sha256_short": "a57c388a784636b0"},
+      {"name": ".pdata", "vsize": 6624, "rva": 172032, "rsize": 6656, "roff": 156672, "sha256_short": "d94fb7633cc3a23c"},
+      {"name": ".reloc", "vsize": 2180, "rva": 180224, "rsize": 2560, "roff": 163328, "sha256_short": "834861a9758b30ea"}
+    ]
+  },
+  "vconcomm.dll": {
+    "size": 259736,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 154062, "rva": 4096, "rsize": 154112, "roff": 1024, "sha256_short": "990f6224d1de407b"},
+      {"name": ".rdata", "vsize": 70830, "rva": 159744, "rsize": 71168, "roff": 155136, "sha256_short": "8397c695d6fbf249"},
+      {"name": ".data", "vsize": 15716, "rva": 233472, "rsize": 8192, "roff": 226304, "sha256_short": "2a95c8e87a60b78a"},
+      {"name": ".pdata", "vsize": 10752, "rva": 249856, "rsize": 10752, "roff": 234496, "sha256_short": "01213cc48273e5d3"},
+      {"name": ".reloc", "vsize": 2864, "rva": 262144, "rsize": 3072, "roff": 245248, "sha256_short": "6b55039af85d8498"}
+    ]
+  },
+  "vconsole2.exe": {
+    "size": 5104280,
+    "image_base": "0x140000000",
+    "sections": [
+      {"name": ".text", "vsize": 3284410, "rva": 4096, "rsize": 3284480, "roff": 1024, "sha256_short": "27efb05edc157926"},
+      {"name": ".rdata", "vsize": 1402202, "rva": 3289088, "rsize": 1402368, "roff": 3285504, "sha256_short": "394fe9e7625d4273"},
+      {"name": ".data", "vsize": 1030932, "rva": 4694016, "rsize": 160768, "roff": 4687872, "sha256_short": "7caa784f3b375f87"},
+      {"name": ".pdata", "vsize": 167040, "rva": 5726208, "rsize": 167424, "roff": 4848640, "sha256_short": "d71bc3df6aab3a72"},
+      {"name": ".rsrc", "vsize": 38560, "rva": 5894144, "rsize": 38912, "roff": 5016064, "sha256_short": "2e1e103ec7133ebf"},
+      {"name": ".reloc", "vsize": 37492, "rva": 5935104, "rsize": 37888, "roff": 5054976, "sha256_short": "70384b6885e07b89"}
+    ]
+  },
+  "vfx_dx11.dll": {
+    "size": 1327256,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 458110, "rva": 4096, "rsize": 458240, "roff": 1024, "sha256_short": "26a6b6e0ca6ac664"},
+      {"name": ".rdata", "vsize": 787010, "rva": 462848, "rsize": 787456, "roff": 459264, "sha256_short": "9669a8f212bd1554"},
+      {"name": ".data", "vsize": 66652, "rva": 1253376, "rsize": 34816, "roff": 1246720, "sha256_short": "a378088a67eb7d1d"},
+      {"name": ".pdata", "vsize": 23004, "rva": 1323008, "rsize": 23040, "roff": 1281536, "sha256_short": "8cb0aa55187bb38f"},
+      {"name": ".reloc", "vsize": 10816, "rva": 1347584, "rsize": 11264, "roff": 1304576, "sha256_short": "5c70bde37319e692"}
+    ]
+  },
+  "video64.dll": {
+    "size": 4610448,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 3222020, "rva": 4096, "rsize": 3222528, "roff": 1024, "sha256_short": "e84fadb66768d6c0"},
+      {"name": ".rdata", "vsize": 1114318, "rva": 3227648, "rsize": 1114624, "roff": 3223552, "sha256_short": "8c05cfafeeb220da"},
+      {"name": ".data", "vsize": 1314868, "rva": 4345856, "rsize": 76800, "roff": 4338176, "sha256_short": "ada7e7a9d703c5d4"},
+      {"name": ".pdata", "vsize": 143592, "rva": 5664768, "rsize": 143872, "roff": 4414976, "sha256_short": "3d8309a9a2e4b2d6"},
+      {"name": "_RDATA", "vsize": 244, "rva": 5812224, "rsize": 512, "roff": 4558848, "sha256_short": "7ac7c9f9bfcfcaa4"},
+      {"name": ".reloc", "vsize": 39180, "rva": 5816320, "rsize": 39424, "roff": 4559360, "sha256_short": "71ce5f75a91b7bd8"}
+    ]
+  },
+  "visbuilder.dll": {
+    "size": 1855640,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 1415360, "rva": 4096, "rsize": 1415680, "roff": 1024, "sha256_short": "ad43cfad7f11d4e3"},
+      {"name": ".rdata", "vsize": 307444, "rva": 1421312, "rsize": 307712, "roff": 1416704, "sha256_short": "d20989b0ff33e63d"},
+      {"name": ".data", "vsize": 200932, "rva": 1732608, "rsize": 41472, "roff": 1724416, "sha256_short": "67bd442b0a21788c"},
+      {"name": ".pdata", "vsize": 68112, "rva": 1937408, "rsize": 68608, "roff": 1765888, "sha256_short": "d6b9ef3435628b2c"},
+      {"name": ".reloc", "vsize": 9676, "rva": 2007040, "rsize": 9728, "roff": 1834496, "sha256_short": "f62265c791994912"}
+    ]
+  },
+  "vphysics2.dll": {
+    "size": 4829848,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 3985792, "rva": 4096, "rsize": 3985920, "roff": 1024, "sha256_short": "c97b4bd566941583"},
+      {"name": ".rdata", "vsize": 497408, "rva": 3993600, "rsize": 497664, "roff": 3986944, "sha256_short": "ef7d94e5955b07df"},
+      {"name": ".data", "vsize": 1156788, "rva": 4493312, "rsize": 134144, "roff": 4484608, "sha256_short": "e095582e530a85d1"},
+      {"name": ".pdata", "vsize": 177768, "rva": 5652480, "rsize": 178176, "roff": 4618752, "sha256_short": "a4836a68d76ba25b"},
+      {"name": ".reloc", "vsize": 21408, "rva": 5832704, "rsize": 21504, "roff": 4796928, "sha256_short": "067455171f630fd0"}
+    ]
+  },
+  "vscript.dll": {
+    "size": 1352856,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 1029758, "rva": 4096, "rsize": 1030144, "roff": 1024, "sha256_short": "3dc735b69b81bbf0"},
+      {"name": ".rdata", "vsize": 254242, "rva": 1036288, "rsize": 254464, "roff": 1031168, "sha256_short": "ee5fb00f730e1b59"},
+      {"name": ".data", "vsize": 44100, "rva": 1294336, "rsize": 10752, "roff": 1285632, "sha256_short": "70732cfad8640c05"},
+      {"name": ".pdata", "vsize": 39396, "rva": 1339392, "rsize": 39424, "roff": 1296384, "sha256_short": "349a2101e6fa0e4d"},
+      {"name": ".reloc", "vsize": 5196, "rva": 1380352, "rsize": 5632, "roff": 1335808, "sha256_short": "381ed6a2b2ca80d8"}
+    ]
+  },
+  "worldrenderer.dll": {
+    "size": 2029720,
+    "image_base": "0x180000000",
+    "sections": [
+      {"name": ".text", "vsize": 1313098, "rva": 4096, "rsize": 1313280, "roff": 1024, "sha256_short": "7b74c42f955a54ef"},
+      {"name": ".rdata", "vsize": 559224, "rva": 1318912, "rsize": 559616, "roff": 1314304, "sha256_short": "7cef7fa016959779"},
+      {"name": ".data", "vsize": 569124, "rva": 1880064, "rsize": 61440, "roff": 1873920, "sha256_short": "c60e482b04c2fdc5"},
+      {"name": ".pdata", "vsize": 72396, "rva": 2449408, "rsize": 72704, "roff": 1935360, "sha256_short": "9391e738b294375f"},
+      {"name": ".reloc", "vsize": 9980, "rva": 2523136, "rsize": 10240, "roff": 2008064, "sha256_short": "8d8424f1797a722e"}
+    ]
+  }
+}
