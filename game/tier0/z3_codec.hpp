@@ -15,6 +15,7 @@
 //   - materialsystem2.dll @ 0x18011f050: embedded Z3D2 dict (65,377 B, dict_id 0xe60c546c)
 //   - materialsystem2.dll @ 0x18012efc0: embedded Z3D2 dict (65,365 B, dict_id 0xc832b0cc)
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -27,8 +28,21 @@ inline constexpr uint64_t kZ3FrameErrorSize = 0xfffffffffffffffeULL; // -2 (tier
 
 inline constexpr uint8_t kZ3FrameMagicNibble = 0x07;
 inline constexpr uint8_t kZ3FrameFlagHasDictId = 0x10;
+inline constexpr uint8_t kZ3FrameFlagHasChecksum = 0x20;    // trailing 4-byte LE low 32-bit XXH3-64 digest (FUN_180276f30)
 inline constexpr uint8_t kZ3FrameDictMaxHeaderByte = 0x40;   // enforced as b0 < 0x40 when flag 0x10 is set
 inline constexpr uint64_t kZ3SecondVarintThreshold = 0x100000ULL; // 1 MiB
+inline constexpr uint32_t kZ3MaxBlockSize = 0x40000U;       // 256 KiB max uncompressed block size (FUN_180276f70)
+inline constexpr std::array<uint32_t, 4> kZ3InitialRepeatOffsets = {1U, 4U, 8U, 16U}; // tier0.dll @ 0x1803f92f0
+
+inline constexpr uint8_t kZ3BlockFlagIsLast = 0x80;
+inline constexpr uint8_t kZ3BlockFlagIsCompressed = 0x40;
+inline constexpr uint8_t kZ3BlockFlagExtra = 0x20;
+inline constexpr uint8_t kZ3BlockConfigShift = 2;
+inline constexpr uint8_t kZ3BlockConfigMask = 0x07;
+// 8-entry 2-byte config table at tier0.dll @ 0x1803f86e0
+inline constexpr std::array<std::array<uint8_t, 2>, 8> kZ3BlockConfigTable = {{
+    {0, 0}, {2, 1}, {2, 0}, {3, 0}, {4, 0}, {5, 0}, {3, 1}, {4, 1}
+}};
 
 inline constexpr uint32_t kZ3DictMagicZ3D1 = 0x3144335aU;    // "Z3D1" (4-byte header, dict_id == 0)
 inline constexpr uint32_t kZ3DictMagicZ3D2 = 0x3244335aU;    // "Z3D2" (8-byte header, dict_id != 0)
@@ -85,7 +99,10 @@ namespace detail {
 struct Z3FrameHeader {
     uint8_t flags = 0;
     bool has_dict_id = false;
+    bool has_checksum = false;
+    uint8_t preset_dict_idx = 0;      // valid (0..3) when !has_dict_id
     uint64_t content_size = 0;
+    uint64_t extra_window_varint = 0; // present when content_size > 0x100000
     uint32_t dict_id = 0;
     size_t header_size = 0;
 };
@@ -93,6 +110,7 @@ struct Z3FrameHeader {
 // Parses a z3 v0.9.0 frame header.
 // Provenance: tier0.dll @ 0x18022cfb0 (V_z3_get_frame_content_size)
 //             tier0.dll @ 0x18022ce00 (V_z3_get_dict_id_from_frame)
+//             tier0.dll @ 0x18027d0d0 (frame parser)
 [[nodiscard]] inline bool ParseZ3FrameHeader(const uint8_t* data, size_t size,
                                              Z3FrameHeader& out) noexcept {
     if (data == nullptr || size == 0) {
@@ -104,6 +122,7 @@ struct Z3FrameHeader {
         return false;
     }
     const bool has_dict_id = (b0 & kZ3FrameFlagHasDictId) != 0U;
+    const bool has_checksum = (b0 & kZ3FrameFlagHasChecksum) != 0U;
     if (has_dict_id && b0 >= kZ3FrameDictMaxHeaderByte) {
         return false;
     }
@@ -114,11 +133,11 @@ struct Z3FrameHeader {
         return false;
     }
 
+    uint64_t extra_window_varint = 0;
     uint32_t dict_id = 0;
     if (has_dict_id) {
         if (content_size > kZ3SecondVarintThreshold) {
-            uint64_t skipped = 0;
-            if (!detail::ReadULEB128(data, size, offset, skipped)) {
+            if (!detail::ReadULEB128(data, size, offset, extra_window_varint)) {
                 return false;
             }
         }
@@ -131,10 +150,105 @@ struct Z3FrameHeader {
 
     out.flags = b0;
     out.has_dict_id = has_dict_id;
+    out.has_checksum = has_checksum;
+    out.preset_dict_idx = has_dict_id ? 0 : static_cast<uint8_t>(b0 >> 6);
     out.content_size = content_size;
+    out.extra_window_varint = extra_window_varint;
     out.dict_id = dict_id;
     out.header_size = offset;
     return true;
+}
+
+struct Z3BlockHeader {
+    bool is_last = false;
+    bool is_compressed = false;
+    bool extra_flag = false;
+    uint8_t config_index = 0;
+    uint64_t uncompressed_size = 0;
+    uint64_t compressed_size = 0;
+    uint64_t num_sequences = 0;
+    size_t header_size = 0;
+};
+
+// Parses a z3 v0.9.0 block header.
+// Provenance: tier0.dll @ 0x180276f70 (baseline block decoder)
+[[nodiscard]] inline bool ParseZ3BlockHeader(const uint8_t* data, size_t size,
+                                             uint64_t remaining_content_size,
+                                             Z3BlockHeader& out) noexcept {
+    if (data == nullptr || size == 0) {
+        return false;
+    }
+    const uint8_t b = data[0];
+    const bool is_last = (b & kZ3BlockFlagIsLast) != 0U;
+    const bool is_compressed = (b & kZ3BlockFlagIsCompressed) != 0U;
+    size_t offset = 1;
+
+    uint64_t uncomp_size = remaining_content_size;
+    if (!is_last) {
+        if (!detail::ReadULEB128(data, size, offset, uncomp_size)) {
+            return false;
+        }
+        if (uncomp_size >= remaining_content_size) {
+            return false;
+        }
+    }
+    if (uncomp_size == 0 || uncomp_size > kZ3MaxBlockSize) {
+        return false;
+    }
+
+    uint64_t comp_size = 0;
+    uint64_t num_seqs = 0;
+    bool extra_flag = false;
+    uint8_t cfg_idx = 0;
+    if (!is_compressed) {
+        if ((b & 0x3fU) != 0U) {
+            return false;
+        }
+    } else {
+        extra_flag = (b & kZ3BlockFlagExtra) != 0U;
+        cfg_idx = static_cast<uint8_t>((b >> kZ3BlockConfigShift) & kZ3BlockConfigMask);
+        if (!detail::ReadULEB128(data, size, offset, comp_size)) {
+            return false;
+        }
+        if (!detail::ReadULEB128(data, size, offset, num_seqs)) {
+            return false;
+        }
+        if (num_seqs > uncomp_size / 3ULL) {
+            return false;
+        }
+    }
+
+    out.is_last = is_last;
+    out.is_compressed = is_compressed;
+    out.extra_flag = extra_flag;
+    out.config_index = cfg_idx;
+    out.uncompressed_size = uncomp_size;
+    out.compressed_size = comp_size;
+    out.num_sequences = num_seqs;
+    out.header_size = offset;
+    return true;
+}
+
+struct Z3CommandToken {
+    uint8_t ll_code = 0;     // 0..2 inline literal length, 3 = pop extra litlen
+    uint8_t ml_code = 0;     // 0..10 => match_len = ml_code + 3, 11 = pop extra matchlen
+    bool has_extra_ll = false;
+    bool has_extra_ml = false;
+    uint8_t inline_match_len = 0;
+};
+
+// Unpacks a z3 v0.9.0 command byte.
+// Provenance: tier0.dll @ 0x18027b410
+[[nodiscard]] constexpr Z3CommandToken UnpackZ3Command(uint8_t cmd) noexcept {
+    const uint8_t ll = static_cast<uint8_t>((cmd / 12U) & 3U);
+    const uint8_t ml = static_cast<uint8_t>(cmd % 12U);
+    return Z3CommandToken{
+        ll,
+        ml,
+        ll == 3U,
+        ml == 11U,
+        ml < 11U ? static_cast<uint8_t>(ml + 3U) : uint8_t{0}
+    };
 }
 
 struct Z3DictionaryView {

@@ -1,4 +1,5 @@
 #include "kv3_parser.h"
+#include "../tier0/z3_codec.hpp"
 
 #include <cstring>
 #include <charconv>
@@ -1129,6 +1130,19 @@ bool CKV3Document::LoadFromBinary(std::span<const std::uint8_t> bytes) {
         reader.ReadStringTable();
         m_root = reader.DeserializeNode();
         return true;
+    } else if (m_header.m_eCompression == KV3CompressionType::Z3) {
+        // KV3 v5+ z3 compression (tier0.dll @ 0x1800c26f0): validate frame header cleanly.
+        // Full z3 entropy/SIMD block decompression is not yet implemented in clean-room C++.
+        if (bytes.size() < offset + 8) return false;
+        const std::uint32_t compressedSize = static_cast<std::uint32_t>(bytes[offset + 4]) |
+                                            (static_cast<std::uint32_t>(bytes[offset + 5]) << 8) |
+                                            (static_cast<std::uint32_t>(bytes[offset + 6]) << 16) |
+                                            (static_cast<std::uint32_t>(bytes[offset + 7]) << 24);
+        offset += 8;
+        if (bytes.size() < offset + compressedSize) return false;
+        cs2::tier0::z3::Z3FrameHeader hdr{};
+        (void)cs2::tier0::z3::ParseZ3FrameHeader(bytes.data() + offset, compressedSize, hdr);
+        return false;
     }
 
     return false;

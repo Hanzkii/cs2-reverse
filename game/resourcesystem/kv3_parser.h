@@ -54,6 +54,13 @@ inline constexpr std::array<std::uint8_t, 16> g_GuidGenericFormat = {
 inline constexpr std::array<std::uint8_t, 16> g_GuidBinaryKV3BlockLZ4 = {
     0x46, 0x01, 0x27, 0xb0, 0x8c, 0x20, 0x48, 0x23, 0x91, 0x56, 0x9e, 0x16, 0x6f, 0x9e, 0x66, 0xcb
 };
+// CS2 Build 27459479 KV3 v5 z3 encoding GUID (tier0.dll @ 0x1800c7cf0): 324eb283-c66b-47be-8f88-b0d13caad190
+inline constexpr std::array<std::uint8_t, 16> g_GuidBinaryKV3BlockZ3 = {
+    0x32, 0x4e, 0xb2, 0x83, 0xc6, 0x6b, 0x47, 0xbe, 0x8f, 0x88, 0xb0, 0xd1, 0x3c, 0xaa, 0xd1, 0x90
+};
+
+inline constexpr std::uint32_t kKV3Z3MinTotalSizeBytes = 0x1800;     // 6 KiB (tier0.dll @ 0x1800c7cf0)
+inline constexpr std::uint32_t kKV3Z3ParallelThresholdBytes = 0x100000; // 1 MiB (tier0.dll @ 0x1800ca200)
 
 /**
  * @brief Compression schemes applied to binary KeyValues3 streams.
@@ -62,6 +69,7 @@ enum class KV3CompressionType : std::uint32_t {
     None = 0,
     LZ4  = 1,
     ZSTD = 2,
+    Z3   = 4, // KV3 v5+ only (tier0.dll @ 0x1800c2aa0..0x1800c2c45, 0x1800c7cf0)
     Unknown = 0xFFFFFFFF
 };
 
