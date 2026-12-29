@@ -1,0 +1,783 @@
+/* ==========================================================================
+   cs2-reverse — Fast Lazy-Loading SPA Controller (zero 81MB monolith!)
+   Loads only small JSON files on demand so pages open instantaneously.
+   ========================================================================== */
+(() => {
+  'use strict';
+
+  const TABS = ['docs', 'diff', 'binaries', 'visualizers', 'signatures', 'convars', 'tools'];
+  const PAGE_SIZE = 40;
+
+  const state = {
+    tab: 'docs',
+    docs: [],
+    docCategory: 'all',
+    activeDocId: null,
+    progress: null,
+    binaries: null,
+    binCluster: 'all',
+    convars: null,
+    cvarCategory: 'all',
+    cvarPage: 0,
+    simulators: null,
+    simCategory: 'all',
+    diff: null,
+    diffLoading: false,
+    signatures: null,
+    sigLoading: false,
+    sigPage: 0,
+    sigBinary: 'all',
+  };
+
+  const NATIVE_TOOLS = [
+    { name: 'scan_signatures.exe', time: '0.41s', detail: 'Scans 21,230 patterns across all 45 CS2 DLLs (100% unique pass on build 27459479).' },
+    { name: 'pe_profiler.exe', time: '0.22s', detail: 'Extracts PE metadata, 2,283 schemas, 5,200 interfaces, and 2,897 ConVars across 45 binaries.' },
+    { name: 'xref_scan.exe', time: '0.10s', detail: 'Fast RIP-relative .rdata / .text XREF scanner for x64 Source 2 binaries.' },
+    { name: 'vtable_diff.exe', time: '0.05s', detail: 'RTTI-based VTable extraction and cross-build diffing across 4,313+ virtual tables.' },
+    { name: 'generate_docs_bundle.exe', time: '0.14s', detail: 'Bundles 92 markdown architecture specs into docs/docs-data.js.' },
+    { name: 'audit_portal_links.exe', time: '0.44s', detail: 'Audits markdown links, code spans, and tool catalog references.' },
+  ];
+
+  const PY_TOOLS = [
+    ['cs2_patch_diff.py', 'Automated version profiling, diffing, and Markdown/JSON report generation.'],
+    ['generate_portal_data.py', 'Builds API endpoints (`docs/api/v1/*.json`), `llms.txt`, and `README.md` matrix.'],
+    ['generate_signature.py', 'Generates unique wildcarded IDA/Ghidra byte patterns from archive DLLs.'],
+    ['cs2_demo_analyzer.py', 'Inspects Source 2 `.dem` packets, string tables, and entity deltas.'],
+    ['extract_protobuf_schemas.py', 'Reconstructs `.proto` definitions from compiled descriptors.'],
+    ['extract_schema_classes.py', 'Dumps SchemaSystem class layouts, offsets, and inheritance.'],
+    ['resolve_vtables.py', 'Resolves stripped virtual method tables against RTTI descriptors.'],
+    ['dump_interfaces.py', 'Enumerates CreateInterface factory exports across all DLLs.'],
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function showToast(msg) {
+    const el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function copyText(text, label = 'Copied to clipboard') {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => showToast(label));
+    } else {
+      showToast(label);
+    }
+  }
+
+  async function fetchJson(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+    return res.json();
+  }
+
+  // ---------- Minimal, fast Markdown renderer ----------
+  function renderInline(text) {
+    let out = esc(text);
+    out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+      const safe = href.startsWith('http://') || href.startsWith('https://') || href.startsWith('#') || !href.includes(':');
+      if (!safe) return label;
+      const ext = href.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return `<a href="${esc(href)}"${ext}>${label}</a>`;
+    });
+    return out;
+  }
+
+  function renderMarkdown(md) {
+    const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+    const html = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+
+      // Fenced code block
+      if (line.trim().startsWith('```')) {
+        const lang = line.trim().slice(3).trim() || 'text';
+        const codeLines = [];
+        i++;
+        while (i < lines.length && !lines[i].trim().startsWith('```')) {
+          codeLines.push(lines[i]);
+          i++;
+        }
+        i++;
+        const raw = codeLines.join('\n');
+        const id = 'cb_' + Math.random().toString(36).slice(2, 9);
+        html.push(
+          `<div class="code-block"><div class="code-block-head"><span>${esc(lang)}</span>` +
+          `<button class="btn sm" data-copy-id="${id}">Copy</button></div>` +
+          `<pre><code id="${id}">${esc(raw)}</code></pre></div>`
+        );
+        continue;
+      }
+
+      // Blank line
+      if (!line.trim()) { i++; continue; }
+
+      // Horizontal rule
+      if (/^---+$/.test(line.trim())) { html.push('<hr>'); i++; continue; }
+
+      // Heading
+      const h = line.match(/^(#{1,4})\s+(.*)$/);
+      if (h) {
+        const lvl = h[1].length;
+        html.push(`<h${lvl}>${renderInline(h[2])}</h${lvl}>`);
+        i++;
+        continue;
+      }
+
+      // Blockquote
+      if (line.trim().startsWith('>')) {
+        const q = [];
+        while (i < lines.length && lines[i].trim().startsWith('>')) {
+          q.push(renderInline(lines[i].trim().replace(/^>\s?/, '')));
+          i++;
+        }
+        html.push(`<blockquote>${q.join('<br>')}</blockquote>`);
+        continue;
+      }
+
+      // Table
+      if (line.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]+\s*$/.test(lines[i + 1])) {
+        const splitRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+        const head = splitRow(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
+          rows.push(splitRow(lines[i]));
+          i++;
+        }
+        html.push(
+          `<div class="table-wrap"><table><thead><tr>${head.map((c) => `<th>${renderInline(c)}</th>`).join('')}</tr></thead>` +
+          `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${renderInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+        );
+        continue;
+      }
+
+      // Unordered list
+      if (/^\s*[-*]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+          items.push(`<li>${renderInline(lines[i].replace(/^\s*[-*]\s+/, ''))}</li>`);
+          i++;
+        }
+        html.push(`<ul>${items.join('')}</ul>`);
+        continue;
+      }
+
+      // Ordered list
+      if (/^\s*\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push(`<li>${renderInline(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+          i++;
+        }
+        html.push(`<ol>${items.join('')}</ol>`);
+        continue;
+      }
+
+      // Paragraph
+      const p = [];
+      while (i < lines.length && lines[i].trim() && !lines[i].trim().startsWith('```') && !/^(#{1,4}\s|>|\s*[-*]\s|\s*\d+\.\s|---+$)/.test(lines[i])) {
+        p.push(renderInline(lines[i]));
+        i++;
+      }
+      html.push(`<p>${p.join(' ')}</p>`);
+    }
+    return html.join('\n');
+  }
+
+  // ---------- Navigation ----------
+  function switchTab(tab, updateHash = true) {
+    if (!TABS.includes(tab)) tab = 'docs';
+    state.tab = tab;
+
+    TABS.forEach((t) => {
+      const panel = $(`panel-${t}`);
+      if (panel) panel.classList.toggle('active', t === tab);
+      document.querySelectorAll(`[data-tab="${t}"]`).forEach((b) => b.classList.toggle('active', t === tab));
+    });
+
+    const sidebar = $('docsSidebar');
+    if (sidebar) sidebar.classList.remove('open');
+
+    if (updateHash && location.hash !== `#${tab}`) {
+      history.replaceState(null, '', `#${tab}`);
+    }
+
+    if (tab === 'diff') loadDiff();
+    if (tab === 'binaries') loadBinaries();
+    if (tab === 'visualizers') loadSimulators();
+    if (tab === 'convars') loadConvars();
+    if (tab === 'tools') renderTools();
+    if (tab === 'signatures') loadSignatures();
+  }
+
+  // ---------- Docs ----------
+  function initDocs() {
+    const bundle = Array.isArray(window.CS2_DOCS_BUNDLE) ? window.CS2_DOCS_BUNDLE : [];
+    state.docs = bundle.slice().sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    renderDocCategories();
+    renderDocsList();
+    if (state.docs.length) openDoc(state.docs[0].id);
+  }
+
+  function renderDocCategories() {
+    const wrap = $('docCats');
+    if (!wrap) return;
+    const cats = ['all', ...new Set(state.docs.map((d) => d.category || 'General'))];
+    wrap.innerHTML = cats.slice(0, 8).map((c) =>
+      `<button class="chip ${state.docCategory === c ? 'active' : ''}" data-doc-cat="${esc(c)}">${esc(c === 'all' ? 'All' : c)}</button>`
+    ).join('');
+    wrap.querySelectorAll('[data-doc-cat]').forEach((b) => {
+      b.onclick = () => {
+        state.docCategory = b.dataset.docCat;
+        renderDocCategories();
+        renderDocsList();
+      };
+    });
+  }
+
+  function renderDocsList() {
+    const list = $('docsList');
+    if (!list) return;
+    const q = ($('docSearch')?.value || '').trim().toLowerCase();
+    const filtered = state.docs.filter((d) => {
+      if (state.docCategory !== 'all' && (d.category || 'General') !== state.docCategory) return false;
+      if (!q) return true;
+      return `${d.title} ${d.filename} ${d.category} ${d.badge}`.toLowerCase().includes(q);
+    });
+    if (!filtered.length) {
+      list.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-3);font-size:0.82rem;">No matching docs</div>`;
+      return;
+    }
+    list.innerHTML = filtered.map((d) =>
+      `<button class="doc-item ${d.id === state.activeDocId ? 'active' : ''}" data-doc-id="${esc(d.id)}">` +
+      `<span class="doc-item-cat">${esc(d.badge || d.category || 'Spec')}</span>` +
+      `<span class="doc-item-title">${esc(d.title || d.filename)}</span></button>`
+    ).join('');
+    list.querySelectorAll('[data-doc-id]').forEach((b) => {
+      b.onclick = () => {
+        openDoc(b.dataset.docId);
+        $('docsSidebar')?.classList.remove('open');
+      };
+    });
+  }
+
+  function openDoc(docId) {
+    const d = state.docs.find((x) => x.id === docId);
+    if (!d) return;
+    state.activeDocId = d.id;
+    renderDocsList();
+    const wrap = $('docContent');
+    if (!wrap) return;
+    wrap.innerHTML =
+      `<div class="prose-wrap">` +
+      `<div class="prose-meta"><span><span class="pill amber">${esc(d.badge || d.category || 'Doc')}</span></span><span>${esc(d.filename || '')}</span></div>` +
+      `<article class="prose">${renderMarkdown(d.markdown)}</article></div>`;
+    wrap.scrollTop = 0;
+  }
+
+  // ---------- Patch Diff (lazy!) ----------
+  async function loadDiff() {
+    const el = $('diffContent');
+    if (!el || state.diffLoading) return;
+    if (state.diff) { renderDiff(); return; }
+    state.diffLoading = true;
+    el.innerHTML = `<div class="loading-box"><div class="spinner"></div><span>Loading latest diff telemetry (27215354 &rarr; 27459479)...</span></div>`;
+    try {
+      state.diff = await fetchJson('api/v1/latest_diff.json');
+      renderDiff();
+    } catch (e) {
+      el.innerHTML = `<div class="loading-box" style="color:var(--rose);">Failed to load latest_diff.json (${esc(e.message)})</div>`;
+    } finally {
+      state.diffLoading = false;
+    }
+  }
+
+  function renderDiff() {
+    const el = $('diffContent');
+    const d = state.diff;
+    if (!el || !d) return;
+    const ai = d.ai_overview || {};
+    const bins = (d.binary_diffs || []).filter((b) => b.status && b.status !== 'UNCHANGED');
+    const items = ai.items_added || [];
+    el.innerHTML = `
+      <div class="hero-card">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span class="pill amber">Latest Patch</span>
+          <span class="pill sky">Patch 1.42.0.2</span>
+          <span class="pill emerald">Hidden: z3 v0.9.0 / VCS3</span>
+          <span class="pill">SourceRevision 11349698 (CL 2000955)</span>
+        </div>
+        <h2>${esc(ai.title || `CS2 Build ${d.new_build_id}`)}</h2>
+        <p>${esc(ai.executive_summary || '')}</p>
+        ${items.length ? `<ul class="highlight-list">${items.map((it) => `<li><span class="pill ${it.toLowerCase().includes('hidden') ? 'emerald' : 'sky'}">${it.toLowerCase().includes('hidden') ? 'HIDDEN' : 'DELTA'}</span><span>${esc(it)}</span></li>`).join('')}</ul>` : ''}
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="z3-lab.html" class="btn primary">Open z3 v0.9.0 Lab &nearr;</a>
+          <button class="btn" id="openZ3DocBtn">Read z3 Codec Spec</button>
+          <button class="btn" id="openKv3DocBtn">Read KV3 v5 Spec</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Modified Binaries</div><div class="stat-val">${bins.length}</div><div class="stat-sub">tier0 +1.15 MB · matsys2 +128 KB</div></div>
+        <div class="stat-card"><div class="stat-label">Schema Shifts</div><div class="stat-val">${d.summary?.schema_offset_shifts ?? 0}</div><div class="stat-sub">Clean ABI stability</div></div>
+        <div class="stat-card"><div class="stat-label">New tier0 Exports</div><div class="stat-val">+46</div><div class="stat-sub">V_z3_* APIs (z3text / z3const)</div></div>
+        <div class="stat-card"><div class="stat-label">Signatures Passing</div><div class="stat-val">21,230</div><div class="stat-sub">0 broken · 0 ambiguous</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Binary</th><th>Status</th><th>Old Size</th><th>New Size</th><th>Delta</th></tr></thead>
+          <tbody>
+            ${bins.slice(0, 45).map((b) => `
+              <tr>
+                <td class="mono-cell">${esc(b.name || b.binary)}</td>
+                <td><span class="pill amber">${esc(b.status)}</span></td>
+                <td class="mono-cell">${esc(b.old_size_human || b.old_size || '-')}</td>
+                <td class="mono-cell">${esc(b.new_size_human || b.new_size || '-')}</td>
+                <td class="mono-cell">${esc(b.size_delta_human || b.size_delta || '-')}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+
+    $('openZ3DocBtn')?.addEventListener('click', () => {
+      const hit = state.docs.find((x) => (x.filename || '').includes('z3-compression-codec'));
+      switchTab('docs');
+      if (hit) openDoc(hit.id);
+    });
+    $('openKv3DocBtn')?.addEventListener('click', () => {
+      const hit = state.docs.find((x) => (x.filename || '').includes('z3-kv3-integration'));
+      switchTab('docs');
+      if (hit) openDoc(hit.id);
+    });
+  }
+
+  // ---------- Binaries ----------
+  async function loadBinaries() {
+    const grid = $('binariesGrid');
+    if (!grid) return;
+    if (!state.binaries) {
+      grid.innerHTML = `<div class="loading-box" style="grid-column:1/-1;"><div class="spinner"></div><span>Loading 45 binary profiles...</span></div>`;
+      try {
+        const d = await fetchJson('api/v1/binaries.json');
+        state.binaries = d.binaries || [];
+      } catch (e) {
+        grid.innerHTML = `<div class="loading-box" style="grid-column:1/-1;color:var(--rose);">Failed to load binaries.json</div>`;
+        return;
+      }
+    }
+    const clusters = ['all', ...new Set(state.binaries.map((b) => b.cluster || 'Core'))];
+    const cw = $('binClusters');
+    if (cw) {
+      cw.innerHTML = clusters.map((c) =>
+        `<button class="chip ${state.binCluster === c ? 'active' : ''}" data-cluster="${esc(c)}">${esc(c === 'all' ? 'All' : c)}</button>`
+      ).join('');
+      cw.querySelectorAll('[data-cluster]').forEach((b) => {
+        b.onclick = () => { state.binCluster = b.dataset.cluster; loadBinaries(); };
+      });
+    }
+    const q = ($('binSearch')?.value || '').trim().toLowerCase();
+    const list = state.binaries.filter((b) => {
+      if (state.binCluster !== 'all' && (b.cluster || 'Core') !== state.binCluster) return false;
+      if (!q) return true;
+      return `${b.name} ${b.cluster} ${b.role} ${b.description}`.toLowerCase().includes(q);
+    });
+    grid.innerHTML = list.map((b, idx) => `
+      <div class="card clickable" style="animation-delay:${Math.min(idx * 18, 220)}ms" data-bin-name="${esc(b.name)}">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <span class="pill sky">${esc(b.cluster || 'Core')}</span>
+            <span class="mono" style="font-size:0.74rem;color:var(--text-3);">${esc(b.size || '')}</span>
+          </div>
+          <div class="card-title mono">${esc(b.name)}</div>
+          <div class="card-desc" style="margin-top:6px;">${esc(b.role || '')}</div>
+        </div>
+        <div class="card-meta">
+          <span>${esc(b.interfaces_count ?? 0)} interfaces</span>
+          <span style="color:var(--amber);font-weight:600;">Inspect &rarr;</span>
+        </div>
+      </div>`).join('');
+    grid.querySelectorAll('[data-bin-name]').forEach((el) => {
+      el.onclick = () => openBinaryModal(el.dataset.binName);
+    });
+  }
+
+  function openBinaryModal(name) {
+    const b = (state.binaries || []).find((x) => x.name === name);
+    if (!b) return;
+    $('detailTitle').textContent = b.name;
+    const schemas = Array.isArray(b.schemas) ? b.schemas.slice(0, 20) : [];
+    const addrs = Array.isArray(b.addresses) ? b.addresses.slice(0, 16) : [];
+    $('detailBody').innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+        <span class="pill sky">${esc(b.cluster)}</span>
+        <span class="pill emerald">${esc(b.size || '')}</span>
+        <span class="pill">${esc(b.path || '')}</span>
+      </div>
+      <p style="color:var(--text-2);line-height:1.65;margin:0 0 18px;">${esc(b.description || b.role || '')}</p>
+      ${addrs.length ? `
+        <h4 style="margin:14px 0 8px;color:#fff;font-size:0.9rem;">Key Verified Addresses</h4>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Symbol</th><th>VA</th><th>Type</th></tr></thead>
+        <tbody>${addrs.map((a) => `<tr><td class="mono-cell">${esc(a.symbol || a.name)}</td><td class="mono-cell" style="color:var(--sky);">${esc(a.addr)}</td><td>${esc(a.type || '-')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${schemas.length ? `
+        <h4 style="margin:14px 0 8px;color:#fff;font-size:0.9rem;">Sample Schema Fields</h4>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Class</th><th>Field</th><th>Offset</th></tr></thead>
+        <tbody>${schemas.map((s) => `<tr><td class="mono-cell">${esc(s.class)}</td><td class="mono-cell">${esc(s.field)}</td><td class="mono-cell" style="color:var(--amber);">${esc(s.offset)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+    $('detailModal').classList.add('open');
+  }
+
+  // ---------- Visualizers & Simulators ----------
+  async function loadSimulators() {
+    const grid = $('simGrid');
+    if (!grid) return;
+    if (!state.simulators) {
+      grid.innerHTML = `<div class="loading-box" style="grid-column:1/-1;"><div class="spinner"></div><span>Loading C++20 simulators...</span></div>`;
+      try {
+        const d = await fetchJson('api/v1/simulators.json');
+        state.simulators = d.simulators || [];
+      } catch (e) {
+        grid.innerHTML = `<div class="loading-box" style="grid-column:1/-1;color:var(--rose);">Failed to load simulators.json</div>`;
+        return;
+      }
+    }
+    const q = ($('simSearch')?.value || '').trim().toLowerCase();
+    const list = state.simulators.filter((s) => {
+      const hay = `${s.title} ${s.name} ${s.badge} ${s.target} ${s.category} ${s.checks}`.toLowerCase();
+      if (state.simCategory === 'combat' && !/recoil|spread|weapon|damage|penetr|hit|bullet|lag|grenade/.test(hay)) return false;
+      if (state.simCategory === 'movement' && !/subtick|sub-tick|move|jump|air|ik|bone|anim|camera|view/.test(hay)) return false;
+      if (state.simCategory === 'render' && !/smoke|render|shader|shadow|cull|depth|fire|particle|world/.test(hay)) return false;
+      if (state.simCategory === 'network' && !/net|delta|packet|demo|audio|sound|usercmd|event/.test(hay)) return false;
+      if (!q) return true;
+      return hay.includes(q);
+    });
+    grid.innerHTML = list.map((s, idx) => `
+      <div class="card clickable" style="animation-delay:${Math.min(idx * 16, 220)}ms" data-sim-id="${esc(s.id)}">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <span class="pill sky">${esc(s.badge || s.category || 'Engine')}</span>
+            <span class="mono" style="font-size:0.72rem;color:var(--text-3);">${esc(s.lineCount || 0)} LOC</span>
+          </div>
+          <div class="card-title">${esc(s.title || s.name)}</div>
+          <div class="card-desc" style="margin-top:6px;">${esc(s.checks || s.description || '')}</div>
+        </div>
+        <div class="card-meta">
+          <span style="color:var(--amber);">${esc(s.target || 'Source 2')}</span>
+          <span style="color:var(--emerald);font-weight:600;">View Code &rarr;</span>
+        </div>
+      </div>`).join('');
+    grid.querySelectorAll('[data-sim-id]').forEach((el) => {
+      el.onclick = () => openSimModal(el.dataset.simId);
+    });
+  }
+
+  function openSimModal(id) {
+    const s = (state.simulators || []).find((x) => String(x.id) === String(id));
+    if (!s) return;
+    $('detailTitle').textContent = s.title || s.name;
+    const cid = 'simcode_' + s.id;
+    $('detailBody').innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <span class="pill amber">${esc(s.target || '')}</span>
+        <span class="pill sky">${esc(s.name || '')}</span>
+        <span class="pill">${esc(s.runner || '')}</span>
+      </div>
+      <p style="color:var(--text-2);line-height:1.65;margin:0 0 14px;">${esc(s.description || s.checks || '')}</p>
+      <div class="code-block">
+        <div class="code-block-head"><span>cpp · ${esc(s.lineCount || 0)} lines</span><button class="btn sm" data-copy-id="${cid}">Copy C++20</button></div>
+        <pre><code id="${cid}">${esc(s.code || '')}</code></pre>
+      </div>`;
+    $('detailModal').classList.add('open');
+  }
+
+  // ---------- ConVars ----------
+  async function loadConvars() {
+    const body = $('convarsBody');
+    if (!body) return;
+    if (!state.convars) {
+      body.innerHTML = `<tr><td colspan="4"><div class="loading-box"><div class="spinner"></div><span>Loading 4,802 ConVars...</span></div></td></tr>`;
+      try {
+        const d = await fetchJson('api/v1/convars.json');
+        state.convars = d.convars || [];
+      } catch (e) {
+        body.innerHTML = `<tr><td colspan="4" style="color:var(--rose);padding:24px;text-align:center;">Failed to load convars.json</td></tr>`;
+        return;
+      }
+      const cats = ['all', ...new Set(state.convars.map((c) => c.category || 'General'))];
+      const cw = $('cvarCats');
+      if (cw) {
+        cw.innerHTML = cats.map((c) =>
+          `<button class="chip ${state.cvarCategory === c ? 'active' : ''}" data-cvar-cat="${esc(c)}">${esc(c === 'all' ? 'All' : c)}</button>`
+        ).join('');
+        cw.querySelectorAll('[data-cvar-cat]').forEach((b) => {
+          b.onclick = () => {
+            state.cvarCategory = b.dataset.cvarCat;
+            state.cvarPage = 0;
+            cw.querySelectorAll('.chip').forEach((x) => x.classList.toggle('active', x.dataset.cvarCat === state.cvarCategory));
+            renderConvarsPage();
+          };
+        });
+      }
+    }
+    renderConvarsPage();
+  }
+
+  function renderConvarsPage() {
+    const body = $('convarsBody');
+    if (!body || !state.convars) return;
+    const q = ($('cvarSearch')?.value || '').trim().toLowerCase();
+    const filtered = state.convars.filter((c) => {
+      if (state.cvarCategory !== 'all' && (c.category || 'General') !== state.cvarCategory) return false;
+      if (!q) return true;
+      return `${c.name} ${c.binary} ${c.category} ${c.description} ${(c.flags || []).join(' ')}`.toLowerCase().includes(q);
+    });
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    state.cvarPage = Math.min(state.cvarPage, totalPages - 1);
+    const slice = filtered.slice(state.cvarPage * PAGE_SIZE, (state.cvarPage + 1) * PAGE_SIZE);
+    body.innerHTML = slice.map((c) => `
+      <tr>
+        <td class="mono-cell" style="color:#fff;">${esc(c.name)}</td>
+        <td class="mono-cell" style="color:var(--amber);">${esc(c.binary || '-')}</td>
+        <td>${esc(c.description || '-')}</td>
+        <td><button class="btn sm" data-copy-text="${esc(c.name)}">Copy</button></td>
+      </tr>`).join('') || `<tr><td colspan="4" style="text-align:center;padding:28px;color:var(--text-3);">No matching ConVars</td></tr>`;
+    $('cvarMeta').textContent = `${filtered.length.toLocaleString()} ConVars · Page ${state.cvarPage + 1} / ${totalPages}`;
+    $('cvarPrev').disabled = state.cvarPage === 0;
+    $('cvarNext').disabled = state.cvarPage >= totalPages - 1;
+  }
+
+  // ---------- Signatures (opt-in lazy load of 60MB JSON so site never freezes!) ----------
+  function loadSignatures() {
+    const wrap = $('sigContainer');
+    if (!wrap) return;
+    if (state.signatures) { renderSignaturesPage(); return; }
+    wrap.innerHTML = `
+      <div class="hero-card" style="text-align:center;">
+        <span class="pill emerald">Build 27459479 · 21,230 / 21,230 Passing</span>
+        <h2 style="margin-top:14px;">Function Signatures Database</h2>
+        <p style="max-width:56ch;margin:0 auto 18px;">
+          The full signatures JSON is <strong>60 MB</strong>. To keep this website instant and crash-free, it is only downloaded when you click below.
+        </p>
+        <button class="btn primary" id="btnFetchSigs">Load Signatures JSON</button>
+      </div>`;
+    $('btnFetchSigs').onclick = async () => {
+      if (state.sigLoading) return;
+      state.sigLoading = true;
+      wrap.innerHTML = `<div class="loading-box"><div class="spinner"></div><span>Downloading &amp; indexing api/v1/signatures.json...</span></div>`;
+      try {
+        const d = await fetchJson('api/v1/signatures.json');
+        state.signatures = d.signatures || [];
+        renderSignaturesScaffold();
+        renderSignaturesPage();
+      } catch (e) {
+        wrap.innerHTML = `<div class="loading-box" style="color:var(--rose);">Failed to load signatures.json (${esc(e.message)})</div>`;
+      } finally {
+        state.sigLoading = false;
+      }
+    };
+  }
+
+  function renderSignaturesScaffold() {
+    const bins = ['all', ...new Set(state.signatures.map((s) => s.binary || 'unknown'))];
+    $('sigContainer').innerHTML = `
+      <div class="toolbar">
+        <input id="sigSearch" class="input" placeholder="Search symbol name, RVA, VA, or byte pattern..." />
+        <select id="sigBin" class="select">${bins.map((b) => `<option value="${esc(b)}">${esc(b === 'all' ? 'All Binaries' : b)}</option>`).join('')}</select>
+      </div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Binary</th><th>Symbol</th><th>VA</th><th>Action</th></tr></thead><tbody id="sigBody"></tbody></table></div>
+      <div class="pager"><span id="sigMeta"></span><div style="display:flex;gap:8px;"><button class="btn sm" id="sigPrev">Prev</button><button class="btn sm" id="sigNext">Next</button></div></div>`;
+    $('sigSearch').oninput = () => { state.sigPage = 0; renderSignaturesPage(); };
+    $('sigBin').onchange = (e) => { state.sigBinary = e.target.value; state.sigPage = 0; renderSignaturesPage(); };
+    $('sigPrev').onclick = () => { if (state.sigPage > 0) { state.sigPage--; renderSignaturesPage(); } };
+    $('sigNext').onclick = () => { state.sigPage++; renderSignaturesPage(); };
+  }
+
+  function renderSignaturesPage() {
+    const body = $('sigBody');
+    if (!body || !state.signatures) return;
+    const q = ($('sigSearch')?.value || '').trim().toLowerCase();
+    const filtered = state.signatures.filter((s) => {
+      if (state.sigBinary !== 'all' && (s.binary || 'unknown') !== state.sigBinary) return false;
+      if (!q) return true;
+      return `${s.name || s.symbol} ${s.binary} ${s.current_va || s.va || ''} ${s.pattern || ''}`.toLowerCase().includes(q);
+    });
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    state.sigPage = Math.min(state.sigPage, totalPages - 1);
+    const slice = filtered.slice(state.sigPage * PAGE_SIZE, (state.sigPage + 1) * PAGE_SIZE);
+    body.innerHTML = slice.map((s) => {
+      const sym = s.name || s.symbol || 'unknown';
+      const va = s.current_va || s.va || '-';
+      return `<tr>
+        <td class="mono-cell" style="color:var(--amber);">${esc(s.binary)}</td>
+        <td class="mono-cell" style="color:#fff;">${esc(sym)}</td>
+        <td class="mono-cell" style="color:var(--sky);">${esc(va)}</td>
+        <td><button class="btn sm" data-copy-text="${esc(s.pattern || va)}">Copy Sig</button></td>
+      </tr>`;
+    }).join('');
+    $('sigMeta').textContent = `${filtered.length.toLocaleString()} signatures · Page ${state.sigPage + 1} / ${totalPages}`;
+    $('sigPrev').disabled = state.sigPage === 0;
+    $('sigNext').disabled = state.sigPage >= totalPages - 1;
+  }
+
+  // ---------- Tools ----------
+  function renderTools() {
+    const ng = $('nativeToolsGrid');
+    const pt = $('pyToolsBody');
+    if (!ng || ng.dataset.ready) return;
+    ng.dataset.ready = '1';
+    ng.innerHTML = NATIVE_TOOLS.map((t, idx) => `
+      <div class="card" style="animation-delay:${idx * 25}ms">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill emerald">C++20 Native</span>
+            <span class="mono" style="font-size:0.78rem;color:var(--amber);font-weight:700;">${esc(t.time)}</span>
+          </div>
+          <div class="card-title mono">${esc(t.name)}</div>
+          <div class="card-desc" style="margin-top:6px;">${esc(t.detail)}</div>
+        </div>
+      </div>`).join('');
+    pt.innerHTML = PY_TOOLS.map(([n, d]) => `<tr><td class="mono-cell" style="color:var(--sky);">${esc(n)}</td><td>${esc(d)}</td></tr>`).join('');
+  }
+
+  // ---------- Global Search (Ctrl+K) ----------
+  function openSearch() {
+    $('searchModal').classList.add('open');
+    const inp = $('globalSearchInput');
+    inp.value = '';
+    renderGlobalSearch('');
+    setTimeout(() => inp.focus(), 20);
+  }
+
+  function renderGlobalSearch(raw) {
+    const q = raw.trim().toLowerCase();
+    const out = $('globalSearchResults');
+    const hits = [];
+
+    for (const d of state.docs) {
+      if (!q || `${d.title} ${d.filename} ${d.category}`.toLowerCase().includes(q)) {
+        hits.push({ kind: 'DOC', title: d.title || d.filename, sub: d.filename, run: () => { switchTab('docs'); openDoc(d.id); } });
+      }
+      if (hits.length >= 16) break;
+    }
+    if (state.binaries) {
+      for (const b of state.binaries) {
+        if (!q || `${b.name} ${b.role}`.toLowerCase().includes(q)) {
+          hits.push({ kind: 'DLL', title: b.name, sub: b.role, run: () => { switchTab('binaries'); openBinaryModal(b.name); } });
+        }
+        if (hits.length >= 24) break;
+      }
+    }
+    out.innerHTML = hits.slice(0, 18).map((h, idx) =>
+      `<button class="search-row" data-hit="${idx}"><div><div style="color:#fff;font-weight:600;font-size:0.88rem;">${esc(h.title)}</div><div class="mono" style="font-size:0.72rem;color:var(--text-3);">${esc(h.sub || '')}</div></div><span class="pill ${h.kind === 'DOC' ? 'amber' : 'sky'}">${h.kind}</span></button>`
+    ).join('') || `<div style="padding:20px;text-align:center;color:var(--text-3);font-size:0.84rem;">No results found</div>`;
+    out.querySelectorAll('[data-hit]').forEach((b) => {
+      b.onclick = () => {
+        $('searchModal').classList.remove('open');
+        hits[Number(b.dataset.hit)].run();
+      };
+    });
+  }
+
+  // ---------- Modals: Progress & API ----------
+  async function openProgress() {
+    $('detailTitle').textContent = 'Reverse-Engineering Progress';
+    if (!state.progress) {
+      try { state.progress = await fetchJson('api/v1/progress.json'); } catch {}
+    }
+    const p = state.progress || {};
+    $('detailBody').innerHTML = `
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">.pdata Coverage</div><div class="stat-val">${esc(p.full_binary_codebase_percent ?? 99.75)}%</div><div class="stat-sub">${esc((p.total_signatures ?? 551598).toLocaleString())} signatures</div></div>
+        <div class="stat-card"><div class="stat-label">Reflection ABI</div><div class="stat-val">${esc(p.reflection_abi_percent ?? 100)}%</div><div class="stat-sub">Schemas, ConVars, VTables</div></div>
+        <div class="stat-card"><div class="stat-label">Profiled DLLs</div><div class="stat-val">${esc(p.total_binaries ?? 45)}</div><div class="stat-sub">of ${esc(p.total_shipping_binaries ?? 102)} shipping</div></div>
+      </div>
+      <p style="color:var(--text-2);font-size:0.88rem;line-height:1.6;">Build <strong>27459479</strong> (Patch <strong>1.42.0.2</strong>): all <strong>21,230 / 21,230</strong> canonical signatures pass with <strong>0 broken</strong> and <strong>0 ambiguous</strong>.</p>`;
+    $('detailModal').classList.add('open');
+  }
+
+  function openApi() {
+    $('detailTitle').textContent = 'AI & Modding Static API';
+    $('detailBody').innerHTML = `
+      <p style="color:var(--text-2);margin:0 0 14px;">Clean static JSON &amp; LLM-ready indexes hosted directly on GitHub Pages:</p>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Endpoint</th><th>Description</th></tr></thead><tbody>
+        <tr><td class="mono-cell"><a href="llms.txt" target="_blank">llms.txt</a></td><td>Compact AI context index</td></tr>
+        <tr><td class="mono-cell"><a href="api/v1/index.json" target="_blank">api/v1/index.json</a></td><td>API manifest &amp; latest build metadata</td></tr>
+        <tr><td class="mono-cell"><a href="api/v1/binaries.json" target="_blank">api/v1/binaries.json</a></td><td>45 core CS2 binary profiles</td></tr>
+        <tr><td class="mono-cell"><a href="api/v1/convars.json" target="_blank">api/v1/convars.json</a></td><td>4,802 ConVars &amp; commands</td></tr>
+        <tr><td class="mono-cell"><a href="api/v1/schemas.json" target="_blank">api/v1/schemas.json</a></td><td>SchemaSystem class offsets</td></tr>
+        <tr><td class="mono-cell"><a href="api/v1/simulators.json" target="_blank">api/v1/simulators.json</a></td><td>33 C++20 engine simulators</td></tr>
+      </tbody></table></div>`;
+    $('detailModal').classList.add('open');
+  }
+
+  // ---------- Wire Events ----------
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-tab]').forEach((b) => {
+      b.onclick = () => switchTab(b.dataset.tab);
+    });
+    $('sidebarToggle')?.addEventListener('click', () => $('docsSidebar')?.classList.toggle('open'));
+    $('docSearch')?.addEventListener('input', renderDocsList);
+    $('binSearch')?.addEventListener('input', loadBinaries);
+    $('simSearch')?.addEventListener('input', loadSimulators);
+    $('cvarSearch')?.addEventListener('input', () => { state.cvarPage = 0; renderConvarsPage(); });
+    $('cvarPrev')?.addEventListener('click', () => { if (state.cvarPage > 0) { state.cvarPage--; renderConvarsPage(); } });
+    $('cvarNext')?.addEventListener('click', () => { state.cvarPage++; renderConvarsPage(); });
+
+    document.querySelectorAll('[data-sim-cat]').forEach((b) => {
+      b.onclick = () => {
+        state.simCategory = b.dataset.simCat;
+        document.querySelectorAll('[data-sim-cat]').forEach((x) => x.classList.toggle('active', x.dataset.simCat === state.simCategory));
+        loadSimulators();
+      };
+    });
+
+    $('btnToggleLab')?.addEventListener('click', () => {
+      const wrap = $('labEmbedWrap');
+      const hidden = wrap.style.display === 'none';
+      wrap.style.display = hidden ? 'block' : 'none';
+      $('btnToggleLab').textContent = hidden ? 'Collapse' : 'Expand';
+    });
+
+    $('btnSearch')?.addEventListener('click', openSearch);
+    $('globalSearchInput')?.addEventListener('input', (e) => renderGlobalSearch(e.target.value));
+    $('btnProgress')?.addEventListener('click', openProgress);
+    $('btnApi')?.addEventListener('click', openApi);
+    $('btnShare')?.addEventListener('click', () => copyText(location.href, 'Page link copied'));
+
+    document.querySelectorAll('[data-close]').forEach((b) => {
+      b.onclick = () => $(b.dataset.close)?.classList.remove('open');
+    });
+    document.querySelectorAll('.modal-backdrop').forEach((m) => {
+      m.onclick = (e) => { if (e.target === m) m.classList.remove('open'); };
+    });
+
+    document.body.addEventListener('click', (e) => {
+      const copyId = e.target.closest?.('[data-copy-id]')?.dataset.copyId;
+      if (copyId) { copyText($(copyId)?.textContent || '', 'Code copied'); return; }
+      const copyRaw = e.target.closest?.('[data-copy-text]')?.dataset.copyText;
+      if (copyRaw !== undefined) copyText(copyRaw, 'Copied');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+      }
+    });
+
+    initDocs();
+
+    const hash = location.hash.replace('#', '').toLowerCase();
+    const initialTab = TABS.includes(hash) ? hash : 'docs';
+    switchTab(initialTab, false);
+  });
+})();
