@@ -11,11 +11,14 @@
 //   - tier0.dll @ 0x18022cd30 (V_z3_get_dict_id): calls dictionary parser FUN_18022b980
 //   - tier0.dll @ 0x18022b980 (FUN_18022b980): Z3D1/Z3D2 dictionary container parser
 //   - tier0.dll @ 0x1802dc140 (FUN_1802dc140): Z3D1/Z3D2 dictionary container writer
+//   - tier0.dll @ 0x180276f30 (FUN_180276f30): trailing 4-byte LE low 32-bit checksum verifier (returns 5 on mismatch)
+//   - tier0.dll @ 0x180289f90 (FUN_180289f90): 8-way interleaved bitstream initializer (cursor pos>>3, pos&7, sentinel 1ULL<<63)
 //   - materialsystem2.dll @ 0x1800b7510 (FUN_1800b7510): VCS3 header validation + DATA lookup (FUN_180084fe0)
 //   - materialsystem2.dll @ 0x18011f050: embedded Z3D2 dict (65,377 B, dict_id 0xe60c546c)
 //   - materialsystem2.dll @ 0x18012efc0: embedded Z3D2 dict (65,365 B, dict_id 0xc832b0cc)
 
 #include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -33,6 +36,7 @@ inline constexpr uint8_t kZ3FrameFlagHasChecksum = 0x20;    // trailing 4-byte L
 inline constexpr uint8_t kZ3FrameDictMaxHeaderByte = 0x40;   // enforced as b0 < 0x40 when flag 0x10 is set
 inline constexpr uint64_t kZ3SecondVarintThreshold = 0x100000ULL; // 1 MiB
 inline constexpr uint32_t kZ3MaxBlockSize = 0x40000U;       // 256 KiB max uncompressed block size (FUN_180276f70)
+inline constexpr uint64_t kZ3BitSentinel = 0x8000000000000000ULL; // tier0.dll @ 0x180289f90
 inline constexpr std::array<uint32_t, 4> kZ3InitialRepeatOffsets = {1U, 4U, 8U, 16U}; // tier0.dll @ 0x1803f92f0
 
 inline constexpr uint8_t kZ3BlockFlagIsLast = 0x80;
@@ -68,6 +72,15 @@ namespace detail {
            (static_cast<uint32_t>(p[1]) << 8) |
            (static_cast<uint32_t>(p[2]) << 16) |
            (static_cast<uint32_t>(p[3]) << 24);
+}
+
+[[nodiscard]] inline uint64_t ReadU64LEPartial(const uint8_t* p, size_t available) noexcept {
+    uint64_t v = 0;
+    const size_t n = available < sizeof(uint64_t) ? available : sizeof(uint64_t);
+    if (n > 0) {
+        std::memcpy(&v, p, n);
+    }
+    return v;
 }
 
 // Decodes an unsigned LEB128 varint (up to 64 bits).
@@ -414,8 +427,179 @@ enum class Z3DecodeStatus : int32_t {
     InvalidHeader = -1,
     BufferTooSmall = -2,
     TruncatedInput = -3,
-    UnsupportedCompressedBlock = -4
+    UnsupportedCompressedBlock = -4,
+    ChecksumMismatch = -5 // tier0.dll @ 0x180276f30 returns 5 on mismatch
 };
+
+// LSB-first bitstream cursor matching tier0.dll @ 0x180289f90:
+//   byte_ptr = pos >> 3
+//   bit_off  = pos & 7
+//   bit_buf  = (load_u64_le(byte_ptr) | 0x8000000000000000ULL) >> bit_off
+//   empty    = 0x8000000000000000ULL >> bit_off
+// Invariant while active: bit_pos == (byte_ptr - base) * 8 + std::countl_zero(bit_buf).
+struct Z3BitStreamState {
+    const uint8_t* base = nullptr;
+    const uint8_t* end = nullptr;
+    const uint8_t* byte_ptr = nullptr;
+    uint64_t bit_buf = 0;
+    uint32_t bit_off = 0;
+    uint64_t bit_pos = 0;
+};
+
+// Initializes a Z3BitStreamState at bit offset `bit_pos` from `base`.
+// Provenance: tier0.dll @ 0x180289f90 (FUN_180289f90)
+[[nodiscard]] inline bool InitZ3BitStream(const uint8_t* base, size_t size,
+                                          uint64_t bit_pos,
+                                          Z3BitStreamState& out) noexcept {
+    if (base == nullptr && size != 0) {
+        return false;
+    }
+    const uint64_t total_bits = static_cast<uint64_t>(size) * 8ULL;
+    if (bit_pos > total_bits) {
+        return false;
+    }
+    out.base = base;
+    out.end = (base != nullptr) ? (base + size) : nullptr;
+    out.byte_ptr = (base != nullptr) ? (base + (bit_pos >> 3)) : nullptr;
+    out.bit_off = static_cast<uint32_t>(bit_pos & 7ULL);
+    out.bit_pos = bit_pos;
+    if (out.byte_ptr != nullptr && out.byte_ptr < out.end) {
+        const uint64_t raw = detail::ReadU64LEPartial(
+            out.byte_ptr, static_cast<size_t>(out.end - out.byte_ptr));
+        out.bit_buf = (raw | kZ3BitSentinel) >> out.bit_off;
+    } else {
+        out.bit_buf = kZ3BitSentinel >> out.bit_off;
+    }
+    return true;
+}
+
+// Reads `nbits` (0..56) LSB-first from `state`, refilling using LZCOUNT sentinel semantics.
+// Provenance: tier0.dll @ 0x180289f90 (FUN_180289f90)
+[[nodiscard]] inline bool ReadZ3Bits(Z3BitStreamState& state, uint32_t nbits,
+                                     uint64_t& out) noexcept {
+    if (nbits == 0) {
+        out = 0;
+        return true;
+    }
+    if (nbits > 56U || state.base == nullptr || state.end < state.base) {
+        return false;
+    }
+    const uint64_t total_bits = static_cast<uint64_t>(state.end - state.base) * 8ULL;
+    if (state.bit_pos > total_bits || nbits > total_bits - state.bit_pos) {
+        return false;
+    }
+    unsigned lz = static_cast<unsigned>(std::countl_zero(state.bit_buf));
+    if (lz >= 64U) {
+        return false;
+    }
+    unsigned avail = 63U - lz;
+    if (nbits > avail) {
+        state.byte_ptr += (lz >> 3);
+        state.bit_off = lz & 7U;
+        if (state.byte_ptr >= state.end) {
+            return false;
+        }
+        const uint64_t raw = detail::ReadU64LEPartial(
+            state.byte_ptr, static_cast<size_t>(state.end - state.byte_ptr));
+        state.bit_buf = (raw | kZ3BitSentinel) >> state.bit_off;
+        lz = static_cast<unsigned>(std::countl_zero(state.bit_buf));
+        if (lz >= 64U) {
+            return false;
+        }
+        avail = 63U - lz;
+        if (nbits > avail) {
+            return false;
+        }
+    }
+    const uint64_t mask = (uint64_t{1} << nbits) - 1ULL;
+    out = state.bit_buf & mask;
+    state.bit_buf >>= nbits;
+    state.bit_pos += nbits;
+    return true;
+}
+
+// 4-entry LRU repeat offset cache initialized to {1, 4, 8, 16}.
+// Provenance: tier0.dll @ 0x1803f92f0 (kZ3InitialRepeatOffsets)
+struct Z3RepeatOffsetCache {
+    std::array<uint32_t, 4> offsets = kZ3InitialRepeatOffsets;
+
+    constexpr void Reset() noexcept {
+        offsets = kZ3InitialRepeatOffsets;
+    }
+
+    constexpr void Update(uint32_t offset) noexcept {
+        if (offset == 0) {
+            return;
+        }
+        offsets[3] = offsets[2];
+        offsets[2] = offsets[1];
+        offsets[1] = offsets[0];
+        offsets[0] = offset;
+    }
+
+    [[nodiscard]] constexpr uint32_t UseRepeat(size_t idx) noexcept {
+        if (idx >= offsets.size()) {
+            return 0;
+        }
+        const uint32_t chosen = offsets[idx];
+        for (size_t i = idx; i > 0; --i) {
+            offsets[i] = offsets[i - 1];
+        }
+        offsets[0] = chosen;
+        return chosen;
+    }
+};
+
+// Safely executes one z3 sequence: copies `lit_len` literals, then copies
+// `match_len` bytes from `dst_pos - match_offset` with overlapping RLE semantics.
+[[nodiscard]] inline bool ExecuteZ3Sequence(std::span<const uint8_t> literals,
+                                            size_t& lit_pos,
+                                            std::span<uint8_t> dst,
+                                            size_t& dst_pos,
+                                            uint32_t lit_len,
+                                            uint32_t match_len,
+                                            uint32_t match_offset) noexcept {
+    if (lit_pos > literals.size() || lit_len > literals.size() - lit_pos) {
+        return false;
+    }
+    if (dst_pos > dst.size() || lit_len > dst.size() - dst_pos) {
+        return false;
+    }
+    if (lit_len > 0) {
+        std::memcpy(dst.data() + dst_pos, literals.data() + lit_pos, lit_len);
+        lit_pos += lit_len;
+        dst_pos += lit_len;
+    }
+    if (match_len > 0) {
+        if (match_offset == 0 || match_offset > dst_pos) {
+            return false;
+        }
+        if (match_len > dst.size() - dst_pos) {
+            return false;
+        }
+        const size_t match_start = dst_pos - match_offset;
+        if (match_offset >= match_len) {
+            std::memcpy(dst.data() + dst_pos, dst.data() + match_start, match_len);
+        } else {
+            for (uint32_t i = 0; i < match_len; ++i) {
+                dst[dst_pos + i] = dst[match_start + i];
+            }
+        }
+        dst_pos += match_len;
+    }
+    return true;
+}
+
+// Verifies the trailing 4-byte LE low 32-bit digest against the computed checksum.
+// Provenance: tier0.dll @ 0x180276f30 (FUN_180276f30) returns 5 on mismatch, 0 on match.
+[[nodiscard]] inline Z3DecodeStatus VerifyZ3TrailerChecksum(uint32_t computed_low32,
+                                                            const uint8_t* trailer4) noexcept {
+    if (trailer4 == nullptr) {
+        return Z3DecodeStatus::ChecksumMismatch;
+    }
+    const uint32_t expected = detail::ReadU32LE(trailer4);
+    return (expected == computed_low32) ? Z3DecodeStatus::Ok : Z3DecodeStatus::ChecksumMismatch;
+}
 
 // Decodes a z3 v0.9.0 frame consisting of raw/uncompressed blocks (b & 0x40 == 0).
 // Provenance: tier0.dll @ 0x18027b0b0 (frame decoder), 0x180276f70 (block decoder).
