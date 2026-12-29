@@ -45,3 +45,6 @@ tests/
 
 # Separated sandbox repository (https://github.com/Hanzkii/cs2-Sandbox)
 sandbox/
+
+# Unused duplicate per-binary signature shards (384 MB; canonical source is data/signatures/)
+docs/api/v1/signatures/

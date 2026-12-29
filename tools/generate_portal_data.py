@@ -4107,7 +4107,7 @@ def generate_ai_modding_api(root, binaries_detail, simulators_list, tools_data, 
             "signatures": signatures_data
         }, f, separators=(",", ":"))
 
-    if all_signatures is not None:
+    if all_signatures is not None and "--emit-sig-shards" in sys.argv:
         sig_api_dir = os.path.join(api_dir, "signatures")
         os.makedirs(sig_api_dir, exist_ok=True)
         by_bin = {}
