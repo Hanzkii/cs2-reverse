@@ -2046,7 +2046,7 @@
     "category": "Rendering & Math",
     "baseline_rva": "0x000f6e10",
     "baseline_va": "0x1800f6e10",
-    "pattern": "48 83 EC 28 48 8D 15 95 40 BB 01 48 8D 0D F6 79",
+    "pattern": "48 83 EC 28 48 8D 15 ?? ?? ?? ?? 48 8D 0D F6 79 4C 02 E8 E9 B8 25 00 48 8D 05 ?? ?? ?? ?? 48 C7 05 FF 79 4C 02 00 00 00 00 48 89 05 D8 79 4C 02",
     "pattern_type": "prologue",
     "description": "Registers CFireEnvironment via CGameSystemStaticFactory and binds the g_pFireEnvironment singleton (0x18223aa50).",
     "explanation": "Reconstructed from client.dll 0x1800f6e10. Registers the static CGameSystemStaticFactory<CFireEnvironment> instance and invokes its initialization virtual slot (+0x1e8) with the \"CFireEnvironment\" system name.",
@@ -2056,7 +2056,7 @@
     "current_va": "0x1800f6e10",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "27215354",
+    "last_verified_build": "27459479",
     "status": "UNCHANGED"
   },
   {
@@ -86006,7 +86006,7 @@
     "category": "ResourceSystem Core",
     "baseline_rva": "0x0002a8f0",
     "baseline_va": "0x18002a8f0",
-    "pattern": "48 83 EC 28 83 F9 06 74 07 33 C0 48 83 C4 28 C3 48 8D 15 E9 C8 04 00 48",
+    "pattern": "48 83 EC 28 83 F9 06 74 07 33 C0 48 83 C4 28 C3 48 8D 15 E9 C8 04 00 48 8D 4C 24 48 E8 4F B3 00 00",
     "pattern_type": "prologue",
     "description": "Returns the SchemaSystem binding for InfoForResourceTypeIVectorGraphic when queried with mode 6.",
     "explanation": "Returns the SchemaSystem binding for InfoForResourceTypeIVectorGraphic when queried with mode 6.",
@@ -86016,7 +86016,7 @@
     "current_va": "0x18002a8f0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "27215354",
+    "last_verified_build": "27459479",
     "status": "UNCHANGED"
   },
   {
@@ -86286,7 +86286,7 @@
     "category": "ResourceSystem Core",
     "baseline_rva": "0x0002ab90",
     "baseline_va": "0x18002ab90",
-    "pattern": "48 83 EC 28 83 F9 06 74 07 33 C0 48 83 C4 28 C3 48 8D 15 39 CB 04 00 48",
+    "pattern": "48 83 EC 28 83 F9 06 74 07 33 C0 48 83 C4 28 C3 48 8D 15 39 CB 04 00 48 8D 4C 24 48 E8 AF B0 00 00",
     "pattern_type": "prologue",
     "description": "Returns the SchemaSystem binding for InfoForResourceTypeCPanoramaDynamicImages when queried with mode 6.",
     "explanation": "Returns the SchemaSystem binding for InfoForResourceTypeCPanoramaDynamicImages when queried with mode 6.",
@@ -86296,7 +86296,7 @@
     "current_va": "0x18002ab90",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "27215354",
+    "last_verified_build": "27459479",
     "status": "UNCHANGED"
   },
   {
@@ -86486,7 +86486,7 @@
     "category": "ResourceSystem Core",
     "baseline_rva": "0x0002ad70",
     "baseline_va": "0x18002ad70",
-    "pattern": "48 83 EC 28 83 F9 06 74 07 33 C0 48 83 C4 28 C3 48 8D 15 D9 D4 04 00 48",
+    "pattern": "48 83 EC 28 83 F9 06 74 07 33 C0 48 83 C4 28 C3 48 8D 15 D9 D4 04 00 48 8D 4C 24 48 E8 CF AE 00 00",
     "pattern_type": "prologue",
     "description": "Returns the SchemaSystem binding for InfoForResourceTypeCResponseRulesList when queried with mode 6.",
     "explanation": "Returns the SchemaSystem binding for InfoForResourceTypeCResponseRulesList when queried with mode 6.",
@@ -86496,7 +86496,7 @@
     "current_va": "0x18002ad70",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "27215354",
+    "last_verified_build": "27459479",
     "status": "UNCHANGED"
   },
   {
@@ -86626,7 +86626,7 @@
     "category": "ResourceSystem Core",
     "baseline_rva": "0x0002afd0",
     "baseline_va": "0x18002afd0",
-    "pattern": "48 83 EC 28 83 F9 06 74 07 33 C0 48 83 C4 28 C3 48 8D 15 F9",
+    "pattern": "48 83 EC 28 83 F9 06 74 07 33 C0 48 83 C4 28 C3 48 8D 15 ?? ?? ?? ?? 48 8D 4C 24 48 E8 6F AC 00 00",
     "pattern_type": "prologue",
     "description": "Returns the SchemaSystem binding for InfoForResourceTypeCTestResourceData when queried with mode 6.",
     "explanation": "Returns the SchemaSystem binding for InfoForResourceTypeCTestResourceData when queried with mode 6.",
@@ -86636,7 +86636,7 @@
     "current_va": "0x18002afd0",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "27215354",
+    "last_verified_build": "27459479",
     "status": "UNCHANGED"
   },
   {
@@ -469400,7 +469400,7 @@
     "category": "Audio & Acoustics",
     "baseline_rva": "0x00174c40",
     "baseline_va": "0x180174c40",
-    "pattern": "41 56 41 57 48 83 EC 68 48 8B 0D 81 E2 4D 00 4C",
+    "pattern": "41 56 41 57 48 83 EC 68 48 8B 0D ?? ?? ?? ?? 4C 8B F2 8B 52 10 4D 8B F8 E8 ?? ?? ?? ?? 85 C0 0F 84",
     "pattern_type": "prologue",
     "reconstructed_file": "game/soundsystem/sound_ops.cpp",
     "description": "CSosOperatorSoundEventParam::Execute",
@@ -469410,7 +469410,7 @@
     "current_va": "0x180174c40",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "27215354",
+    "last_verified_build": "27459479",
     "status": "UNCHANGED"
   },
   {
@@ -469740,7 +469740,7 @@
     "category": "UI & Panorama",
     "baseline_rva": "0x000f0d80",
     "baseline_va": "0x1800f0d80",
-    "pattern": "88 54 24 10 53 55 48 83 EC 48 80 3D E8 FB 4F 00",
+    "pattern": "88 54 24 10 53 55 48 83 EC 48 80 3D ?? ?? ?? ?? 00 0F B6 DA 48 8B E9 0F 85 ?? ?? ?? ?? 0F BF 81 28 02 00 00",
     "pattern_type": "prologue",
     "reconstructed_file": "game/panorama/panorama_layout.cpp",
     "description": "Panorama::CUIPanel::ApplyStyles",
@@ -469750,7 +469750,7 @@
     "current_va": "0x1800f0d80",
     "delta_bytes": 0,
     "delta_str": "+0x0",
-    "last_verified_build": "27215354",
+    "last_verified_build": "27459479",
     "status": "UNCHANGED"
   },
   {
@@ -470440,18 +470440,18 @@
     "category": "Delta Compression",
     "baseline_rva": "0x001d2530",
     "baseline_va": "0x1801d2530",
-    "pattern": "48 83 3D E8 ?? ?? ?? ?? 48 8D 05 ?? ?? ?? ?? 74 0F",
+    "pattern": "48 83 3D ?? ?? ?? ?? 00 48 8D 05 ?? ?? ?? ?? 74 0F 39 48 08 74 12 48 83 C0 10 48 83 38 00 75 F1",
     "pattern_type": "ida",
     "description": "Looks up the canonical string name of a FieldPathOp from the 40-entry descriptor table.",
     "reconstructed_file": "game/networksystem/flattened_serializers.cpp",
     "explanation": "Looks up the canonical string name of a FieldPathOp from the 40-entry descriptor table.",
     "code_snippet": "",
-    "current_rva": "0x001d2530",
-    "current_va": "0x1801d2530",
-    "delta_bytes": 0,
-    "delta_str": "+0x0",
-    "last_verified_build": "27215354",
-    "status": "UNCHANGED"
+    "current_rva": "0x001d2820",
+    "current_va": "0x1801d2820",
+    "delta_bytes": 752,
+    "delta_str": "+0x2f0",
+    "last_verified_build": "27459479",
+    "status": "SHIFTED"
   },
   {
     "id": "networksystem_quantizedfloat_decode",
@@ -470520,18 +470520,18 @@
     "category": "Networking & Wire Protocol",
     "baseline_rva": "0x00045bb0",
     "baseline_va": "0x180045bb0",
-    "pattern": "48 89 6C 24 20 57 48 81 EC 90 00 00 00 4C 8B 4A 10",
+    "pattern": "40 53 57 41 56 48 81 EC 90 00 00 00 4C 8B 4A 10 48 8D 5A 30 48 8B FA 4C 8B F1 4D 85 C9 74 4C 8B 0B 81 F9 FF FF FF 7F",
     "pattern_type": "ida",
     "description": "Parses UBitVar entity index deltas and PVS update flags in CEntityReadInfo.",
     "reconstructed_file": "game/networksystem/entity_delta_codec.cpp",
     "explanation": "Parses UBitVar entity index deltas and PVS update flags in CEntityReadInfo.",
     "code_snippet": "",
-    "current_rva": "0x00045bb0",
-    "current_va": "0x180045bb0",
-    "delta_bytes": 0,
-    "delta_str": "+0x0",
-    "last_verified_build": "27215354",
-    "status": "UNCHANGED"
+    "current_rva": "0x00045b40",
+    "current_va": "0x180045b40",
+    "delta_bytes": -112,
+    "delta_str": "-0x70",
+    "last_verified_build": "27459479",
+    "status": "SHIFTED"
   },
   {
     "id": "engine2_centityreadinfo_skipenterpvs",
