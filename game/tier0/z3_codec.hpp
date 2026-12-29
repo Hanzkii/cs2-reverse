@@ -18,6 +18,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <span>
 
 namespace cs2::tier0::z3 {
@@ -249,6 +250,222 @@ struct Z3CommandToken {
         ml == 11U,
         ml < 11U ? static_cast<uint8_t>(ml + 3U) : uint8_t{0}
     };
+}
+
+// Expands z3 v0.9.0 command bytes into final (literal_len, match_len) arrays in-place,
+// matching the backward expansion loop in tier0.dll @ 0x18027b410.
+// On entry: lit_lens holds extra literal lengths at [0..extra_ll_count)
+//           match_lens holds extra match lengths at [0..extra_ml_count)
+// On exit:  lit_lens[0..num_seqs) and match_lens[0..num_seqs) contain expanded lengths.
+[[nodiscard]] inline bool ExpandZ3Commands(std::span<const uint8_t> cmds,
+                                           std::span<uint32_t> lit_lens,
+                                           size_t extra_ll_count,
+                                           std::span<uint32_t> match_lens,
+                                           size_t extra_ml_count) noexcept {
+    const size_t n = cmds.size();
+    if (lit_lens.size() < n || match_lens.size() < n) {
+        return false;
+    }
+    if (extra_ll_count > n || extra_ml_count > n) {
+        return false;
+    }
+    size_t ll_idx = extra_ll_count;
+    size_t ml_idx = extra_ml_count;
+    for (size_t i = n; i > 0; --i) {
+        const size_t idx = i - 1;
+        const Z3CommandToken tok = UnpackZ3Command(cmds[idx]);
+        if (tok.has_extra_ll) {
+            if (ll_idx == 0) return false;
+            lit_lens[idx] = lit_lens[--ll_idx];
+        } else {
+            lit_lens[idx] = tok.ll_code;
+        }
+        if (tok.has_extra_ml) {
+            if (ml_idx == 0) return false;
+            match_lens[idx] = match_lens[--ml_idx];
+        } else {
+            match_lens[idx] = tok.inline_match_len;
+        }
+    }
+    return true;
+}
+
+struct Z3MultiStreamLayout {
+    uint32_t stream_count = 0;
+    uint32_t single_stream_bit_offset = 0; // non-zero only when stream_count == 1
+    uint32_t total_end_offset = 0;
+    std::array<uint32_t, 17> offsets{};    // offsets[0..stream_count] byte boundaries
+};
+
+// Parses a z3 v0.9.0 multi-stream split header from a bit cursor.
+// Provenance: tier0.dll @ 0x18027cd80 (FUN_18027cd80)
+[[nodiscard]] inline bool ParseZ3MultiStreamHeader(const uint8_t* data,
+                                                   uint32_t data_size,
+                                                   uint64_t& bit_pos,
+                                                   uint32_t max_out_streams,
+                                                   int32_t min_streams,
+                                                   int32_t max_streams,
+                                                   bool implicit_total_size,
+                                                   Z3MultiStreamLayout& out) noexcept {
+    if (data == nullptr || data_size == 0 || max_streams < 1 || max_streams > 16) {
+        return false;
+    }
+
+    auto read_bits = [&](uint32_t nbits, uint64_t& val) noexcept -> bool {
+        if (nbits == 0) {
+            val = 0;
+            return true;
+        }
+        if (nbits > 32) return false;
+        const uint64_t total_bits = static_cast<uint64_t>(data_size) * 8ULL;
+        if (bit_pos > total_bits || nbits > total_bits - bit_pos) {
+            return false;
+        }
+        uint64_t r = 0;
+        for (uint32_t b = 0; b < nbits; ++b) {
+            const uint64_t p = bit_pos + b;
+            const uint8_t byte = data[p >> 3];
+            r |= static_cast<uint64_t>((byte >> (p & 7ULL)) & 1U) << b;
+        }
+        bit_pos += nbits;
+        val = r;
+        return true;
+    };
+
+    const uint32_t count_bits = (max_streams > 8) ? 4U : 3U;
+    uint64_t raw_count = 0;
+    if (!read_bits(count_bits, raw_count)) return false;
+    const uint32_t count = static_cast<uint32_t>(raw_count) + 1U;
+    if (static_cast<int32_t>(count) < min_streams ||
+        static_cast<int32_t>(count) > max_streams ||
+        count > max_out_streams) {
+        return false;
+    }
+
+    out = Z3MultiStreamLayout{};
+    out.stream_count = count;
+
+    if (count == 1) {
+        out.offsets[0] = static_cast<uint32_t>(bit_pos >> 3);
+        out.single_stream_bit_offset = static_cast<uint32_t>(bit_pos & 7ULL);
+        out.offsets[1] = data_size;
+        out.total_end_offset = implicit_total_size ? data_size : 0U;
+        return true;
+    }
+
+    uint64_t raw_db = 0;
+    if (!read_bits(4, raw_db)) return false;
+    const uint32_t delta_bits = (raw_db < 0x0fULL) ? static_cast<uint32_t>(raw_db) : 0x18U;
+
+    uint64_t explicit_payload = 0;
+    if (!implicit_total_size) {
+        uint64_t v = 0;
+        if (!read_bits(8, v)) return false;
+        explicit_payload = v & 0x7fULL;
+        uint32_t shift = 0;
+        while ((v & 0x80ULL) != 0ULL) {
+            if (shift == 21U) return false;
+            shift += 7U;
+            if (!read_bits(8, v)) return false;
+            explicit_payload |= (v & 0x7fULL) << shift;
+        }
+    }
+
+    std::array<uint32_t, 16> raw_deltas{};
+    for (uint32_t i = 1; i < count; ++i) {
+        uint64_t dv = 0;
+        if (!read_bits(delta_bits, dv)) return false;
+        raw_deltas[i - 1] = static_cast<uint32_t>(dv);
+    }
+
+    const uint64_t total_bits = static_cast<uint64_t>(data_size) * 8ULL;
+    if (bit_pos > total_bits) return false;
+
+    const uint64_t byte_aligned = (bit_pos + 7ULL) >> 3;
+    const uint64_t end_off = implicit_total_size ? static_cast<uint64_t>(data_size)
+                                                 : (byte_aligned + explicit_payload);
+    if (end_off > static_cast<uint64_t>(data_size)) return false;
+
+    if ((bit_pos & 7ULL) != 0ULL) {
+        const uint8_t rem = static_cast<uint8_t>(data[bit_pos >> 3] >> (bit_pos & 7ULL));
+        if (rem != 0U) return false;
+    }
+
+    out.offsets[0] = static_cast<uint32_t>(byte_aligned);
+    out.total_end_offset = static_cast<uint32_t>(end_off);
+    const int64_t avg = static_cast<int64_t>((end_off - byte_aligned) / count);
+    int64_t cur = static_cast<int64_t>(byte_aligned);
+    for (uint32_t i = 1; i < count; ++i) {
+        const uint32_t zz = raw_deltas[i - 1];
+        const int64_t signed_delta = (zz & 1U) ? (-static_cast<int64_t>(zz >> 1) - 1)
+                                               : static_cast<int64_t>(zz >> 1);
+        cur += avg + signed_delta;
+        if (cur < static_cast<int64_t>(out.offsets[i - 1]) || cur > static_cast<int64_t>(end_off)) {
+            return false;
+        }
+        out.offsets[i] = static_cast<uint32_t>(cur);
+    }
+    out.offsets[count] = static_cast<uint32_t>(end_off);
+    return true;
+}
+
+enum class Z3DecodeStatus : int32_t {
+    Ok = 0,
+    InvalidHeader = -1,
+    BufferTooSmall = -2,
+    TruncatedInput = -3,
+    UnsupportedCompressedBlock = -4
+};
+
+// Decodes a z3 v0.9.0 frame consisting of raw/uncompressed blocks (b & 0x40 == 0).
+// Provenance: tier0.dll @ 0x18027b0b0 (frame decoder), 0x180276f70 (block decoder).
+// Note: Compressed entropy blocks (b & 0x40 != 0) return UnsupportedCompressedBlock
+//       until the 8-way interleaved SIMD bitstream kernels are ported.
+[[nodiscard]] inline Z3DecodeStatus DecompressZ3RawFrame(std::span<const uint8_t> src,
+                                                         std::span<uint8_t> dst,
+                                                         size_t& out_written) noexcept {
+    out_written = 0;
+    Z3FrameHeader hdr{};
+    if (!ParseZ3FrameHeader(src.data(), src.size(), hdr)) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+    if (hdr.content_size > dst.size()) {
+        return Z3DecodeStatus::BufferTooSmall;
+    }
+    const size_t trailer_bytes = hdr.has_checksum ? sizeof(uint32_t) : 0;
+    if (src.size() < hdr.header_size + trailer_bytes) {
+        return Z3DecodeStatus::TruncatedInput;
+    }
+    const size_t data_end = src.size() - trailer_bytes;
+    size_t sp = hdr.header_size;
+    size_t dp = 0;
+    uint64_t remaining = hdr.content_size;
+
+    while (remaining > 0) {
+        if (sp >= data_end) return Z3DecodeStatus::TruncatedInput;
+        Z3BlockHeader bh{};
+        if (!ParseZ3BlockHeader(src.data() + sp, data_end - sp, remaining, bh)) {
+            return Z3DecodeStatus::InvalidHeader;
+        }
+        if (bh.is_compressed) {
+            return Z3DecodeStatus::UnsupportedCompressedBlock;
+        }
+        sp += bh.header_size;
+        const size_t copy_len = static_cast<size_t>(bh.uncompressed_size);
+        if (copy_len > data_end - sp || copy_len > dst.size() - dp) {
+            return Z3DecodeStatus::TruncatedInput;
+        }
+        std::memcpy(dst.data() + dp, src.data() + sp, copy_len);
+        sp += copy_len;
+        dp += copy_len;
+        remaining -= bh.uncompressed_size;
+    }
+
+    if (sp != data_end) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+    out_written = dp;
+    return Z3DecodeStatus::Ok;
 }
 
 struct Z3DictionaryView {
