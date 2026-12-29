@@ -841,26 +841,78 @@
     <div id="tabSimulatorsView" class="hidden flex-1 overflow-y-auto overflow-x-hidden min-w-0 w-full bg-cs2-dark p-4 sm:p-6 lg:p-8">
       <div class="max-w-7xl mx-auto space-y-6 w-full min-w-0">
 
-        <!-- 4A: Visualizers Overview -->
+        <!-- 4A: Visualizers & Interactive Labs Hub (Redesigned) -->
         <div id="simulatorsMatrixView" class="space-y-6">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h1 class="text-2xl font-bold text-white flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-purple-400"></span>
-                Interactive Engine &amp; Algorithm Visualizers
-              </h1>
-              <p class="text-slate-400 text-sm mt-1">
-                Real-time graphical visualizers modeling core Source 2 mechanics: sub-tick prediction, 3D view projection, inverse kinematics, Rubikon physics raycasting, volumetric smoke voxel grids, and weapon dual-disk spread RNG.
-              </p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span id="simulatorsCountBadge" class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold whitespace-nowrap">18 Live Visualizers</span>
+          <!-- Hero Header -->
+          <div class="relative overflow-hidden bg-gradient-to-br from-[#0e1526] via-[#0b1120] to-[#080d17] border border-emerald-500/25 rounded-2xl p-5 sm:p-6 shadow-2xl">
+            <div class="absolute -top-20 -right-20 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-16 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 uppercase tracking-wider">Redesigned Hub</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">Build 27459479 · Patch 1.42.0.2</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                  Interactive Labs &amp; Source 2 Visualizers
+                </h1>
+                <p class="text-slate-400 text-xs sm:text-sm max-w-3xl leading-relaxed">
+                  Explore verified CS2 binary formats and engine subsystems directly in your browser — starting with the new <span class="text-emerald-300 font-mono">z3 v0.9.0</span> / <span class="text-cyan-300 font-mono">VCS3</span> / <span class="text-amber-300 font-mono">KV3 v5</span> interactive lab, plus the full suite of reconstructed C++20 engine simulators below.
+                </p>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
+                <span id="simulatorsCountBadge" class="px-3 py-1.5 rounded-full bg-slate-900/90 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold whitespace-nowrap">Live Visualizers</span>
+                <a href="z3-lab.html" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold transition-colors flex items-center gap-1.5 shadow-sm">
+                  <span>Full-Screen z3 Lab</span>
+                  <span>&nearr;</span>
+                </a>
+              </div>
             </div>
           </div>
 
-          <div class="relative">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
-            <input type="text" id="simulatorsSearchInput" oninput="renderSimulatorsMatrix()" placeholder="Search visualizers by name, subsystem, DLL target (e.g. smoke, ray, client.dll, IK)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111827] border border-cs2-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500/60 font-sans transition-colors" autocomplete="off" spellcheck="false">
+          <!-- Featured Embedded Interactive Lab: z3 v0.9.0 / Z3D1-Z3D2 / VCS3 / KV3 v5 -->
+          <div class="bg-[#0b101b] border border-emerald-500/30 rounded-2xl overflow-hidden shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#101726] border-b border-slate-800/90">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-mono font-bold text-white">FEATURED LAB:</span>
+                <span class="text-xs font-mono text-emerald-300">z3 v0.9.0 · Z3D1/Z3D2 · VCS3 · KV3 v5</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleZ3LabEmbed()" id="toggleZ3LabBtn" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-mono font-semibold cursor-pointer transition-colors">
+                  Collapse Lab
+                </button>
+                <a href="z3-lab.html" class="px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[11px] font-mono font-semibold transition-colors">
+                  Open Standalone &nearr;
+                </a>
+              </div>
+            </div>
+            <div id="z3LabEmbedWrap" class="w-full bg-[#090d16]">
+              <iframe src="z3-lab.html" title="CS2 z3 v0.9.0 Interactive Lab" class="w-full h-[640px] border-0 block" loading="lazy"></iframe>
+            </div>
+          </div>
+
+          <!-- Search + Category Filter Pills -->
+          <div class="space-y-3 pt-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 class="text-sm font-mono font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Reconstructed C++20 Engine Simulators
+              </h2>
+              <span class="text-[11px] font-mono text-slate-500">Click any card to open the interactive workstation &amp; C++20 source</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2" id="simCategoryFilters">
+              <button type="button" onclick="setSimCategory('all')" data-cat="all" class="sim-cat-pill px-3 py-1 rounded-lg text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer transition-all">All</button>
+              <button type="button" onclick="setSimCategory('combat')" data-cat="combat" class="sim-cat-pill px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-600 cursor-pointer transition-all">Combat &amp; Ballistics</button>
+              <button type="button" onclick="setSimCategory('movement')" data-cat="movement" class="sim-cat-pill px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-600 cursor-pointer transition-all">Movement &amp; Sub-Tick</button>
+              <button type="button" onclick="setSimCategory('render')" data-cat="render" class="sim-cat-pill px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-600 cursor-pointer transition-all">Rendering &amp; Shaders</button>
+              <button type="button" onclick="setSimCategory('network')" data-cat="network" class="sim-cat-pill px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-600 cursor-pointer transition-all">Networking &amp; Audio</button>
+              <button type="button" onclick="setSimCategory('formats')" data-cat="formats" class="sim-cat-pill px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-600 cursor-pointer transition-all">Formats &amp; UI</button>
+            </div>
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+              <input type="text" id="simulatorsSearchInput" oninput="renderSimulatorsMatrix()" placeholder="Search visualizers by name, subsystem, DLL target (e.g. smoke, ray, client.dll, IK, z3)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0e1526] border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50 font-sans transition-colors" autocomplete="off" spellcheck="false">
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="simulatorsGrid">
@@ -6056,6 +6108,38 @@
       }).join('');
     }
 
+    let activeSimCategory = 'all';
+
+    function toggleZ3LabEmbed() {
+      const wrap = document.getElementById('z3LabEmbedWrap');
+      const btn = document.getElementById('toggleZ3LabBtn');
+      if (!wrap || !btn) return;
+      const hidden = wrap.classList.toggle('hidden');
+      btn.innerText = hidden ? 'Expand Lab' : 'Collapse Lab';
+    }
+
+    function setSimCategory(cat) {
+      activeSimCategory = cat || 'all';
+      document.querySelectorAll('.sim-cat-pill').forEach(btn => {
+        const isActive = btn.dataset.cat === activeSimCategory;
+        btn.className = isActive
+          ? 'sim-cat-pill px-3 py-1 rounded-lg text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer transition-all'
+          : 'sim-cat-pill px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-600 cursor-pointer transition-all';
+      });
+      renderSimulatorsMatrix();
+    }
+
+    function matchesSimCategory(s, cat) {
+      if (cat === 'all') return true;
+      const hay = `${s.title || ''} ${s.badge || ''} ${s.name || ''} ${s.target || ''} ${s.category || ''} ${s.checks || ''}`.toLowerCase();
+      if (cat === 'combat') return /recoil|spread|weapon|damage|penetr|hit|bullet|lagcomp|lag comp|bomb|grenade|flash/.test(hay);
+      if (cat === 'movement') return /subtick|sub-tick|move|jump|bhop|surf|air|crouch|ik|bone|anim|camera|view/.test(hay);
+      if (cat === 'render') return /smoke|render|shader|shadow|cull|depth|fire|vfx|particle|material|world|texture|sky/.test(hay);
+      if (cat === 'network') return /net|delta|packet|demo|audio|sound|steam|voice|tick|usercmd/.test(hay);
+      if (cat === 'formats') return /z3|kv3|vpk|panorama|ui|schema|econ|paint|nav|pulse|vscript/.test(hay);
+      return true;
+    }
+
     function renderSimulatorsMatrix() {
       const grid = document.getElementById('simulatorsGrid');
       if (!grid) return;
@@ -6064,54 +6148,53 @@
       const visualSims = SIMULATORS_DATA.filter(s => s.hasVisualizer !== false);
       const searchEl = document.getElementById('simulatorsSearchInput');
       const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
-      const filteredSims = query
-        ? visualSims.filter(s => {
-            const hay = `${s.title || ''} ${s.badge || ''} ${s.name || ''} ${s.target || ''} ${s.category || ''} ${s.checks || ''}`.toLowerCase();
-            return hay.includes(query);
-          })
-        : visualSims;
+      const filteredSims = visualSims.filter(s => {
+        if (!matchesSimCategory(s, activeSimCategory)) return false;
+        if (!query) return true;
+        const hay = `${s.title || ''} ${s.badge || ''} ${s.name || ''} ${s.target || ''} ${s.category || ''} ${s.checks || ''}`.toLowerCase();
+        return hay.includes(query);
+      });
 
       const countBadge = document.getElementById('simulatorsCountBadge');
       if (countBadge) {
-        countBadge.innerText = query
-          ? `${filteredSims.length} / ${visualSims.length} Visualizers`
-          : `${visualSims.length} Live Visualizers`;
+        countBadge.innerText = (query || activeSimCategory !== 'all')
+          ? `${filteredSims.length} / ${visualSims.length} Simulators`
+          : `${visualSims.length} Live Simulators + z3 Lab`;
       }
       renderSimNavPills(currentSimId);
 
       if (filteredSims.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-[#111827] border border-cs2-border rounded-xl text-slate-400 text-sm font-mono">No visualizers match "<span class="text-white">${escapeHtml(query)}</span>".</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-[#0e1526] border border-slate-800 rounded-xl text-slate-400 text-sm font-mono">No visualizers match this filter${query ? ` for "<span class="text-white">${escapeHtml(query)}</span>"` : ''}.</div>`;
         return;
       }
 
       filteredSims.forEach(s => {
-        const isPaused = false;
         const card = document.createElement('div');
-        card.className = isPaused
-          ? 'bg-[#111827]/70 border border-amber-500/30 rounded-xl p-5 shadow-sm hover:border-amber-400/50 hover:bg-[#131c2e] transition-all cursor-pointer flex flex-col justify-between space-y-4 group'
-          : 'bg-[#111827] border border-cs2-border rounded-xl p-5 shadow-sm hover:border-purple-500/50 hover:bg-[#131c2e] transition-all cursor-pointer flex flex-col justify-between space-y-4 group';
+        card.className = 'bg-[#0e1526] border border-slate-800/90 rounded-2xl p-5 shadow-md hover:border-emerald-500/45 hover:bg-[#111a2e] transition-all cursor-pointer flex flex-col justify-between space-y-4 group';
         card.onclick = () => openSimulator(s.id);
 
+        const rvaLabel = s.addresses ? `${s.addresses.length} Verified RVAs` : 'Real-Time Engine Model';
         card.innerHTML = `
           <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded ${isPaused ? 'bg-amber-500/10 text-amber-300 border border-amber-500/30' : 'bg-purple-500/10 text-purple-300 border border-purple-500/30'} font-bold">
-                ${isPaused ? 'PAUSED: AWAITING VMDL' : escapeHtml(s.badge)}
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 font-bold truncate">
+                ${escapeHtml(s.badge || 'Engine')}
               </span>
-              <span class="text-xs font-mono ${isPaused ? 'text-amber-400' : 'text-emerald-400'} flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full ${isPaused ? 'bg-amber-400 animate-ping' : 'bg-emerald-500 animate-pulse'}"></span>
-                ${isPaused ? 'Model Extraction' : 'Interactive'}
+              <span class="text-[10px] font-mono text-emerald-400 flex items-center gap-1 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Interactive
               </span>
             </div>
-            <div class="font-mono text-sm font-bold text-white group-hover:text-purple-300 transition-colors">${escapeHtml(s.title || s.name)}</div>
-            <div class="text-[11px] text-cyan-300/90 font-mono truncate">${escapeHtml(s.name)}</div>
-            <div class="text-xs text-slate-300 font-mono"><span class="text-slate-400">Target:</span> ${escapeHtml(s.target)}</div>
-            <div class="text-xs text-slate-300 font-sans line-clamp-3 leading-relaxed">${escapeHtml(s.checks)}</div>
+            <div class="font-sans text-[15px] font-bold text-white group-hover:text-emerald-300 transition-colors leading-snug">${escapeHtml(s.title || s.name)}</div>
+            <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+              <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300/90 truncate">${escapeHtml(s.target || 'Source 2')}</span>
+            </div>
+            <div class="text-xs text-slate-400 font-sans line-clamp-2 leading-relaxed">${escapeHtml(s.checks || '')}</div>
           </div>
-          <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-            <span class="text-slate-400">${isPaused ? 'Authentic CS2 Mesh Ingestion' : (s.addresses ? s.addresses.length + ' Verified RVAs' : 'Real-Time Engine Model')}</span>
-            <span class="${isPaused ? 'text-amber-300' : 'text-purple-300'} group-hover:translate-x-1 transition-transform flex items-center gap-1 font-semibold">
-              ${isPaused ? 'View Pipeline Status &rarr;' : 'Launch Visualizer &rarr;'}
+          <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono">
+            <span class="text-slate-500">${rvaLabel}</span>
+            <span class="text-emerald-400 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-bold">
+              Open Lab &rarr;
             </span>
           </div>
         `;
