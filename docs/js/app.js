@@ -212,6 +212,7 @@
       history.replaceState(null, '', `#${tab}`);
     }
 
+    if (tab === 'docs' && !state.activeDocId && state.docs.length) openDoc(state.docs[0].id, false);
     if (tab === 'diff') loadDiff();
     if (tab === 'binaries') loadBinaries();
     if (tab === 'visualizers') loadSimulators();
@@ -226,7 +227,6 @@
     state.docs = bundle.slice().sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
     renderDocCategories();
     renderDocsList();
-    if (state.docs.length) openDoc(state.docs[0].id);
   }
 
   function renderDocCategories() {
@@ -271,7 +271,7 @@
     });
   }
 
-  function openDoc(docId) {
+  function openDoc(docId, scrollToTop = true) {
     const d = state.docs.find((x) => x.id === docId);
     if (!d) return;
     state.activeDocId = d.id;
@@ -282,7 +282,9 @@
       `<div class="prose-wrap">` +
       `<div class="prose-meta"><span><span class="pill amber">${esc(d.badge || d.category || 'Doc')}</span></span><span>${esc(d.filename || '')}</span></div>` +
       `<article class="prose">${renderMarkdown(d.markdown)}</article></div>`;
-    wrap.scrollTop = 0;
+    if (scrollToTop) {
+      requestAnimationFrame(() => { wrap.scrollTop = 0; });
+    }
   }
 
   // ---------- Patch Diff (lazy!) ----------
@@ -771,6 +773,13 @@
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
       if (e.key === 'Escape') {
         document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+      }
+    });
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'z3lab-height' && Number.isFinite(e.data.height)) {
+        const ifr = $('z3LabIframe');
+        if (ifr) ifr.style.height = Math.max(460, Math.min(1800, Math.ceil(e.data.height))) + 'px';
       }
     });
 

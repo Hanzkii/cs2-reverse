@@ -721,10 +721,11 @@ button, input, select { font-family: inherit; color: inherit; }
 }
 .lab-iframe {
   width: 100%;
-  height: 620px;
+  height: 760px;
   border: 0;
   display: block;
   background: var(--bg);
+  transition: height 0.2s var(--ease);
 }
 
 /* Loading / Empty states */

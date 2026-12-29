@@ -32,7 +32,16 @@
   }
 
   * { box-sizing: border-box; }
+  html { color-scheme: dark; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
+  html.embed .topbar, html.embed .footer { display: none !important; }
+  html.embed body { background-image: none; min-height: auto; overflow: hidden; }
+  html.embed .shell { padding: 14px 16px 18px; max-width: none; }
+  html.embed .tabs { margin: 0 0 16px; }
   body {
     background-image:
       radial-gradient(ellipse 80% 50% at 15% -10%, rgba(245, 158, 11, 0.08), transparent 60%),
@@ -786,6 +795,22 @@
   </footer>
 </div>
 
+<script>
+  if (new URLSearchParams(location.search).get('embed') === '1') {
+    document.documentElement.classList.add('embed');
+    const postH = () => {
+      if (window.parent && window.parent !== window) {
+        const h = document.querySelector('.shell')?.scrollHeight || document.body.scrollHeight;
+        window.parent.postMessage({ type: 'z3lab-height', height: h + 16 }, '*');
+      }
+    };
+    window.addEventListener('load', () => {
+      postH();
+      if (window.ResizeObserver) new ResizeObserver(postH).observe(document.querySelector('.shell') || document.body);
+      document.addEventListener('click', () => setTimeout(postH, 40));
+    });
+  }
+</script>
 <script src="js/cs2lab/z3_lab.js"></script>
 </body>
 </html>
