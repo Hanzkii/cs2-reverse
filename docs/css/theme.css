@@ -1,0 +1,247 @@
+/* ==========================================================================
+   cs2-reverse — Obsidian Minimal Design System
+   High-contrast matte dark theme, readable typography, subtle CSS motion.
+   ========================================================================== */
+
+:root {
+  --om-bg: #0a0d12;
+  --om-surface: #11161f;
+  --om-surface-elev: #151c27;
+  --om-surface-hover: #1a2230;
+  --om-border: rgba(148, 163, 184, 0.14);
+  --om-border-strong: rgba(148, 163, 184, 0.28);
+  --om-text: #f1f5f9;
+  --om-text-secondary: #b0bccf;
+  --om-text-muted: #7b8aa0;
+  --om-amber: #f59e0b;
+  --om-amber-soft: rgba(245, 158, 11, 0.14);
+  --om-sky: #38bdf8;
+  --om-emerald: #34d399;
+  --om-rose: #fb7185;
+  --om-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --om-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --om-font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html, body {
+  background-color: var(--om-bg) !important;
+  color: var(--om-text) !important;
+  font-family: var(--om-font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- Scrollbars ---------- */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
+
+/* ---------- Minimal Glass Header ---------- */
+.om-header {
+  background: rgba(10, 13, 18, 0.86) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--om-border) !important;
+  transition: background 0.2s var(--om-ease), border-color 0.2s var(--om-ease);
+}
+
+.om-wordmark {
+  font-family: var(--om-font-mono);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
+  color: var(--om-text);
+  transition: color 0.15s var(--om-ease);
+}
+.om-wordmark:hover { color: var(--om-amber); }
+
+.om-nav {
+  background: rgba(17, 22, 31, 0.72);
+  border: 1px solid var(--om-border);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.om-nav button {
+  position: relative;
+  border-radius: 7px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--om-text-secondary);
+  transition: color 0.18s var(--om-ease), background-color 0.18s var(--om-ease), transform 0.18s var(--om-ease);
+}
+.om-nav button:hover {
+  color: var(--om-text);
+  background: rgba(255, 255, 255, 0.05);
+}
+.om-nav button.bg-slate-800 {
+  background: var(--om-surface-hover) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 -2px 0 0 var(--om-amber) !important;
+}
+
+/* ---------- Smooth Tab View Transitions ---------- */
+@keyframes omFadeSlideIn {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes omModalPop {
+  from { opacity: 0; transform: scale(0.975) translateY(6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+[id^="tab"][id$="View"]:not(.hidden) {
+  animation: omFadeSlideIn 0.24s var(--om-ease) both;
+}
+
+/* Card hover smoothness & calm borders */
+#simulatorsGrid > div,
+#binariesGrid > div,
+#toolsGrid > div,
+#tabDiffView .rounded-2xl {
+  transition: transform 0.18s var(--om-ease), border-color 0.18s var(--om-ease), background-color 0.18s var(--om-ease), box-shadow 0.2s var(--om-ease);
+}
+
+#simulatorsGrid > div:hover,
+#binariesGrid > div:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 158, 11, 0.42) !important;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Calm modal animations */
+[id$="Modal"]:not(.hidden) > div {
+  animation: omModalPop 0.2s var(--om-ease) both;
+}
+[id$="Modal"]:not(.hidden) {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ---------- High-Contrast Readability Upgrades ---------- */
+.text-slate-500 { color: #8c9bb1 !important; }
+.text-slate-400 { color: #a9b6c9 !important; }
+.bg-cs2-dark { background-color: var(--om-bg) !important; }
+
+/* Remove distracting decorative pulse dots inside dense chrome */
+.om-header .animate-pulse,
+#mobileNavBar .animate-pulse {
+  animation: none !important;
+}
+
+/* ---------- Clean Markdown Prose (72ch Optimal Measure) ---------- */
+.markdown-body {
+  max-width: 78ch;
+  margin-left: auto;
+  margin-right: auto;
+  color: #e6ecf5 !important;
+  font-size: 0.96rem !important;
+  line-height: 1.72 !important;
+  letter-spacing: -0.003em;
+}
+.markdown-body h1 {
+  font-size: 2rem !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.025em;
+  color: #ffffff !important;
+  border-bottom: 1px solid var(--om-border) !important;
+  padding-bottom: 0.6rem !important;
+  margin-top: 1.25rem !important;
+}
+.markdown-body h2 {
+  font-size: 1.38rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+  color: #f8fafc !important;
+  border-bottom: 1px solid var(--om-border) !important;
+  padding-bottom: 0.4rem !important;
+  margin-top: 2.25rem !important;
+}
+.markdown-body h3 {
+  font-size: 1.08rem !important;
+  font-weight: 650 !important;
+  color: var(--om-amber) !important;
+  margin-top: 1.65rem !important;
+}
+.markdown-body pre {
+  background: #0d121a !important;
+  border: 1px solid var(--om-border) !important;
+  border-radius: 10px !important;
+  padding: 1.1rem 1.2rem !important;
+}
+.markdown-body code {
+  font-family: var(--om-font-mono) !important;
+  font-size: 0.86em !important;
+}
+.markdown-body :not(pre) > code {
+  background: rgba(56, 189, 248, 0.1) !important;
+  color: #7dd3fc !important;
+  border: 1px solid rgba(56, 189, 248, 0.22) !important;
+  padding: 0.12rem 0.38rem !important;
+  border-radius: 5px !important;
+}
+.markdown-body table {
+  font-size: 0.875rem !important;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.markdown-body th {
+  background: var(--om-surface-elev) !important;
+  color: #f8fafc !important;
+  border: 1px solid var(--om-border) !important;
+  padding: 0.65rem 0.9rem !important;
+}
+.markdown-body td {
+  border: 1px solid var(--om-border) !important;
+  color: #d5dfec;
+  padding: 0.55rem 0.9rem !important;
+}
+.markdown-body tr:nth-child(even) { background: rgba(255, 255, 255, 0.02) !important; }
+.markdown-body blockquote {
+  border-left: 3px solid var(--om-amber) !important;
+  background: rgba(245, 158, 11, 0.06) !important;
+  color: #cbd5e1 !important;
+  font-style: normal !important;
+  padding: 0.7rem 1rem !important;
+  border-radius: 0 8px 8px 0 !important;
+}
+
+/* ---------- Minimal Utility Footer ---------- */
+.om-footer {
+  background: rgba(10, 13, 18, 0.92);
+  border-top: 1px solid var(--om-border);
+  font-family: var(--om-font-mono);
+  font-size: 0.72rem;
+  color: var(--om-text-muted);
+}
+.om-footer button,
+.om-footer a {
+  color: var(--om-text-secondary);
+  transition: color 0.15s var(--om-ease);
+  cursor: pointer;
+}
+.om-footer button:hover,
+.om-footer a:hover {
+  color: var(--om-text);
+}
+
+/* ---------- Focus Accessibility ---------- */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid rgba(245, 158, 11, 0.7);
+  outline-offset: 2px;
+}
+
+/* ---------- Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
