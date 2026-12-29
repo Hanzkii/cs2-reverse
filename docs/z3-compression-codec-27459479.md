@@ -142,3 +142,38 @@ In two call sites referencing the `CCompressZ3::CompressFrame(), ...\src\tier0\k
   - Before decompressing, verifies **both** `V_z3_get_frame_content_size(src, src_size) == expected_size` and `V_z3_get_dict_id_from_frame(src, src_size) == expected_dict_id` (logs `"Error decompressing static combo data (meta)\n"` on mismatch).
   - Reserves output buffer capacity, fetches the thread-local decompression context via `V_z3_get_thread_dctx()`, and invokes `V_z3_decompress_using_ddict(dctx, dst, expected_size, src, src_size, ddict)`.
   - Verifies the returned byte count equals `expected_size` (logs `"Error decompressing static combo data (%i)\n"` on failure).
+
+## Frame/Block Decoder & `z3text`/`z3const` Specification (`tier0.dll`)
+
+### CPU-Level Dispatch
+- `V_z3_decompress_dctx` (`0x18018e000` &rarr; `0x18022c8c0`): tail-calls `(*(vtable + 0x18))(dctx, dst, dst_cap, src, src_size, ddict)`.
+- `V_z3_decompress_using_ddict` (`0x18018e210` &rarr; `0x18022ca30`): validates `*(ddict) == *(dctx)` (matching CPU level), then tail-calls `(*(vtable + 0x18))`.
+- `FUN_18022b7e0` caches CPU level at `0x1804b0304`:
+  - **Level 1 (SSE/SSSE3/SSE4.2)** vtable `0x1803f9300`: `FUN_18022d230` &rarr; frame parser `FUN_18027d0d0`, frame decoder `FUN_18027b0b0`, block decoder `FUN_180276f70`, checksum `FUN_180276f30`.
+  - **Level 2 (AVX2/BMI1/BMI2/FMA/LZCNT)** vtable `0x180402540`: `FUN_1802813d0` &rarr; frame parser `FUN_1802cd750`, frame decoder `FUN_1802caf50`, block decoder `FUN_1802c6b20`.
+
+### Frame Header (`FUN_18027d0d0`) & Initialization (`FUN_1802763b0`)
+- `b0` descriptor:
+  - `b0 & 0x0F == 7` (magic/version nibble)
+  - `b0 & 0x10`: `has_dict_id` (requires `b0 < 0x40`)
+  - `b0 & 0x20`: `has_checksum` (**XXH3-64**, trailing 4-byte LE low 32-bit digest; mismatch &rarr; `-12`)
+  - `b0 >> 6`: preset dictionary index (`0..3`) when `has_dict_id == 0` (4 lazy slots at `0x1804c1590`)
+- `content_size`: unsigned LEB128 varint (max 10 bytes)
+- Optional varint when `content_size > 0x100000` (1 MiB), must be `>= 0x10`
+- Optional 4-byte LE `dict_id` when `(b0 & 0x10) != 0`
+- Initial repeat-offset array (`0x1803f92f0`): **`[1, 4, 8, 16]`** (`uint32_t[4]`)
+
+### Block Header & Modes (`FUN_180276f70`)
+- `b & 0x80`: `is_last_block` (`0` = reads LEB128 `block_uncompressed_size`; `1` = uses remaining content size). Max block size: `0x40000` (256 KiB).
+- `b & 0x40`:
+  - `0` (**Raw**): `b & 0x3F` must be `0`; copies verbatim.
+  - `1` (**Compressed**): bit 5 = flag, bits `2..4` = 3-bit index into 8-entry config table (`0x1803f86e0`), followed by LEB128 `compressed_size` and LEB128 `num_sequences`.
+- Command byte unpacking (`FUN_18027b410`):
+  - `ll_code = (c / 12) & 3` (`0..2` inline literal length, `3` = pop extra litlen)
+  - `ml_code = c % 12` (`0..10` &rarr; `matchlen = ml_code + 3`, `11` = pop extra matchlen)
+
+### New PE Sections
+- **`z3text`** (`0x1803e5000 - 0x1803eabff`, `0x5c00` B): 16 hand-written SIMD/BMI2 assembly kernels (8 multi-stream bitstream decoders + 4 AVX2 block decoders + 4 baseline SSE/SSSE3 block decoders) plus trailing stub at `0x1803eab50`.
+- **`z3const`** (`0x180519000 - 0x18051c3ff`, `0x3400` B): `PSHUFB` permutation/compaction masks, 5-slot repeat-offset LRU rotation tables, and 4-byte lane right-shift insertion masks.
+
+> See also: [`z3-kv3-integration-27459479.md`](./z3-kv3-integration-27459479.md) for KV3 v5 encoding GUID & threshold details.
