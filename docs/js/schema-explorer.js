@@ -100,6 +100,7 @@
     moduleLimits: new Map(),
     selected: null, // { slug, module, kind, name, field }
     showInherited: false,
+    scopeOverride: null, // null (auto) | 'declared' | 'inherited' for current class
     showPadding: false,
     derivedExpanded: false,
     usedByExpanded: false,
@@ -357,10 +358,15 @@
     }
 
     // Precompute global filter pill counts
-    const fc = { all: state.items.length, classes: 0, enums: 0, entities: 0, vdata: 0, meta: 0 };
+    const fc = { all: state.items.length, classes: 0, enums: 0, entities: 0, vdata: 0, meta: 0, hasfields: 0, inherited: 0 };
     for (const it of state.items) {
-      if (it.kind === 'c') fc.classes++;
-      else fc.enums++;
+      if (it.kind === 'c') {
+        fc.classes++;
+        if (it.count > 0) fc.hasfields++;
+        else if (it.base) fc.inherited++;
+      } else {
+        fc.enums++;
+      }
       if (it.flags & FLAG_ENTITY) fc.entities++;
       if (it.flags & FLAG_VDATA) fc.vdata++;
       if (it.flags & FLAG_META) fc.meta++;
@@ -426,6 +432,8 @@
     if (filter === 'entities') return (item.flags & FLAG_ENTITY) !== 0;
     if (filter === 'vdata') return (item.flags & FLAG_VDATA) !== 0;
     if (filter === 'meta') return (item.flags & FLAG_META) !== 0;
+    if (filter === 'hasfields') return item.kind === 'c' && item.count > 0;
+    if (filter === 'inherited') return item.kind === 'c' && item.count === 0 && !!item.base;
     return true;
   }
 
@@ -636,13 +644,29 @@
     if (!raw || raw === 'unknown') {
       return `<span class="sx-badge-init" title="Type resolved at runtime or not exposed in static SchemaSystem reflection">init-time</span>`;
     }
-    // Tokenize identifiers while preserving punctuation/templates
-    const parts = raw.split(/([A-Za-z_][A-Za-z0-9_:]*)/g);
+    // Tokenize identifiers while preserving pointers, templates, commas, and fixed arrays
+    const parts = raw.split(/([A-Za-z_][A-Za-z0-9_:]*|[<>*,&\[\]]+)/g);
     return parts.map((part) => {
-      if (!/^[A-Za-z_][A-Za-z0-9_:]*$/.test(part)) return esc(part);
-      const item = findItem(part, preferredSlug);
-      if (item) {
-        return `<a class="sx-type-link" href="${esc(buildHash(item.slug, item.name))}" data-sx-nav="${esc(item.slug)}|${esc(item.kind)}|${esc(item.name)}" title="${esc(item.module)} · ${item.kind === 'c' ? 'class' : 'enum'} (${item.size} B)">${esc(part)}</a>`;
+      if (!part) return '';
+      if (/^[A-Za-z_][A-Za-z0-9_:]*$/.test(part)) {
+        const item = findItem(part, preferredSlug);
+        if (item) {
+          return `<a class="sx-type-link" href="${esc(buildHash(item.slug, item.name))}" data-sx-nav="${esc(item.slug)}|${esc(item.kind)}|${esc(item.name)}" title="${esc(item.module)} · ${item.kind === 'c' ? 'class' : 'enum'} (${item.size} B)">${esc(part)}</a>`;
+        }
+        // Handle scoped identifiers like Namespace::Foo_t by linking known segment if present
+        if (part.includes('::')) {
+          const segs = part.split('::');
+          const tail = segs[segs.length - 1];
+          const tailItem = findItem(tail, preferredSlug);
+          if (tailItem) {
+            const prefix = segs.slice(0, -1).join('::');
+            return `<span class="sx-type-atom">${esc(prefix)}</span><span class="sx-type-punct">::</span><a class="sx-type-link" href="${esc(buildHash(tailItem.slug, tailItem.name))}" data-sx-nav="${esc(tailItem.slug)}|${esc(tailItem.kind)}|${esc(tailItem.name)}" title="${esc(tailItem.module)} · ${tailItem.kind === 'c' ? 'class' : 'enum'} (${tailItem.size} B)">${esc(tail)}</a>`;
+          }
+        }
+        return `<span class="sx-type-atom">${esc(part)}</span>`;
+      }
+      if (/^[<>*,&\[\]]+$/.test(part)) {
+        return `<span class="sx-type-punct">${esc(part)}</span>`;
       }
       return esc(part);
     }).join('');
@@ -955,6 +979,8 @@
       ['entities', 'Entities', fc.entities],
       ['vdata', 'VData', fc.vdata],
       ['meta', 'With Meta', fc.meta],
+      ['hasfields', 'Has Fields', fc.hasfields],
+      ['inherited', 'Inherited Only', fc.inherited],
     ];
     wrap.innerHTML = defs.map(([id, label, count]) => `
       <button type="button" class="sx-pill ${state.filter === id ? 'active' : ''}" data-sx-filter="${id}">
@@ -1002,10 +1028,15 @@
                 const badgeTxt = it.kind === 'e' ? 'E' : (it.flags & FLAG_ENTITY ? 'N' : (it.flags & FLAG_VDATA ? 'V' : 'C'));
                 const deltaDot = (it.flags & FLAG_NEW) ? '<span class="sx-dot new" title="New in this build"></span>'
                   : (it.flags & FLAG_SHIFTED) ? '<span class="sx-dot shifted" title="Shifted vs previous build"></span>' : '';
+                const isAlias = it.kind === 'c' && it.count === 0 && !!it.base;
+                const aliasBadge = isAlias
+                  ? `<span class="sx-alias-badge" title="0 declared fields — inherits from ${esc(it.base)}">inherited</span>`
+                  : '';
                 return `
                   <a href="${esc(buildHash(it.slug, it.name))}" class="sx-tree-item ${isSel ? 'active' : ''}" data-sx-nav="${esc(it.slug)}|${esc(it.kind)}|${esc(it.name)}">
                     <span class="sx-kind ${badgeCls}">${badgeTxt}</span>
                     <span class="sx-tree-name mono">${esc(it.name)}</span>
+                    ${aliasBadge}
                     ${deltaDot}
                   </a>`;
               }).join('')}
@@ -1159,6 +1190,7 @@
     };
     state.derivedExpanded = false;
     state.usedByExpanded = false;
+    state.scopeOverride = null;
     state.expandedModules.add(slug);
 
     if (pushHash) {
@@ -1259,6 +1291,54 @@
     return `<span class="pill">unchanged${prev}</span>`;
   }
 
+  function findCounterpart(slug, kind, name) {
+    if (!name || !slug) return null;
+    const modKey = normModKey(slug);
+    let targetSlug = null;
+    let label = null;
+    const candidates = [];
+
+    if (modKey === 'client' && name.startsWith('C_')) {
+      targetSlug = 'server';
+      label = 'Server counterpart';
+      candidates.push('C' + name.slice(2));
+      candidates.push(name.slice(2));
+    } else if (modKey === 'server' && name.startsWith('C') && !name.startsWith('C_')) {
+      targetSlug = 'client';
+      label = 'Client counterpart';
+      candidates.push('C_' + name.slice(1));
+    } else {
+      return null;
+    }
+
+    for (const cand of candidates) {
+      if (!cand || cand === name) continue;
+      const list = state.lookupByName.get(cand);
+      if (!list || !list.length) continue;
+      const match = list.find((it) => it.slug === targetSlug && it.kind === kind);
+      if (match) {
+        return {
+          slug: match.slug,
+          module: match.module,
+          kind: match.kind,
+          name: match.name,
+          label,
+        };
+      }
+    }
+    return null;
+  }
+
+  function formatAncestorMeta(anc) {
+    const idx = anc.slug ? findItem(anc.name, anc.slug) : findItem(anc.name);
+    const size = anc.data?.size || idx?.size || 0;
+    const fieldCount = anc.data ? (anc.data.fields || []).length : (idx?.count ?? null);
+    const parts = [];
+    if (size > 0) parts.push(`${size} B`);
+    if (fieldCount !== null && fieldCount !== undefined) parts.push(`${fieldCount}f`);
+    return parts.length ? ` (${parts.join(' · ')})` : '';
+  }
+
   function getMirrors(name, selfModule, itemMirrors) {
     const out = [];
     const seen = new Set([normModKey(selfModule)]);
@@ -1308,22 +1388,33 @@
     const slug = modInfo ? modInfo.slug : state.selected.slug;
     const flags = idxItem ? idxItem.flags : 0;
 
-    // Store active detail for copy/toggle actions
-    state._activeDetail = { kind: 'c', data: cls, idxItem, chain, slug };
-
-    // Collect fields
+    // Collect declared & inherited fields
     const declaredFields = (cls.fields || []).map((f) => ({ ...f, _owner: cls.name }));
-    let fieldsToDisplay = declaredFields;
-    if (state.showInherited && chain.length) {
-      const inherited = [];
+    const inheritedFields = [];
+    if (chain.length) {
       for (let i = chain.length - 1; i >= 0; i--) {
         const anc = chain[i];
         if (!anc.data) continue;
         for (const f of anc.data.fields || []) {
-          inherited.push({ ...f, _owner: anc.name, _ownerSlug: anc.slug });
+          inheritedFields.push({ ...f, _owner: anc.name, _ownerSlug: anc.slug });
         }
       }
-      fieldsToDisplay = [...inherited, ...declaredFields].sort((a, b) => (a.o - b.o));
+    }
+
+    const isEmptySubclass = declaredFields.length === 0 && Boolean(cls.base) && inheritedFields.length > 0;
+    const effectiveShowInherited = state.scopeOverride === 'inherited'
+      ? true
+      : (state.scopeOverride === 'declared'
+        ? false
+        : (state.showInherited || isEmptySubclass));
+    const autoInheritedActive = isEmptySubclass && state.scopeOverride === null && !state.showInherited;
+
+    // Store active detail for copy/toggle actions
+    state._activeDetail = { kind: 'c', data: cls, idxItem, chain, slug, effectiveShowInherited };
+
+    let fieldsToDisplay = declaredFields;
+    if (effectiveShowInherited && chain.length) {
+      fieldsToDisplay = [...inheritedFields, ...declaredFields].sort((a, b) => (a.o - b.o));
     }
 
     // Build rows with optional padding/alignment rows
@@ -1342,7 +1433,7 @@
       }
 
       const isDeepField = state.selected.field && state.selected.field.toLowerCase() === String(f.n).toLowerCase();
-      const ownerTag = state.showInherited && f._owner && f._owner !== cls.name
+      const ownerTag = effectiveShowInherited && f._owner && f._owner !== cls.name
         ? `<a href="${esc(buildHash(f._ownerSlug || slug, f._owner))}" class="sx-owner-tag" data-sx-nav="${esc(f._ownerSlug || slug)}|c|${esc(f._owner)}">${esc(f._owner)}</a>`
         : '';
       const metaHtml = renderMetaPills(f.m);
@@ -1384,8 +1475,10 @@
     const usedBy = Array.isArray(cls.used_by) ? cls.used_by : [];
     const usedByShown = state.usedByExpanded ? usedBy : usedBy.slice(0, CROSS_REF_LIMIT);
     const mirrors = getMirrors(cls.name, cls.module, cls.also_in);
+    const counterpart = findCounterpart(slug, 'c', cls.name);
     const docs = getRelatedDocs(cls.name, cls.docs);
     const clsMeta = renderMetaPills(cls.meta);
+    const baseItem = cls.base ? findItem(cls.base, slug) : null;
 
     content.innerHTML = `
       <div class="sx-detail">
@@ -1408,7 +1501,7 @@
               <span class="pill">${cls.size} B (${esc(hex(cls.size))})</span>
               ${cls.align ? `<span class="pill">align ${cls.align}</span>` : ''}
               ${getDeltaBadge(flags)}
-              <span class="pill sky">${fieldsToDisplay.length} ${state.showInherited ? 'total' : 'declared'} fields</span>
+              <span class="pill sky">${fieldsToDisplay.length} ${effectiveShowInherited ? 'total' : 'declared'} fields</span>
             </div>
             ${clsMeta ? `<div class="sx-class-meta">${clsMeta}</div>` : ''}
           </div>
@@ -1419,18 +1512,28 @@
           </div>
         </div>
 
-        ${(chain.length || derived.length || usedBy.length || mirrors.length || docs.length) ? `
+        ${(chain.length || derived.length || usedBy.length || mirrors.length || counterpart || docs.length) ? `
           <div class="sx-xref-card">
             ${chain.length ? `
               <div class="sx-xref-row">
                 <span class="sx-xref-label">Inherits</span>
                 <div class="sx-xref-vals">
                   <span class="mono sx-chain-self">${esc(cls.name)}</span>
-                  ${chain.map((a) => `
+                  ${chain.map((a) => {
+                    const metaTxt = formatAncestorMeta(a);
+                    return `
                     <span class="sx-chain-sep">&rarr;</span>
                     ${a.slug
-                      ? `<a href="${esc(buildHash(a.slug, a.name))}" class="sx-xref-chip mono" data-sx-nav="${esc(a.slug)}|c|${esc(a.name)}">${esc(a.name)}</a>`
-                      : `<span class="sx-xref-chip muted mono">${esc(a.name)}</span>`}`).join('')}
+                      ? `<a href="${esc(buildHash(a.slug, a.name))}" class="sx-xref-chip mono" data-sx-nav="${esc(a.slug)}|c|${esc(a.name)}">${esc(a.name)}${metaTxt ? `<span class="sx-chain-meta">${esc(metaTxt)}</span>` : ''}</a>`
+                      : `<span class="sx-xref-chip muted mono">${esc(a.name)}${metaTxt ? `<span class="sx-chain-meta">${esc(metaTxt)}</span>` : ''}</span>`}`;
+                  }).join('')}
+                </div>
+              </div>` : ''}
+            ${counterpart ? `
+              <div class="sx-xref-row">
+                <span class="sx-xref-label">${esc(counterpart.label)}</span>
+                <div class="sx-xref-vals">
+                  <a href="${esc(buildHash(counterpart.slug, counterpart.name))}" class="sx-xref-chip counterpart mono" data-sx-nav="${esc(counterpart.slug)}|${esc(counterpart.kind)}|${esc(counterpart.name)}">${esc(counterpart.label)}: ${esc(counterpart.name)}</a>
                 </div>
               </div>` : ''}
             ${mirrors.length ? `
@@ -1479,14 +1582,22 @@
 
         <div class="sx-table-toolbar">
           <div class="sx-segmented" role="tablist" aria-label="Field scope">
-            <button type="button" class="${!state.showInherited ? 'active' : ''}" data-sx-action="scope-declared">Declared here (${declaredFields.length})</button>
-            <button type="button" class="${state.showInherited ? 'active' : ''}" data-sx-action="scope-inherited">With inherited${chain.length ? '' : ' (0)'}</button>
+            <button type="button" class="${!effectiveShowInherited ? 'active' : ''}" data-sx-action="scope-declared">Declared here (${declaredFields.length})</button>
+            <button type="button" class="${effectiveShowInherited ? 'active' : ''}" data-sx-action="scope-inherited">With inherited${chain.length ? ` (${inheritedFields.length + declaredFields.length})` : ' (0)'}</button>
           </div>
           <label class="sx-toggle">
             <input type="checkbox" ${state.showPadding ? 'checked' : ''} data-sx-action="toggle-padding" />
             <span>Show Padding</span>
           </label>
         </div>
+
+        ${autoInheritedActive ? `
+          <div class="sx-info-banner" role="status">
+            <span>0 declared fields in this class &mdash; showing <strong>${inheritedFields.length}</strong> inherited fields from ${baseItem
+              ? `<a href="${esc(buildHash(baseItem.slug, cls.base))}" class="mono sx-type-link" data-sx-nav="${esc(baseItem.slug)}|c|${esc(cls.base)}">${esc(cls.base)}</a>`
+              : `<span class="mono">${esc(cls.base)}</span>`}</span>
+            <button type="button" class="btn sm sx-banner-btn" data-sx-action="scope-declared">Declared here</button>
+          </div>` : ''}
 
         <div class="table-wrap sx-table-wrap">
           <table class="data-table sx-table">
@@ -1528,6 +1639,7 @@
     state._activeDetail = { kind: 'e', data: en, idxItem, chain: [], slug };
 
     const mirrors = getMirrors(en.name, en.module, en.also_in);
+    const counterpart = findCounterpart(slug, 'e', en.name);
     const enMeta = renderMetaPills(en.meta);
     const members = Array.isArray(en.members) ? en.members : [];
 
@@ -1563,15 +1675,23 @@
           </div>
         </div>
 
-        ${mirrors.length ? `
+        ${(mirrors.length || counterpart) ? `
           <div class="sx-xref-card">
-            <div class="sx-xref-row">
-              <span class="sx-xref-label">Also in</span>
-              <div class="sx-xref-vals">
-                ${mirrors.map((m) => `
-                  <a href="${esc(buildHash(m.slug, en.name))}" class="sx-xref-chip mirror mono" data-sx-nav="${esc(m.slug)}|e|${esc(en.name)}">${esc(m.module)}</a>`).join('')}
-              </div>
-            </div>
+            ${counterpart ? `
+              <div class="sx-xref-row">
+                <span class="sx-xref-label">${esc(counterpart.label)}</span>
+                <div class="sx-xref-vals">
+                  <a href="${esc(buildHash(counterpart.slug, counterpart.name))}" class="sx-xref-chip counterpart mono" data-sx-nav="${esc(counterpart.slug)}|${esc(counterpart.kind)}|${esc(counterpart.name)}">${esc(counterpart.label)}: ${esc(counterpart.name)}</a>
+                </div>
+              </div>` : ''}
+            ${mirrors.length ? `
+              <div class="sx-xref-row">
+                <span class="sx-xref-label">Also in</span>
+                <div class="sx-xref-vals">
+                  ${mirrors.map((m) => `
+                    <a href="${esc(buildHash(m.slug, en.name))}" class="sx-xref-chip mirror mono" data-sx-nav="${esc(m.slug)}|e|${esc(en.name)}">${esc(m.module)}</a>`).join('')}
+                </div>
+              </div>` : ''}
           </div>` : ''}
 
         <div class="table-wrap sx-table-wrap">
@@ -1627,7 +1747,7 @@
         copy(generateCppEnum(d.data), `C++ enum class ${d.data.name} copied`);
       } else {
         let fields = (d.data.fields || []).map((f) => ({ ...f, _owner: d.data.name }));
-        if (state.showInherited && d.chain.length) {
+        if (d.effectiveShowInherited && d.chain.length) {
           const inh = [];
           for (let i = d.chain.length - 1; i >= 0; i--) {
             const anc = d.chain[i];
@@ -1642,11 +1762,13 @@
     }
     if (act === 'scope-declared') {
       state.showInherited = false;
+      state.scopeOverride = 'declared';
       renderClassDetail(d.data, d.idxItem, d.chain);
       return;
     }
     if (act === 'scope-inherited') {
       state.showInherited = true;
+      state.scopeOverride = 'inherited';
       renderClassDetail(d.data, d.idxItem, d.chain);
       return;
     }

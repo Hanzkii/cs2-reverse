@@ -74,15 +74,25 @@ import json
 import os
 import re
 import struct
+import sys
 import time
 from collections import defaultdict
 from typing import Any, Dict, List, Optional, Set, Tuple
+
+_TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+try:
+    from schema_type_recovery import recover_module_types
+except Exception:
+    recover_module_types = None
 
 # Verified atomic type tags (high byte 0xf0) audited on build 27459479 client.dll & server.dll.
 # Unmapped tags (e.g. 0x2d, 0x3b, 0x47, 0x48, 0x52, 0x5b, 0x6e, 0x6f) are omitted.
 VERIFIED_ATOMIC_TYPES: Dict[int, str] = {
     0x01: "bool",
     0x02: "char*",
+    0x03: "KeyValues*",
     0x04: "CUtlVector",
     0x06: "int8",
     0x07: "uint8",
@@ -96,10 +106,14 @@ VERIFIED_ATOMIC_TYPES: Dict[int, str] = {
     0x0f: "float64",
     0x10: "bool",
     0x12: "Vector",
+    0x13: "VectorAligned",
     0x14: "Vector2D",
     0x15: "Vector4D",
     0x16: "QAngle",
     0x17: "Quaternion",
+    0x18: "QuaternionStorage",
+    0x19: "RadianEuler",
+    0x1a: "DegreeEuler",
     0x1c: "matrix3x4_t",
     0x1d: "matrix3x4a_t",
     0x1e: "CTransform",
@@ -130,6 +144,7 @@ VERIFIED_ATOMIC_TYPES: Dict[int, str] = {
     0x57: "CStrongHandle<InfoForResourceTypeIParticleSnapshot>",
     0x58: "CStrongHandle<InfoForResourceTypeIParticleSystemDefinition>",
     0x59: "CStrongHandle<InfoForResourceTypeITexture>",
+    0x71: "RotationVector",
     0x72: "WorldGroupId_t",
     0x74: "CGlobalSymbol",
     0x75: "PulseValueType_t",
@@ -411,19 +426,24 @@ class PEImage:
                         fields.append(fentry)
 
                 base_name = ""
+                bases_list: List[Dict[str, Any]] = []
                 if nbases > 0:
                     base_va = unpack_from("<Q", data, off + 0x38)[0]
                     if base_va:
                         boff = self.va_to_off(base_va)
-                        if boff is not None and boff + 16 <= data_len:
-                            binfo_va = unpack_from("<Q", data, boff + 8)[0]
-                            if binfo_va:
+                        if boff is not None and boff + nbases * 0x10 <= data_len:
+                            for bi in range(nbases):
+                                b_off, _bpad, binfo_va = unpack_from("<IIQ", data, boff + bi * 0x10)
+                                if not binfo_va:
+                                    continue
                                 bioff = self.va_to_off(binfo_va)
                                 if bioff is not None and bioff + 16 <= data_len:
                                     bname_va = unpack_from("<Q", data, bioff + 8)[0]
                                     bn = self.read_cstr(bname_va, 128)
                                     if bn and SIMPLE_IDENT_RE.match(bn):
-                                        base_name = bn
+                                        bases_list.append({"name": bn, "offset": b_off})
+                            if bases_list:
+                                base_name = bases_list[0]["name"]
 
                 class_meta: List[List[str]] = []
                 if nmeta > 0:
@@ -436,7 +456,7 @@ class PEImage:
                 if prev is not None and len(prev["fields"]) >= len(fields):
                     continue
 
-                classes[cname] = {
+                cls_entry: Dict[str, Any] = {
                     "name": cname,
                     "module": self.filename,
                     "size": csize,
@@ -449,6 +469,9 @@ class PEImage:
                     "meta": class_meta,
                     "fields": fields,
                 }
+                if len(bases_list) > 1:
+                    cls_entry["bases"] = bases_list
+                classes[cname] = cls_entry
 
         return classes, enums
 
@@ -594,6 +617,22 @@ def main() -> None:
         classes, enums = pe.extract()
         if not classes and not enums:
             continue
+        recovered_count = 0
+        if recover_module_types is not None and classes:
+            try:
+                rec = recover_module_types(fpath)
+                rec_classes = rec.get("classes", {}) if isinstance(rec, dict) else {}
+                for cname, fidx_map in rec_classes.items():
+                    cdata = classes.get(cname)
+                    if not cdata:
+                        continue
+                    flds = cdata["fields"]
+                    for fi, tstr in fidx_map.items():
+                        if 0 <= fi < len(flds) and not flds[fi]["t"] and tstr:
+                            flds[fi]["t"] = tstr
+                            recovered_count += 1
+            except Exception as exc:
+                print(f"    [!] type recovery warning for {fname}: {exc}")
         per_mod_classes[fname] = classes
         per_mod_enums[fname] = enums
         for cname in classes:
@@ -603,7 +642,7 @@ def main() -> None:
             enum_modules[ename].append(fname)
             all_names.add(ename)
         fcount = sum(len(c["fields"]) for c in classes.values())
-        print(f"    {fname:32s}: {len(classes):4d} classes, {len(enums):4d} enums, {fcount:5d} fields")
+        print(f"    {fname:32s}: {len(classes):4d} classes, {len(enums):4d} enums, {fcount:5d} fields (+{recovered_count} recovered)")
 
     # Cross-references: docs mentions
     doc_refs = scan_docs_mentions(args.docs_dir, all_names)
@@ -654,6 +693,8 @@ def main() -> None:
 
         for ename, edata in per_mod_enums.get(mod, {}).items():
             edata["also_in"] = sorted(m for m in enum_modules[ename] if m != mod)
+            edata["used_by"] = sorted(used_by_map.get(ename, set()))
+            edata["docs"] = doc_refs.get(ename, [])
 
     # Emit shards and build index
     modules_index: List[Dict[str, Any]] = []
