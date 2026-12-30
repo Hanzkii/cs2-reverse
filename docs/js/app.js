@@ -269,6 +269,7 @@
     const sidebar = $('docsSidebar');
     if (sidebar) sidebar.classList.remove('open');
     $('sidebarBackdrop')?.classList.remove('open');
+    window.CS2SchemaExplorer?.closeSidebar?.();
     const activeMob = document.querySelector(`.mobile-nav [data-tab="${tab}"]`);
     if (activeMob && activeMob.scrollIntoView) {
       activeMob.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -945,6 +946,10 @@ python tools/generate_portal_data.py`;
       b.onclick = () => switchTab(b.dataset.tab);
     });
     $('sidebarToggle')?.addEventListener('click', () => {
+      if (state.tab === 'schemas') {
+        window.CS2SchemaExplorer?.toggleSidebar?.();
+        return;
+      }
       if (state.tab !== 'docs') {
         switchTab('docs');
         requestAnimationFrame(() => {

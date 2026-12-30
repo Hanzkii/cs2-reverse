@@ -1877,6 +1877,16 @@
       return false;
     },
 
+    toggleSidebar() {
+      ensureScaffold();
+      setSidebarOpen(!state.sidebarOpen);
+      return state.sidebarOpen;
+    },
+
+    closeSidebar() {
+      setSidebarOpen(false);
+    },
+
     parseHash,
   };
 

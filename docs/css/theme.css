@@ -1791,7 +1791,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     box-shadow: 20px 0 40px rgba(0, 0, 0, 0.7);
   }
   .sx-sidebar.open { transform: translateX(0); }
-  .sx-mobile-bar { display: flex; }
+  .sx-mobile-bar { display: none; }
   .sx-content { padding: 16px 14px 64px; }
   .sx-stats-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .sx-xref-row { grid-template-columns: 1fr; gap: 5px; }
