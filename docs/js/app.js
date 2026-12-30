@@ -227,6 +227,11 @@
 
     const sidebar = $('docsSidebar');
     if (sidebar) sidebar.classList.remove('open');
+    $('sidebarBackdrop')?.classList.remove('open');
+    const activeMob = document.querySelector(`.mobile-nav [data-tab="${tab}"]`);
+    if (activeMob && activeMob.scrollIntoView) {
+      activeMob.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
 
     if (updateHash && location.hash !== `#${tab}`) {
       history.replaceState(null, '', `#${tab}`);
@@ -288,6 +293,7 @@
       b.onclick = () => {
         openDoc(b.dataset.docId);
         $('docsSidebar')?.classList.remove('open');
+        $('sidebarBackdrop')?.classList.remove('open');
       };
     });
   }
@@ -976,10 +982,18 @@ python tools/generate_portal_data.py`;
     $('sidebarToggle')?.addEventListener('click', () => {
       if (state.tab !== 'docs') {
         switchTab('docs');
-        requestAnimationFrame(() => $('docsSidebar')?.classList.add('open'));
+        requestAnimationFrame(() => {
+          $('docsSidebar')?.classList.add('open');
+          $('sidebarBackdrop')?.classList.add('open');
+        });
         return;
       }
-      $('docsSidebar')?.classList.toggle('open');
+      const open = $('docsSidebar')?.classList.toggle('open');
+      $('sidebarBackdrop')?.classList.toggle('open', !!open);
+    });
+    $('sidebarBackdrop')?.addEventListener('click', () => {
+      $('docsSidebar')?.classList.remove('open');
+      $('sidebarBackdrop')?.classList.remove('open');
     });
     $('docSearch')?.addEventListener('input', renderDocsList);
     $('binSearch')?.addEventListener('input', loadBinaries);
