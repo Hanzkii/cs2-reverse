@@ -274,11 +274,11 @@
       activeMob.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
 
-    if (updateHash && location.hash !== `#${tab}`) {
+    if (updateHash && location.hash !== `#${tab}` && !(tab === 'schemas' && location.hash.startsWith('#schemas/'))) {
       history.replaceState(null, '', `#${tab}`);
     }
 
-    if (tab !== 'docs') resetPanelScroll(`panel-${tab}`);
+    if (tab !== 'docs' && tab !== 'schemas') resetPanelScroll(`panel-${tab}`);
     if (tab === 'docs' && !state.activeDocId && state.docs.length) openDoc(state.docs[0].id, false);
     if (tab === 'diff') loadDiff();
     if (tab === 'binaries') loadBinaries();
@@ -581,119 +581,31 @@
     $('detailModal').classList.add('open');
   }
 
-  // ---------- Schemas ----------
-  async function loadSchemas() {
-    const wrap = $('schemasContainer');
-    if (!wrap) return;
-    if (!state.schemas) {
-      wrap.innerHTML = `<div class="loading-box"><div class="spinner"></div><span>Loading SchemaSystem offsets (0.65 MB)...</span></div>`;
-      try {
-        state.schemas = await fetchJson('api/v1/schemas.json');
-      } catch (e) {
-        wrap.innerHTML = `<div class="loading-box" style="color:var(--rose);">Failed to load schemas.json (${esc(e.message)})</div>`;
-        return;
-      }
-      const allMap = state.schemas.all_classes_summary || {};
-      const bins = ['all', ...new Set(Object.values(allMap).map((v) => v.module || 'unknown'))].sort();
-      const sel = $('schemaBin');
-      if (sel) {
-        sel.innerHTML = bins.map((b) => `<option value="${esc(b)}">${esc(b === 'all' ? 'All Binaries' : b)}</option>`).join('');
-      }
-    }
-    renderSchemas();
+  // ---------- Schemas (delegates to CS2SchemaExplorer) ----------
+  function openDocByRef(ref) {
+    if (!ref) return;
+    const q = String(ref).trim().toLowerCase();
+    const base = q.replace(/\.md$/i, '');
+    const hit = state.docs.find((d) =>
+      String(d.id || '').toLowerCase() === q ||
+      String(d.filename || '').toLowerCase() === q ||
+      String(d.filename || '').toLowerCase().replace(/\.md$/i, '') === base ||
+      String(d.filename || '').toLowerCase().includes(base) ||
+      String(d.title || '').toLowerCase().includes(base)
+    );
+    switchTab('docs');
+    if (hit) openDoc(hit.id);
   }
 
-  function renderSchemas() {
-    const wrap = $('schemasContainer');
-    if (!wrap || !state.schemas) return;
-    const q = ($('schemaSearch')?.value || '').trim().toLowerCase();
-
-    if (state.schemaMode === 'curated') {
-      const curated = Object.entries(state.schemas.curated_classes || {});
-      const filtered = curated.filter(([cls, info]) => {
-        if (state.schemaBin !== 'all' && info.binary !== state.schemaBin) return false;
-        if (!q) return true;
-        if (`${cls} ${info.binary} ${info.base || ''} ${info.size_hex || ''}`.toLowerCase().includes(q)) return true;
-        return (info.fields || []).some((f) => `${f.name} ${f.type} ${f.offset_hex}`.toLowerCase().includes(q));
+  function loadSchemas(routeOverride = null) {
+    if (window.CS2SchemaExplorer) {
+      window.CS2SchemaExplorer.configure({
+        onOpenDoc: openDocByRef,
+        toast: showToast,
+        copy: copyText,
       });
-      if (!filtered.length) {
-        wrap.innerHTML = `<div class="loading-box">No matching curated schema classes</div>`;
-        return;
-      }
-      wrap.innerHTML = `<div style="display:grid;gap:14px;">` + filtered.map(([cls, info]) => {
-        const fields = (info.fields || []).filter((f) => {
-          if (!q || `${cls} ${info.binary} ${info.base || ''}`.toLowerCase().includes(q)) return true;
-          return `${f.name} ${f.type} ${f.offset_hex}`.toLowerCase().includes(q);
-        });
-        const shown = fields.slice(0, 80);
-        return `
-          <div class="card">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-              <div>
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-                  <span class="mono" style="font-size:1.02rem;font-weight:700;color:#fff;">${esc(cls)}</span>
-                  <span class="pill amber">${esc(info.binary)}</span>
-                  <span class="pill">${esc(info.size_hex || '')} (${esc(info.size)} B)</span>
-                  ${info.base ? `<span class="mono" style="font-size:0.74rem;color:var(--text-3);">: ${esc(info.base)}</span>` : ''}
-                </div>
-              </div>
-              <button class="btn sm" data-copy-schema="${esc(cls)}">Copy JSON</button>
-            </div>
-            <div class="table-wrap" style="margin:0;">
-              <table class="data-table">
-                <thead><tr><th>Offset</th><th>Field</th><th>Type</th><th></th></tr></thead>
-                <tbody>
-                  ${shown.map((f) => `
-                    <tr>
-                      <td class="mono-cell" style="color:var(--amber);white-space:nowrap;">${esc(f.offset_hex)}</td>
-                      <td class="mono-cell" style="color:#fff;">${esc(f.name)}</td>
-                      <td class="mono-cell" style="color:var(--sky);">${esc(f.type)}</td>
-                      <td style="text-align:right;white-space:nowrap;"><button class="btn sm" data-copy-text="${esc(f.offset_hex)}">Copy</button></td>
-                    </tr>`).join('')}
-                </tbody>
-              </table>
-            </div>
-            ${fields.length > shown.length ? `<div class="mono" style="font-size:0.74rem;color:var(--text-3);">Showing first ${shown.length} of ${fields.length} fields — download schemas.json for the full layout.</div>` : ''}
-          </div>`;
-      }).join('') + `</div>`;
-      return;
+      window.CS2SchemaExplorer.open(routeOverride);
     }
-
-    // All 2,283 classes summary (paginated 40 rows/page)
-    const entries = Object.entries(state.schemas.all_classes_summary || {});
-    const filtered = entries.filter(([cls, info]) => {
-      if (state.schemaBin !== 'all' && info.module !== state.schemaBin) return false;
-      if (!q) return true;
-      return `${cls} ${info.module} ${info.base || ''} ${info.size_hex || ''}`.toLowerCase().includes(q);
-    });
-    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-    state.schemaPage = Math.min(state.schemaPage, totalPages - 1);
-    const slice = filtered.slice(state.schemaPage * PAGE_SIZE, (state.schemaPage + 1) * PAGE_SIZE);
-    wrap.innerHTML = `
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Class</th><th>Module</th><th>Base</th><th>Size</th><th>Fields</th></tr></thead>
-          <tbody>
-            ${slice.map(([cls, info]) => `
-              <tr>
-                <td class="mono-cell" style="color:#fff;">${esc(cls)}</td>
-                <td class="mono-cell" style="color:var(--amber);">${esc(info.module)}</td>
-                <td class="mono-cell">${esc(info.base || '-')}</td>
-                <td class="mono-cell" style="color:var(--sky);">${esc(info.size_hex || info.size)}</td>
-                <td class="mono-cell">${esc(info.field_count ?? 0)}</td>
-              </tr>`).join('') || `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-3);">No matching classes</td></tr>`}
-          </tbody>
-        </table>
-      </div>
-      <div class="pager">
-        <span>${filtered.length.toLocaleString()} classes &middot; Page ${state.schemaPage + 1} / ${totalPages}</span>
-        <div style="display:flex;gap:8px;">
-          <button class="btn sm" id="schemaPrev" ${state.schemaPage === 0 ? 'disabled' : ''}>Prev</button>
-          <button class="btn sm" id="schemaNext" ${state.schemaPage >= totalPages - 1 ? 'disabled' : ''}>Next</button>
-        </div>
-      </div>`;
-    $('schemaPrev')?.addEventListener('click', () => { if (state.schemaPage > 0) { state.schemaPage--; renderSchemas(); resetPanelScroll('panel-schemas'); } });
-    $('schemaNext')?.addEventListener('click', () => { state.schemaPage++; renderSchemas(); resetPanelScroll('panel-schemas'); });
   }
 
   // ---------- ConVars ----------
@@ -1107,8 +1019,25 @@ python tools/generate_portal_data.py`;
 
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+      if (e.key === '/' && state.tab === 'schemas' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+          e.preventDefault();
+          window.CS2SchemaExplorer?.focusSearch();
+        }
+      }
       if (e.key === 'Escape') {
         document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      const rawHash = location.hash.replace(/^#/, '');
+      if (rawHash === 'schemas' || rawHash.startsWith('schemas/')) {
+        switchTab('schemas', false);
+        window.CS2SchemaExplorer?.handleHash(location.hash);
+      } else if (TABS.includes(rawHash.toLowerCase())) {
+        switchTab(rawHash.toLowerCase(), false);
       }
     });
 
@@ -1121,8 +1050,12 @@ python tools/generate_portal_data.py`;
 
     initDocs();
 
-    const hash = location.hash.replace('#', '').toLowerCase();
-    const initialTab = TABS.includes(hash) ? hash : 'docs';
-    switchTab(initialTab, false);
+    const rawHash = location.hash.replace(/^#/, '');
+    if (rawHash === 'schemas' || rawHash.startsWith('schemas/')) {
+      switchTab('schemas', false);
+    } else {
+      const initialTab = TABS.includes(rawHash.toLowerCase()) ? rawHash.toLowerCase() : 'docs';
+      switchTab(initialTab, false);
+    }
   });
 })();

@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f59e0b'/><text x='16' y='21' font-family='monospace' font-weight='800' font-size='14' fill='%23080b10' text-anchor='middle'>cs</text></svg>" />
   <link rel="stylesheet" href="css/theme.css" />
   <script defer src="docs-data.js"></script>
+  <script defer src="js/schema-explorer.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -125,26 +126,7 @@
     </section>
 
     <!-- SCHEMAS -->
-    <section id="panel-schemas" class="view-panel">
-      <div class="container">
-        <div class="page-head">
-          <div>
-            <h1>SchemaSystem Offsets</h1>
-            <p>Class layouts, inheritance, and field byte offsets from CS2 Build 27459479.</p>
-          </div>
-          <a href="api/v1/schemas.json" download="schemas.json" class="btn primary">Download JSON</a>
-        </div>
-        <div class="chips" style="margin-bottom:14px;">
-          <button class="chip active" data-schema-mode="curated">Curated (48)</button>
-          <button class="chip" data-schema-mode="all">All Classes (2,283)</button>
-        </div>
-        <div class="toolbar">
-          <input id="schemaSearch" class="input" placeholder="Search class name, field, binary, or offset (e.g. m_iHealth, 0x0330)..." autocomplete="off" />
-          <select id="schemaBin" class="select"><option value="all">All Binaries</option></select>
-        </div>
-        <div id="schemasContainer"></div>
-      </div>
-    </section>
+    <section id="panel-schemas" class="view-panel schemas-layout"></section>
 
     <!-- CONVARS -->
     <section id="panel-convars" class="view-panel">
