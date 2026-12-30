@@ -1,12 +1,16 @@
 /* ==========================================================================
    cs2-reverse — Interfaces & VTables Explorer
-   Lazy-loads api/v1/interfaces.json & api/v1/vtables.json on first visit.
+   Lazy-loads api/v1/interfaces.json, api/v1/vtables.json (curated overlay),
+   and sharded RTTI vtable DB under api/v1/vtables/ (index.json + <slug>.json).
    Zero external dependencies.
    ========================================================================== */
 (() => {
   'use strict';
 
   const PAGE_SIZE = 60;
+  const VT_PAGE_SIZE = 40;
+  const DEFAULT_IMAGE_BASE = 0x180000000n;
+  const CURATED_KEY = '__curated__';
 
   const state = {
     initialized: false,
@@ -14,18 +18,24 @@
     error: null,
     mode: 'interfaces', // 'interfaces' | 'vtables'
     ifData: null,
-    vtData: null,
+    curatedVtData: null,
+    curatedByModClass: new Map(),
+    curatedByModRva: new Map(),
+    vtIndex: null,
+    vtShardCache: {}, // slug -> normalized array of vtable objects
+    vtShardLoading: null, // slug currently loading
+    vtShardError: null,
     ifBinaries: [],
     ifCounts: {},
     ifSearch: '',
     ifBinary: 'all',
     ifPage: 0,
-    vtBinaries: [],
+    vtModule: 'client', // shard slug or CURATED_KEY
     vtSearch: '',
-    vtBinary: 'all',
-    vtSort: 'class', // 'class' | 'slots' | 'binary' | 'rva'
+    vtSort: 'class', // 'class' | 'slots' | 'rva'
+    vtPage: 0,
+    vtExpanded: new Set(), // keys `${module}:${rva}`
     vtSlotSort: { col: 'slot', dir: 1 },
-    totalVtSlots: 0,
   };
 
   const esc = (s) =>
@@ -76,6 +86,29 @@
     return `0x${(n * 8).toString(16).toUpperCase().padStart(2, '0')}`;
   }
 
+  function formatRva(rvaInt) {
+    const n = Number(rvaInt);
+    if (!Number.isFinite(n) || n < 0) return '-';
+    return `0x${n.toString(16).toUpperCase().padStart(8, '0')}`;
+  }
+
+  function formatVaFromRva(rvaInt) {
+    const n = Number(rvaInt);
+    if (!Number.isFinite(n) || n < 0) return '-';
+    try {
+      return `0x${(DEFAULT_IMAGE_BASE + BigInt(n)).toString(16).toUpperCase()}`;
+    } catch (_) {
+      return '-';
+    }
+  }
+
+  function parseHexInt(val) {
+    if (typeof val === 'number') return val;
+    const s = String(val || '0').trim();
+    const n = parseInt(s, 16);
+    return Number.isFinite(n) ? n : 0;
+  }
+
   function buildGetInterfaceSnippet(item) {
     const bin = item.binary || 'client.dll';
     const tok = item.token || '';
@@ -85,17 +118,46 @@
 
   function buildVTableCppStub(vt) {
     const cls = vt.class || 'UnknownClass';
-    const slots = (vt.key_slots || []).slice().sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0));
+    const safeCls = cls.replace(/[^A-Za-z0-9_]/g, '_');
+    const bases = Array.isArray(vt.bases) ? vt.bases : [];
+    const inheritance = bases.length ? ` : public ${bases[0]}` : '';
+    const totalSlots = vt.total_slots ?? (vt.slots ? vt.slots.length : 0);
     const lines = [
       `// ${vt.binary} @ ${vt.vtable_va} (RVA ${vt.vtable_rva})`,
-      `// Total VTable slots: ${vt.total_slots ?? 0} (${(vt.total_slots ?? 0) * 8} bytes)`,
+      `// Total VTable slots: ${totalSlots} (${totalSlots * 8} bytes)`,
     ];
-    if (vt.description) lines.push(`// ${vt.description}`);
-    lines.push(`class ${cls} {`, 'public:');
-    if (!slots.length) {
-      lines.push('    // No key slots mapped yet');
-    } else {
-      for (const s of slots) {
+    if (bases.length) {
+      lines.push(`// Bases: ${bases.join(' -> ')}`);
+    }
+    if (vt.description) {
+      lines.push(`// ${vt.description}`);
+    }
+    lines.push(`class ${safeCls}${inheritance} {`, 'public:');
+
+    const curatedMap = new Map();
+    for (const ks of vt.key_slots || []) {
+      curatedMap.set(Number(ks.slot), ks);
+    }
+
+    if (vt.slots && vt.slots.length) {
+      for (let i = 0; i < vt.slots.length; i++) {
+        const sRva = vt.slots[i];
+        const off = hexOffset(i);
+        const ks = curatedMap.get(i);
+        const rvaStr = formatRva(sRva);
+        if (ks) {
+          const name = String(ks.name || `Slot_${i}`).trim();
+          const isDtor = name.startsWith('~');
+          const sig = isDtor ? `virtual ${name} = 0;` : `virtual void ${name.endsWith(')') ? name : `${name}()`} = 0;`;
+          const desc = ks.desc ? ` - ${ks.desc}` : '';
+          lines.push(`    ${sig} // [${i}] +${off} RVA ${rvaStr}${desc}`);
+        } else {
+          lines.push(`    virtual void Slot_${i}() = 0; // [${i}] +${off} RVA ${rvaStr}`);
+        }
+      }
+    } else if (vt.key_slots && vt.key_slots.length) {
+      const sorted = vt.key_slots.slice().sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0));
+      for (const s of sorted) {
         const off = hexOffset(s.slot);
         const name = String(s.name || `Slot_${s.slot}`).trim();
         const isDtor = name.startsWith('~');
@@ -103,7 +165,10 @@
         const desc = s.desc ? ` - ${s.desc}` : '';
         lines.push(`    ${sig} // [${s.slot}] +${off} RVA ${s.rva || '?'}${desc}`);
       }
+    } else {
+      lines.push('    // No virtual slots recorded');
     }
+
     lines.push('};');
     return lines.join('\n');
   }
@@ -126,12 +191,12 @@
         <div class="page-head">
           <div>
             <h1>Interfaces &amp; VTables</h1>
-            <p>Exported Source 2 <code>CreateInterface</code> factory tokens and virtual method table layouts.</p>
+            <p>Exported Source 2 <code>CreateInterface</code> factory tokens and full RTTI virtual method table layouts.</p>
           </div>
         </div>
         <div class="loading-box">
           <div class="spinner"></div>
-          <span>Loading api/v1/interfaces.json &amp; api/v1/vtables.json&hellip;</span>
+          <span>Loading api/v1/interfaces.json &amp; api/v1/vtables/index.json&hellip;</span>
         </div>
       </div>`;
   }
@@ -144,7 +209,7 @@
         <div class="page-head">
           <div>
             <h1>Interfaces &amp; VTables</h1>
-            <p>Exported Source 2 <code>CreateInterface</code> factory tokens and virtual method table layouts.</p>
+            <p>Exported Source 2 <code>CreateInterface</code> factory tokens and full RTTI virtual method table layouts.</p>
           </div>
         </div>
         <div class="sx-error-card">
@@ -167,15 +232,17 @@
 
     const totalIfaces = state.ifData?.count ?? (state.ifData?.interfaces?.length || 0);
     const totalMods = state.ifData?.binaries_count ?? state.ifBinaries.length;
-    const totalVts = state.vtData?.count ?? (state.vtData?.vtables?.length || 0);
-    const buildId = state.ifData?.build_id || state.vtData?.build_id || '';
+    const totalVts = state.vtIndex?.total_vtables ?? (state.curatedVtData?.count || 0);
+    const totalVtSlots = state.vtIndex?.total_slots ?? 0;
+    const vtModCount = state.vtIndex?.modules?.length || 0;
+    const buildId = state.vtIndex?.build_id || state.ifData?.build_id || '';
 
     root.innerHTML = `
       <div class="container">
         <div class="page-head">
           <div>
             <h1>Interfaces &amp; VTables</h1>
-            <p>Exported <code>CreateInterface</code> factory tokens across CS2 DLLs and resolved virtual method table slot layouts${buildId ? ` (Build ${esc(buildId)})` : ''}.</p>
+            <p>Exported <code>CreateInterface</code> factory tokens across CS2 DLLs and MSVC x64 RTTI virtual method tables${buildId ? ` (Build ${esc(buildId)})` : ''}.</p>
           </div>
           <div class="sx-segmented" role="tablist" aria-label="Explorer mode">
             <button type="button" role="tab" class="${state.mode === 'interfaces' ? 'active' : ''}" data-ix-mode="interfaces" aria-selected="${state.mode === 'interfaces'}">Interfaces</button>
@@ -187,22 +254,22 @@
           <div class="stat-card">
             <div class="stat-label">Interface Tokens</div>
             <div class="stat-val">${esc(totalIfaces.toLocaleString())}</div>
-            <div class="stat-sub">CreateInterface registry</div>
+            <div class="stat-sub">${esc(totalMods)} DLLs with exported tokens</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Modules</div>
-            <div class="stat-val">${esc(totalMods)}</div>
-            <div class="stat-sub">DLLs with exported tokens</div>
+            <div class="stat-label">RTTI VTables</div>
+            <div class="stat-val">${esc(totalVts.toLocaleString())}</div>
+            <div class="stat-sub">${esc(vtModCount)} DLLs indexed</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">VTables</div>
-            <div class="stat-val">${esc(totalVts)}</div>
-            <div class="stat-sub">Resolved class dispatch tables</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Total Slots</div>
-            <div class="stat-val">${esc(state.totalVtSlots.toLocaleString())}</div>
+            <div class="stat-label">Total VTable Slots</div>
+            <div class="stat-val">${esc(totalVtSlots.toLocaleString())}</div>
             <div class="stat-sub">8 bytes per x64 entry</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Curated Overlays</div>
+            <div class="stat-val">${esc((state.curatedVtData?.vtables?.length || 0).toLocaleString())}</div>
+            <div class="stat-sub">Annotated key slot symbols</div>
           </div>
         </div>
 
@@ -361,39 +428,153 @@
     if (nextBtn) nextBtn.disabled = state.ifPage + 1 >= totalPages;
   }
 
-  // ---------- VTables View ----------
-  function getFilteredVTables() {
-    const list = state.vtData?.vtables || [];
-    const q = state.vtSearch.trim().toLowerCase();
-    const bin = state.vtBinary;
+  // ---------- VTables View (Sharded RTTI + Curated Overlay) ----------
+  function findCurated(binary, clsName, rvaHex) {
+    const modKey = String(binary || '').toLowerCase();
+    const clsKey = `${modKey}::${String(clsName || '').toLowerCase()}`;
+    if (state.curatedByModClass.has(clsKey)) return state.curatedByModClass.get(clsKey);
+    const rvaKey = `${modKey}::${String(rvaHex || '').toLowerCase()}`;
+    if (state.curatedByModRva.has(rvaKey)) return state.curatedByModRva.get(rvaKey);
+    return null;
+  }
 
-    const filtered = list.filter((vt) => {
-      if (bin !== 'all' && vt.binary !== bin) return false;
-      if (!q) return true;
-      const slotBlob = (vt.key_slots || []).map((s) => `${s.slot} ${s.name} ${s.rva} ${s.desc}`).join(' ');
-      return `${vt.class || ''} ${vt.binary || ''} ${vt.vtable_va || ''} ${vt.vtable_rva || ''} ${vt.description || ''} ${slotBlob}`
-        .toLowerCase()
-        .includes(q);
+  function normalizeShard(shard) {
+    const binary = shard.module || '';
+    const raw = shard.vtables || [];
+    return raw.map((row) => {
+      const clsName = row[0] || '';
+      const rvaHex = row[1] || '0x00000000';
+      const rvaInt = parseHexInt(rvaHex);
+      const slotCount = Number(row[2] || 0);
+      const bases = Array.isArray(row[3]) ? row[3] : [];
+      const slots = Array.isArray(row[4]) ? row[4] : [];
+      const curated = findCurated(binary, clsName, rvaHex);
+      return {
+        key: `${binary}:${rvaHex}`,
+        class: clsName,
+        binary,
+        vtable_rva: rvaHex,
+        vtable_rva_int: rvaInt,
+        vtable_va: formatVaFromRva(rvaInt),
+        total_slots: slotCount || slots.length,
+        bases,
+        slots,
+        curated: Boolean(curated),
+        description: curated?.description || '',
+        key_slots: curated?.key_slots || [],
+        _search: `${clsName} ${bases.join(' ')} ${rvaHex} ${curated?.description || ''} ${(curated?.key_slots || []).map((s) => `${s.name} ${s.desc}`).join(' ')}`.toLowerCase(),
+      };
     });
+  }
+
+  function getCuratedList() {
+    return (state.curatedVtData?.vtables || []).map((vt) => {
+      const rvaInt = parseHexInt(vt.vtable_rva);
+      return {
+        key: `curated:${vt.binary}:${vt.class}`,
+        class: vt.class || '',
+        binary: vt.binary || '',
+        vtable_rva: vt.vtable_rva || formatRva(rvaInt),
+        vtable_rva_int: rvaInt,
+        vtable_va: vt.vtable_va || formatVaFromRva(rvaInt),
+        total_slots: Number(vt.total_slots || 0),
+        bases: Array.isArray(vt.bases) ? vt.bases : [],
+        slots: null,
+        curated: true,
+        description: vt.description || '',
+        key_slots: vt.key_slots || [],
+        _search: `${vt.class || ''} ${vt.binary || ''} ${vt.vtable_rva || ''} ${vt.description || ''} ${(vt.key_slots || []).map((s) => `${s.name} ${s.desc}`).join(' ')}`.toLowerCase(),
+      };
+    });
+  }
+
+  async function ensureVtShard(slug) {
+    if (slug === CURATED_KEY) return getCuratedList();
+    if (state.vtShardCache[slug]) return state.vtShardCache[slug];
+
+    state.vtShardLoading = slug;
+    state.vtShardError = null;
+    paintVTablesList();
+
+    try {
+      const shard = await fetchJson(`api/v1/vtables/${slug}.json`);
+      const norm = normalizeShard(shard);
+      state.vtShardCache[slug] = norm;
+      state.vtShardLoading = null;
+      if (state.mode === 'vtables' && state.vtModule === slug) {
+        paintVTablesList();
+      }
+      return norm;
+    } catch (err) {
+      state.vtShardLoading = null;
+      state.vtShardError = err?.message || String(err);
+      if (state.mode === 'vtables' && state.vtModule === slug) {
+        paintVTablesList();
+      }
+      return [];
+    }
+  }
+
+  function getActiveVtList() {
+    if (state.vtModule === CURATED_KEY) return getCuratedList();
+    return state.vtShardCache[state.vtModule] || [];
+  }
+
+  function getFilteredVTables() {
+    const list = getActiveVtList();
+    const q = state.vtSearch.trim().toLowerCase();
+    const filtered = q ? list.filter((vt) => vt._search.includes(q)) : list.slice();
 
     filtered.sort((a, b) => {
-      if (state.vtSort === 'slots') return (b.total_slots ?? 0) - (a.total_slots ?? 0);
-      if (state.vtSort === 'binary') return `${a.binary}:${a.class}`.localeCompare(`${b.binary}:${b.class}`);
-      if (state.vtSort === 'rva') return parseInt(a.vtable_rva || '0', 16) - parseInt(b.vtable_rva || '0', 16);
-      return String(a.class || '').localeCompare(String(b.class || ''));
+      if (state.vtSort === 'slots') return b.total_slots - a.total_slots || a.class.localeCompare(b.class);
+      if (state.vtSort === 'rva') return a.vtable_rva_int - b.vtable_rva_int;
+      return a.class.localeCompare(b.class);
     });
 
     return filtered;
   }
 
-  function sortSlots(slots) {
+  function buildSlotRows(vt) {
+    const curatedMap = new Map();
+    for (const ks of vt.key_slots || []) {
+      curatedMap.set(Number(ks.slot), ks);
+    }
+
+    let rows = [];
+    if (vt.slots && vt.slots.length) {
+      rows = vt.slots.map((sRva, idx) => {
+        const ks = curatedMap.get(idx);
+        return {
+          slot: idx,
+          rvaInt: Number(sRva),
+          rva: formatRva(sRva),
+          va: formatVaFromRva(sRva),
+          name: ks?.name || '',
+          desc: ks?.desc || '',
+        };
+      });
+    } else if (vt.key_slots && vt.key_slots.length) {
+      rows = vt.key_slots.map((ks) => {
+        const rvaInt = parseHexInt(ks.rva);
+        return {
+          slot: Number(ks.slot ?? 0),
+          rvaInt,
+          rva: ks.rva || formatRva(rvaInt),
+          va: formatVaFromRva(rvaInt),
+          name: ks.name || '',
+          desc: ks.desc || '',
+        };
+      });
+    }
+
     const { col, dir } = state.vtSlotSort;
-    return slots.slice().sort((a, b) => {
-      if (col === 'name') return dir * String(a.name || '').localeCompare(String(b.name || ''));
-      if (col === 'rva') return dir * (parseInt(a.rva || '0', 16) - parseInt(b.rva || '0', 16));
-      if (col === 'desc') return dir * String(a.desc || '').localeCompare(String(b.desc || ''));
-      return dir * ((a.slot ?? 0) - (b.slot ?? 0));
+    rows.sort((a, b) => {
+      if (col === 'name') return dir * a.name.localeCompare(b.name);
+      if (col === 'rva') return dir * (a.rvaInt - b.rvaInt);
+      if (col === 'desc') return dir * a.desc.localeCompare(b.desc);
+      return dir * (a.slot - b.slot);
     });
+    return rows;
   }
 
   function sortIndicator(col) {
@@ -405,117 +586,210 @@
     const body = document.getElementById('ixBody');
     if (!body) return;
 
-    const binOpts = state.vtBinaries
-      .map((b) => `<option value="${esc(b)}" ${state.vtBinary === b ? 'selected' : ''}>${esc(b)}</option>`)
+    const mods = state.vtIndex?.modules || [];
+    const curatedCount = state.curatedVtData?.vtables?.length || 0;
+    const modOpts = mods
+      .map(
+        (m) =>
+          `<option value="${esc(m.slug)}" ${state.vtModule === m.slug ? 'selected' : ''}>${esc(m.name)} (${Number(m.count).toLocaleString()} vtables)</option>`
+      )
       .join('');
 
     body.innerHTML = `
       <div class="toolbar ix-toolbar">
-        <input id="ixVtSearch" class="input" placeholder="Search class name, slot symbol, RVA, or role..." value="${esc(state.vtSearch)}" autocomplete="off" />
-        <select id="ixVtBin" class="select" aria-label="Filter vtables by binary">
-          <option value="all" ${state.vtBinary === 'all' ? 'selected' : ''}>All modules (${state.vtBinaries.length})</option>
-          ${binOpts}
+        <input id="ixVtSearch" class="input" placeholder="Search class name, base class, RVA, or curated symbol..." value="${esc(state.vtSearch)}" autocomplete="off" />
+        <select id="ixVtMod" class="select" aria-label="Select module shard">
+          <option value="${CURATED_KEY}" ${state.vtModule === CURATED_KEY ? 'selected' : ''}>★ Curated Highlights (${curatedCount})</option>
+          ${modOpts}
         </select>
         <select id="ixVtSort" class="select" aria-label="Sort vtables">
           <option value="class" ${state.vtSort === 'class' ? 'selected' : ''}>Sort: Class A–Z</option>
           <option value="slots" ${state.vtSort === 'slots' ? 'selected' : ''}>Sort: Most Slots</option>
-          <option value="binary" ${state.vtSort === 'binary' ? 'selected' : ''}>Sort: Binary</option>
           <option value="rva" ${state.vtSort === 'rva' ? 'selected' : ''}>Sort: VTable RVA</option>
         </select>
       </div>
-      <div id="ixVtList" class="ix-vt-list"></div>`;
+      <div id="ixVtMeta" style="font-size:12px;color:var(--text-3);margin:-6px 0 12px;"></div>
+      <div id="ixVtList" class="ix-vt-list"></div>
+      <div class="pager" id="ixVtPager" style="display:none;">
+        <span id="ixVtPageMeta"></span>
+        <div style="display:flex;gap:8px;">
+          <button id="ixVtPrev" class="btn sm">Prev</button>
+          <button id="ixVtNext" class="btn sm">Next</button>
+        </div>
+      </div>`;
 
     document.getElementById('ixVtSearch')?.addEventListener('input', (e) => {
       state.vtSearch = e.target.value;
+      state.vtPage = 0;
       paintVTablesList();
     });
-    document.getElementById('ixVtBin')?.addEventListener('change', (e) => {
-      state.vtBinary = e.target.value;
-      paintVTablesList();
+    document.getElementById('ixVtMod')?.addEventListener('change', (e) => {
+      state.vtModule = e.target.value;
+      state.vtPage = 0;
+      ensureVtShard(state.vtModule).then(() => {
+        if (state.mode === 'vtables') paintVTablesList();
+      });
     });
     document.getElementById('ixVtSort')?.addEventListener('change', (e) => {
       state.vtSort = e.target.value;
+      state.vtPage = 0;
+      paintVTablesList();
+    });
+    document.getElementById('ixVtPrev')?.addEventListener('click', () => {
+      if (state.vtPage > 0) {
+        state.vtPage--;
+        paintVTablesList();
+      }
+    });
+    document.getElementById('ixVtNext')?.addEventListener('click', () => {
+      state.vtPage++;
       paintVTablesList();
     });
 
-    paintVTablesList();
+    if (state.vtModule !== CURATED_KEY && !state.vtShardCache[state.vtModule]) {
+      ensureVtShard(state.vtModule);
+    } else {
+      paintVTablesList();
+    }
   }
 
   function paintVTablesList() {
     const wrap = document.getElementById('ixVtList');
+    const meta = document.getElementById('ixVtMeta');
+    const pager = document.getElementById('ixVtPager');
+    const pageMeta = document.getElementById('ixVtPageMeta');
+    const prevBtn = document.getElementById('ixVtPrev');
+    const nextBtn = document.getElementById('ixVtNext');
     if (!wrap) return;
 
-    const list = getFilteredVTables();
-    if (!list.length) {
-      wrap.innerHTML = `<div class="loading-box" style="padding:36px;">No matching VTables found.</div>`;
+    if (state.vtShardLoading === state.vtModule) {
+      const modInfo = (state.vtIndex?.modules || []).find((m) => m.slug === state.vtModule);
+      wrap.innerHTML = `
+        <div class="loading-box" style="padding:40px;">
+          <div class="spinner"></div>
+          <span>Loading api/v1/vtables/${esc(state.vtModule)}.json${modInfo ? ` (${modInfo.size_kb} KB)` : ''}&hellip;</span>
+        </div>`;
+      if (meta) meta.textContent = '';
+      if (pager) pager.style.display = 'none';
       return;
     }
 
-    wrap.innerHTML = list
+    if (state.vtShardError) {
+      wrap.innerHTML = `<div class="loading-box" style="padding:36px;">Error loading shard: ${esc(state.vtShardError)}</div>`;
+      if (meta) meta.textContent = '';
+      if (pager) pager.style.display = 'none';
+      return;
+    }
+
+    const all = getFilteredVTables();
+    const totalPages = Math.max(1, Math.ceil(all.length / VT_PAGE_SIZE));
+    if (state.vtPage >= totalPages) state.vtPage = totalPages - 1;
+    const start = state.vtPage * VT_PAGE_SIZE;
+    const slice = all.slice(start, start + VT_PAGE_SIZE);
+
+    if (meta) {
+      const modInfo = (state.vtIndex?.modules || []).find((m) => m.slug === state.vtModule);
+      const label = state.vtModule === CURATED_KEY ? 'Curated Highlights' : (modInfo?.name || state.vtModule);
+      const extra = modInfo ? ` &middot; ${Number(modInfo.slots).toLocaleString()} total slots &middot; ${modInfo.size_kb} KB shard` : '';
+      meta.innerHTML = `<strong style="color:var(--text);">${esc(label)}</strong> &middot; ${all.length.toLocaleString()} matching vtable${all.length === 1 ? '' : 's'}${extra}`;
+    }
+
+    if (!slice.length) {
+      wrap.innerHTML = `<div class="loading-box" style="padding:36px;">No matching VTables found.</div>`;
+      if (pager) pager.style.display = 'none';
+      return;
+    }
+
+    wrap.innerHTML = slice
       .map((vt, idx) => {
-        const slots = sortSlots(vt.key_slots || []);
-        const totalSlots = vt.total_slots ?? 0;
-        const sizeBytes = totalSlots * 8;
-        const stub = buildVTableCppStub(vt);
-        return `
-          <article class="card ix-vt-card">
-            <div class="ix-vt-head">
-              <div class="ix-vt-title-group">
-                <div class="ix-vt-title-row">
-                  <h2 class="ix-vt-name mono">${esc(vt.class)}</h2>
-                  <span class="pill sky">${esc(vt.binary)}</span>
-                  <span class="pill amber">${esc(totalSlots)} slots &middot; ${esc(sizeBytes.toLocaleString())} B</span>
-                </div>
-                <div class="ix-vt-meta mono">
-                  <span>VA <strong style="color:var(--text);">${esc(vt.vtable_va)}</strong></span>
-                  <span>RVA <strong style="color:var(--text);">${esc(vt.vtable_rva)}</strong></span>
-                  <span>${slots.length} key slot${slots.length === 1 ? '' : 's'} mapped</span>
-                </div>
-                ${vt.description ? `<p class="card-desc ix-vt-desc">${esc(vt.description)}</p>` : ''}
-              </div>
-              <div class="ix-vt-actions">
-                <button type="button" class="btn sm" data-ix-vt-stub="${idx}">Copy C++ class</button>
-                <button type="button" class="btn sm" data-ix-copy="${esc(vt.vtable_va)}" data-ix-label="VTable VA copied">Copy VA</button>
-              </div>
-            </div>
-            <div class="table-wrap ix-vt-table-wrap">
+        const isExpanded = state.vtExpanded.has(vt.key) || state.vtModule === CURATED_KEY;
+        const sizeBytes = vt.total_slots * 8;
+        const baseChain = vt.bases.length ? vt.bases.slice(0, 4).join(' → ') + (vt.bases.length > 4 ? ` (+${vt.bases.length - 4})` : '') : '';
+
+        let slotHtml = '';
+        if (isExpanded) {
+          const rows = buildSlotRows(vt);
+          slotHtml = `
+            <div class="table-wrap ix-vt-table-wrap" style="margin-top:10px;">
               <table class="data-table ix-table">
                 <thead>
                   <tr>
                     <th class="ix-sortable" data-ix-sort-col="slot">Slot${sortIndicator('slot')}</th>
                     <th>Offset</th>
-                    <th class="ix-sortable" data-ix-sort-col="name">Symbol${sortIndicator('name')}</th>
                     <th class="ix-sortable" data-ix-sort-col="rva">RVA${sortIndicator('rva')}</th>
+                    <th>VA</th>
+                    <th class="ix-sortable" data-ix-sort-col="name">Symbol${sortIndicator('name')}</th>
                     <th class="ix-sortable" data-ix-sort-col="desc">Role${sortIndicator('desc')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${
-                    slots.length
-                      ? slots
+                    rows.length
+                      ? rows
                           .map(
-                            (s) => `
+                            (r) => `
                         <tr>
-                          <td class="mono-cell ix-slot-num">${esc(s.slot)}</td>
-                          <td class="mono-cell ix-offset">+${esc(hexOffset(s.slot))}</td>
-                          <td class="mono-cell ix-symbol">${esc(s.name)}</td>
-                          <td class="mono-cell">${esc(s.rva || '-')}</td>
-                          <td>${esc(s.desc || '')}</td>
+                          <td class="mono-cell ix-slot-num">${esc(r.slot)}</td>
+                          <td class="mono-cell ix-offset">+${esc(hexOffset(r.slot))}</td>
+                          <td class="mono-cell">${esc(r.rva)}</td>
+                          <td class="mono-cell ix-muted">${esc(r.va)}</td>
+                          <td class="mono-cell ix-symbol">${r.name ? esc(r.name) : '<span class="ix-muted">—</span>'}</td>
+                          <td>${esc(r.desc || '')}</td>
                         </tr>`
                           )
                           .join('')
-                      : `<tr><td colspan="5" class="sx-empty-cell">No key slots recorded.</td></tr>`
+                      : `<tr><td colspan="6" class="sx-empty-cell">No slots recorded.</td></tr>`
                   }
                 </tbody>
               </table>
+            </div>`;
+        }
+
+        return `
+          <article class="card ix-vt-card">
+            <div class="ix-vt-head">
+              <div class="ix-vt-title-group">
+                <div class="ix-vt-title-row">
+                  <h2 class="ix-vt-name mono" style="word-break:break-word;">${esc(vt.class)}</h2>
+                  <span class="pill sky">${esc(vt.binary)}</span>
+                  <span class="pill amber">${esc(vt.total_slots)} slots &middot; ${esc(sizeBytes.toLocaleString())} B</span>
+                  ${vt.curated ? `<span class="pill emerald">Curated</span>` : ''}
+                </div>
+                <div class="ix-vt-meta mono">
+                  <span>VA <strong style="color:var(--text);">${esc(vt.vtable_va)}</strong></span>
+                  <span>RVA <strong style="color:var(--text);">${esc(vt.vtable_rva)}</strong></span>
+                  ${vt.key_slots.length ? `<span>${vt.key_slots.length} curated symbol${vt.key_slots.length === 1 ? '' : 's'}</span>` : ''}
+                </div>
+                ${baseChain ? `<div class="mono" style="font-size:11px;color:var(--text-3);margin-top:4px;word-break:break-word;">Inherits: ${esc(baseChain)}</div>` : ''}
+                ${vt.description ? `<p class="card-desc ix-vt-desc">${esc(vt.description)}</p>` : ''}
+              </div>
+              <div class="ix-vt-actions">
+                <button type="button" class="btn sm ${isExpanded ? 'primary' : ''}" data-ix-vt-toggle="${idx}">${isExpanded ? 'Hide Slots' : `Show Slots (${vt.total_slots})`}</button>
+                <button type="button" class="btn sm" data-ix-vt-stub="${idx}">Copy C++ class</button>
+                <button type="button" class="btn sm" data-ix-copy="${esc(vt.vtable_va)}" data-ix-label="VTable VA copied">Copy VA</button>
+              </div>
             </div>
+            ${slotHtml}
           </article>`;
       })
       .join('');
 
+    wrap.querySelectorAll('[data-ix-vt-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const vt = slice[Number(btn.dataset.ixVtToggle)];
+        if (!vt) return;
+        if (state.vtExpanded.has(vt.key)) {
+          state.vtExpanded.delete(vt.key);
+        } else {
+          state.vtExpanded.add(vt.key);
+        }
+        paintVTablesList();
+      });
+    });
+
     wrap.querySelectorAll('[data-ix-vt-stub]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const vt = list[Number(btn.dataset.ixVtStub)];
+        const vt = slice[Number(btn.dataset.ixVtStub)];
         if (vt) copyText(buildVTableCppStub(vt), `${vt.class} C++ stub copied`);
       });
     });
@@ -537,6 +811,13 @@
         paintVTablesList();
       });
     });
+
+    if (pager && pageMeta) {
+      pager.style.display = totalPages > 1 ? 'flex' : 'none';
+      pageMeta.textContent = `Showing ${start + 1}–${Math.min(start + VT_PAGE_SIZE, all.length)} of ${all.length.toLocaleString()} vtables (page ${state.vtPage + 1}/${totalPages})`;
+    }
+    if (prevBtn) prevBtn.disabled = state.vtPage <= 0;
+    if (nextBtn) nextBtn.disabled = state.vtPage + 1 >= totalPages;
   }
 
   // ---------- Public API ----------
@@ -548,13 +829,36 @@
     renderLoading();
 
     try {
-      const [ifJson, vtJson] = await Promise.all([
+      const [ifJson, curatedJson, vtIndexJson] = await Promise.all([
         fetchJson('api/v1/interfaces.json'),
-        fetchJson('api/v1/vtables.json'),
+        fetchJson('api/v1/vtables.json').catch(() => ({ vtables: [] })),
+        fetchJson('api/v1/vtables/index.json'),
       ]);
 
       state.ifData = ifJson || { interfaces: [] };
-      state.vtData = vtJson || { vtables: [] };
+      state.curatedVtData = curatedJson || { vtables: [] };
+      state.vtIndex = vtIndexJson || { total_vtables: 0, total_slots: 0, modules: [] };
+
+      // Build curated overlay lookup maps
+      state.curatedByModClass.clear();
+      state.curatedByModRva.clear();
+      for (const vt of state.curatedVtData.vtables || []) {
+        const bin = String(vt.binary || '').toLowerCase();
+        const cls = String(vt.class || '').toLowerCase();
+        const rva = String(vt.vtable_rva || '').toLowerCase();
+        if (bin && cls) state.curatedByModClass.set(`${bin}::${cls}`, vt);
+        if (bin && rva) state.curatedByModRva.set(`${bin}::${rva}`, vt);
+      }
+
+      // Default VTable module to client.dll if present, else first module
+      const mods = state.vtIndex.modules || [];
+      if (mods.some((m) => m.slug === 'client')) {
+        state.vtModule = 'client';
+      } else if (mods.length) {
+        state.vtModule = mods[0].slug;
+      } else {
+        state.vtModule = CURATED_KEY;
+      }
 
       const counts = {};
       for (const it of state.ifData.interfaces || []) {
@@ -563,15 +867,6 @@
       }
       state.ifCounts = counts;
       state.ifBinaries = Object.keys(counts).sort((a, b) => a.localeCompare(b));
-
-      const vtBins = new Set();
-      let totalSlots = 0;
-      for (const vt of state.vtData.vtables || []) {
-        if (vt.binary) vtBins.add(vt.binary);
-        totalSlots += Number(vt.total_slots || 0);
-      }
-      state.vtBinaries = Array.from(vtBins).sort((a, b) => a.localeCompare(b));
-      state.totalVtSlots = totalSlots;
 
       state.initialized = true;
       state.loading = false;
