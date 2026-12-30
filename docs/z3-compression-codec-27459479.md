@@ -123,14 +123,16 @@ In two call sites referencing the `CCompressZ3::CompressFrame(), ...\src\tier0\k
 
 ### 5. `materialsystem2.dll` — `VCS3` Shader Loader & `CVfxStaticComboData::Decompress`
 
-- **VCS3 Resource Reader (`FUN_1800b7510` @ `0x1800b7510`):**
-  - Checks `*(short *)(hdr + 4) == 0x0c` (12) and `*(ushort *)(hdr + 6) == 0x48` (72).
-  - Locates the `0x41544144` (`"DATA"`) block via `FUN_180084fe0` and reads it into the output `CUtlBuffer`.
+- **`CVfx::ParseResourceFileHeader` (`0x1800b7510`, assert string @ `0x1800fd890`):**
+  - Checks `*(int16_t *)(hdr + 4) == 0x0c` (12; else logs `"\nVCS file format is invalid for %s\n"` @ `0x1800fd838`) and `*(uint16_t *)(hdr + 6) == 0x48` (72; else logs `"\nVCS file version is %d instead of %d for %s\n"` @ `0x1800fd860`).
+  - Locates the `0x41544144` (`"DATA"`) block via `FUN_180084fe0` (`0x180084fe0`), which walks `block_count` (`hdr + 0x0c`) 12-byte entries (`fourcc`, `rel_offset` relative to the `rel_offset` field itself, `block_size`) starting at `(hdr + 8) + *(int32_t *)(hdr + 8)`.
+  - Optionally writes `*(uint32_t *)hdr` (`file_size`) to `param_6`, seeks the input `CUtlBuffer` to `(block_ptr - hdr)`, and reads `block_size` bytes into the output `CUtlBuffer`.
   - On missing `DATA` block, logs `"VCS3 %s Load Failure: Could not find DATA block\n"` (`0x1800fd8b0`).
 - **`CVfx::CreateFromVcs` (`0x1800a7880`–`0x1800a9114`):**
-  - Calls `FUN_1800b7510` at `0x1800a8446` to extract the `VCS3` `DATA` block.
+  - Calls `CVfx::ParseResourceFileHeader` (`0x1800b7510`) at `0x1800a8441` (`TEST AL, AL` at `0x1800a8446`) to extract the `VCS3` `DATA` block.
   - Logs `"CVfx::CreateFromVcs(8308): VCS3 %s Load Failure: %s\n"` (`0x1800fd9a8`, call site `0x1800a8c7f`), `"CVfx::CreateFromVcs(8321): VCS3 %s Load Failure: %s\n"` (`0x1800fd9e0`, call site `0x1800a8e7f`), and `"CVfx::CreateFromVcs(8350): VCS %s Unserialize hit EOF\n"` (`0x1800fda18`, call site `0x1800a8d8d`).
-- **`CVfxStaticComboData::Decompress` (`FUN_1800aaaf0` @ `0x1800aaaf0`):**
+- **`CVfxStaticComboData::Decompress` (`0x1800aaaf0`, assert string @ `0x1800fbf20`):**
+  - Reads three 32-bit integers via `FUN_18009e820` (`0x18009e820`, `CUtlBuffer::GetInt32` supporting LE/byte-swapped binary and text modes): `negated_mode`, `uncompressed_size`, `compressed_size`.
   - Dispatches on negated 32-bit compression mode (`mode = -header_int32`):
     - `1`: Uncompressed raw copy
     - `2`: `V_ZSTD_decompress`
@@ -139,9 +141,9 @@ In two call sites referencing the `CCompressZ3::CompressFrame(), ...\src\tier0\k
     - **`6`, `7` (new `z3` modes):** Uses two lazily initialized embedded `Z3D2` dictionaries via `V_z3_create_ddict` and `V_z3_get_dict_id`:
       - Mode `6`: `.rdata` @ `0x18011f050`, size `0xff61` (`65,377` B), magic `"Z3D2"`, `dict_id = 0xe60c546c` (`3859567724`).
       - Mode `7`: `.rdata` @ `0x18012efc0`, size `0xff55` (`65,365` B), magic `"Z3D2"`, `dict_id = 0xc832b0cc` (`3358765260`).
-  - Before decompressing, verifies **both** `V_z3_get_frame_content_size(src, src_size) == expected_size` and `V_z3_get_dict_id_from_frame(src, src_size) == expected_dict_id` (logs `"Error decompressing static combo data (meta)\n"` on mismatch).
+  - Before decompressing, verifies **both** `V_z3_get_frame_content_size(src, src_size) == expected_size` and `V_z3_get_dict_id_from_frame(src, src_size) == expected_dict_id` (logs `"Error decompressing static combo data (meta)\n"` @ `0x1800fbf40` on mismatch).
   - Reserves output buffer capacity, fetches the thread-local decompression context via `V_z3_get_thread_dctx()`, and invokes `V_z3_decompress_using_ddict(dctx, dst, expected_size, src, src_size, ddict)`.
-  - Verifies the returned byte count equals `expected_size` (logs `"Error decompressing static combo data (%i)\n"` on failure).
+  - Verifies the returned byte count equals `expected_size` (logs `"Error decompressing static combo data (%i)\n"` @ `0x1800fbf70` on failure).
 
 ## Frame/Block Decoder & `z3text`/`z3const` Specification (`tier0.dll`)
 
@@ -188,12 +190,19 @@ Directly verified from Ghidra decompilation/disassembly in `/2026-12-16_27459479
 - **11-bit Lookup Table Entry Layout (`uint16_t[2048]`, `0x1000` B per table):** low byte `entry & 0xff` = `codelen` (`1..11`), high byte `entry >> 8` = `symbol` (`0..255`).
 - **`0x1803f9400` Identification:** Verified to be a standard **11-bit bit-reversal table** (`uint16_t kBitRev11[2048]`, first 8 entries: `0x0000, 0x0400, 0x0200, 0x0600, 0x0100, 0x0500, 0x0300, 0x0700`).
 
+### Compressed Block Reconstruction Glue (`FUN_180276f70`, `tier0.dll`)
+
+- **Sub-Stream Cursor Advance (`FUN_180274fe0` @ `0x180274fe0`):** advances `src_ptr` by `last_consumed`, resets `last_consumed = 0`, computes `remaining = src_end - src_ptr`, and when block header flag `0x20` (`extra_flag`) is set, reads an unsigned LEB128 sub-stream byte length bounded by `remaining`.
+- **Reverse Table Lookup Expander (`FUN_18027b6f0` @ `0x18027b6f0`):** expands decoded byte symbols in-place into `uint32_t` (`param_3 == 2`) or `uint16_t` (`param_3 != 2`) entries using lookup table `0x1803f86f0` (stride `0x400` per mode above `2`).
+- **Execution Sequence:** `FUN_180276f70` decodes the command stream (`FUN_180275240`, alphabet `0x100`), extra literal-length / match-length / offset streams (`FUN_180275240` + `FUN_18027cd80` + `FUN_180274240` / `FUN_180244df0`..`FUN_180243ff0`), expands commands via `FUN_18027b410`, decodes literals (`FUN_180275240`), and dispatches LZ sequence reconstruction to the 4 baseline `z3text` kernels (`0x1803e9d8e`, `0x1803e9fe9`, `0x1803ea380`, `0x1803ea669`) or C helpers (`0x18022fce0`, `0x18022f4d0`, `0x18022f8b0`, `0x18022ef40`, `0x18022ec10`, `0x18022e7e0`).
+
 ### New PE Sections
 - **`z3text`** (`0x1803e5000 - 0x1803eabff`, `0x5c00` B): 16 hand-written SIMD/BMI2 assembly kernels (8 multi-stream bitstream decoders + 4 AVX2 block decoders + 4 baseline SSE/SSSE3 block decoders) plus trailing stub at `0x1803eab50`.
 - **`z3const`** (`0x180519000 - 0x18051c3ff`, `0x3400` B): `PSHUFB` permutation/compaction masks, 5-slot repeat-offset LRU rotation tables, and 4-byte lane right-shift insertion masks.
 
 ### Clean-Room Verification
-- Implemented in [`../game/tier0/z3_codec.hpp`](../game/tier0/z3_codec.hpp): `Z3BitRev11`, `BuildZ3FlatHuffmanTable`, `ValidateZ3CodeLengths`, `BuildZ3HuffmanTable`, `DecodeZ3CodeLengthsBitmap`, `DecodeZ3CodeLengthsHuffman`.
+- Implemented in [`../game/tier0/z3_codec.hpp`](../game/tier0/z3_codec.hpp): `Z3BitRev11`, `BuildZ3FlatHuffmanTable`, `ValidateZ3CodeLengths`, `BuildZ3HuffmanTable`, `DecodeZ3CodeLengthsBitmap`, `DecodeZ3CodeLengthsHuffman`, `AdvanceZ3SubStream`, `DecodeZ3HuffmanSymbol`, `DecodeZ3EntropyStream`, `ReconstructZ3Block`.
+- Implemented in [`../game/materialsystem2/vcs3_loader.hpp`](../game/materialsystem2/vcs3_loader.hpp): `ParseVcs3ResourceHeader`, `FindVcs3BlockByFourCC`, `ParseVcs3DataBlock`, `ParseVcs3StaticComboHeader`, `ValidateVcs3Z3ComboMetadata`, `DecompressVcs3Z3StaticCombo`, `DecompressVcs3UncompressedCombo`.
 - Unit tests in [`../tests/test_z3_codec.cpp`](../tests/test_z3_codec.cpp) pass under MSVC x64 (`/O2 /std:c++20 /EHsc /W4 /WX`), including both real embedded `Z3D2` dictionaries in `materialsystem2.dll`.
 
 > See also: [`z3-kv3-integration-27459479.md`](./z3-kv3-integration-27459479.md) for KV3 v5 encoding GUID & threshold details.

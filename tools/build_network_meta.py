@@ -15,11 +15,20 @@ Strict binary provenance (CS2 Build 27459479, x64 PE64 static analysis only):
         AddStringToVector(CUtlVector<CUtlString>*, const char* str)  @ 0x18017f670
 
   Verified NetworkFieldDescriptor struct writes (returned in rax / saved in rbx):
-    +0x68: const char*              serializer      (MNetworkSerializer)
-    +0x70: const char*              encoder         (MNetworkEncoder)
-    +0x98: uint8_t                  priority        (MNetworkPriority)
-    +0xa8: CUtlVector<CUtlString>   user_groups     (MNetworkUserGroup)
+    +0x68: const char*              serializer       (MNetworkSerializer)
+    +0x70: const char*              encoder          (MNetworkEncoder)
+    +0x98: uint8_t                  priority         (MNetworkPriority)
+    +0xa8: CUtlVector<CUtlString>   user_groups      (MNetworkUserGroup)
     +0xc0: CUtlVector<CUtlString>   change_callbacks (MNetworkChangeCallback)
+
+  Verified SetQuantize helper writes:
+    - client.dll @ 0x180305d40
+    - server.dll @ 0x1802190b0
+    +0xf0: uint32_t                 bit_count        (MNetworkBitCount)
+    +0xf4: uint32_t                 encode_flags     (MNetworkEncodeFlags)
+    +0xfc: float                    min_value        (MNetworkMinValue)
+    +0x100: float                   max_value        (MNetworkMaxValue)
+    +0x108: uint8_t                 has_range        (bool dl arg)
 
   Class mapping is joined strictly against docs/api/v1/schemas/<mod>.json
   (declared fields first, then inheritance-chain fallback). Ambiguous globals
@@ -51,6 +60,7 @@ TARGETS = [
         "schema_json": "client.json",
         "get_field_desc_va": 0x1801C8460,
         "add_vec_str_va": 0x180180EC0,
+        "set_quantize_va": 0x180305D40,
     },
     {
         "module": "server",
@@ -58,6 +68,7 @@ TARGETS = [
         "schema_json": "server.json",
         "get_field_desc_va": 0x180186DA0,
         "add_vec_str_va": 0x18017F670,
+        "set_quantize_va": 0x1802190B0,
     },
 ]
 
@@ -162,10 +173,101 @@ def _last_lea_cstr(pe: PE64, buf: bytes, buf_base_va: int, pat: bytes) -> str:
     return ""
 
 
+def _clean_float(val: Optional[float]) -> Optional[float]:
+    if val is None:
+        return None
+    if not (-1e30 < val < 1e30):
+        return None
+    if val == 0.0:
+        return 0.0
+    r = round(val, 5)
+    return int(r) if r == int(r) and abs(r) < 1e9 else r
+
+
+def _decode_r8d(buf: bytes) -> Optional[int]:
+    hits = list(re.finditer(rb"\x41\xb8(.{4})", buf, re.DOTALL))
+    if hits:
+        return struct.unpack_from("<I", hits[-1].group(1), 0)[0]
+    if b"\x45\x33\xc0" in buf or b"\x45\x31\xc0" in buf:
+        return 0
+    return None
+
+
+def _decode_r9d(buf: bytes) -> Optional[int]:
+    best_pos = -1
+    best_val: Optional[int] = None
+    for m in re.finditer(rb"\x41\xb9(.{4})", buf, re.DOTALL):
+        if m.start() > best_pos:
+            best_pos = m.start()
+            best_val = struct.unpack_from("<I", m.group(1), 0)[0]
+    for m in re.finditer(rb"\x45\x33\xc9", buf):
+        if m.start() > best_pos:
+            best_pos = m.start()
+            best_val = 0
+    return best_val
+
+
+def _decode_xmm_stack(pe: PE64, buf: bytes, base_va: int, stack_off: int) -> Optional[float]:
+    pat = rb"\xf3\x0f\x11([\x44\x4c\x54\x5c\x64\x6c\x74\x7c])\x24" + re.escape(bytes([stack_off]))
+    hits = list(re.finditer(pat, buf))
+    if not hits:
+        return None
+    m = hits[-1]
+    xmm_idx = (m.group(1)[0] - 0x44) >> 3
+    prefix = buf[: m.start()]
+    best_pos = -1
+    best_val: Optional[float] = None
+    modrm_movss = 0x05 + (xmm_idx << 3)
+    for mm in re.finditer(rb"\xf3\x0f\x10" + re.escape(bytes([modrm_movss])) + rb"(.{4})", prefix, re.DOTALL):
+        if mm.start() > best_pos:
+            disp = struct.unpack_from("<i", mm.group(1), 0)[0]
+            target_va = base_va + mm.start() + 8 + disp
+            off = pe.va_to_off(target_va)
+            if off is not None and off + 4 <= pe.size:
+                best_val = struct.unpack_from("<f", pe.data, off)[0]
+                best_pos = mm.start()
+    modrm_xorps = 0xC0 + (xmm_idx * 9)
+    for mm in re.finditer(rb"\x0f\x57" + re.escape(bytes([modrm_xorps])), prefix):
+        if mm.start() > best_pos:
+            best_val = 0.0
+            best_pos = mm.start()
+    return best_val
+
+
+def _collect_global_class_hints(
+    pe: PE64,
+    t_bytes: bytes,
+    t_rva: int,
+    t_base_va: int,
+    g_va: int,
+    candidates: Set[str],
+) -> Set[str]:
+    g_rva = g_va - pe.image_base
+    found: Set[str] = set()
+    for m in re.finditer(rb"\x48\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]", t_bytes):
+        mp = m.start()
+        if mp + 7 <= len(t_bytes):
+            disp = struct.unpack_from("<i", t_bytes, mp + 3)[0]
+            if t_rva + mp + 7 + disp == g_rva:
+                lo = max(0, mp - 0x80)
+                hi = min(len(t_bytes), mp + 0x100)
+                win = t_bytes[lo:hi]
+                win_va = t_base_va + lo
+                for lm in re.finditer(rb"(?:\x48|\x4c)\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]", win):
+                    lp = lm.start()
+                    if lp + 7 <= len(win):
+                        ldisp = struct.unpack_from("<i", win, lp + 3)[0]
+                        s = pe.read_cstr(win_va + lp + 7 + ldisp, 128)
+                        if s in candidates:
+                            found.add(s)
+    return found
+
+
 def _resolve_global_to_class(
     fnames: Set[str],
     declared_by_field: Dict[str, Set[str]],
     classes: Dict[str, Any],
+    candidates_out: Optional[List[Set[str]]] = None,
 ) -> Optional[str]:
     if not fnames:
         return None
@@ -177,8 +279,8 @@ def _resolve_global_to_class(
         if len(inter) == 1:
             return next(iter(inter))
         if len(inter) > 1:
-            # Prefer class whose declared field list has the highest fraction matching
-            # only if strictly unique
+            if candidates_out is not None:
+                candidates_out.append(inter)
             return None
 
     # 2. Fallback: allow base-class inherited fields (walk up to 8 ancestors)
@@ -227,6 +329,7 @@ def extract_module(archive_dir: Path, cfg: Dict[str, Any]) -> Tuple[Dict[str, Di
 
     get_rva = cfg["get_field_desc_va"] - pe.image_base
     add_rva = cfg["add_vec_str_va"] - pe.image_base
+    setq_rva = cfg["set_quantize_va"] - pe.image_base
 
     # Locate all direct rel32 calls to GetOrCreateFieldDesc
     calls: List[Tuple[int, int]] = []
@@ -309,6 +412,33 @@ def extract_module(archive_dir: Path, cfg: Dict[str, Any]) -> Tuple[Dict[str, Di
                         if s not in lst:
                             lst.append(s)
 
+        # 4. SetQuantize: bit_count (+0xf0), encode_flags (+0xf4), min (+0xfc), max (+0x100)
+        for m in re.finditer(rb"\xe8", wa):
+            mp = m.start()
+            if mp + 5 <= len(wa):
+                cdisp = struct.unpack_from("<i", wa, mp + 1)[0]
+                if t_rva + (p + 5) + mp + 5 + cdisp == setq_rva:
+                    sub = wa[:mp]
+                    bc = _decode_r8d(sub)
+                    if bc is None:
+                        bc = _decode_r8d(wb)
+                    ef = _decode_r9d(sub)
+                    if ef is None:
+                        ef = _decode_r9d(wb)
+                    ctx_start = max(0, p - 0x240)
+                    ctx = t_bytes[ctx_start : p + 5 + mp]
+                    ctx_base = pe.image_base + t_rva + ctx_start
+                    mn = _clean_float(_decode_xmm_stack(pe, ctx, ctx_base, 0x20))
+                    mx = _clean_float(_decode_xmm_stack(pe, ctx, ctx_base, 0x28))
+                    if bc is not None and 0 < bc <= 64:
+                        entry["bc"] = bc
+                    if ef is not None:
+                        entry["ef"] = ef
+                    if mn is not None:
+                        entry["min"] = mn
+                    if mx is not None:
+                        entry["max"] = mx
+
     # Map globals -> exact schema class names
     out_classes: Dict[str, Dict[str, Any]] = {}
     stats = {
@@ -317,6 +447,7 @@ def extract_module(archive_dir: Path, cfg: Dict[str, Any]) -> Tuple[Dict[str, Di
         "globals_total": len(by_global),
         "globals_matched": 0,
         "globals_unmatched": 0,
+        "globals_empty": 0,
         "classes": 0,
         "fields": 0,
         "ser": 0,
@@ -324,34 +455,64 @@ def extract_module(archive_dir: Path, cfg: Dict[str, Any]) -> Tuple[Dict[str, Di
         "p": 0,
         "ug": 0,
         "cb": 0,
+        "q": 0,
     }
 
-    for _g_va, fdict in by_global.items():
-        # Filter out fields that ended up empty
-        clean_fields = {fn: meta for fn, meta in fdict.items() if meta}
-        if not clean_fields:
-            continue
-        cls_name = _resolve_global_to_class(set(fdict.keys()), declared_by_field, classes)
-        if not cls_name:
-            stats["globals_unmatched"] += 1
-            continue
-        stats["globals_matched"] += 1
+    pending_ambig: List[Tuple[int, Dict[str, Dict[str, Any]], Set[str]]] = []
+    claimed_classes: Set[str] = set()
+
+    def _merge_class(cls_name: str, clean_fields: Dict[str, Dict[str, Any]]) -> None:
         dst = out_classes.setdefault(cls_name, {})
         for fn, meta in sorted(clean_fields.items()):
-            # Merge if the same class was split across multiple globals (unlikely)
             cur = dst.setdefault(fn, {})
-            if "ser" in meta and "ser" not in cur:
-                cur["ser"] = meta["ser"]
-            if "enc" in meta and "enc" not in cur:
-                cur["enc"] = meta["enc"]
-            if "p" in meta and "p" not in cur:
-                cur["p"] = meta["p"]
+            for skey in ("ser", "enc", "p", "bc", "ef", "min", "max"):
+                if skey in meta and skey not in cur:
+                    cur[skey] = meta[skey]
             for list_key in ("ug", "cb"):
                 if list_key in meta:
                     lst = cur.setdefault(list_key, [])
                     for item in meta[list_key]:
                         if item not in lst:
                             lst.append(item)
+
+    # Pass 1: exact unique matches
+    for g_va, fdict in sorted(by_global.items()):
+        clean_fields = {fn: meta for fn, meta in fdict.items() if meta}
+        if not clean_fields:
+            stats["globals_empty"] += 1
+            continue
+        cands_out: List[Set[str]] = []
+        cls_name = _resolve_global_to_class(set(fdict.keys()), declared_by_field, classes, cands_out)
+        if cls_name:
+            stats["globals_matched"] += 1
+            claimed_classes.add(cls_name)
+            _merge_class(cls_name, clean_fields)
+        elif cands_out:
+            hints = _collect_global_class_hints(pe, t_bytes, t_rva, t_base_va, g_va, cands_out[0])
+            pending_ambig.append((g_va, clean_fields, hints))
+        else:
+            stats["globals_unmatched"] += 1
+
+    # Pass 2: resolve ambiguous globals via verified XREF class-name string hints
+    # (peel strictly-unique hints first, then remaining unclaimed hint)
+    unresolved_ambig = list(pending_ambig)
+    while unresolved_ambig:
+        progressed = False
+        next_round: List[Tuple[int, Dict[str, Dict[str, Any]], Set[str]]] = []
+        for g_va, clean_fields, hints in unresolved_ambig:
+            avail = hints - claimed_classes
+            if len(avail) == 1:
+                cls_name = next(iter(avail))
+                stats["globals_matched"] += 1
+                claimed_classes.add(cls_name)
+                _merge_class(cls_name, clean_fields)
+                progressed = True
+            else:
+                next_round.append((g_va, clean_fields, hints))
+        unresolved_ambig = next_round
+        if not progressed:
+            break
+    stats["globals_unmatched"] += len(unresolved_ambig)
 
     stats["classes"] = len(out_classes)
     for _cname, fdict in out_classes.items():
@@ -367,6 +528,8 @@ def extract_module(archive_dir: Path, cfg: Dict[str, Any]) -> Tuple[Dict[str, Di
                 stats["ug"] += len(meta["ug"])
             if "cb" in meta:
                 stats["cb"] += len(meta["cb"])
+            if "bc" in meta or "ef" in meta or "min" in meta or "max" in meta:
+                stats["q"] += 1
 
     # Sort classes alphabetically for deterministic output
     sorted_classes = {k: out_classes[k] for k in sorted(out_classes.keys())}
@@ -392,19 +555,20 @@ def main() -> int:
         provenance_out[cfg["dll"]] = {
             "get_field_desc_va": hex(cfg["get_field_desc_va"]),
             "add_vec_str_va": hex(cfg["add_vec_str_va"]),
+            "set_quantize_va": hex(cfg["set_quantize_va"]),
         }
         print(
             f"[{cfg['dll']}] calls={st['calls']} (unresolved={st['unresolved_calls']}) "
-            f"globals={st['globals_matched']}/{st['globals_total']} "
+            f"globals={st['globals_matched']}/{st['globals_total']} (empty={st['globals_empty']} unm={st['globals_unmatched']}) "
             f"classes={st['classes']} fields={st['fields']} "
-            f"ser={st['ser']} enc={st['enc']} p={st['p']} ug={st['ug']} cb={st['cb']}"
+            f"ser={st['ser']} enc={st['enc']} p={st['p']} ug={st['ug']} cb={st['cb']} q={st['q']}"
         )
-        for k in ("classes", "fields", "ser", "enc", "p", "ug", "cb"):
+        for k in ("classes", "fields", "ser", "enc", "p", "ug", "cb", "q"):
             total_stats[k] += st[k]
 
     payload = {
         "build_id": build_id,
-        "source": "client.dll & server.dll (inline NetworkFieldDescriptor overrides)",
+        "source": "client.dll & server.dll (inline NetworkFieldDescriptor & SetQuantize overrides)",
         "provenance": provenance_out,
         "stats": {
             "classes": total_stats["classes"],
@@ -414,6 +578,7 @@ def main() -> int:
             "priorities": total_stats["p"],
             "user_groups": total_stats["ug"],
             "callbacks": total_stats["cb"],
+            "quantized": total_stats["q"],
         },
         "modules": modules_out,
     }

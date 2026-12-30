@@ -992,6 +992,148 @@ inline void BuildZ3FlatHuffmanTable(std::span<uint16_t, kZ3HuffmanTableSize> tab
     return true;
 }
 
+// Advances a z3 sub-stream cursor by `last_consumed`, resets `last_consumed = 0`,
+// and optionally decodes a LEB128 sub-stream byte length when `has_length_prefix`
+// (block header flag 0x20) is set.
+// Provenance: tier0.dll @ 0x180274fe0 (FUN_180274fe0).
+[[nodiscard]] inline bool AdvanceZ3SubStream(const uint8_t*& ptr,
+                                             const uint8_t* end,
+                                             uint32_t& last_consumed,
+                                             bool has_length_prefix,
+                                             uint64_t& out_remaining) noexcept {
+    if (ptr == nullptr || end == nullptr || ptr > end) {
+        return false;
+    }
+    const size_t avail_before = static_cast<size_t>(end - ptr);
+    if (last_consumed > avail_before) {
+        return false;
+    }
+    ptr += last_consumed;
+    last_consumed = 0;
+    const size_t remaining = static_cast<size_t>(end - ptr);
+    out_remaining = static_cast<uint64_t>(remaining);
+    if (!has_length_prefix) {
+        return true;
+    }
+    size_t offset = 0;
+    uint64_t sub_len = 0;
+    if (!detail::ReadULEB128(ptr, remaining, offset, sub_len)) {
+        return false;
+    }
+    if (sub_len > static_cast<uint64_t>(remaining - offset)) {
+        return false;
+    }
+    ptr += offset;
+    out_remaining = sub_len;
+    return true;
+}
+
+// Decodes a single canonical Huffman symbol from `bs` using an 11-bit lookup table
+// with entry layout (symbol << 8) | codelen.
+// Provenance: tier0.dll @ 0x180275584..0x18027572d (table layout).
+[[nodiscard]] inline bool DecodeZ3HuffmanSymbol(
+    Z3BitStreamState& bs,
+    std::span<const uint16_t, kZ3HuffmanTableSize> table,
+    uint8_t& out_sym) noexcept {
+    if (bs.base == nullptr || bs.end < bs.base) {
+        return false;
+    }
+    const uint64_t total_bits = static_cast<uint64_t>(bs.end - bs.base) * 8ULL;
+    if (bs.bit_pos >= total_bits) {
+        return false;
+    }
+    const uint64_t rem_bits = total_bits - bs.bit_pos;
+    const uint32_t peek_bits = static_cast<uint32_t>(
+        rem_bits < kZ3HuffmanTableBits ? rem_bits : kZ3HuffmanTableBits);
+    Z3BitStreamState peek_state = bs;
+    uint64_t peek_val = 0;
+    if (!ReadZ3Bits(peek_state, peek_bits, peek_val)) {
+        return false;
+    }
+    const uint16_t entry = table[peek_val & (kZ3HuffmanTableSize - 1U)];
+    const uint32_t codelen = static_cast<uint32_t>(entry & 0x00ffU);
+    if (codelen == 0 || codelen > rem_bits) {
+        return false;
+    }
+    uint64_t dummy = 0;
+    if (!ReadZ3Bits(bs, codelen, dummy)) {
+        return false;
+    }
+    out_sym = static_cast<uint8_t>(entry >> 8);
+    return true;
+}
+
+// Decodes a z3 v0.9.0 entropy table header (2-bit mode) and emits `out.size()` symbols.
+// Provenance: tier0.dll @ 0x180275240 (FUN_180275240).
+//   mode 0 (Encoded): 1-bit selector (0 = meta-Huffman 0x18027d7d0, 1 = bitmap 0x18027d310)
+//   mode 1 (RLE):     ceil(log2(alphabet_size)) bits single symbol
+//   mode 2 (Repeat):  reuses `prev_table` when `has_prev_table` is true
+//   mode 3 (Flat):    uniform 8-bit Huffman table (requires alphabet_size == 256)
+[[nodiscard]] inline bool DecodeZ3EntropyStream(
+    Z3BitStreamState& bs,
+    uint32_t alphabet_size,
+    bool has_prev_table,
+    std::span<uint16_t, kZ3HuffmanTableSize> table,
+    std::span<uint8_t> out,
+    Z3EntropyMode& out_mode) noexcept {
+    if (alphabet_size == 0 || alphabet_size > 256) {
+        return false;
+    }
+    uint64_t raw_mode = 0;
+    if (!ReadZ3Bits(bs, 2, raw_mode)) {
+        return false;
+    }
+    const auto mode = static_cast<Z3EntropyMode>(raw_mode & 0x03U);
+    out_mode = mode;
+
+    if (mode == Z3EntropyMode::Rle) {
+        const uint32_t sym_bits = (alphabet_size <= 1U)
+                                      ? 0U
+                                      : static_cast<uint32_t>(std::bit_width(alphabet_size - 1U));
+        uint64_t sym = 0;
+        if (!ReadZ3Bits(bs, sym_bits, sym) || sym >= alphabet_size) {
+            return false;
+        }
+        std::fill(out.begin(), out.end(), static_cast<uint8_t>(sym));
+        return true;
+    }
+
+    if (mode == Z3EntropyMode::Repeat) {
+        if (!has_prev_table) {
+            return false;
+        }
+    } else if (mode == Z3EntropyMode::Flat) {
+        if (alphabet_size != 256U) {
+            return false;
+        }
+        BuildZ3FlatHuffmanTable(table);
+    } else {
+        uint64_t selector = 0;
+        if (!ReadZ3Bits(bs, 1, selector)) {
+            return false;
+        }
+        std::array<uint8_t, 256> lengths{};
+        const std::span<uint8_t> len_span(lengths.data(), alphabet_size);
+        int32_t max_sym = -1;
+        const bool ok = (selector != 0ULL)
+                            ? DecodeZ3CodeLengthsBitmap(bs, len_span, max_sym)
+                            : DecodeZ3CodeLengthsHuffman(bs, len_span, max_sym);
+        if (!ok || max_sym < 0) {
+            return false;
+        }
+        if (!BuildZ3HuffmanTable(len_span, table)) {
+            return false;
+        }
+    }
+
+    for (uint8_t& sym : out) {
+        if (!DecodeZ3HuffmanSymbol(bs, table, sym)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // Safely executes one z3 sequence: copies `lit_len` literals, then copies
 // `match_len` bytes from `dst_pos - match_offset` with overlapping RLE semantics.
 [[nodiscard]] inline bool ExecuteZ3Sequence(std::span<const uint8_t> literals,
@@ -1029,6 +1171,40 @@ inline void BuildZ3FlatHuffmanTable(std::span<uint16_t, kZ3HuffmanTableSize> tab
         }
         dst_pos += match_len;
     }
+    return true;
+}
+
+// Reconstructs a full z3 block output from decoded literals and expanded sequence arrays
+// (literal_lengths, match_lengths, match_offsets), copying any trailing literals.
+// Provenance: tier0.dll @ 0x180276f70 (block reconstruction dispatch).
+[[nodiscard]] inline bool ReconstructZ3Block(std::span<const uint8_t> literals,
+                                             std::span<const uint32_t> lit_lens,
+                                             std::span<const uint32_t> match_lens,
+                                             std::span<const uint32_t> match_offsets,
+                                             std::span<uint8_t> dst,
+                                             size_t& out_written) noexcept {
+    out_written = 0;
+    const size_t num_seqs = lit_lens.size();
+    if (match_lens.size() != num_seqs || match_offsets.size() != num_seqs) {
+        return false;
+    }
+    size_t lit_pos = 0;
+    size_t dst_pos = 0;
+    for (size_t i = 0; i < num_seqs; ++i) {
+        if (!ExecuteZ3Sequence(literals, lit_pos, dst, dst_pos,
+                               lit_lens[i], match_lens[i], match_offsets[i])) {
+            return false;
+        }
+    }
+    const size_t trailing = literals.size() - lit_pos;
+    if (trailing > dst.size() - dst_pos) {
+        return false;
+    }
+    if (trailing > 0) {
+        std::memcpy(dst.data() + dst_pos, literals.data() + lit_pos, trailing);
+        dst_pos += trailing;
+    }
+    out_written = dst_pos;
     return true;
 }
 

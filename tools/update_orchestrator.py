@@ -7,8 +7,9 @@ Unified automated pipeline for Source 2 CS2 binary updates:
   Stage 2: Binary Differential Analysis (PE headers, sections, exports, schemas)
   Stage 3: Canonical Function Signature Synchronization (42 SDK signatures)
   Stage 4: ConVar Discovery & Catalog Synchronization (data/convars.json)
-  Stage 5: Portal & Documentation Regeneration (docs-data.js & portal-data.js)
-  Stage 6: Discord Executive Briefing Generation (< 2,000 char clipboard markdown)
+  Stage 5: Portal & Documentation Regeneration (docs-data.js & docs/api/v1/)
+  Stage 6: Sharded Data Explorer Builders (schemas, diffs, entity IO, net meta, sigs)
+  Stage 7: Discord Executive Briefing Generation (< 2,000 char clipboard markdown)
 
 Usage:
   python tools/update_orchestrator.py [--baseline <VERSION>] [--target <VERSION>] [--update-db] [--output-briefing]
@@ -442,14 +443,11 @@ def stage_5_portal_regeneration() -> dict:
     else:
         print(f"[+] Bundled markdown documentation into docs/docs-data.js")
 
-    # 2. generate_portal_data.py
+    # 2. generate_portal_data.py (legacy monoliths gated OFF by default)
     p2 = subprocess.run([sys.executable, portal_data_script], capture_output=True, text=True, cwd=REPO_ROOT)
     if p2.returncode != 0:
-        print(f"[!] Warning: generate_portal_data.py failed with code {p2.returncode}: {p2.stderr}")
+        print(f"[!] Warning: generate_portal_data.py failed with code {p2.returncode}: {sanitize_path(p2.stderr)}")
     else:
-        portal_js = os.path.join(DOCS_DIR, "portal-data.js")
-        size_kb = os.path.getsize(portal_js) / 1024 if os.path.isfile(portal_js) else 0
-        print(f"[+] Generated docs/portal-data.js ({size_kb:,.1f} KB)")
         print(f"[+] Synchronized Static AI & Modding API (docs/api/v1/) and docs/llms.txt")
 
     t_portal = time.perf_counter() - t0
@@ -457,10 +455,91 @@ def stage_5_portal_regeneration() -> dict:
     return {"duration": t_portal}
 
 
-def stage_6_discord_briefing(baseline_meta: dict, target_meta: dict, diff_data: dict, sig_report: dict, cvar_summary: dict, output_briefing: bool, briefing_file: str = None) -> str:
-    """Stage 6: Discord Executive Briefing Generation (< 2,000 chars ready for clipboard paste)."""
+def stage_6_sharded_builders(baseline_meta: dict, target_meta: dict) -> dict:
+    """Stage 6: Run the 5 sharded data builders in dependency order."""
     print("\n" + "=" * 80)
-    print(" [STAGE 6] DISCORD EXECUTIVE BRIEFING GENERATION")
+    print(" [STAGE 6] SHARDED DATA EXPLORER BUILDERS")
+    print("=" * 80)
+
+    schemas_dir = os.path.join(DOCS_DIR, "api", "v1", "schemas")
+    sigs_out_dir = os.path.join(DOCS_DIR, "api", "v1", "sigs")
+    prev_schemas_json = os.path.join(baseline_meta["profile_dir"], "schemas.json")
+
+    sig_src = os.path.join(DOCS_DIR, "api", "v1", "signatures.json")
+    if not os.path.isfile(sig_src):
+        sig_src = SIGNATURES_FILE
+
+    steps = [
+        (
+            "build_schema_explorer.py",
+            [
+                sys.executable, os.path.join(TOOLS_DIR, "build_schema_explorer.py"),
+                "--archive", target_meta["archive_dir"],
+                "--build-id", target_meta["build_id"],
+                "--prev-profile", baseline_meta["profile_dir"],
+                "--prev-build-id", baseline_meta["build_id"],
+                "--docs-dir", DOCS_DIR,
+                "--out-dir", schemas_dir,
+            ],
+        ),
+        (
+            "build_schema_diffs.py",
+            [
+                sys.executable, os.path.join(TOOLS_DIR, "build_schema_diffs.py"),
+                "--prev", prev_schemas_json,
+                "--shards", schemas_dir,
+                "--out", os.path.join(schemas_dir, "diffs.json"),
+            ],
+        ),
+        (
+            "build_entity_io.py",
+            [
+                sys.executable, os.path.join(TOOLS_DIR, "build_entity_io.py"),
+                target_meta["archive_dir"],
+            ],
+        ),
+        (
+            "build_network_meta.py",
+            [
+                sys.executable, os.path.join(TOOLS_DIR, "build_network_meta.py"),
+                "--archive", target_meta["archive_dir"],
+                "--out", os.path.join(schemas_dir, "network_meta.json"),
+            ],
+        ),
+        (
+            "shard_signatures.py",
+            [
+                sys.executable, os.path.join(TOOLS_DIR, "shard_signatures.py"),
+                "--input", sig_src,
+                "--output", sigs_out_dir,
+            ],
+        ),
+    ]
+
+    t0 = time.perf_counter()
+    results = {}
+    for label, cmd in steps:
+        st0 = time.perf_counter()
+        proc = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO_ROOT)
+        dt = time.perf_counter() - st0
+        ok = proc.returncode == 0
+        results[label] = {"ok": ok, "returncode": proc.returncode, "duration": round(dt, 3)}
+        if ok:
+            print(f"[+] {label} completed in {dt:.3f}s")
+        else:
+            err_tail = sanitize_path((proc.stderr or proc.stdout).strip())
+            print(f"[!] Warning: {label} failed with code {proc.returncode} ({dt:.3f}s): {err_tail}")
+
+    total_dt = time.perf_counter() - t0
+    passed = sum(1 for r in results.values() if r["ok"])
+    print(f"[+] Sharded builders complete: {passed}/{len(steps)} succeeded in {total_dt:.3f}s")
+    return {"duration": total_dt, "steps": results}
+
+
+def stage_7_discord_briefing(baseline_meta: dict, target_meta: dict, diff_data: dict, sig_report: dict, cvar_summary: dict, output_briefing: bool, briefing_file: str = None) -> str:
+    """Stage 7: Discord Executive Briefing Generation (< 2,000 chars ready for clipboard paste)."""
+    print("\n" + "=" * 80)
+    print(" [STAGE 7] DISCORD EXECUTIVE BRIEFING GENERATION")
     print("=" * 80)
 
     s = diff_data.get("summary", {})
@@ -563,6 +642,7 @@ Examples:
     parser.add_argument("--output-briefing", action="store_true", help="Generate and print Discord-formatted executive briefing (< 2,000 chars)")
     parser.add_argument("--briefing-file", help="Custom output path for Discord briefing markdown file")
     parser.add_argument("--skip-portal", action="store_true", help="Skip regenerating web portal data bundle")
+    parser.add_argument("--skip-shards", action="store_true", help="Skip running the 5 sharded data explorer builders")
     parser.add_argument("--json", help="Export complete pipeline execution report to JSON")
 
     args = parser.parse_args()
@@ -593,8 +673,15 @@ Examples:
     else:
         print("\n[-] Skipping portal regeneration (--skip-portal flag specified)")
 
-    # Stage 6: Discord Briefing
-    briefing_md = stage_6_discord_briefing(
+    # Stage 6: Sharded Data Explorer Builders
+    shards_summary = {}
+    if not args.skip_shards:
+        shards_summary = stage_6_sharded_builders(baseline_meta, target_meta)
+    else:
+        print("\n[-] Skipping sharded data builders (--skip-shards flag specified)")
+
+    # Stage 7: Discord Briefing
+    briefing_md = stage_7_discord_briefing(
         baseline_meta, target_meta, diff_data, sig_report, cvar_summary,
         output_briefing=args.output_briefing,
         briefing_file=args.briefing_file
@@ -603,7 +690,7 @@ Examples:
     total_time = time.perf_counter() - overall_t0
 
     print("\n" + "=" * 80)
-    print(f" [PIPELINE COMPLETE] All 6 Stages Executed Successfully in {total_time:.3f}s")
+    print(f" [PIPELINE COMPLETE] All 7 Stages Executed Successfully in {total_time:.3f}s")
     print("=" * 80)
     print(f" • Baseline Version:  {baseline_meta['tag']}")
     print(f" • Target Version:    {target_meta['tag']}")

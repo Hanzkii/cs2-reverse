@@ -458,12 +458,36 @@
     return null;
   }
 
+  function hasNetworkMeta(item) {
+    if (!item || item.kind !== 'c') return false;
+    const mods = state.networkMeta?.modules;
+    if (!mods) return false;
+    return !!mods[normModKey(item.slug)]?.[item.name];
+  }
+
+  function countNetworkedClasses() {
+    const mods = state.networkMeta?.modules;
+    if (!mods) return 0;
+    let total = 0;
+    for (const it of state.items) {
+      if (it.kind === 'c' && mods[normModKey(it.slug)]?.[it.name]) total++;
+    }
+    return total;
+  }
+
   function renderNetMetaDetails(nm) {
     if (!nm) return '';
     const parts = [];
     if (nm.ser) parts.push(`<span class="sx-meta-tag" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.35);color:#6ee7b7;" title="MNetworkSerializer">serializer: ${esc(nm.ser)}</span>`);
     if (nm.enc) parts.push(`<span class="sx-meta-tag" style="background:rgba(56,189,248,0.12);border-color:rgba(56,189,248,0.35);color:#7dd3fc;" title="MNetworkEncoder">encoder: ${esc(nm.enc)}</span>`);
     if (nm.p !== undefined && nm.p !== null) parts.push(`<span class="sx-meta-tag" style="background:rgba(245,158,11,0.12);border-color:rgba(245,158,11,0.35);color:#fbbf24;" title="MNetworkPriority">priority: ${esc(nm.p)}</span>`);
+    if (nm.bc !== undefined && nm.bc !== null) parts.push(`<span class="sx-meta-tag" style="background:rgba(14,165,233,0.12);border-color:rgba(14,165,233,0.35);color:#7dd3fc;" title="MNetworkBitCount">bits: ${esc(nm.bc)}</span>`);
+    if (nm.ef !== undefined && nm.ef !== null && nm.ef !== 0) parts.push(`<span class="sx-meta-tag" style="background:rgba(99,102,241,0.12);border-color:rgba(99,102,241,0.35);color:#a5b4fc;" title="MNetworkEncodeFlags">encodeFlags: ${esc(nm.ef)}</span>`);
+    if (nm.min !== undefined || nm.max !== undefined) {
+      const lo = nm.min !== undefined ? nm.min : '−∞';
+      const hi = nm.max !== undefined ? nm.max : '+∞';
+      parts.push(`<span class="sx-meta-tag" style="background:rgba(20,184,166,0.12);border-color:rgba(20,184,166,0.35);color:#5eead4;" title="MNetworkMinValue / MNetworkMaxValue">range: [${esc(lo)}, ${esc(hi)}]</span>`);
+    }
     if (Array.isArray(nm.ug)) {
       for (const ug of nm.ug) {
         parts.push(`<span class="sx-meta-tag" style="background:rgba(167,139,250,0.12);border-color:rgba(167,139,250,0.35);color:#c4b5fd;" title="MNetworkUserGroup">group: ${esc(ug)}</span>`);
@@ -663,6 +687,7 @@
     if (filter === 'hasfields') return item.kind === 'c' && item.count > 0;
     if (filter === 'inherited') return item.kind === 'c' && item.count === 0 && !!item.base;
     if (filter === 'shifted') return item.kind === 'c' && !!getClassDiff(item.name, item.module);
+    if (filter === 'networked') return hasNetworkMeta(item);
     return true;
   }
 
@@ -1211,6 +1236,7 @@
       ['hasfields', 'Has Fields', fc.hasfields],
       ['inherited', 'Inherited Only', fc.inherited],
       ['shifted', 'Δ Shifts', Object.keys(state.diffs?.classes || {}).length],
+      ['networked', 'Networked', countNetworkedClasses()],
     ];
     wrap.innerHTML = defs.map(([id, label, count]) => `
       <button type="button" class="sx-pill ${state.filter === id ? 'active' : ''}" data-sx-filter="${id}">
@@ -2246,6 +2272,8 @@
         }
         if (!state.networkMetaLoaded) {
           loadNetworkMeta().then(() => {
+            renderFilterPills();
+            if (state.filter === 'networked') renderSidebarTree();
             if (state._activeDetail && state._activeDetail.kind === 'c') {
               renderClassDetail(state._activeDetail.data, state._activeDetail.idxItem, state._activeDetail.chain);
             }
