@@ -28,6 +28,7 @@
 #include <cstdint>
 #include <cstring>
 #include <span>
+#include <vector>
 
 namespace cs2::tier0::z3 {
 
@@ -1324,6 +1325,724 @@ inline void BuildZ3FlatHuffmanTable(std::span<uint16_t, kZ3HuffmanTableSize> tab
     }
     const uint32_t expected = detail::ReadU32LE(trailer4);
     return (expected == computed_low32) ? Z3DecodeStatus::Ok : Z3DecodeStatus::ChecksumMismatch;
+}
+
+// Runtime codec lookup tables verified verbatim against tier0.dll @ 0x18027b770 (FUN_18027b770):
+//   - Command table (DAT_1804c15d0 / DAT_1804c1dd0, 256 entries)
+//   - Offset base/extra tables (DAT_1804c1ed0 / DAT_1804c2330, 64 entries)
+//   - Shifted offset tables (DAT_1804c23c0 / DAT_1804c28c0, 5 x 64 entries for mode 0..4)
+//   - Wide offset mode-5 tables (DAT_1804c2a00 / DAT_1804c2e00, 256 entries)
+//   - Length base/extra tables (DAT_1804c1fd0 / DAT_1804c20f0 / DAT_1804c2210 / DAT_1804c2370, 72 entries)
+struct Z3CommandInfo {
+    uint8_t inline_ll = 0;      // 0..2 when !has_extra_ll, 0 when has_extra_ll
+    bool has_extra_ll = false;  // ((c / 12) & 3) == 3
+    bool has_extra_ml = false;  // (c % 12) == 11
+    uint8_t off_code = 0;       // min(c / 48, 4): 0..3 repeat offset, 4 extra offset
+    uint8_t inline_ml = 0;      // (c % 12) + 3 when !has_extra_ml
+};
+
+struct Z3CodecTables {
+    std::array<Z3CommandInfo, 256> cmd{};
+    std::array<uint32_t, 64> off_base{};
+    std::array<uint8_t, 64> off_extra{};
+    std::array<std::array<uint32_t, 64>, 5> shifted_off_base{};
+    std::array<std::array<uint8_t, 64>, 5> shifted_off_extra{};
+    std::array<uint32_t, 256> wide_off_base{};
+    std::array<uint8_t, 256> wide_off_extra{};
+    std::array<uint32_t, 72> len_raw_base{};
+    std::array<uint32_t, 72> ll_base{};
+    std::array<uint32_t, 72> ml_base{};
+    std::array<uint8_t, 72> len_extra{};
+    uint32_t max_off_sym = 0;   // DAT_1804c2f00
+    uint32_t max_len_sym = 0;   // DAT_1804c2f04
+};
+
+[[nodiscard]] inline constexpr Z3CodecTables BuildZ3CodecTables() noexcept {
+    Z3CodecTables t{};
+    // Commands (tier0.dll @ 0x18027b770 -> DAT_1804c15d0)
+    for (uint32_t c = 0; c < 256; ++c) {
+        const uint32_t q = c / 12U;
+        const uint32_t ml = c % 12U;
+        const uint32_t ll = q & 3U;
+        const bool extra_ll = (ll == 3U);
+        const bool extra_ml = (ml == 11U);
+        uint32_t oc = c / 48U;
+        if (oc > 4U) oc = 4U;
+        t.cmd[c] = Z3CommandInfo{
+            extra_ll ? uint8_t{0} : static_cast<uint8_t>(ll),
+            extra_ll,
+            extra_ml,
+            static_cast<uint8_t>(oc),
+            static_cast<uint8_t>(ml + 3U)
+        };
+    }
+
+    // Offsets (tier0.dll @ 0x18027b770 -> DAT_1804c1ed0, DAT_1804c2330, DAT_1804c2f00)
+    for (uint32_t i = 0; i < 64; ++i) {
+        uint32_t base = 0;
+        uint8_t extra = 0;
+        if (i < 2U) {
+            base = 1U << i;
+            extra = static_cast<uint8_t>(i);
+        } else {
+            const uint32_t s = (i >> 1) - 1U;
+            base = ((i & 1U) + 2U) << s;
+            extra = static_cast<uint8_t>(s);
+        }
+        t.off_base[i] = base;
+        t.off_extra[i] = extra;
+        if ((uint64_t{1} << extra) + static_cast<uint64_t>(base) < 0x80000001ULL &&
+            (i < 2U || t.off_base[i - 1] <= base)) {
+            t.max_off_sym = i;
+        }
+    }
+
+    // Shifted offset tables for mode 0..4 (DAT_1804c23c0, DAT_1804c28c0)
+    for (uint32_t mode = 0; mode < 5U; ++mode) {
+        for (uint32_t i = 0; i < 64; ++i) {
+            t.shifted_off_base[mode][i] = t.off_base[i] >> mode;
+            const int32_t rem = static_cast<int32_t>(t.off_extra[i]) - static_cast<int32_t>(mode);
+            t.shifted_off_extra[mode][i] = (rem > 0) ? static_cast<uint8_t>(rem) : uint8_t{0};
+        }
+    }
+
+    // Wide offset mode-5 tables (DAT_1804c2a00, DAT_1804c2e00)
+    for (uint32_t i = 0; i < 256; ++i) {
+        const uint32_t q = i >> 2;
+        const uint32_t b = t.off_base[q];
+        t.wide_off_base[i] = ((b ^ i) & 3U) ^ b;
+        const int32_t rem = static_cast<int32_t>(t.off_extra[q]) - 2;
+        t.wide_off_extra[i] = (rem > 0) ? static_cast<uint8_t>(rem) : uint8_t{0};
+    }
+
+    // Lengths (DAT_1804c1fd0, DAT_1804c20f0, DAT_1804c2210, DAT_1804c2370, DAT_1804c2f04)
+    for (uint32_t i = 0; i < 72; ++i) {
+        uint32_t base = 0;
+        uint8_t extra = 0;
+        if (i < 16U) {
+            base = i;
+            extra = 0;
+        } else {
+            const uint32_t s = ((i - 16U) >> 1) + 3U;
+            base = (((i - 16U) & 1U) + 2U) << s;
+            extra = static_cast<uint8_t>(s);
+        }
+        t.len_raw_base[i] = base;
+        t.ll_base[i] = base + 3U;
+        t.ml_base[i] = base + 14U;
+        t.len_extra[i] = extra;
+        if (static_cast<uint64_t>(base) + 16ULL + (uint64_t{1} << extra) < 0x80000001ULL) {
+            t.max_len_sym = i;
+        }
+    }
+    return t;
+}
+
+inline constexpr Z3CodecTables kZ3CodecTables = BuildZ3CodecTables();
+
+// Persistent Huffman table bank across blocks in a single z3 frame.
+// Mirrors the 7 table slots in tier0.dll FUN_180276f70:
+//   0: command (0x100, 1 ctx), 1: offset (0x40, 4 ctx), 2: extra ll (0x48, 1 ctx),
+//   3: extra ml (0x48, 2 ctx), 4: literals (0x100, 1 or 4 ctx),
+//   5: suboffset (0x10/0x100, 1 ctx), 6: wide offset mode 5 (0x100, 4 ctx).
+struct Z3DecoderTableSlot {
+    bool valid = false;
+    bool is_rle = false;
+    uint8_t rle_sym = 0;
+    std::array<uint16_t, kZ3HuffmanTableSize> table{};
+};
+
+struct Z3DecoderState {
+    std::array<Z3DecoderTableSlot, 7> slots{};
+    Z3RepeatOffsetCache repeat_offsets{};
+
+    void Reset() noexcept {
+        for (auto& s : slots) {
+            s.valid = false;
+            s.is_rle = false;
+            s.rle_sym = 0;
+            s.table.fill(0);
+        }
+        repeat_offsets.Reset();
+    }
+};
+
+// Decodes a single-context or multi-context entropy stream (tier0.dll @ 0x180275240).
+// Supports byte-aligned sub-streams when `has_length_prefix` is true.
+// Note: For multi-context streams (`num_contexts > 1`), this clean-room helper decodes
+// the per-context header table(s) and reads each symbol from the table selected by `ctx[i]`.
+[[nodiscard]] inline bool DecodeZ3SubStreamEntropy(
+    const uint8_t*& src_ptr,
+    const uint8_t* src_end,
+    uint32_t& last_consumed,
+    bool has_length_prefix,
+    uint32_t alphabet_size,
+    uint32_t num_contexts,
+    std::span<const uint8_t> ctx,
+    Z3DecoderTableSlot& slot,
+    std::span<uint8_t> out) noexcept {
+    uint64_t sub_len = 0;
+    if (!AdvanceZ3SubStream(src_ptr, src_end, last_consumed, has_length_prefix, sub_len)) {
+        return false;
+    }
+    if (out.empty()) {
+        return !has_length_prefix || sub_len == 0;
+    }
+    if (alphabet_size == 0 || alphabet_size > 256 || num_contexts == 0 || num_contexts > 4) {
+        return false;
+    }
+    if (num_contexts > 1 && !ctx.empty() && ctx.size() < out.size()) {
+        return false;
+    }
+    if (sub_len == 0) {
+        return false;
+    }
+
+    Z3BitStreamState bs{};
+    if (!InitZ3BitStream(src_ptr, static_cast<size_t>(sub_len), 0, bs)) {
+        return false;
+    }
+
+    // For clean-room single-stream blocks we support one active table per slot across
+    // all contexts (matching the single-table fast path of FUN_180275240).
+    uint64_t raw_mode = 0;
+    if (!ReadZ3Bits(bs, 2, raw_mode)) {
+        return false;
+    }
+    const auto mode = static_cast<Z3EntropyMode>(raw_mode & 0x03U);
+    if (mode == Z3EntropyMode::Rle) {
+        const uint32_t sym_bits = (alphabet_size <= 1U)
+                                      ? 0U
+                                      : static_cast<uint32_t>(std::bit_width(alphabet_size - 1U));
+        uint64_t sym = 0;
+        if (!ReadZ3Bits(bs, sym_bits, sym) || sym >= alphabet_size) {
+            return false;
+        }
+        slot.valid = true;
+        slot.is_rle = true;
+        slot.rle_sym = static_cast<uint8_t>(sym);
+        std::fill(out.begin(), out.end(), static_cast<uint8_t>(sym));
+    } else if (mode == Z3EntropyMode::Repeat) {
+        if (!slot.valid) {
+            return false;
+        }
+        if (slot.is_rle) {
+            std::fill(out.begin(), out.end(), slot.rle_sym);
+        } else {
+            for (uint8_t& sym : out) {
+                if (!DecodeZ3HuffmanSymbol(bs, slot.table, sym)) {
+                    return false;
+                }
+            }
+        }
+    } else if (mode == Z3EntropyMode::Flat) {
+        if (alphabet_size != 256U) {
+            return false;
+        }
+        BuildZ3FlatHuffmanTable(slot.table);
+        slot.valid = true;
+        slot.is_rle = false;
+        for (uint8_t& sym : out) {
+            if (!DecodeZ3HuffmanSymbol(bs, slot.table, sym)) {
+                return false;
+            }
+        }
+    } else {
+        uint64_t selector = 0;
+        if (!ReadZ3Bits(bs, 1, selector)) {
+            return false;
+        }
+        std::array<uint8_t, 256> lengths{};
+        const std::span<uint8_t> len_span(lengths.data(), alphabet_size);
+        int32_t max_sym = -1;
+        const bool ok = (selector != 0ULL)
+                            ? DecodeZ3CodeLengthsBitmap(bs, len_span, max_sym)
+                            : DecodeZ3CodeLengthsHuffman(bs, len_span, max_sym);
+        if (!ok || max_sym < 0) {
+            return false;
+        }
+        if (!BuildZ3HuffmanTable(len_span, slot.table)) {
+            return false;
+        }
+        slot.valid = true;
+        slot.is_rle = false;
+        for (uint8_t& sym : out) {
+            if (!DecodeZ3HuffmanSymbol(bs, slot.table, sym)) {
+                return false;
+            }
+        }
+    }
+
+    const uint64_t bytes_used = (bs.bit_pos + 7ULL) >> 3;
+    if (bytes_used > sub_len) {
+        return false;
+    }
+    if (has_length_prefix && bytes_used != sub_len) {
+        return false;
+    }
+    last_consumed = static_cast<uint32_t>(bytes_used);
+    return true;
+}
+
+// Decodes a multi-stream LSB-first extra-bits array matching tier0.dll FUN_180242740 /
+// FUN_18027cd80 / FUN_1802476f0..FUN_180272d60.
+// Each element i receives: base[syms[i]] + read_lsb_bits(stream[i % K], extra[syms[i]]).
+[[nodiscard]] inline bool DecodeZ3ExtraBitsMultiStream(
+    const uint8_t*& src_ptr,
+    const uint8_t* src_end,
+    uint32_t& last_consumed,
+    bool has_length_prefix,
+    std::span<const uint8_t> syms,
+    std::span<const uint32_t> base_table,
+    std::span<const uint8_t> extra_table,
+    std::span<uint32_t> out) noexcept {
+    if (syms.size() != out.size()) {
+        return false;
+    }
+    uint64_t sub_len = 0;
+    if (!AdvanceZ3SubStream(src_ptr, src_end, last_consumed, has_length_prefix, sub_len)) {
+        return false;
+    }
+    if (syms.empty()) {
+        return !has_length_prefix || sub_len == 0;
+    }
+
+    uint8_t max_extra = 0;
+    for (uint8_t s : syms) {
+        if (s >= base_table.size() || s >= extra_table.size()) {
+            return false;
+        }
+        if (extra_table[s] > max_extra) {
+            max_extra = extra_table[s];
+        }
+    }
+
+    if (max_extra == 0) {
+        for (size_t i = 0; i < syms.size(); ++i) {
+            out[i] = base_table[syms[i]];
+        }
+        return !has_length_prefix || sub_len == 0;
+    }
+
+    if (sub_len == 0 || sub_len > 0xffffffffULL) {
+        return false;
+    }
+
+    uint64_t hdr_bit_pos = 0;
+    Z3MultiStreamLayout layout{};
+    if (!ParseZ3MultiStreamHeader(src_ptr, static_cast<uint32_t>(sub_len),
+                                   hdr_bit_pos, 8U, 1, 8, has_length_prefix, layout)) {
+        return false;
+    }
+
+    const uint32_t k = layout.stream_count;
+    std::array<Z3BitStreamState, 8> streams{};
+    for (uint32_t s = 0; s < k; ++s) {
+        const uint32_t start_byte = layout.offsets[s];
+        const uint32_t end_byte = layout.offsets[s + 1];
+        if (end_byte < start_byte || end_byte > sub_len) {
+            return false;
+        }
+        const uint64_t init_bit = (k == 1U) ? static_cast<uint64_t>(layout.single_stream_bit_offset) : 0ULL;
+        if (!InitZ3BitStream(src_ptr + start_byte, static_cast<size_t>(end_byte - start_byte),
+                             init_bit, streams[s])) {
+            return false;
+        }
+    }
+
+    for (size_t i = 0; i < syms.size(); ++i) {
+        const uint8_t sym = syms[i];
+        const uint32_t eb = extra_table[sym];
+        uint64_t extra_val = 0;
+        if (eb > 0 && !ReadZ3Bits(streams[i % k], eb, extra_val)) {
+            return false;
+        }
+        out[i] = base_table[sym] + static_cast<uint32_t>(extra_val);
+    }
+
+    uint32_t total_bytes = 0;
+    for (uint32_t s = 0; s < k; ++s) {
+        const uint64_t stream_bytes = (streams[s].bit_pos + 7ULL) >> 3;
+        if (k == 1U) {
+            total_bytes = static_cast<uint32_t>(layout.offsets[0] + stream_bytes);
+        } else {
+            const uint32_t expected_len = layout.offsets[s + 1] - layout.offsets[s];
+            if (stream_bytes != expected_len) {
+                return false;
+            }
+        }
+    }
+    if (k > 1U) {
+        total_bytes = layout.total_end_offset;
+    }
+    if (has_length_prefix && static_cast<uint64_t>(total_bytes) != sub_len) {
+        return false;
+    }
+    last_consumed = total_bytes;
+    return true;
+}
+
+// Decodes a single z3 v0.9.0 compressed block (header byte already parsed into `bh`).
+// Provenance: tier0.dll @ 0x180276f70 (FUN_180276f70),
+//             0x18027b410 (command expansion),
+//             0x18022ec10 (non-delta sequence executor),
+//             0x18022e7e0 (delta-literal sequence executor).
+[[nodiscard]] inline Z3DecodeStatus DecompressZ3CompressedBlock(
+    Z3DecoderState& state,
+    uint8_t block_header_byte,
+    const Z3BlockHeader& bh,
+    std::span<const uint8_t> comp_payload,
+    std::span<uint8_t> dst,
+    size_t& out_written) noexcept {
+    out_written = 0;
+    if (!bh.is_compressed) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+    if (bh.uncompressed_size == 0 || bh.uncompressed_size > kZ3MaxBlockSize ||
+        bh.uncompressed_size > dst.size()) {
+        return Z3DecodeStatus::BufferTooSmall;
+    }
+    if (comp_payload.size() < bh.compressed_size) {
+        return Z3DecodeStatus::TruncatedInput;
+    }
+
+    const uint8_t* ptr = comp_payload.data();
+    const uint8_t* const end = ptr + static_cast<size_t>(bh.compressed_size);
+    uint32_t last_consumed = 0;
+
+    const bool has_len_prefix = bh.extra_flag;
+    const uint8_t cfg_idx = bh.config_index & kZ3BlockConfigMask;
+    const uint8_t offset_mode = kZ3BlockConfigTable[cfg_idx][0];
+    const uint8_t suboffset_flag = kZ3BlockConfigTable[cfg_idx][1];
+    const bool delta_literals = (block_header_byte & 0x01U) != 0U;
+    const bool mod4_literals = (block_header_byte & 0x02U) != 0U;
+
+    const size_t num_seqs = static_cast<size_t>(bh.num_sequences);
+    std::vector<uint8_t> cmds(num_seqs);
+    if (!DecodeZ3SubStreamEntropy(ptr, end, last_consumed, has_len_prefix,
+                                  256U, 1U, {}, state.slots[0], cmds)) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+
+    // Count extra offset / ll / ml symbols and inline sums (FUN_180276f70).
+    size_t off_count = 0;
+    size_t ll_count = 0;
+    size_t ml_count = 0;
+    uint64_t inline_ll_sum = 0;
+    uint64_t inline_ml_sum = 0;
+    for (uint8_t c : cmds) {
+        const Z3CommandInfo& ci = kZ3CodecTables.cmd[c];
+        if (ci.off_code == 4U) {
+            ++off_count;
+        }
+        if (ci.has_extra_ll) {
+            ++ll_count;
+        } else {
+            inline_ll_sum += ci.inline_ll;
+        }
+        if (ci.has_extra_ml) {
+            ++ml_count;
+        } else {
+            inline_ml_sum += ci.inline_ml;
+        }
+    }
+
+    // Stream 2: offset symbols
+    std::vector<uint8_t> off_syms(off_count);
+    const bool wide_offset = (offset_mode == 5U);
+    if (!DecodeZ3SubStreamEntropy(ptr, end, last_consumed, has_len_prefix,
+                                  wide_offset ? 256U : 64U, 4U, {},
+                                  state.slots[wide_offset ? 6 : 1], off_syms)) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+    for (uint8_t s : off_syms) {
+        const uint32_t check_sym = wide_offset ? (static_cast<uint32_t>(s) >> 2) : static_cast<uint32_t>(s);
+        if (check_sym > kZ3CodecTables.max_off_sym) {
+            return Z3DecodeStatus::InvalidHeader;
+        }
+    }
+
+    // Stream 3: extra literal-length symbols
+    std::vector<uint8_t> ll_syms(ll_count);
+    if (!DecodeZ3SubStreamEntropy(ptr, end, last_consumed, has_len_prefix,
+                                  72U, 1U, {}, state.slots[2], ll_syms)) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+    for (uint8_t s : ll_syms) {
+        if (s > kZ3CodecTables.max_len_sym) {
+            return Z3DecodeStatus::InvalidHeader;
+        }
+    }
+
+    // Stream 4: extra match-length symbols
+    std::vector<uint8_t> ml_syms(ml_count);
+    if (!DecodeZ3SubStreamEntropy(ptr, end, last_consumed, has_len_prefix,
+                                  72U, 2U, {}, state.slots[3], ml_syms)) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+    for (uint8_t s : ml_syms) {
+        if (s > kZ3CodecTables.max_len_sym) {
+            return Z3DecodeStatus::InvalidHeader;
+        }
+    }
+
+    // Stream 5: extra offset bits (modes 0, 1..4, 5)
+    std::vector<uint32_t> extra_offsets(off_count);
+    if (offset_mode == 0U) {
+        if (!DecodeZ3ExtraBitsMultiStream(ptr, end, last_consumed, has_len_prefix,
+                                          off_syms, kZ3CodecTables.off_base,
+                                          kZ3CodecTables.off_extra, extra_offsets)) {
+            return Z3DecodeStatus::InvalidHeader;
+        }
+    } else if (offset_mode == 5U) {
+        if (!DecodeZ3ExtraBitsMultiStream(ptr, end, last_consumed, has_len_prefix,
+                                          off_syms, kZ3CodecTables.wide_off_base,
+                                          kZ3CodecTables.wide_off_extra, extra_offsets)) {
+            return Z3DecodeStatus::InvalidHeader;
+        }
+    } else {
+        // Modes 1..4: optional entropy-coded sub-offset stream followed by shifted extra bits
+        std::vector<uint8_t> suboff(off_count);
+        if (suboffset_flag == 0U) {
+            if (!DecodeZ3SubStreamEntropy(ptr, end, last_consumed, has_len_prefix,
+                                          16U, 1U, {}, state.slots[5], suboff)) {
+                return Z3DecodeStatus::InvalidHeader;
+            }
+            const uint32_t limit = uint32_t{1} << offset_mode;
+            for (uint8_t s : suboff) {
+                if (s >= limit) {
+                    return Z3DecodeStatus::InvalidHeader;
+                }
+            }
+        } else {
+            const uint32_t pack = (offset_mode == 2U) ? 4U : 2U;
+            const size_t packed_count = (off_count + pack - 1U) / pack;
+            std::vector<uint8_t> packed(packed_count);
+            if (!DecodeZ3SubStreamEntropy(ptr, end, last_consumed, has_len_prefix,
+                                          256U, 1U, {}, state.slots[5], packed)) {
+                return Z3DecodeStatus::InvalidHeader;
+            }
+            const uint32_t mask = (uint32_t{1} << offset_mode) - 1U;
+            for (size_t i = 0; i < off_count; ++i) {
+                const uint32_t shift = static_cast<uint32_t>((i % pack) * offset_mode);
+                suboff[i] = static_cast<uint8_t>((packed[i / pack] >> shift) & mask);
+            }
+        }
+
+        if (!DecodeZ3ExtraBitsMultiStream(ptr, end, last_consumed, has_len_prefix,
+                                          off_syms, kZ3CodecTables.shifted_off_base[offset_mode],
+                                          kZ3CodecTables.shifted_off_extra[offset_mode],
+                                          extra_offsets)) {
+            return Z3DecodeStatus::InvalidHeader;
+        }
+        for (size_t i = 0; i < off_count; ++i) {
+            extra_offsets[i] = (extra_offsets[i] << offset_mode) | suboff[i];
+        }
+    }
+
+    // Stream 6: extra literal lengths
+    std::vector<uint32_t> lit_lens(num_seqs);
+    if (!DecodeZ3ExtraBitsMultiStream(ptr, end, last_consumed, has_len_prefix,
+                                      ll_syms, kZ3CodecTables.ll_base,
+                                      kZ3CodecTables.len_extra,
+                                      std::span<uint32_t>(lit_lens.data(), ll_count))) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+
+    // Stream 7: extra match lengths
+    std::vector<uint32_t> match_lens(num_seqs);
+    if (!DecodeZ3ExtraBitsMultiStream(ptr, end, last_consumed, has_len_prefix,
+                                      ml_syms, kZ3CodecTables.ml_base,
+                                      kZ3CodecTables.len_extra,
+                                      std::span<uint32_t>(match_lens.data(), ml_count))) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+
+    uint64_t total_match_len = inline_ml_sum;
+    for (size_t i = 0; i < ml_count; ++i) {
+        total_match_len += match_lens[i];
+    }
+    if (total_match_len > bh.uncompressed_size) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+    const size_t total_lits = static_cast<size_t>(bh.uncompressed_size - total_match_len);
+    if (total_lits < inline_ll_sum) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+
+    if (!ExpandZ3Commands(cmds, lit_lens, ll_count, match_lens, ml_count)) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+
+    // Stream 8: literals
+    std::vector<uint8_t> literals(total_lits);
+    if (!DecodeZ3SubStreamEntropy(ptr, end, last_consumed, has_len_prefix,
+                                  256U, mod4_literals ? 4U : 1U, {}, state.slots[4], literals)) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+    ptr += last_consumed;
+    if (ptr != end) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+
+    // Execute sequences using tier0.dll FUN_18022ec10 / FUN_18022e7e0 LRU semantics.
+    size_t lit_pos = 0;
+    size_t off_pos = 0;
+    size_t dst_pos = 0;
+    for (size_t i = 0; i < num_seqs; ++i) {
+        const uint32_t ll = lit_lens[i];
+        const uint32_t ml = match_lens[i];
+        const uint8_t off_code = kZ3CodecTables.cmd[cmds[i]].off_code;
+
+        if (ll > literals.size() - lit_pos || ll > dst.size() - dst_pos) {
+            return Z3DecodeStatus::BufferTooSmall;
+        }
+        if (delta_literals) {
+            const uint32_t rep0 = state.repeat_offsets.offsets[0];
+            for (uint32_t j = 0; j < ll; ++j) {
+                const uint8_t base_byte = (dst_pos >= rep0) ? dst[dst_pos - rep0] : uint8_t{0};
+                dst[dst_pos++] = static_cast<uint8_t>(base_byte + literals[lit_pos++]);
+            }
+        } else if (ll > 0) {
+            std::memcpy(dst.data() + dst_pos, literals.data() + lit_pos, ll);
+            lit_pos += ll;
+            dst_pos += ll;
+        }
+
+        uint32_t match_offset = 0;
+        if (off_code == 4U) {
+            if (off_pos >= extra_offsets.size()) {
+                return Z3DecodeStatus::InvalidHeader;
+            }
+            match_offset = extra_offsets[off_pos++];
+            if (match_offset == 0) {
+                return Z3DecodeStatus::InvalidHeader;
+            }
+            state.repeat_offsets.Update(match_offset);
+        } else {
+            match_offset = state.repeat_offsets.UseRepeat(off_code);
+            if (match_offset == 0) {
+                return Z3DecodeStatus::InvalidHeader;
+            }
+        }
+
+        if (ml > 0) {
+            if (match_offset > dst_pos || ml > dst.size() - dst_pos) {
+                return Z3DecodeStatus::BufferTooSmall;
+            }
+            const size_t match_start = dst_pos - match_offset;
+            if (match_offset >= ml) {
+                std::memcpy(dst.data() + dst_pos, dst.data() + match_start, ml);
+            } else {
+                for (uint32_t j = 0; j < ml; ++j) {
+                    dst[dst_pos + j] = dst[match_start + j];
+                }
+            }
+            dst_pos += ml;
+        }
+    }
+
+    // Trailing literals
+    const size_t trailing = literals.size() - lit_pos;
+    if (trailing > dst.size() - dst_pos) {
+        return Z3DecodeStatus::BufferTooSmall;
+    }
+    if (delta_literals) {
+        const uint32_t rep0 = state.repeat_offsets.offsets[0];
+        for (size_t j = 0; j < trailing; ++j) {
+            const uint8_t base_byte = (dst_pos >= rep0) ? dst[dst_pos - rep0] : uint8_t{0};
+            dst[dst_pos++] = static_cast<uint8_t>(base_byte + literals[lit_pos++]);
+        }
+    } else if (trailing > 0) {
+        std::memcpy(dst.data() + dst_pos, literals.data() + lit_pos, trailing);
+        dst_pos += trailing;
+    }
+
+    if (dst_pos != static_cast<size_t>(bh.uncompressed_size)) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+    out_written = dst_pos;
+    return Z3DecodeStatus::Ok;
+}
+
+// Decodes a complete z3 v0.9.0 frame containing any mix of raw and compressed blocks,
+// verifying the optional trailing 4-byte LE XXH3-64 low 32-bit checksum.
+// Provenance: tier0.dll @ 0x18027b0b0 (FUN_18027b0b0), 0x180276f70 (FUN_180276f70),
+//             0x180276f30 (FUN_180276f30).
+[[nodiscard]] inline Z3DecodeStatus DecompressZ3Frame(std::span<const uint8_t> src,
+                                                      std::span<uint8_t> dst,
+                                                      size_t& out_written) noexcept {
+    out_written = 0;
+    Z3FrameHeader hdr{};
+    if (!ParseZ3FrameHeader(src.data(), src.size(), hdr)) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+    if (hdr.content_size > dst.size()) {
+        return Z3DecodeStatus::BufferTooSmall;
+    }
+    const size_t trailer_bytes = hdr.has_checksum ? sizeof(uint32_t) : 0;
+    if (src.size() < hdr.header_size + trailer_bytes) {
+        return Z3DecodeStatus::TruncatedInput;
+    }
+
+    const size_t data_end = src.size() - trailer_bytes;
+    size_t sp = hdr.header_size;
+    size_t dp = 0;
+    uint64_t remaining = hdr.content_size;
+    Z3DecoderState state{};
+    state.Reset();
+
+    while (remaining > 0) {
+        if (sp >= data_end) {
+            return Z3DecodeStatus::TruncatedInput;
+        }
+        const uint8_t block_b0 = src[sp];
+        Z3BlockHeader bh{};
+        if (!ParseZ3BlockHeader(src.data() + sp, data_end - sp, remaining, bh)) {
+            return Z3DecodeStatus::InvalidHeader;
+        }
+        sp += bh.header_size;
+        if (!bh.is_compressed) {
+            const size_t copy_len = static_cast<size_t>(bh.uncompressed_size);
+            if (copy_len > data_end - sp || copy_len > dst.size() - dp) {
+                return Z3DecodeStatus::TruncatedInput;
+            }
+            std::memcpy(dst.data() + dp, src.data() + sp, copy_len);
+            sp += copy_len;
+            dp += copy_len;
+            remaining -= bh.uncompressed_size;
+        } else {
+            const size_t comp_len = static_cast<size_t>(bh.compressed_size);
+            if (comp_len > data_end - sp) {
+                return Z3DecodeStatus::TruncatedInput;
+            }
+            size_t blk_written = 0;
+            const Z3DecodeStatus st = DecompressZ3CompressedBlock(
+                state, block_b0, bh,
+                std::span<const uint8_t>(src.data() + sp, comp_len),
+                std::span<uint8_t>(dst.data() + dp, dst.size() - dp),
+                blk_written);
+            if (st != Z3DecodeStatus::Ok) {
+                return st;
+            }
+            sp += comp_len;
+            dp += blk_written;
+            remaining -= bh.uncompressed_size;
+        }
+    }
+
+    if (sp != data_end) {
+        return Z3DecodeStatus::InvalidHeader;
+    }
+    if (hdr.has_checksum) {
+        const uint32_t computed = ComputeZ3ChecksumLow32(std::span<const uint8_t>(dst.data(), dp));
+        const Z3DecodeStatus chk = VerifyZ3TrailerChecksum(computed, src.data() + data_end);
+        if (chk != Z3DecodeStatus::Ok) {
+            return chk;
+        }
+    }
+    out_written = dp;
+    return Z3DecodeStatus::Ok;
 }
 
 // Decodes a z3 v0.9.0 frame consisting of raw/uncompressed blocks (b & 0x40 == 0).

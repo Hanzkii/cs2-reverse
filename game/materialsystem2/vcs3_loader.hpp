@@ -344,4 +344,32 @@ struct Vcs3Z3DispatchCallbacks {
     return Vcs3Status::Ok;
 }
 
+// Clean-room convenience helper that validates VCS3 z3 combo metadata (modes 6/7)
+// and dispatches directly into cs2::tier0::z3::DecompressZ3Frame.
+[[nodiscard]] inline Vcs3Status DecompressVcs3Z3ComboCleanRoom(const Vcs3StaticComboHeader& hdr,
+                                                               std::span<uint8_t> dst,
+                                                               size_t& out_written) noexcept {
+    out_written = 0;
+    const uint32_t expected_dict_id = GetExpectedVcs3Z3DictId(hdr.mode);
+    if (expected_dict_id == 0U) {
+        return Vcs3Status::UnsupportedMode;
+    }
+    const Vcs3Status ms = ValidateVcs3Z3ComboMetadata(hdr, expected_dict_id);
+    if (ms != Vcs3Status::Ok) {
+        return ms;
+    }
+    if (dst.size() < static_cast<size_t>(hdr.uncompressed_size)) {
+        return Vcs3Status::BufferTooSmall;
+    }
+    size_t written = 0;
+    const auto st = cs2::tier0::z3::DecompressZ3Frame(
+        hdr.payload, dst.first(static_cast<size_t>(hdr.uncompressed_size)), written);
+    if (st != cs2::tier0::z3::Z3DecodeStatus::Ok ||
+        written != static_cast<size_t>(hdr.uncompressed_size)) {
+        return Vcs3Status::DecompressFailed;
+    }
+    out_written = written;
+    return Vcs3Status::Ok;
+}
+
 } // namespace cs2::materialsystem2::vcs3

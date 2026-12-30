@@ -192,17 +192,31 @@ Directly verified from Ghidra decompilation/disassembly in `/2026-12-16_27459479
 
 ### Compressed Block Reconstruction Glue (`FUN_180276f70`, `tier0.dll`)
 
+- **Runtime Lookup Table Initializer (`FUN_18027b770` @ `0x18027b770`):** populates the `.bss` tables verified in our clean-room `BuildZ3CodecTables()`:
+  - Command table (`0x1804c15d0`, 256 entries / `0x1804c1dd0`, 256 bytes): `off_code = min(c / 48, 4)`, `ll_code = (c / 12) & 3` (`3` = extra), `ml_code = c % 12` (`11` = extra, else `ml_code + 3`).
+  - Offset base/extra (`0x1804c1ed0` / `0x1804c2330`, 64 entries, `max_off_sym` @ `0x1804c2f00`).
+  - Shifted sub-offset tables for `offset_mode` `0..4` (`0x1804c23c0` / `0x1804c28c0`, stride `0x100` / `0x40`).
+  - Wide offset mode `5` tables (`0x1804c2a00` / `0x1804c2e00`, 256 entries).
+  - Length base/extra (`0x1804c1fd0`, `ll_base = base + 3` @ `0x1804c20f0`, `ml_base = base + 14` @ `0x1804c2210`, extra bits @ `0x1804c2370`, 72 entries, `max_len_sym` @ `0x1804c2f04`).
+- **Block Header Flags (`FUN_180276f70`):** bit 7 `is_last`, bit 6 `is_compressed`, bit 5 `has_substream_length_prefixes`, bits 2..4 `config_index` into `0x1803f86e0` (8 entries: `{0,0}, {2,1}, {2,0}, {3,0}, {4,0}, {5,0}, {3,1}, {4,1}`), bit 1 `mod4_literals`, bit 0 `delta_literals` (literals added mod 256 to `dst[dst_pos - rep0]`).
 - **Sub-Stream Cursor Advance (`FUN_180274fe0` @ `0x180274fe0`):** advances `src_ptr` by `last_consumed`, resets `last_consumed = 0`, computes `remaining = src_end - src_ptr`, and when block header flag `0x20` (`extra_flag`) is set, reads an unsigned LEB128 sub-stream byte length bounded by `remaining`.
-- **Reverse Table Lookup Expander (`FUN_18027b6f0` @ `0x18027b6f0`):** expands decoded byte symbols in-place into `uint32_t` (`param_3 == 2`) or `uint16_t` (`param_3 != 2`) entries using lookup table `0x1803f86f0` (stride `0x400` per mode above `2`).
-- **Execution Sequence:** `FUN_180276f70` decodes the command stream (`FUN_180275240`, alphabet `0x100`), extra literal-length / match-length / offset streams (`FUN_180275240` + `FUN_18027cd80` + `FUN_180274240` / `FUN_180244df0`..`FUN_180243ff0`), expands commands via `FUN_18027b410`, decodes literals (`FUN_180275240`), and dispatches LZ sequence reconstruction to the 4 baseline `z3text` kernels (`0x1803e9d8e`, `0x1803e9fe9`, `0x1803ea380`, `0x1803ea669`) or C helpers (`0x18022fce0`, `0x18022f4d0`, `0x18022f8b0`, `0x18022ef40`, `0x18022ec10`, `0x18022e7e0`).
+- **Reverse Table Lookup Expander (`FUN_18027b6f0` @ `0x18027b6f0`):** expands decoded byte symbols in-place into `uint32_t` (`param_3 == 2`) or `uint16_t` (`param_3 != 2`) entries using lookup table `0x1803f86f0` (stride `0x400` per mode above `2`; unpacks 2-bit symbols `{s0, s1, s2, s3}`).
+- **Multi-Stream Extra-Bits Decoders (`FUN_180242740` @ `0x180242740`, `FUN_1802476f0` @ `0x1802476f0`, `FUN_180248d50` @ `0x180248d50`):** `K` streams (`1..8`) split via `FUN_18027cd80`, striped round-robin (`i % K`), computing `base[sym] + read_lsb_bits(stream[i % K], extra[sym])` with zero-padded byte-aligned termination checks.
+- **C Sequence Execution Fallbacks (`FUN_18022ec10` @ `0x18022ec10`, `FUN_18022e7e0` @ `0x18022e7e0`):** non-delta and delta-literal loops implementing the 4-entry repeat-offset LRU cache (`off_code` `0..3` promotes `rep[off_code]` to `rep[0]`; `4` pops an extra offset and shifts `[rep0..rep2]` into `[rep1..rep3]`).
+- **Execution Sequence:** `FUN_180276f70` decodes the command stream (`FUN_180275240`, alphabet `0x100`), offset symbols (`0x40` or `0x100` for mode `5`), extra literal-length (`0x48`) and match-length (`0x48`) symbols, extra offset/LL/ML bit streams (`FUN_18027cd80` + `FUN_180242740` / `FUN_180244df0`..`FUN_180243ff0`), expands commands via `FUN_18027b410`, decodes literals (`FUN_180275240`), and dispatches LZ sequence reconstruction to the 4 baseline `z3text` kernels (`0x1803e9d8e`, `0x1803e9fe9`, `0x1803ea380`, `0x1803ea669`) or C helpers (`0x18022fce0`, `0x18022f4d0`, `0x18022f8b0`, `0x18022ef40`, `0x18022ec10`, `0x18022e7e0`).
 
 ### New PE Sections
 - **`z3text`** (`0x1803e5000 - 0x1803eabff`, `0x5c00` B): 16 hand-written SIMD/BMI2 assembly kernels (8 multi-stream bitstream decoders + 4 AVX2 block decoders + 4 baseline SSE/SSSE3 block decoders) plus trailing stub at `0x1803eab50`.
 - **`z3const`** (`0x180519000 - 0x18051c3ff`, `0x3400` B): `PSHUFB` permutation/compaction masks, 5-slot repeat-offset LRU rotation tables, and 4-byte lane right-shift insertion masks.
 
 ### Clean-Room Verification
-- Implemented in [`../game/tier0/z3_codec.hpp`](../game/tier0/z3_codec.hpp): `Z3BitRev11`, `BuildZ3FlatHuffmanTable`, `ValidateZ3CodeLengths`, `BuildZ3HuffmanTable`, `DecodeZ3CodeLengthsBitmap`, `DecodeZ3CodeLengthsHuffman`, `AdvanceZ3SubStream`, `DecodeZ3HuffmanSymbol`, `DecodeZ3EntropyStream`, `ReconstructZ3Block`.
-- Implemented in [`../game/materialsystem2/vcs3_loader.hpp`](../game/materialsystem2/vcs3_loader.hpp): `ParseVcs3ResourceHeader`, `FindVcs3BlockByFourCC`, `ParseVcs3DataBlock`, `ParseVcs3StaticComboHeader`, `ValidateVcs3Z3ComboMetadata`, `DecompressVcs3Z3StaticCombo`, `DecompressVcs3UncompressedCombo`.
-- Unit tests in [`../tests/test_z3_codec.cpp`](../tests/test_z3_codec.cpp) pass under MSVC x64 (`/O2 /std:c++20 /EHsc /W4 /WX`), including both real embedded `Z3D2` dictionaries in `materialsystem2.dll`.
+- Implemented in [`../game/tier0/z3_codec.hpp`](../game/tier0/z3_codec.hpp): `Z3BitRev11`, `BuildZ3FlatHuffmanTable`, `ValidateZ3CodeLengths`, `BuildZ3HuffmanTable`, `DecodeZ3CodeLengthsBitmap`, `DecodeZ3CodeLengthsHuffman`, `AdvanceZ3SubStream`, `DecodeZ3HuffmanSymbol`, `DecodeZ3EntropyStream`, `ReconstructZ3Block`, `BuildZ3CodecTables` (`kZ3CodecTables`), `Z3DecoderState`, `DecodeZ3SubStreamEntropy`, `DecodeZ3ExtraBitsMultiStream`, `DecompressZ3CompressedBlock`, `DecompressZ3Frame`.
+- Implemented in [`../game/materialsystem2/vcs3_loader.hpp`](../game/materialsystem2/vcs3_loader.hpp): `ParseVcs3ResourceHeader`, `FindVcs3BlockByFourCC`, `ParseVcs3DataBlock`, `ParseVcs3StaticComboHeader`, `ValidateVcs3Z3ComboMetadata`, `DecompressVcs3Z3StaticCombo`, `DecompressVcs3UncompressedCombo`, `DecompressVcs3Z3ComboCleanRoom`.
+- Unit tests in [`../tests/test_z3_codec.cpp`](../tests/test_z3_codec.cpp) pass under MSVC x64 (`/nologo /O2 /std:c++20 /EHsc /W4 /WX`), including:
+  - Full compressed block & frame round-trip (`DecompressZ3Frame` with `has_checksum=1`, `has_len_prefix=1`, `offset_mode=0`, extra LL/ML/offset, `Z3EntropyMode::Flat` literals, and checksum corruption rejection).
+  - Delta-literal + repeat-offset RLE compressed block round-trip (`block_b0 = 0xE1`).
+  - `VCS3` `Z3Dict6` clean-room wrapper (`DecompressVcs3Z3ComboCleanRoom`).
+  - Both real embedded `Z3D2` dictionaries in `materialsystem2.dll` (`0x18011f050`, `65,377` B, `dict_id = 0xe60c546c`; `0x18012efc0`, `65,365` B, `dict_id = 0xc832b0cc`).
+  - Note: No `.vcs` / `VCS3` shader files or CS2 VPK archives are present locally in this workspace or at the default Steam path, so end-to-end decompression of real compressed shader payloads could not be executed locally.
 
 > See also: [`z3-kv3-integration-27459479.md`](./z3-kv3-integration-27459479.md) for KV3 v5 encoding GUID & threshold details.

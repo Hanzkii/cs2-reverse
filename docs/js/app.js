@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const TABS = ['docs', 'diff', 'binaries', 'signatures', 'schemas', 'convars', 'tools', 'api'];
+  const TABS = ['docs', 'diff', 'binaries', 'signatures', 'schemas', 'interfaces', 'convars', 'tools', 'api'];
   const PAGE_SIZE = 40;
   const BASE_URL = 'https://hanzkii.github.io/cs2-reverse/docs/';
 
@@ -294,6 +294,7 @@
     if (tab === 'tools') renderTools();
     if (tab === 'signatures') loadSignatures();
     if (tab === 'schemas') loadSchemas();
+    if (tab === 'interfaces') window.CS2InterfacesExplorer?.open?.();
     if (tab === 'api') loadApiTab();
   }
 
