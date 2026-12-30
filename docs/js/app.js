@@ -506,19 +506,98 @@
     });
   }
 
+  const GH_TREE = 'https://github.com/Hanzkii/cs2-reverse/tree/main/';
+  const GH_BLOB = 'https://github.com/Hanzkii/cs2-reverse/blob/main/';
+  const SCHEMA_MOD_SLUGS = new Set([
+    'animationsystem', 'client', 'engine2', 'host', 'materialsystem2', 'meshsystem',
+    'navsystem', 'networksystem', 'panorama', 'particles', 'pulse_system',
+    'rendersystemdx11', 'rendersystemempty', 'rendersystemvulkan', 'resourcesystem',
+    'scenefilecache', 'scenesystem', 'schemasystem', 'server', 'soundsystem',
+    'steamaudio', 'vconsole2', 'visbuilder', 'vphysics2', 'worldrenderer',
+  ]);
+  const FEATURE_HEADERS = {
+    'animationsystem.dll': ['game/animationsystem/animgraph2_eval.hpp', 'game/animationsystem/animgraph_blender.h', 'game/animationsystem/two_bone_ik.h'],
+    'client.dll': ['game/client/paintkit_compositor.hpp', 'game/client/subtick_prediction.h', 'game/client/weapon_accuracy.h', 'game/client/camera_services.h', 'game/client/entity_system.h'],
+    'engine2.dll': ['game/engine2/demo_player.hpp', 'game/engine2/cvar_engine.h', 'game/engine2/game_events.h', 'game/engine2/string_table.hpp'],
+    'materialsystem2.dll': ['game/materialsystem2/vcs3_loader.hpp', 'game/materialsystem2/material_system2.h'],
+    'meshsystem.dll': ['game/meshsystem/meshopt_decoder.hpp'],
+    'navsystem.dll': ['game/navsystem/bot_navigator.hpp', 'game/navsystem/navmesh.h', 'game/navsystem/pathfinder.h'],
+    'networksystem.dll': ['game/networksystem/fieldpath_delta.hpp', 'game/networksystem/net_serializers.hpp', 'game/networksystem/demo_reader.h', 'game/networksystem/flattened_serializers.h'],
+    'particles.dll': ['game/particles/smoke_voxels.h', 'game/particles/inferno_fire_grid.h', 'game/particles/particle_operators.h'],
+    'pulse_system.dll': ['game/pulse_system/pulse_vm.hpp', 'game/pulse_system/pulse_interpreter.h'],
+    'resourcesystem.dll': ['game/resourcesystem/kv3_parser.h'],
+    'scenesystem.dll': ['game/scenesystem/volumetric_smoke.h', 'game/scenesystem/depth_pyramid.h', 'game/scenesystem/shadow_atlas.h'],
+    'server.dll': ['game/server/bullet_penetration.h', 'game/server/lagcompensation.h', 'game/server/hit_registration_damage.h', 'game/server/controller_pawn.h'],
+    'soundsystem.dll': ['game/soundsystem/sound_ops.h', 'game/soundsystem/steamaudio_occlusion.h'],
+    'tier0.dll': ['game/tier0/z3_codec.hpp', 'game/tier0/memalloc.h', 'game/tier0/utl_string_token.h'],
+    'vphysics2.dll': ['game/vphysics2/rubikon_solver.hpp', 'game/vphysics2/rubikon_collision.h'],
+  };
+
+  function binSlug(name) {
+    return String(name || '').toLowerCase().replace(/\.(dll|exe)$/i, '');
+  }
+
+  function binGameDir(name) {
+    if (String(name || '').toLowerCase() === 'cs2.exe') return 'game/cs2_exe';
+    if (String(name || '').toLowerCase() === 'inputsystem.dll') return 'game/input';
+    return `game/${binSlug(name)}`;
+  }
+
+  function findDocsForBinary(binName) {
+    const lower = String(binName || '').toLowerCase();
+    const slug = binSlug(binName);
+    if (!slug) return [];
+    const hits = [];
+    for (const d of state.docs) {
+      const hay = `${d.title || ''} ${d.filename || ''} ${d.category || ''} ${(d.markdown || '').slice(0, 1200)}`.toLowerCase();
+      if (hay.includes(lower) || (slug.length >= 5 && (d.filename || '').toLowerCase().includes(slug))) {
+        hits.push(d);
+      }
+      if (hits.length >= 8) break;
+    }
+    return hits;
+  }
+
   function openBinaryModal(name) {
     const b = (state.binaries || []).find((x) => x.name === name);
     if (!b) return;
+    const slug = binSlug(b.name);
+    const gdir = binGameDir(b.name);
+    const hasSdk = SCHEMA_MOD_SLUGS.has(slug);
+    const feats = FEATURE_HEADERS[b.name.toLowerCase()] || [];
+    const relDocs = findDocsForBinary(b.name);
+
     $('detailTitle').textContent = b.name;
     const schemas = Array.isArray(b.schemas) ? b.schemas.slice(0, 20) : [];
     const addrs = Array.isArray(b.addresses) ? b.addresses.slice(0, 16) : [];
     $('detailBody').innerHTML = `
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
         <span class="pill sky">${esc(b.cluster)}</span>
-        <span class="pill emerald">${esc(b.size || '')}</span>
+        <span class="pill emerald">${esc(fmtBinSize(b.size) || b.size || '')}</span>
         <span class="pill">${esc(b.path || '')}</span>
       </div>
-      <p style="color:var(--text-2);line-height:1.65;margin:0 0 18px;">${esc(b.description || b.role || '')}</p>
+      <p style="color:var(--text-2);line-height:1.65;margin:0 0 14px;">${esc(b.description || b.role || '')}</p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;">
+        <a class="btn sm primary" href="${GH_TREE}${esc(gdir)}" target="_blank" rel="noopener noreferrer">${esc(gdir)}/ &nearr;</a>
+        ${hasSdk ? `<a class="btn sm" href="${GH_BLOB}sdk/generated/${esc(slug)}.hpp" target="_blank" rel="noopener noreferrer">sdk/generated/${esc(slug)}.hpp &nearr;</a>` : ''}
+        ${hasSdk ? `<button class="btn sm" data-bin-jump="schemas" data-bin-slug="${esc(slug)}">Schemas</button>` : ''}
+        <button class="btn sm" data-bin-jump="interfaces">Interfaces &amp; VTables</button>
+        <button class="btn sm" data-bin-jump="signatures">Signatures</button>
+      </div>
+
+      ${feats.length ? `
+        <h4 style="margin:14px 0 8px;color:#fff;font-size:0.9rem;">Reconstructed C++20 Code</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+          ${feats.map((p) => `<a class="pill sky mono" href="${GH_BLOB}${esc(p)}" target="_blank" rel="noopener noreferrer">${esc(p.split('/').slice(1).join('/'))} &nearr;</a>`).join('')}
+        </div>` : ''}
+
+      ${relDocs.length ? `
+        <h4 style="margin:14px 0 8px;color:#fff;font-size:0.9rem;">Related Architecture Docs</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+          ${relDocs.map((d) => `<button class="btn sm" data-bin-doc="${esc(d.id)}">${esc(stripTicks(d.badge || d.title || d.filename))}</button>`).join('')}
+        </div>` : ''}
+
       ${addrs.length ? `
         <h4 style="margin:14px 0 8px;color:#fff;font-size:0.9rem;">Key Verified Addresses</h4>
         <div class="table-wrap"><table class="data-table"><thead><tr><th>Symbol</th><th>VA</th><th>Type</th></tr></thead>
@@ -527,6 +606,21 @@
         <h4 style="margin:14px 0 8px;color:#fff;font-size:0.9rem;">Sample Schema Fields</h4>
         <div class="table-wrap"><table class="data-table"><thead><tr><th>Class</th><th>Field</th><th>Offset</th></tr></thead>
         <tbody>${schemas.map((s) => `<tr><td class="mono-cell">${esc(s.class)}</td><td class="mono-cell">${esc(s.field)}</td><td class="mono-cell" style="color:var(--amber);">${esc(s.offset)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+
+    $('detailBody').querySelectorAll('[data-bin-doc]').forEach((btn) => {
+      btn.onclick = () => {
+        $('detailModal').classList.remove('open');
+        switchTab('docs');
+        openDoc(btn.dataset.binDoc);
+      };
+    });
+    $('detailBody').querySelectorAll('[data-bin-jump]').forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.binJump;
+        $('detailModal').classList.remove('open');
+        switchTab(target);
+      };
+    });
     $('detailModal').classList.add('open');
   }
 
