@@ -87,8 +87,9 @@ try:
 except Exception:
     recover_module_types = None
 
-# Verified atomic type tags (high byte 0xf0) audited on build 27459479 client.dll & server.dll.
-# Unmapped tags (e.g. 0x2d, 0x3b, 0x47, 0x48, 0x52, 0x5b, 0x6e, 0x6f) are omitted.
+# Verified atomic type tags (high byte 0xf0) proven from InitSchemaTypes global slot tables
+# across build 27459479 DLLs (client.dll, server.dll, engine2.dll, particles.dll,
+# animationsystem.dll, pulse_system.dll, meshsystem.dll).
 VERIFIED_ATOMIC_TYPES: Dict[int, str] = {
     0x01: "bool",
     0x02: "char*",
@@ -117,17 +118,20 @@ VERIFIED_ATOMIC_TYPES: Dict[int, str] = {
     0x1c: "matrix3x4_t",
     0x1d: "matrix3x4a_t",
     0x1e: "CTransform",
+    0x1f: "CMotionTransform",                                          # animationsystem.dll @ 0x18086d868 (base 0x18086d770)
     0x20: "Color",
     0x21: "CUtlString",
     0x22: "CUtlBinaryBlock",
     0x23: "CUtlSymbolLarge",
     0x24: "CUtlSymbol",
+    0x25: "CUtlSymbolLarge",                                           # particles.dll @ 0x18065a6f8 (base 0x18065a5d0)
     0x26: "CUtlStringToken",
     0x27: "fltx4",
     0x28: "CEntityIndex",
     0x2a: "CSplitScreenSlot",
     0x2b: "CPlayerSlot",
     0x2c: "HSCRIPT",
+    0x2d: "CBufferString",                                             # pulse_system.dll @ 0x1801d8108 (base 0x1801d7fa0)
     0x30: "AttachmentHandle_t",
     0x31: "ParticleIndex_t",
     0x32: "CountdownTimer",
@@ -135,17 +139,42 @@ VERIFIED_ATOMIC_TYPES: Dict[int, str] = {
     0x35: "CHandle<C_BaseEntity>",
     0x36: "CHandle<C_BaseEntity>",
     0x37: "CEntityOutputTemplate",
+    0x39: "CEntityOutputTemplate<int32>",                              # server.dll @ 0x1822139d8 (base 0x182213810)
+    0x3b: "CEntityOutputTemplate<float32>",                            # client.dll @ 0x1825f2798 (base 0x1825f25c0)
+    0x3c: "CEntityOutputTemplate<CUtlSymbolLarge>",                    # server.dll @ 0x1822139f0 (base 0x182213810)
+    0x3d: "CEntityOutputTemplate<Vector>",                             # server.dll @ 0x1822139f8 (base 0x182213810)
+    0x3e: "CEntityOutputTemplate<Color>",                              # server.dll @ 0x182213a00 (base 0x182213810)
+    0x43: "JointMotion_t",                                             # server.dll @ 0x182213a28 (base 0x182213810)
     0x45: "KeyValues3",
+    0x47: "CVariantBase<CVariantDefaultAllocator>",                    # server.dll @ 0x182213a48 / engine2.dll @ 0x180712a38
+    0x48: "CScriptComponent*",                                         # engine2.dll @ 0x180712a40 (vt+0x60 + vt+0x30)
+    0x4a: "ChangeAccessorFieldPathIndex_t",                            # engine2.dll @ 0x180712a50 (base 0x180712800)
     0x4b: "CNetworkVarChainer",
     0x4c: "CNetworkedQuantizedFloat",
     0x4d: "HSequence",
+    0x52: "CWeakHandle<InfoForResourceTypeIParticleSystemDefinition>", # client.dll @ 0x1825f2850 (base 0x1825f25c0)
     0x55: "CStrongHandle<InfoForResourceTypeIMaterial2>",
     0x56: "CStrongHandle<InfoForResourceTypeCModel>",
     0x57: "CStrongHandle<InfoForResourceTypeIParticleSnapshot>",
     0x58: "CStrongHandle<InfoForResourceTypeIParticleSystemDefinition>",
     0x59: "CStrongHandle<InfoForResourceTypeITexture>",
+    0x5b: "CStrongHandleCopyable<InfoForResourceTypeIMaterial2>",      # client.dll @ 0x1825f2898 (base 0x1825f25c0)
+    0x60: "int32",                                                     # animationsystem.dll @ 0x180b3ec60 (Type_Builtin 7)
+    0x61: "ParticleAttributeIndex_t",                                  # particles.dll @ 0x18065a8d8 / animationsystem.dll @ 0x180acdb68
+    0x63: "CPerParticleFloatInput",                                    # particles.dll @ 0x18065a8e8 (base 0x18065a5d0)
+    0x64: "CParticleCollectionFloatInput",                             # particles.dll @ 0x18065a8f0 (base 0x18065a5d0)
+    0x65: "CPerParticleVecInput",                                      # particles.dll @ 0x18065a8f8 (base 0x18065a5d0)
+    0x66: "CParticleCollectionVecInput",                               # particles.dll @ 0x18065a900 (base 0x18065a5d0)
+    0x67: "ParticleSetMethod_t",                                       # particles.dll @ 0x18065a908 (base 0x18065a5d0)
+    0x68: "AnimParamID",                                               # animationsystem.dll @ 0x18086dab0 (base 0x18086d770)
+    0x6a: "CAnimInputDamping",                                         # animationsystem.dll @ 0x18086dac0 (base 0x18086d770)
+    0x6b: "CAnimParamHandle",                                          # animationsystem.dll @ 0x18086dac8 (base 0x18086d770)
+    0x6c: "AnimValueSource",                                           # animationsystem.dll @ 0x18086dad0 (base 0x18086d770)
+    0x6e: "CSkillFloat",                                               # client.dll @ 0x1825f2930 (base 0x1825f25c0)
+    0x6f: "CSkillInt",                                                 # client.dll @ 0x1825f2938 (base 0x1825f25c0)
     0x71: "RotationVector",
     0x72: "WorldGroupId_t",
+    0x73: "CBufferString",                                             # animationsystem.dll @ 0x180b3ecf8 (base 0x180b3e960)
     0x74: "CGlobalSymbol",
     0x75: "PulseValueType_t",
 }

@@ -262,6 +262,7 @@
   function switchTab(tab, updateHash = true) {
     if (!TABS.includes(tab)) tab = 'docs';
     state.tab = tab;
+    document.body.dataset.tab = tab;
 
     TABS.forEach((t) => {
       const panel = $(`panel-${t}`);
@@ -980,16 +981,10 @@ python tools/generate_portal_data.py`;
         window.CS2SchemaExplorer?.toggleSidebar?.();
         return;
       }
-      if (state.tab !== 'docs') {
-        switchTab('docs');
-        requestAnimationFrame(() => {
-          $('docsSidebar')?.classList.add('open');
-          $('sidebarBackdrop')?.classList.add('open');
-        });
-        return;
+      if (state.tab === 'docs') {
+        const open = $('docsSidebar')?.classList.toggle('open');
+        $('sidebarBackdrop')?.classList.toggle('open', !!open);
       }
-      const open = $('docsSidebar')?.classList.toggle('open');
-      $('sidebarBackdrop')?.classList.toggle('open', !!open);
     });
     $('sidebarBackdrop')?.addEventListener('click', () => {
       $('docsSidebar')?.classList.remove('open');

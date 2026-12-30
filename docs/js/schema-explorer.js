@@ -7,6 +7,7 @@
   'use strict';
 
   const INDEX_URL = 'api/v1/schemas/index.json';
+  const DIFFS_URL = 'api/v1/schemas/diffs.json';
   const MODULE_URL = (slug) => `api/v1/schemas/${encodeURIComponent(slug)}.json`;
 
   const FLAG_ENTITY = 1;
@@ -86,6 +87,9 @@
     loadingIndex: false,
     indexError: null,
     index: null,
+    diffs: null,
+    diffsLoaded: false,
+    diffsPromise: null,
     modules: [],
     moduleByName: new Map(),
     moduleBySlug: new Map(),
@@ -374,6 +378,41 @@
     state.filterCountsCache = fc;
   }
 
+  async function loadDiffs() {
+    if (state.diffsLoaded) return state.diffs;
+    if (state.diffsPromise) return state.diffsPromise;
+    state.diffsPromise = fetch(DIFFS_URL)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        state.diffs = data && typeof data === 'object' ? data : null;
+        state.diffsLoaded = true;
+        return state.diffs;
+      })
+      .catch(() => {
+        state.diffs = null;
+        state.diffsLoaded = true;
+        return null;
+      })
+      .finally(() => {
+        state.diffsPromise = null;
+      });
+    return state.diffsPromise;
+  }
+
+  function getClassDiff(clsName, clsModule) {
+    const entry = state.diffs?.classes?.[clsName];
+    if (!entry) return null;
+    if (clsModule && entry.module && normModKey(entry.module) !== normModKey(clsModule)) return null;
+    return entry;
+  }
+
+  function formatDeltaHex(delta) {
+    const n = Number(delta);
+    if (!Number.isFinite(n) || n === 0) return '0x0';
+    const sign = n > 0 ? '+' : '-';
+    return `${sign}0x${Math.abs(n).toString(16)}`;
+  }
+
   function resolveModule(modOrSlug) {
     if (!modOrSlug) return null;
     const key = String(modOrSlug).trim().toLowerCase();
@@ -434,6 +473,7 @@
     if (filter === 'meta') return (item.flags & FLAG_META) !== 0;
     if (filter === 'hasfields') return item.kind === 'c' && item.count > 0;
     if (filter === 'inherited') return item.kind === 'c' && item.count === 0 && !!item.base;
+    if (filter === 'shifted') return item.kind === 'c' && !!getClassDiff(item.name, item.module);
     return true;
   }
 
@@ -981,6 +1021,7 @@
       ['meta', 'With Meta', fc.meta],
       ['hasfields', 'Has Fields', fc.hasfields],
       ['inherited', 'Inherited Only', fc.inherited],
+      ['shifted', 'Δ Shifts', Object.keys(state.diffs?.classes || {}).length],
     ];
     wrap.innerHTML = defs.map(([id, label, count]) => `
       <button type="button" class="sx-pill ${state.filter === id ? 'active' : ''}" data-sx-filter="${id}">
@@ -1094,7 +1135,7 @@
             <span class="pill amber">SchemaSystem Explorer</span>
             <span class="pill emerald">Build ${esc(idx.build_id || '27459479')}</span>
             ${idx.patch ? `<span class="pill sky">Patch ${esc(idx.patch)}</span>` : ''}
-            ${idx.prev_build_id ? `<span class="pill">Δ vs ${esc(idx.prev_build_id)}</span>` : ''}
+            ${state.diffs ? `<span class="pill" title="Exact (module, class) field-level diff">${esc(state.diffs.prev_build)} &rarr; ${esc(state.diffs.new_build)}: ${state.diffs.summary?.classes_shifted || 0} shifted</span>` : (idx.prev_build_id ? `<span class="pill">Δ vs ${esc(idx.prev_build_id)}</span>` : '')}
           </div>
           <h1>CS2 SchemaSystem Reflection</h1>
           <p>Lazy-sharded class layouts, enums, inheritance chains, cross-module mirrors, metadata tags, padding gaps, and C++20 struct generation.</p>
@@ -1290,8 +1331,17 @@
     return chain;
   }
 
-  function getDeltaBadge(flags) {
-    const prev = state.index?.prev_build_id ? ` vs ${esc(state.index.prev_build_id)}` : '';
+  function getDeltaBadge(flags, clsName = '', clsModule = '') {
+    const prevId = state.diffs?.prev_build || state.index?.prev_build_id || '';
+    const prev = prevId ? ` vs ${esc(prevId)}` : '';
+    if (state.diffsLoaded && state.diffs && clsName) {
+      const cd = getClassDiff(clsName, clsModule);
+      if (cd) {
+        const cnt = (cd.shifted?.length || 0) + (cd.added?.length || 0) + (cd.removed?.length || 0);
+        return `<span class="pill amber">Δ ${cnt ? `${cnt} change${cnt === 1 ? '' : 's'}` : 'size changed'}${prev}</span>`;
+      }
+      return `<span class="pill">unchanged${prev}</span>`;
+    }
     if (flags & FLAG_NEW) return `<span class="pill emerald">new${prev}</span>`;
     if (flags & FLAG_SHIFTED) return `<span class="pill amber">shifted${prev}</span>`;
     return `<span class="pill">unchanged${prev}</span>`;
@@ -1378,12 +1428,94 @@
     return out;
   }
 
+  function classifyMetaTag(key) {
+    const k = String(key || '');
+    if (/^MNetwork/i.test(k)) {
+      return {
+        category: 'network',
+        title: `Network metadata: ${k}`,
+        style: 'background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.45);color:#7dd3fc;',
+      };
+    }
+    if (k === 'MNotSaved' || k === 'MSaveBehavior' || k === 'MKV3TransferSaveOpsForField' || k === 'MVDataPostSaveFixupFn') {
+      return {
+        category: 'save',
+        title: k === 'MNotSaved'
+          ? 'Serialization: field excluded from save/restore snapshots'
+          : `Serialization metadata: ${k}`,
+        style: 'background:rgba(245,158,11,0.14);border-color:rgba(245,158,11,0.42);color:#fbbf24;',
+      };
+    }
+    if (k === 'MPhysPtr' || k === 'MEntityAllowsPortraitWorldSpawn' || /^MVData/i.test(k)) {
+      return {
+        category: 'runtime',
+        title: `Runtime/entity metadata: ${k}`,
+        style: 'background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.40);color:#6ee7b7;',
+      };
+    }
+    if (k === 'MKV3TransferName' || k === 'MGetKV3ClassDefaults' || k === 'MCustomFGDMetadata' || k === 'MFgdFromSchemaCompletelySkipField' || k === 'MPulseFGDSkipField') {
+      return {
+        category: 'schema',
+        title: `Schema/KV3 metadata: ${k}`,
+        style: 'background:rgba(167,139,250,0.13);border-color:rgba(167,139,250,0.35);color:#c4b5fd;',
+      };
+    }
+    return {
+      category: 'default',
+      title: `Filter by metadata:${k}`,
+      style: '',
+    };
+  }
+
   function renderMetaPills(metaArr) {
     if (!Array.isArray(metaArr) || !metaArr.length) return '';
     return metaArr.map(([k, v]) => {
       const label = v !== undefined && v !== null && String(v) !== '' ? `${k}=${v}` : `${k}`;
-      return `<button type="button" class="sx-meta-tag" data-sx-set-query="metadata:${esc(k)}" title="Filter by metadata:${esc(k)}">${esc(label)}</button>`;
+      const info = classifyMetaTag(k);
+      const styleAttr = info.style ? ` style="${info.style}"` : '';
+      return `<button type="button" class="sx-meta-tag" data-sx-set-query="metadata:${esc(k)}" data-sx-meta-cat="${info.category}"${styleAttr} title="${esc(info.title)} — click to filter metadata:${esc(k)}">${esc(label)}</button>`;
     }).join('');
+  }
+
+  function renderClassDiffCard(diffEntry) {
+    if (!diffEntry) return '';
+    const prevBuild = state.diffs?.prev_build || '27215354';
+    const newBuild = state.diffs?.new_build || state.index?.build_id || '27459479';
+    const shifted = Array.isArray(diffEntry.shifted) ? diffEntry.shifted : [];
+    const added = Array.isArray(diffEntry.added) ? diffEntry.added : [];
+    const removed = Array.isArray(diffEntry.removed) ? diffEntry.removed : [];
+    const sizeDelta = (Number(diffEntry.size_new) || 0) - (Number(diffEntry.size_old) || 0);
+    const sizeLine = sizeDelta !== 0
+      ? `<span class="mono" style="font-size:0.78rem;color:var(--amber);">Size: ${esc(hex(diffEntry.size_old))} &rarr; ${esc(hex(diffEntry.size_new))} (${esc(formatDeltaHex(sizeDelta))})</span>`
+      : '';
+
+    const items = [];
+    for (const [fn, oldOff, newOff, delta] of shifted) {
+      items.push(`<div class="mono" style="font-size:0.78rem;color:var(--amber);"><span style="color:#fff;">${esc(fn)}</span>: ${esc(hex(oldOff))} &rarr; ${esc(hex(newOff))} (${esc(formatDeltaHex(delta))})</div>`);
+    }
+    for (const [fn, newOff] of added) {
+      items.push(`<div class="mono" style="font-size:0.78rem;color:var(--emerald);">+ <span style="color:#fff;">${esc(fn)}</span>: ${esc(hex(newOff))}</div>`);
+    }
+    for (const [fn, oldOff] of removed) {
+      items.push(`<div class="mono" style="font-size:0.78rem;color:var(--rose);">&minus; <span style="color:var(--text-2);text-decoration:line-through;">${esc(fn)}</span>: ${esc(hex(oldOff))}</div>`);
+    }
+
+    return `
+      <div class="sx-xref-card" style="border-color:rgba(245,158,11,0.35);">
+        <div class="sx-xref-row">
+          <span class="sx-xref-label" style="color:var(--amber);">Build Diff</span>
+          <div class="sx-xref-vals" style="flex-direction:column;align-items:flex-start;gap:4px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <span class="pill amber">${esc(prevBuild)} &rarr; ${esc(newBuild)}</span>
+              ${sizeLine}
+              ${shifted.length ? `<span class="pill">${shifted.length} shifted</span>` : ''}
+              ${added.length ? `<span class="pill emerald">${added.length} added</span>` : ''}
+              ${removed.length ? `<span class="pill rose">${removed.length} removed</span>` : ''}
+            </div>
+            ${items.join('')}
+          </div>
+        </div>
+      </div>`;
   }
 
   // ---------- Render: Class Detail ----------
@@ -1418,6 +1550,18 @@
     // Store active detail for copy/toggle actions
     state._activeDetail = { kind: 'c', data: cls, idxItem, chain, slug, effectiveShowInherited };
 
+    const classDiff = getClassDiff(cls.name, cls.module);
+    const shiftedMap = new Map();
+    const addedSet = new Set();
+    if (classDiff) {
+      for (const [fn, oldOff, newOff, delta] of classDiff.shifted || []) {
+        shiftedMap.set(fn, { oldOff, newOff, delta });
+      }
+      for (const [fn] of classDiff.added || []) {
+        addedSet.add(fn);
+      }
+    }
+
     let fieldsToDisplay = declaredFields;
     if (effectiveShowInherited && chain.length) {
       fieldsToDisplay = [...inheritedFields, ...declaredFields].sort((a, b) => (a.o - b.o));
@@ -1443,6 +1587,14 @@
         ? `<a href="${esc(buildHash(f._ownerSlug || slug, f._owner))}" class="sx-owner-tag" data-sx-nav="${esc(f._ownerSlug || slug)}|c|${esc(f._owner)}">${esc(f._owner)}</a>`
         : '';
       const metaHtml = renderMetaPills(f.m);
+      const isOwnField = !f._owner || f._owner === cls.name;
+      const shiftInfo = isOwnField ? shiftedMap.get(f.n) : null;
+      const isAddedField = isOwnField && addedSet.has(f.n);
+      const diffBadge = shiftInfo
+        ? `<span class="mono" style="font-size:0.68rem;padding:1px 5px;border-radius:4px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.4);color:#fbbf24;" title="Shifted from ${esc(hex(shiftInfo.oldOff))} to ${esc(hex(shiftInfo.newOff))}">Δ ${esc(formatDeltaHex(shiftInfo.delta))}</span>`
+        : (isAddedField
+          ? `<span class="mono" style="font-size:0.68rem;padding:1px 5px;border-radius:4px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;" title="Added in build ${esc(state.diffs?.new_build || '')}">NEW</span>`
+          : '');
 
       rowHtml.push(`
         <tr id="sx-field-${esc(f.n)}" class="sx-field-row ${isDeepField ? 'sx-highlight' : ''}">
@@ -1453,6 +1605,7 @@
           <td class="sx-col-name">
             <div class="sx-field-name-row">
               <a href="${esc(buildHash(slug, cls.name, f.n))}" class="mono sx-field-name" data-sx-copy="${esc(location.origin + location.pathname + buildHash(slug, cls.name, f.n))}" data-sx-copy-label="Field link copied">${esc(f.n)}</a>
+              ${diffBadge}
               ${ownerTag}
             </div>
             ${metaHtml ? `<div class="sx-field-meta">${metaHtml}</div>` : ''}
@@ -1506,7 +1659,7 @@
               <span class="pill amber">${esc(cls.module)}</span>
               <span class="pill">${cls.size} B (${esc(hex(cls.size))})</span>
               ${cls.align ? `<span class="pill">align ${cls.align}</span>` : ''}
-              ${getDeltaBadge(flags)}
+              ${getDeltaBadge(flags, cls.name, cls.module)}
               <span class="pill sky">${fieldsToDisplay.length} ${effectiveShowInherited ? 'total' : 'declared'} fields</span>
             </div>
             ${clsMeta ? `<div class="sx-class-meta">${clsMeta}</div>` : ''}
@@ -1517,6 +1670,8 @@
             <button type="button" class="btn sm" data-sx-action="copy-link">Copy Link</button>
           </div>
         </div>
+
+        ${renderClassDiffCard(classDiff)}
 
         ${(chain.length || derived.length || usedBy.length || mirrors.length || counterpart || docs.length) ? `
           <div class="sx-xref-card">
@@ -1873,10 +2028,15 @@
       }
 
       if (!state.index) {
-        const idx = await loadIndex(false);
+        const [idx] = await Promise.all([loadIndex(false), loadDiffs()]);
         if (!idx) return;
         renderFilterPills();
         renderSidebarTree();
+      } else if (!state.diffsLoaded) {
+        loadDiffs().then(() => {
+          renderFilterPills();
+          if (!state.selected && !hasDeepOperator(parseQuery(state.query))) renderOverview();
+        });
       }
       state.initialized = true;
       applyPendingOrOverview();

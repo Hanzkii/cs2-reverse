@@ -4037,6 +4037,8 @@ def generate_ai_modding_api(root, binaries_detail, simulators_list, tools_data, 
             "progress": f"{base_url}/api/v1/progress.json",
             "signatures": f"{base_url}/api/v1/signatures.json",
             "schemas": f"{base_url}/api/v1/schemas.json",
+            "schemas_index": f"{base_url}/api/v1/schemas/index.json",
+            "schemas_module_template": f"{base_url}/api/v1/schemas/<slug>.json",
             "interfaces": f"{base_url}/api/v1/interfaces.json",
             "vtables": f"{base_url}/api/v1/vtables.json",
             "simulators": f"{base_url}/api/v1/simulators.json",
@@ -4050,7 +4052,7 @@ def generate_ai_modding_api(root, binaries_detail, simulators_list, tools_data, 
             "Use signatures.json for verified IDA/Ghidra byte patterns and current RVAs/VAs. "
             "Use vtables.json for virtual method layouts and dispatch slots. "
             "Use interfaces.json for exported engine factory tokens (CreateInterface) across all 33 DLLs. "
-            "Use schemas.json for exact member byte offsets (both curated modding classes and full 2,276+ class index). "
+            "Use schemas.json for exact member byte offsets (curated modding classes) or schemas/index.json + schemas/<slug>.json for sharded per-module classes, enums, fields, and cross-references. "
             "Use simulators.json for C++20 clean-room simulation test harnesses. "
             "Use sdk.json for clean-room C++20 master headers and implementations across all modules."
         ),
@@ -4200,6 +4202,7 @@ def generate_ai_modding_api(root, binaries_detail, simulators_list, tools_data, 
         f"- [Virtual Method Tables / VTables (JSON)]({base_url}/api/v1/vtables.json): Canonical dispatch tables (slots, RVAs, and prototypes) for CBaseEntity, CCSPlayerController, CCSPlayerPawn, CNetworkGameClient, CVPhysics2Interface, etc.",
         f"- [Reconstructed C++20 SDK (JSON)]({base_url}/api/v1/sdk.json): Complete clean-room C++20 headers and implementations across {len(sdk_modules)} modules.",
         f"- [Core Modding Schemas & Offsets (JSON)]({base_url}/api/v1/schemas.json): Exact field byte offsets for {len(curated_schemas)} curated modding classes + index of all {total_schema_classes:,} classes.",
+        f"- [Sharded Schema Explorer API (JSON)]({base_url}/api/v1/schemas/index.json): Compact master index + per-module shards (`{base_url}/api/v1/schemas/<slug>.json`) for all classes, enums, fields, and metadata across 25 binaries.",
         f"- [Standalone C++20 Simulators (JSON)]({base_url}/api/v1/simulators.json): {len(simulators_list)} standalone verification simulation suites.",
         f"- [ConVars & Commands Database (JSON)]({base_url}/api/v1/convars.json): {len(convars_data):,} categorized Source 2 console variables with FCVAR flags and descriptions.",
         f"- [Architecture Specs Catalog (JSON)]({base_url}/api/v1/docs.json): Structured catalog of all {len(md_files)} reverse engineering reports.",
