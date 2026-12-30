@@ -11,21 +11,24 @@
 
   const API_ENDPOINTS = [
     ['index.json', 'api/v1/index.json', '~4 KB', 'API manifest, latest build metadata, AI usage guide, and self-update protocol.'],
-    ['progress.json', 'api/v1/progress.json', '~20 KB', 'Layer-by-layer reverse engineering coverage and module counts.'],
-    ['docs.json', 'api/v1/docs.json', '~30 KB', 'Index of all architecture & reversing specification documents.'],
-    ['binaries.json', 'api/v1/binaries.json', '~0.7 MB', '45 core profiled CS2 DLLs (roles, clusters, addresses, sample schemas).'],
-    ['schemas/index.json', 'api/v1/schemas/index.json', '~496 KB', 'Sharded Schema Explorer index (25 modules, 4,611 classes, 1,039 enums, cross-refs & diffs).'],
-    ['schemas/client.json', 'api/v1/schemas/client.json', '~0.7 MB', 'Example per-module shard: 988 classes, 265 enums, 4,627 fields (95.2% binary-typed overall).'],
-    ['schemas/server.json', 'api/v1/schemas/server.json', '~0.9 MB', 'Example per-module shard: 1,267 classes, 308 enums, 6,795 fields with metadata & bases.'],
-    ['schemas.json', 'api/v1/schemas.json', '~0.7 MB', 'Legacy combined SchemaSystem summary (curated 48 classes + 2,283 class index).'],
+    ['schemas/index.json', 'api/v1/schemas/index.json', '~496 KB', 'Master Schema Explorer index (25 modules, 4,611 classes, 1,039 enums, 21,490 typed fields).'],
+    ['schemas/<slug>.json', 'api/v1/schemas/client.json', '~0.1–0.9 MB', 'Per-module schema shard (example: client.json — 988 classes, 265 enums, 100% typed).'],
+    ['schemas/entity_io.json', 'api/v1/schemas/entity_io.json', '~126 KB', '310 entity classes: 1,052 Inputs, 325 Outputs, and 1,256 KeyValues (server & client).'],
+    ['schemas/network_meta.json', 'api/v1/schemas/network_meta.json', '~46 KB', '107 networked classes, 779 fields (serializers, encoders, SetQuantize bits/ranges, callbacks).'],
+    ['schemas/diffs.json', 'api/v1/schemas/diffs.json', '< 1 KB', 'Exact (module, class) build diff (27215354 -> 27459479).'],
+    ['sigs/index.json', 'api/v1/sigs/index.json', '~3 KB', 'Sharded Signatures index (45 modules, 89,465 canonical patterns).'],
+    ['sigs/<slug>.json', 'api/v1/sigs/client.json', '~0.1–3.8 MB', 'Per-module signature shard (compact [name, rva, va, pattern, delta, status] tuples).'],
+    ['vtables/index.json', 'api/v1/vtables/index.json', '~3 KB', 'Full RTTI VTables index (43 DLLs, 18,885 VTables, 547,470 slots).'],
+    ['vtables/<slug>.json', 'api/v1/vtables/client.json', '~0.1–2.2 MB', 'Per-module RTTI VTable shard (class, RVA, bases, slot RVAs).'],
+    ['weapons.json', 'api/v1/weapons.json', '~101 KB', '77 verified Build 1.42.0.2 VData entries decoded from pak01_dir.vpk (KV3 v5).'],
+    ['interfaces.json', 'api/v1/interfaces.json', '~0.5 MB', '4,059 exported CreateInterface factory tokens across 33 DLLs.'],
     ['convars.json', 'api/v1/convars.json', '~1.7 MB', '4,802 ConVars & console commands with flags, binaries, and descriptions.'],
-    ['interfaces.json', 'api/v1/interfaces.json', '~0.5 MB', 'Exported CreateInterface factory tokens across CS2 DLLs.'],
-    ['vtables.json', 'api/v1/vtables.json', '~10 KB', 'Virtual method table slot layouts and dispatch mappings.'],
-    ['simulators.json', 'api/v1/simulators.json', '~0.7 MB', '33 clean-room C++20 engine simulators with full source code.'],
+    ['binaries.json', 'api/v1/binaries.json', '~0.7 MB', '45 core profiled CS2 DLLs (roles, clusters, addresses, sample schemas).'],
+    ['docs.json', 'api/v1/docs.json', '~30 KB', 'Index of all architecture & reversing specification documents.'],
     ['sdk.json', 'api/v1/sdk.json', '~2.0 MB', 'Reconstructed C++20 SDK headers & module implementations.'],
+    ['simulators.json', 'api/v1/simulators.json', '~0.7 MB', '33 clean-room C++20 engine simulators with full source code.'],
+    ['progress.json', 'api/v1/progress.json', '~20 KB', 'Layer-by-layer reverse engineering coverage and module counts.'],
     ['latest_diff.json', 'api/v1/latest_diff.json', '~20.5 MB', 'Full binary/schema/signature delta report (27215354 -> 27459479).'],
-    ['sigs/index.json', 'api/v1/sigs/index.json', '~3 KB', 'Sharded Signatures index (45 modules, 89,465 signatures).'],
-    ['sigs/client.json', 'api/v1/sigs/client.json', '~3.8 MB', 'Example per-module shard: 22,111 compact [name, rva, va, pattern, delta, status] tuples.'],
   ];
 
   const state = {
@@ -931,35 +934,9 @@ python tools/generate_portal_data.py`;
         <p>Architecture docs, SchemaSystem offsets, ConVars, interfaces, VTables, C++20 SDK headers, and patch diffs as static JSON and LLM context files.</p>
         <div class="stats-row" style="margin:18px 0 0;">
           <div class="stat-card"><div class="stat-label">Core Binaries</div><div class="stat-val">${esc(lb.binaries_count ?? 45)}</div><div class="stat-sub">Valve Source 2 modules</div></div>
-          <div class="stat-card"><div class="stat-label">Schema Classes</div><div class="stat-val">4,611</div><div class="stat-sub">1,039 enums &middot; 20,458 typed</div></div>
+          <div class="stat-card"><div class="stat-label">Schema Classes</div><div class="stat-val">4,611</div><div class="stat-sub">1,039 enums &middot; 100% typed</div></div>
           <div class="stat-card"><div class="stat-label">ConVars</div><div class="stat-val">${esc((lb.convars_count ?? 4802).toLocaleString())}</div><div class="stat-sub">flags &amp; subsystems</div></div>
           <div class="stat-card"><div class="stat-label">Interfaces</div><div class="stat-val">${esc((lb.interfaces_count ?? 4059).toLocaleString())}</div><div class="stat-sub">CreateInterface tokens</div></div>
-        </div>
-      </div>
-
-      <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 12px;color:#fff;">Schema Explorer API (Fastest for AI Agents)</h2>
-      <div class="card-grid" style="margin-bottom:28px;">
-        <div class="card">
-          <div>
-            <div class="mono" style="font-size:0.74rem;color:var(--text-3);margin-bottom:8px;">Master index &middot; 496 KB</div>
-            <div class="card-title mono">schemas/index.json</div>
-            <div class="card-desc" style="margin-top:6px;">All 25 modules, 4,611 classes, 1,039 enums, cross-refs, mirrors, doc links, and patch deltas.</div>
-          </div>
-          <div class="card-meta">
-            <a href="api/v1/schemas/index.json" target="_blank" rel="noopener noreferrer">Open &nearr;</a>
-            <button class="btn sm" data-copy-text="${BASE_URL}api/v1/schemas/index.json">Copy URL</button>
-          </div>
-        </div>
-        <div class="card">
-          <div>
-            <div class="mono" style="font-size:0.74rem;color:var(--text-3);margin-bottom:8px;">Per-module shards &middot; lazy JSON</div>
-            <div class="card-title mono">schemas/&lt;slug&gt;.json</div>
-            <div class="card-desc" style="margin-top:6px;">Fetch only the DLL you need (<code>client.json</code>, <code>server.json</code>, <code>engine2.json</code>, etc.) with real binary-proven types &amp; metadata.</div>
-          </div>
-          <div class="card-meta">
-            <a href="#schemas" data-tab="schemas">Open Schema Explorer &rarr;</a>
-            <button class="btn sm" data-copy-text="${BASE_URL}api/v1/schemas/client.json">Copy client URL</button>
-          </div>
         </div>
       </div>
 
@@ -989,7 +966,7 @@ python tools/generate_portal_data.py`;
         </div>
       </div>
 
-      <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 12px;color:#fff;">Static JSON API v1 Endpoints</h2>
+      <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 12px;color:#fff;">Static JSON API v1 Endpoints (Sharded &amp; Fast)</h2>
       <div class="table-wrap" style="margin-bottom:28px;">
         <table class="data-table">
           <thead><tr><th>Endpoint</th><th>Size</th><th>Contents</th><th>Actions</th></tr></thead>
