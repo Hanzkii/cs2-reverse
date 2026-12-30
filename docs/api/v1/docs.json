@@ -1,5 +1,5 @@
 {
-  "count": 90,
+  "count": 92,
   "documents": [
     {
       "filename": "00_tooling_and_methodology.md",
@@ -618,6 +618,13 @@
       "lines": 291
     },
     {
+      "filename": "weapon-paintkit-compositing.md",
+      "title": "PaintKit & Composite Material Pipeline Architecture",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/weapon-paintkit-compositing.md",
+      "size_bytes": 10292,
+      "lines": 190
+    },
+    {
       "filename": "weapon_spread_recoil_physics.md",
       "title": "Counter-Strike 2 (Source 2) - Weapon Inaccuracy, Recoil Punch Decay & Dual-Disk Dispersion Physics (`client.dll` & `server.dll`)",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/weapon_spread_recoil_physics.md",
@@ -628,8 +635,15 @@
       "filename": "z3-compression-codec-27459479.md",
       "title": "Build 27459479 Discovery: `tier0.dll` `z3` Compression Codec & `materialsystem2.dll` `VCS3`",
       "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/z3-compression-codec-27459479.md",
-      "size_bytes": 10952,
-      "lines": 144
+      "size_bytes": 13681,
+      "lines": 179
+    },
+    {
+      "filename": "z3-kv3-integration-27459479.md",
+      "title": "KeyValues3 Binary `z3` Integration (`tier0.dll`, Build `27459479`)",
+      "url": "https://github.com/Hanzkii/cs2-reverse/blob/main/docs/z3-kv3-integration-27459479.md",
+      "size_bytes": 7753,
+      "lines": 119
     }
   ]
 }

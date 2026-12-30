@@ -6,18 +6,18 @@
     "build_id": "27459479",
     "date": "2026-12-16",
     "binaries_count": 45,
-    "signatures_count": 91765,
+    "signatures_count": 89465,
     "schema_classes_count": 2283,
     "curated_classes_count": 48,
     "convars_count": 4802,
     "interfaces_count": 4059,
     "sdk_modules_count": 98,
-    "simulators_count": 33,
-    "docs_count": 90,
+    "simulators_count": 34,
+    "docs_count": 92,
     "vtables_count": 8,
     "competitive_core_progress": "~92%",
     "reflection_abi_progress": "100%",
-    "full_binary_codebase_progress": "99.75%",
+    "full_binary_codebase_progress": "99.34%",
     "research_scope_progress": "~84%"
   },
   "ai_context_files": {
@@ -29,6 +29,8 @@
     "progress": "https://hanzkii.github.io/cs2-reverse/docs/api/v1/progress.json",
     "signatures": "https://hanzkii.github.io/cs2-reverse/docs/api/v1/signatures.json",
     "schemas": "https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas.json",
+    "schemas_index": "https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas/index.json",
+    "schemas_module_template": "https://hanzkii.github.io/cs2-reverse/docs/api/v1/schemas/<slug>.json",
     "interfaces": "https://hanzkii.github.io/cs2-reverse/docs/api/v1/interfaces.json",
     "vtables": "https://hanzkii.github.io/cs2-reverse/docs/api/v1/vtables.json",
     "simulators": "https://hanzkii.github.io/cs2-reverse/docs/api/v1/simulators.json",
@@ -38,7 +40,7 @@
     "binaries": "https://hanzkii.github.io/cs2-reverse/docs/api/v1/binaries.json",
     "latest_diff": "https://hanzkii.github.io/cs2-reverse/docs/api/v1/latest_diff.json"
   },
-  "usage_instructions_for_ai": "Use signatures.json for verified IDA/Ghidra byte patterns and current RVAs/VAs. Use vtables.json for virtual method layouts and dispatch slots. Use interfaces.json for exported engine factory tokens (CreateInterface) across all 33 DLLs. Use schemas.json for exact member byte offsets (both curated modding classes and full 2,276+ class index). Use simulators.json for C++20 clean-room simulation test harnesses. Use sdk.json for clean-room C++20 master headers and implementations across all modules.",
+  "usage_instructions_for_ai": "Use signatures.json for verified IDA/Ghidra byte patterns and current RVAs/VAs. Use vtables.json for virtual method layouts and dispatch slots. Use interfaces.json for exported engine factory tokens (CreateInterface) across all 33 DLLs. Use schemas.json for exact member byte offsets (curated modding classes) or schemas/index.json + schemas/<slug>.json for sharded per-module classes, enums, fields, and cross-references. Use simulators.json for C++20 clean-room simulation test harnesses. Use sdk.json for clean-room C++20 master headers and implementations across all modules.",
   "self_update_protocol": {
     "summary": "How AI agents and developers can obtain 100% up-to-date RVAs, signatures, and Schema offsets immediately after a CS2 Steam update, even if this GitHub repository has not been updated yet.",
     "method_1_wildcard_pattern_scanning": {

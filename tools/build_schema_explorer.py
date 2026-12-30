@@ -157,7 +157,7 @@ VERIFIED_ATOMIC_TYPES: Dict[int, str] = {
     0x56: "CStrongHandle<InfoForResourceTypeCModel>",
     0x57: "CStrongHandle<InfoForResourceTypeIParticleSnapshot>",
     0x58: "CStrongHandle<InfoForResourceTypeIParticleSystemDefinition>",
-    0x59: "CStrongHandle<InfoForResourceTypeITexture>",
+    0x59: "CStrongHandle<InfoForResourceTypeCTextureBase>",                # client.dll @ 0x181234d74 / particles.dll @ 0x1800de244
     0x5b: "CStrongHandleCopyable<InfoForResourceTypeIMaterial2>",      # client.dll @ 0x1825f2898 (base 0x1825f25c0)
     0x60: "int32",                                                     # animationsystem.dll @ 0x180b3ec60 (Type_Builtin 7)
     0x61: "ParticleAttributeIndex_t",                                  # particles.dll @ 0x18065a8d8 / animationsystem.dll @ 0x180acdb68

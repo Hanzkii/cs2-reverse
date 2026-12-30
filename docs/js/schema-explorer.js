@@ -8,6 +8,7 @@
 
   const INDEX_URL = 'api/v1/schemas/index.json';
   const DIFFS_URL = 'api/v1/schemas/diffs.json';
+  const ENTITY_IO_URL = 'api/v1/schemas/entity_io.json';
   const MODULE_URL = (slug) => `api/v1/schemas/${encodeURIComponent(slug)}.json`;
 
   const FLAG_ENTITY = 1;
@@ -90,6 +91,9 @@
     diffs: null,
     diffsLoaded: false,
     diffsPromise: null,
+    entityIo: null,
+    entityIoLoaded: false,
+    entityIoPromise: null,
     modules: [],
     moduleByName: new Map(),
     moduleBySlug: new Map(),
@@ -397,6 +401,138 @@
         state.diffsPromise = null;
       });
     return state.diffsPromise;
+  }
+
+  async function loadEntityIo() {
+    if (state.entityIoLoaded) return state.entityIo;
+    if (state.entityIoPromise) return state.entityIoPromise;
+    state.entityIoPromise = fetch(ENTITY_IO_URL)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        state.entityIo = data && typeof data === 'object' && data.classes ? data : null;
+        state.entityIoLoaded = true;
+        return state.entityIo;
+      })
+      .catch(() => {
+        state.entityIo = null;
+        state.entityIoLoaded = true;
+        return null;
+      })
+      .finally(() => {
+        state.entityIoPromise = null;
+      });
+    return state.entityIoPromise;
+  }
+
+  function resolveEntityIo(clsName, slug) {
+    const map = state.entityIo?.classes;
+    if (!map || !clsName) return null;
+    if (map[clsName]) {
+      return { data: map[clsName], sourceName: clsName, isCounterpart: false };
+    }
+    // Fallback to server counterpart for client C_* classes (clearly labeled)
+    if (normModKey(slug) === 'client' && clsName.startsWith('C_')) {
+      const cands = ['C' + clsName.slice(2), clsName.slice(2)];
+      for (const c of cands) {
+        if (map[c]) {
+          return { data: map[c], sourceName: c, isCounterpart: true };
+        }
+      }
+    }
+    return null;
+  }
+
+  function renderEntityIoSections(clsName, slug) {
+    const resolved = resolveEntityIo(clsName, slug);
+    if (!resolved) return '';
+    const { data, sourceName, isCounterpart } = resolved;
+    const kvs = Array.isArray(data.k) ? data.k : [];
+    const inputs = Array.isArray(data.i) ? data.i : [];
+    const outputs = Array.isArray(data.o) ? data.o : [];
+    if (!kvs.length && !inputs.length && !outputs.length) return '';
+
+    const srcBadge = isCounterpart
+      ? `<span class="pill sky" style="font-size:0.68rem;" title="Mapped from server.dll counterpart ${esc(sourceName)}">server.dll · ${esc(sourceName)}</span>`
+      : '';
+
+    const sections = [];
+
+    if (kvs.length) {
+      sections.push(`
+        <details class="sx-io-section" style="margin-top:12px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.02);">
+          <summary style="cursor:pointer;padding:9px 12px;display:flex;align-items:center;gap:8px;font-weight:600;color:#fff;user-select:none;">
+            <span class="pill amber" style="font-size:0.7rem;">KeyValues</span>
+            <span class="mono" style="color:var(--text-2);font-size:0.82rem;">${kvs.length}</span>
+            ${srcBadge}
+          </summary>
+          <div class="table-wrap sx-table-wrap" style="border:none;border-top:1px solid var(--border);border-radius:0 0 8px 8px;margin:0;">
+            <table class="data-table sx-table">
+              <thead><tr><th>KeyValue</th><th>Field</th><th>Type</th><th>Offset</th><th class="sx-col-act"></th></tr></thead>
+              <tbody>
+                ${kvs.map(([ext, fn, tn, off]) => `
+                  <tr>
+                    <td class="mono-cell" style="color:var(--amber);font-weight:600;">${esc(ext)}</td>
+                    <td class="mono-cell">${esc(fn)}</td>
+                    <td class="mono-cell">${tn ? renderLinkedType(tn, slug) : '<span style="color:var(--text-3);">-</span>'}</td>
+                    <td class="mono-cell" style="color:var(--sky);">${off ? `${esc(hex(off))} <span style="color:var(--text-3);">(${off})</span>` : '-'}</td>
+                    <td class="sx-col-act"><button type="button" class="btn sm sx-copy-btn" data-sx-copy="${esc(ext)}" data-sx-copy-label="Copied ${esc(ext)}">Copy</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </details>`);
+    }
+
+    if (inputs.length) {
+      sections.push(`
+        <details class="sx-io-section" style="margin-top:10px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.02);">
+          <summary style="cursor:pointer;padding:9px 12px;display:flex;align-items:center;gap:8px;font-weight:600;color:#fff;user-select:none;">
+            <span class="pill emerald" style="font-size:0.7rem;">Inputs</span>
+            <span class="mono" style="color:var(--text-2);font-size:0.82rem;">${inputs.length}</span>
+            ${srcBadge}
+          </summary>
+          <div class="table-wrap sx-table-wrap" style="border:none;border-top:1px solid var(--border);border-radius:0 0 8px 8px;margin:0;">
+            <table class="data-table sx-table">
+              <thead><tr><th>Input</th><th>Param</th><th>Handler RVA</th><th class="sx-col-act"></th></tr></thead>
+              <tbody>
+                ${inputs.map(([name, param, handler]) => `
+                  <tr>
+                    <td class="mono-cell" style="color:var(--emerald);font-weight:600;">${esc(name)}</td>
+                    <td class="mono-cell" style="color:var(--text-3);">${param ? esc(param) : '-'}</td>
+                    <td class="mono-cell" style="color:var(--sky);">${handler ? esc(handler) : '-'}</td>
+                    <td class="sx-col-act"><button type="button" class="btn sm sx-copy-btn" data-sx-copy="${esc(name)}" data-sx-copy-label="Copied ${esc(name)}">Copy</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </details>`);
+    }
+
+    if (outputs.length) {
+      sections.push(`
+        <details class="sx-io-section" style="margin-top:10px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.02);">
+          <summary style="cursor:pointer;padding:9px 12px;display:flex;align-items:center;gap:8px;font-weight:600;color:#fff;user-select:none;">
+            <span class="pill sky" style="font-size:0.7rem;">Outputs</span>
+            <span class="mono" style="color:var(--text-2);font-size:0.82rem;">${outputs.length}</span>
+            ${srcBadge}
+          </summary>
+          <div class="table-wrap sx-table-wrap" style="border:none;border-top:1px solid var(--border);border-radius:0 0 8px 8px;margin:0;">
+            <table class="data-table sx-table">
+              <thead><tr><th>Output</th><th>Type</th><th class="sx-col-act"></th></tr></thead>
+              <tbody>
+                ${outputs.map(([name, vtype]) => `
+                  <tr>
+                    <td class="mono-cell" style="color:var(--sky);font-weight:600;">${esc(name)}</td>
+                    <td class="mono-cell" style="color:var(--text-2);">${vtype ? esc(vtype) : 'void'}</td>
+                    <td class="sx-col-act"><button type="button" class="btn sm sx-copy-btn" data-sx-copy="${esc(name)}" data-sx-copy-label="Copied ${esc(name)}">Copy</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </details>`);
+    }
+
+    return `<div class="sx-entity-io-wrap" style="margin-top:14px;">${sections.join('')}</div>`;
   }
 
   function getClassDiff(clsName, clsModule) {
@@ -1775,6 +1911,8 @@
             </tbody>
           </table>
         </div>
+
+        ${renderEntityIoSections(cls.name, slug)}
       </div>`;
 
     // Wire checkbox change properly (click already handled above? avoid double toggle)
@@ -2028,15 +2166,24 @@
       }
 
       if (!state.index) {
-        const [idx] = await Promise.all([loadIndex(false), loadDiffs()]);
+        const [idx] = await Promise.all([loadIndex(false), loadDiffs(), loadEntityIo()]);
         if (!idx) return;
         renderFilterPills();
         renderSidebarTree();
-      } else if (!state.diffsLoaded) {
-        loadDiffs().then(() => {
-          renderFilterPills();
-          if (!state.selected && !hasDeepOperator(parseQuery(state.query))) renderOverview();
-        });
+      } else {
+        if (!state.diffsLoaded) {
+          loadDiffs().then(() => {
+            renderFilterPills();
+            if (!state.selected && !hasDeepOperator(parseQuery(state.query))) renderOverview();
+          });
+        }
+        if (!state.entityIoLoaded) {
+          loadEntityIo().then(() => {
+            if (state._activeDetail && state._activeDetail.kind === 'c') {
+              renderClassDetail(state._activeDetail.data, state._activeDetail.idxItem, state._activeDetail.chain);
+            }
+          });
+        }
       }
       state.initialized = true;
       applyPendingOrOverview();

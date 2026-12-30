@@ -63,5 +63,10 @@
   - Writing custom code is **strictly permitted only** for the thin compatibility/host layer (e.g. `sandbox/` Win32 windowing, DXGI/DX11 swapchain, D2D/UI presentation, input polling, and VPK/file I/O) that bridges verified CS2 binary definitions (`game/` and `sdk/`) to our custom engine.
   - The compatibility layer MUST NOT re-implement, override, or hardcode game rules, weapon properties, viewmodel poses, or simulation formulas—it may only marshal data into and out of the verified `game/`/`sdk/` APIs.
 
+## 10. Browser Subagent & Tab Cleanup Guardrail
+- **Reuse Before Spawning**: Prefer reusing a single active `browser` subagent via `send_message` for follow-up web checks rather than spawning multiple concurrent browser instances.
+- **Close Unused Instances Promptly**: Once a browser task or verification pass is complete and no immediate follow-up on that page is expected, terminate the idle `browser` subagent via `manage_subagents(Action="kill")` so unused browser tabs/instances do not accumulate.
+- **Verify Clean State**: Before concluding a multi-step session that used browser automation, call `manage_subagents(Action="list")` and kill any leftover completed `browser` subagents.
+
 
 

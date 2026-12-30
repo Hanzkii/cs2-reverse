@@ -350,7 +350,7 @@ def emulate_case0(
                 if tname:
                     recovered[idx] = tname
 
-    def handle_vtable_call(vt_off: int) -> None:
+    def handle_vtable_call(vt_off: int, regs: List[Tuple[int, Any]]) -> None:
         # Windows x64 ABI:
         #   rcx (1) = this (CSchemaSystemTypeScope*)
         #   rdx (2) = out (CSchemaType**)
@@ -448,282 +448,304 @@ def emulate_case0(
         else:
             regs[0] = UNK
 
-    va = start_va
-    for _step in range(max_steps):
-        if not (text_lo <= va < text_hi):
-            break
-        off = pe.va_to_off(va)
-        if off is None or off + 16 > pe.size:
-            break
-
-        p = off
-        has_66 = False
-        if data[p] == 0x66:
-            has_66 = True
-            p += 1
-
-        rex = 0
-        if 0x40 <= data[p] <= 0x4F:
-            rex = data[p]
-            p += 1
-        rex_w = (rex >> 3) & 1
-        rex_r = (rex >> 2) & 1
-        rex_b = rex & 1
-
-        op = data[p]
-        p += 1
-
-        # RET
-        if op == 0xC3:
-            break
-        # INT3 / NOP
-        if op in (0xCC, 0x90):
-            break
-        # PUSH reg
-        if 0x50 <= op <= 0x57:
-            va += (p - off)
-            continue
-        # POP reg
-        if 0x58 <= op <= 0x5F:
-            va += (p - off)
-            continue
-
-        # Short JMP
-        if op == 0xEB:
-            rel = struct.unpack_from("<b", data, p)[0]
-            va = va + (p + 1 - off) + rel
-            continue
-        # Near JMP
-        if op == 0xE9:
-            rel = struct.unpack_from("<i", data, p)[0]
-            va = va + (p + 4 - off) + rel
-            continue
-        # Conditional short/near jumps — stop (case 0 is straight-line code)
-        if 0x70 <= op <= 0x7F:
-            break
-        # Direct CALL rel32 — skip (usually helper/atexit/etc.)
-        if op == 0xE8:
-            regs[0] = UNK
-            va += (p + 4 - off)
-            continue
-
-        # Two-byte opcode 0x0F ...
-        if op == 0x0F:
-            op2 = data[p]
-            p += 1
-            if 0x80 <= op2 <= 0x8F:
+    def _exec(
+        start_addr: int,
+        regs: List[Tuple[int, Any]],
+        depth: int,
+        steps_left: List[int],
+    ) -> None:
+        va = start_addr
+        while steps_left[0] > 0:
+            steps_left[0] -= 1
+            if not (text_lo <= va < text_hi):
                 break
-            # movzx r32, r/m8 (0F B6) or r/m16 (0F B7)
-            if op2 in (0xB6, 0xB7):
+            off = pe.va_to_off(va)
+            if off is None or off + 16 > pe.size:
+                break
+
+            p = off
+            has_66 = False
+            if data[p] == 0x66:
+                has_66 = True
+                p += 1
+
+            rex = 0
+            if 0x40 <= data[p] <= 0x4F:
+                rex = data[p]
+                p += 1
+            rex_w = (rex >> 3) & 1
+            rex_r = (rex >> 2) & 1
+            rex_b = rex & 1
+
+            op = data[p]
+            p += 1
+
+            # RET
+            if op == 0xC3:
+                break
+            # INT3 / NOP
+            if op in (0xCC, 0x90):
+                break
+            # PUSH reg
+            if 0x50 <= op <= 0x57:
+                va += (p - off)
+                continue
+            # POP reg
+            if 0x58 <= op <= 0x5F:
+                va += (p - off)
+                continue
+
+            # Short JMP
+            if op == 0xEB:
+                rel = struct.unpack_from("<b", data, p)[0]
+                va = va + (p + 1 - off) + rel
+                continue
+            # Near JMP
+            if op == 0xE9:
+                rel = struct.unpack_from("<i", data, p)[0]
+                va = va + (p + 4 - off) + rel
+                continue
+            # Conditional short/near jumps — stop (case 0 is straight-line code)
+            if 0x70 <= op <= 0x7F:
+                break
+            # Direct CALL rel32 — follow bounded compiler-outlined schema type helpers
+            if op == 0xE8:
+                rel = struct.unpack_from("<i", data, p)[0]
+                next_va = va + (p + 4 - off)
+                tgt_va = next_va + rel
+                if (
+                    depth < 2
+                    and text_lo <= tgt_va < text_hi
+                    and (regs[1][0] == K_SCOPE or regs[2][0] == K_SCOPE)
+                    and regs[REG_RSP][0] == K_STACK_PTR
+                ):
+                    callee_regs = list(regs)
+                    callee_regs[REG_RSP] = (K_STACK_PTR, regs[REG_RSP][1] - 0x200)
+                    _exec(tgt_va, callee_regs, depth + 1, steps_left)
+                    regs[0] = callee_regs[0]
+                else:
+                    regs[0] = UNK
+                va = next_va
+                continue
+
+            # Two-byte opcode 0x0F ...
+            if op == 0x0F:
+                op2 = data[p]
+                p += 1
+                if 0x80 <= op2 <= 0x8F:
+                    break
+                # movzx r32, r/m8 (0F B6) or r/m16 (0F B7)
+                if op2 in (0xB6, 0xB7):
+                    modrm = data[p]
+                    p += 1
+                    mod = (modrm >> 6) & 3
+                    reg = ((modrm >> 3) & 7) | (rex_r << 3)
+                    rm = modrm & 7
+                    p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
+                    regs[reg] = UNK
+                    va += (p - off)
+                    continue
+                # nop multi-byte (0F 1F ...)
+                if op2 == 0x1F:
+                    modrm = data[p]
+                    p += 1
+                    mod = (modrm >> 6) & 3
+                    rm = modrm & 7
+                    p, _, _, _ = _read_modrm_disp(data, p, mod, rm, rex_b)
+                    va += (p - off)
+                    continue
+                break
+
+            # MOV reg32/64, imm (0xB8..0xBF)
+            if 0xB8 <= op <= 0xBF:
+                reg = (op - 0xB8) | (rex_b << 3)
+                if rex_w:
+                    imm = struct.unpack_from("<q", data, p)[0]
+                    p += 8
+                elif has_66:
+                    imm = struct.unpack_from("<H", data, p)[0]
+                    p += 2
+                else:
+                    imm = struct.unpack_from("<I", data, p)[0]
+                    p += 4
+                regs[reg] = (K_INT, imm)
+                va += (p - off)
+                continue
+
+            # MOV r/m8, r8 (0x88)
+            if op == 0x88:
                 modrm = data[p]
                 p += 1
                 mod = (modrm >> 6) & 3
                 reg = ((modrm >> 3) & 7) | (rex_r << 3)
                 rm = modrm & 7
                 p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
-                regs[reg] = UNK
+                if mod != 3 and not is_rip and base != -1:
+                    write_mem(regs[base], disp or 0, regs[reg])
                 va += (p - off)
                 continue
-            # nop multi-byte (0F 1F ...)
-            if op2 == 0x1F:
+
+            # MOV r/m64|32|16, reg (0x89)
+            if op == 0x89:
+                modrm = data[p]
+                p += 1
+                mod = (modrm >> 6) & 3
+                reg = ((modrm >> 3) & 7) | (rex_r << 3)
+                rm = modrm & 7
+                p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
+                if mod == 3:
+                    regs[base] = regs[reg]
+                elif not is_rip and base != -1:
+                    write_mem(regs[base], disp or 0, regs[reg])
+                va += (p - off)
+                continue
+
+            # MOV reg, r/m64|32 (0x8B)
+            if op == 0x8B:
+                modrm = data[p]
+                p += 1
+                mod = (modrm >> 6) & 3
+                reg = ((modrm >> 3) & 7) | (rex_r << 3)
+                rm = modrm & 7
+                p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
+                if mod == 3:
+                    regs[reg] = regs[base]
+                elif is_rip:
+                    regs[reg] = UNK
+                elif base != -1:
+                    regs[reg] = read_mem(regs[base], disp or 0)
+                else:
+                    regs[reg] = UNK
+                va += (p - off)
+                continue
+
+            # LEA reg, [mem] (0x8D)
+            if op == 0x8D:
+                modrm = data[p]
+                p += 1
+                mod = (modrm >> 6) & 3
+                reg = ((modrm >> 3) & 7) | (rex_r << 3)
+                rm = modrm & 7
+                p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
+                insn_len = p - off
+                if is_rip:
+                    target_va = va + insn_len + (disp or 0)
+                    s = pe.read_cstr(target_va)
+                    if s:
+                        regs[reg] = (K_STR, s)
+                    else:
+                        regs[reg] = (K_INT, target_va)
+                elif base != -1 and regs[base][0] == K_STACK_PTR:
+                    regs[reg] = (K_STACK_PTR, regs[base][1] + (disp or 0))
+                else:
+                    regs[reg] = UNK
+                va += insn_len
+                continue
+
+            # XOR r/m32|64, reg (0x31 / 0x33)
+            if op in (0x31, 0x33):
+                modrm = data[p]
+                p += 1
+                mod = (modrm >> 6) & 3
+                reg = ((modrm >> 3) & 7) | (rex_r << 3)
+                rm = modrm & 7
+                p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
+                if mod == 3 and base == reg:
+                    regs[reg] = (K_INT, 0)
+                elif mod == 3:
+                    dst = base if op == 0x31 else reg
+                    regs[dst] = UNK
+                va += (p - off)
+                continue
+
+            # MOV r/m8, imm8 (0xC6)
+            if op == 0xC6:
                 modrm = data[p]
                 p += 1
                 mod = (modrm >> 6) & 3
                 rm = modrm & 7
-                p, _, _, _ = _read_modrm_disp(data, p, mod, rm, rex_b)
+                p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
+                imm = data[p]
+                p += 1
+                if mod != 3 and not is_rip and base != -1:
+                    write_mem(regs[base], disp or 0, (K_INT, imm))
                 va += (p - off)
                 continue
+
+            # MOV r/m16|32|64, imm16|32 (0xC7)
+            if op == 0xC7:
+                modrm = data[p]
+                p += 1
+                mod = (modrm >> 6) & 3
+                rm = modrm & 7
+                p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
+                if has_66:
+                    imm = struct.unpack_from("<H", data, p)[0]
+                    p += 2
+                else:
+                    imm = struct.unpack_from("<i", data, p)[0]
+                    p += 4
+                if mod == 3:
+                    regs[base] = (K_INT, imm)
+                elif not is_rip and base != -1:
+                    write_mem(regs[base], disp or 0, (K_INT, imm))
+                va += (p - off)
+                continue
+
+            # Arithmetic immediate (0x83 / 0x81) — mainly rsp/rbp adjustments or nop
+            if op in (0x81, 0x83):
+                modrm = data[p]
+                p += 1
+                mod = (modrm >> 6) & 3
+                ext = (modrm >> 3) & 7
+                rm = modrm & 7
+                p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
+                if op == 0x83:
+                    imm = struct.unpack_from("<b", data, p)[0]
+                    p += 1
+                else:
+                    imm = struct.unpack_from("<i", data, p)[0]
+                    p += 4
+                if mod == 3 and base == REG_RSP and regs[REG_RSP][0] == K_STACK_PTR:
+                    if ext == 0:
+                        regs[REG_RSP] = (K_STACK_PTR, regs[REG_RSP][1] + imm)
+                    elif ext == 5:
+                        regs[REG_RSP] = (K_STACK_PTR, regs[REG_RSP][1] - imm)
+                va += (p - off)
+                continue
+
+            # MOVABS / test / call [reg+disp] (0xFF)
+            if op == 0xFF:
+                modrm = data[p]
+                p += 1
+                mod = (modrm >> 6) & 3
+                ext = (modrm >> 3) & 7
+                rm = modrm & 7
+                p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
+                if ext == 2:  # CALL r/m64
+                    if mod != 3 and not is_rip and base != -1 and regs[base][0] == K_VTABLE:
+                        handle_vtable_call(disp or 0, regs)
+                        va += (p - off)
+                        continue
+                    if mod == 3 and regs[base][0] == K_VTFN:
+                        handle_vtable_call(regs[base][1], regs)
+                        va += (p - off)
+                        continue
+                    if mod != 3 and is_rip:
+                        # Indirect IAT/global call — stop or skip
+                        regs[0] = UNK
+                        va += (p - off)
+                        continue
+                    break
+                elif ext == 4:  # JMP r/m64
+                    break
+                va += (p - off)
+                continue
+
+            # Unknown opcode — stop cleanly
             break
 
-        # MOV reg32/64, imm (0xB8..0xBF)
-        if 0xB8 <= op <= 0xBF:
-            reg = (op - 0xB8) | (rex_b << 3)
-            if rex_w:
-                imm = struct.unpack_from("<q", data, p)[0]
-                p += 8
-            elif has_66:
-                imm = struct.unpack_from("<H", data, p)[0]
-                p += 2
-            else:
-                imm = struct.unpack_from("<I", data, p)[0]
-                p += 4
-            regs[reg] = (K_INT, imm)
-            va += (p - off)
-            continue
-
-        # MOV r/m8, r8 (0x88)
-        if op == 0x88:
-            modrm = data[p]
-            p += 1
-            mod = (modrm >> 6) & 3
-            reg = ((modrm >> 3) & 7) | (rex_r << 3)
-            rm = modrm & 7
-            p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
-            if mod != 3 and not is_rip and base != -1:
-                write_mem(regs[base], disp or 0, regs[reg])
-            va += (p - off)
-            continue
-
-        # MOV r/m64|32|16, reg (0x89)
-        if op == 0x89:
-            modrm = data[p]
-            p += 1
-            mod = (modrm >> 6) & 3
-            reg = ((modrm >> 3) & 7) | (rex_r << 3)
-            rm = modrm & 7
-            p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
-            if mod == 3:
-                regs[base] = regs[reg]
-            elif not is_rip and base != -1:
-                write_mem(regs[base], disp or 0, regs[reg])
-            va += (p - off)
-            continue
-
-        # MOV reg, r/m64|32 (0x8B)
-        if op == 0x8B:
-            modrm = data[p]
-            p += 1
-            mod = (modrm >> 6) & 3
-            reg = ((modrm >> 3) & 7) | (rex_r << 3)
-            rm = modrm & 7
-            p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
-            if mod == 3:
-                regs[reg] = regs[base]
-            elif is_rip:
-                regs[reg] = UNK
-            elif base != -1:
-                regs[reg] = read_mem(regs[base], disp or 0)
-            else:
-                regs[reg] = UNK
-            va += (p - off)
-            continue
-
-        # LEA reg, [mem] (0x8D)
-        if op == 0x8D:
-            modrm = data[p]
-            p += 1
-            mod = (modrm >> 6) & 3
-            reg = ((modrm >> 3) & 7) | (rex_r << 3)
-            rm = modrm & 7
-            p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
-            insn_len = p - off
-            if is_rip:
-                target_va = va + insn_len + (disp or 0)
-                s = pe.read_cstr(target_va)
-                if s:
-                    regs[reg] = (K_STR, s)
-                else:
-                    regs[reg] = (K_INT, target_va)
-            elif base != -1 and regs[base][0] == K_STACK_PTR:
-                regs[reg] = (K_STACK_PTR, regs[base][1] + (disp or 0))
-            else:
-                regs[reg] = UNK
-            va += insn_len
-            continue
-
-        # XOR r/m32|64, reg (0x31 / 0x33)
-        if op in (0x31, 0x33):
-            modrm = data[p]
-            p += 1
-            mod = (modrm >> 6) & 3
-            reg = ((modrm >> 3) & 7) | (rex_r << 3)
-            rm = modrm & 7
-            p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
-            if mod == 3 and base == reg:
-                regs[reg] = (K_INT, 0)
-            elif mod == 3:
-                dst = base if op == 0x31 else reg
-                regs[dst] = UNK
-            va += (p - off)
-            continue
-
-        # MOV r/m8, imm8 (0xC6)
-        if op == 0xC6:
-            modrm = data[p]
-            p += 1
-            mod = (modrm >> 6) & 3
-            rm = modrm & 7
-            p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
-            imm = data[p]
-            p += 1
-            if mod != 3 and not is_rip and base != -1:
-                write_mem(regs[base], disp or 0, (K_INT, imm))
-            va += (p - off)
-            continue
-
-        # MOV r/m16|32|64, imm16|32 (0xC7)
-        if op == 0xC7:
-            modrm = data[p]
-            p += 1
-            mod = (modrm >> 6) & 3
-            rm = modrm & 7
-            p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
-            if has_66:
-                imm = struct.unpack_from("<H", data, p)[0]
-                p += 2
-            else:
-                imm = struct.unpack_from("<i", data, p)[0]
-                p += 4
-            if mod == 3:
-                regs[base] = (K_INT, imm)
-            elif not is_rip and base != -1:
-                write_mem(regs[base], disp or 0, (K_INT, imm))
-            va += (p - off)
-            continue
-
-        # Arithmetic immediate (0x83 / 0x81) — mainly rsp/rbp adjustments or nop
-        if op in (0x81, 0x83):
-            modrm = data[p]
-            p += 1
-            mod = (modrm >> 6) & 3
-            ext = (modrm >> 3) & 7
-            rm = modrm & 7
-            p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
-            if op == 0x83:
-                imm = struct.unpack_from("<b", data, p)[0]
-                p += 1
-            else:
-                imm = struct.unpack_from("<i", data, p)[0]
-                p += 4
-            if mod == 3 and base == REG_RSP and regs[REG_RSP][0] == K_STACK_PTR:
-                if ext == 0:
-                    regs[REG_RSP] = (K_STACK_PTR, regs[REG_RSP][1] + imm)
-                elif ext == 5:
-                    regs[REG_RSP] = (K_STACK_PTR, regs[REG_RSP][1] - imm)
-            va += (p - off)
-            continue
-
-        # MOVABS / test / call [reg+disp] (0xFF)
-        if op == 0xFF:
-            modrm = data[p]
-            p += 1
-            mod = (modrm >> 6) & 3
-            ext = (modrm >> 3) & 7
-            rm = modrm & 7
-            p, base, disp, is_rip = _read_modrm_disp(data, p, mod, rm, rex_b)
-            if ext == 2:  # CALL r/m64
-                if mod != 3 and not is_rip and base != -1 and regs[base][0] == K_VTABLE:
-                    handle_vtable_call(disp or 0)
-                    va += (p - off)
-                    continue
-                if mod == 3 and regs[base][0] == K_VTFN:
-                    handle_vtable_call(regs[base][1])
-                    va += (p - off)
-                    continue
-                if mod != 3 and is_rip:
-                    # Indirect IAT/global call — stop or skip
-                    regs[0] = UNK
-                    va += (p - off)
-                    continue
-                break
-            elif ext == 4:  # JMP r/m64
-                break
-            va += (p - off)
-            continue
-
-        # Unknown opcode — stop cleanly
-        break
-
+    _exec(start_va, regs, 0, [max_steps])
     return recovered
 
 

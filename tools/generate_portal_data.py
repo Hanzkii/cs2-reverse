@@ -7,6 +7,7 @@ Generates docs/portal-data.js containing:
 """
 
 import os
+import sys
 import json
 
 SIMULATOR_FILES = {
