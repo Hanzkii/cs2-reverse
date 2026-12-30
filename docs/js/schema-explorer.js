@@ -1105,6 +1105,12 @@
             <button type="button" class="sx-op-chip" data-sx-set-query="metadata:MNotSaved"><code>metadata:MNotSaved</code></button>
             <button type="button" class="sx-op-chip" data-sx-set-query="enumvalue:1"><code>enumvalue:1</code></button>
           </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+            <a href="api/v1/schemas/index.json" target="_blank" rel="noopener noreferrer" class="btn sm">index.json &nearr;</a>
+            <button type="button" class="btn sm" data-sx-action="copy-ai-prompt">Copy AI Prompt</button>
+            <button type="button" class="btn sm" data-sx-action="copy-index-url">Copy API URL</button>
+            <a href="#api" class="btn sm">AI &amp; API Tab &rarr;</a>
+          </div>
         </div>
 
         <div class="sx-stats-strip">
@@ -1754,6 +1760,24 @@
   }
 
   function handleDetailAction(act) {
+    if (act === 'copy-index-url') {
+      const base = location.href.split('#')[0].split('?')[0].replace(/\/?$/, '/');
+      copy(`${base}api/v1/schemas/index.json`, 'Schema index URL copied');
+      return;
+    }
+    if (act === 'copy-ai-prompt') {
+      const base = location.href.split('#')[0].split('?')[0].replace(/\/?$/, '/');
+      const idx = state.index || {};
+      const st = idx.stats || {};
+      const prompt = [
+        `CS2 SchemaSystem Explorer API (Build ${idx.build_id || '27459479'}, Patch ${idx.patch || '1.42.0.2'}):`,
+        `- Master index (${st.modules || 25} modules, ${st.classes || 4611} classes, ${st.enums || 1039} enums): ${base}api/v1/schemas/index.json`,
+        `- Per-module shards (real binary-proven types, metadata, bases, used_by): ${base}api/v1/schemas/<slug>.json (e.g. client.json, server.json, engine2.json)`,
+        `- Always fetch index.json first, then only the module shard you need. Cite exact offsets & module names.`,
+      ].join('\n');
+      copy(prompt, 'AI prompt copied');
+      return;
+    }
     const d = state._activeDetail;
     if (!d) return;
 

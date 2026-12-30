@@ -14,7 +14,10 @@
     ['progress.json', 'api/v1/progress.json', '~20 KB', 'Layer-by-layer reverse engineering coverage and module counts.'],
     ['docs.json', 'api/v1/docs.json', '~30 KB', 'Index of all architecture & reversing specification documents.'],
     ['binaries.json', 'api/v1/binaries.json', '~0.7 MB', '45 core profiled CS2 DLLs (roles, clusters, addresses, sample schemas).'],
-    ['schemas.json', 'api/v1/schemas.json', '~0.7 MB', 'SchemaSystem class layouts, member offsets, and curated modding classes.'],
+    ['schemas/index.json', 'api/v1/schemas/index.json', '~496 KB', 'Sharded Schema Explorer index (25 modules, 4,611 classes, 1,039 enums, cross-refs & diffs).'],
+    ['schemas/client.json', 'api/v1/schemas/client.json', '~0.7 MB', 'Example per-module shard: 988 classes, 265 enums, 4,627 fields (95.2% binary-typed overall).'],
+    ['schemas/server.json', 'api/v1/schemas/server.json', '~0.9 MB', 'Example per-module shard: 1,267 classes, 308 enums, 6,795 fields with metadata & bases.'],
+    ['schemas.json', 'api/v1/schemas.json', '~0.7 MB', 'Legacy combined SchemaSystem summary (curated 48 classes + 2,283 class index).'],
     ['convars.json', 'api/v1/convars.json', '~1.7 MB', '4,802 ConVars & console commands with flags, binaries, and descriptions.'],
     ['interfaces.json', 'api/v1/interfaces.json', '~0.5 MB', 'Exported CreateInterface factory tokens across CS2 DLLs.'],
     ['vtables.json', 'api/v1/vtables.json', '~10 KB', 'Virtual method table slot layouts and dispatch mappings.'],
@@ -831,22 +834,23 @@ Use the cs2-reverse static API as your authoritative reference (Build ${buildId}
 - Compact index: ${BASE_URL}llms.txt
 - Full reference: ${BASE_URL}llms-full.txt
 - API manifest: ${BASE_URL}api/v1/index.json
-- Schemas & offsets: ${BASE_URL}api/v1/schemas.json
+- Schema Explorer index (fast, 4,611 classes / 1,039 enums / 25 modules): ${BASE_URL}api/v1/schemas/index.json
+- Per-module schema shards (95.2% binary-typed, metadata, bases, used_by): ${BASE_URL}api/v1/schemas/<slug>.json (e.g. client.json, server.json, engine2.json)
 - Signatures (RVAs + wildcard patterns): ${BASE_URL}api/v1/signatures.json
 - ConVars: ${BASE_URL}api/v1/convars.json
 - SDK C++20 headers: ${BASE_URL}api/v1/sdk.json
 - Latest diff: ${BASE_URL}api/v1/latest_diff.json
 Always verify offsets/signatures against the active build and cite binary/VA provenance.`;
 
-    const curlSnippet = `curl -s ${BASE_URL}api/v1/index.json | jq '.latest_build'
-curl -s ${BASE_URL}api/v1/convars.json | jq '.convars[] | select(.name | test("subtick"))'`;
+    const curlSnippet = `curl -s ${BASE_URL}api/v1/schemas/index.json | jq '.stats'
+curl -s ${BASE_URL}api/v1/schemas/client.json | jq '.classes.C_BaseEntity.fields[] | select(.n=="m_iHealth")'`;
 
     const pySnippet = `import urllib.request, json
-base = "${BASE_URL}api/v1/"
+base = "${BASE_URL}api/v1/schemas/"
 idx = json.loads(urllib.request.urlopen(base + "index.json").read())
-print("Latest build:", idx["latest_build"]["build_id"], idx["latest_build"]["tag"])
-bins = json.loads(urllib.request.urlopen(base + "binaries.json").read())["binaries"]
-print("Profiled DLLs:", len(bins))`;
+print("Modules:", idx["stats"]["modules"], "Classes:", idx["stats"]["classes"])
+client = json.loads(urllib.request.urlopen(base + "client.json").read())
+print(client["classes"]["C_BaseEntity"]["fields"][7])  # m_iHealth`;
 
     const selfUpdateCmds = `git clone https://github.com/Hanzkii/cs2-reverse.git && cd cs2-reverse
 .\\tools\\pe_profiler.exe "<STEAM_CS2_GAME_DIR>" versions/profiles/<DATE>_<BUILD>
@@ -864,9 +868,35 @@ python tools/generate_portal_data.py`;
         <p>Architecture docs, SchemaSystem offsets, ConVars, interfaces, VTables, C++20 SDK headers, and patch diffs as static JSON and LLM context files.</p>
         <div class="stats-row" style="margin:18px 0 0;">
           <div class="stat-card"><div class="stat-label">Core Binaries</div><div class="stat-val">${esc(lb.binaries_count ?? 45)}</div><div class="stat-sub">Valve Source 2 modules</div></div>
-          <div class="stat-card"><div class="stat-label">Schema Classes</div><div class="stat-val">${esc((lb.schema_classes_count ?? 2283).toLocaleString())}</div><div class="stat-sub">100% reflection ABI</div></div>
+          <div class="stat-card"><div class="stat-label">Schema Classes</div><div class="stat-val">4,611</div><div class="stat-sub">1,039 enums &middot; 20,458 typed</div></div>
           <div class="stat-card"><div class="stat-label">ConVars</div><div class="stat-val">${esc((lb.convars_count ?? 4802).toLocaleString())}</div><div class="stat-sub">flags &amp; subsystems</div></div>
           <div class="stat-card"><div class="stat-label">Interfaces</div><div class="stat-val">${esc((lb.interfaces_count ?? 4059).toLocaleString())}</div><div class="stat-sub">CreateInterface tokens</div></div>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 12px;color:#fff;">Schema Explorer API (Fastest for AI Agents)</h2>
+      <div class="card-grid" style="margin-bottom:28px;">
+        <div class="card">
+          <div>
+            <div class="mono" style="font-size:0.74rem;color:var(--text-3);margin-bottom:8px;">Master index &middot; 496 KB</div>
+            <div class="card-title mono">schemas/index.json</div>
+            <div class="card-desc" style="margin-top:6px;">All 25 modules, 4,611 classes, 1,039 enums, cross-refs, mirrors, doc links, and patch deltas.</div>
+          </div>
+          <div class="card-meta">
+            <a href="api/v1/schemas/index.json" target="_blank" rel="noopener noreferrer">Open &nearr;</a>
+            <button class="btn sm" data-copy-text="${BASE_URL}api/v1/schemas/index.json">Copy URL</button>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <div class="mono" style="font-size:0.74rem;color:var(--text-3);margin-bottom:8px;">Per-module shards &middot; lazy JSON</div>
+            <div class="card-title mono">schemas/&lt;slug&gt;.json</div>
+            <div class="card-desc" style="margin-top:6px;">Fetch only the DLL you need (<code>client.json</code>, <code>server.json</code>, <code>engine2.json</code>, etc.) with real binary-proven types &amp; metadata.</div>
+          </div>
+          <div class="card-meta">
+            <a href="#schemas" data-tab="schemas">Open Schema Explorer &rarr;</a>
+            <button class="btn sm" data-copy-text="${BASE_URL}api/v1/schemas/client.json">Copy client URL</button>
+          </div>
         </div>
       </div>
 
