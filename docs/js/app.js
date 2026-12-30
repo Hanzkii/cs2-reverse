@@ -368,20 +368,15 @@
     }
   }
 
-  // ---------- Patch Diff (lazy!) ----------
-  async function loadDiff() {
-    const el = $('diffContent');
-    if (!el || state.diffLoading) return;
-    if (state.diff) { renderDiff(); return; }
-    state.diffLoading = true;
-    el.innerHTML = `<div class="loading-box"><div class="spinner"></div><span>Loading latest diff telemetry (27215354 &rarr; 27459479)...</span></div>`;
-    try {
-      state.diff = await fetchJson('api/v1/latest_diff.json');
-      renderDiff();
-    } catch (e) {
-      el.innerHTML = `<div class="loading-box" style="color:var(--rose);">Failed to load latest_diff.json (${esc(e.message)})</div>`;
-    } finally {
-      state.diffLoading = false;
+  // ---------- Patch Diff (delegates to CS2DiffExplorer) ----------
+  function loadDiff() {
+    if (window.CS2DiffExplorer) {
+      window.CS2DiffExplorer.configure({
+        onOpenDoc: openDocByRef,
+        toast: showToast,
+        copy: copyText,
+      });
+      window.CS2DiffExplorer.open();
     }
   }
 
