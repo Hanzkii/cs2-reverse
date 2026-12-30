@@ -1640,6 +1640,9 @@
 
     const mirrors = getMirrors(en.name, en.module, en.also_in);
     const counterpart = findCounterpart(slug, 'e', en.name);
+    const docs = getRelatedDocs(en.name, en.docs);
+    const usedBy = Array.isArray(en.used_by) ? en.used_by : [];
+    const usedByShown = state.usedByExpanded ? usedBy : usedBy.slice(0, CROSS_REF_LIMIT);
     const enMeta = renderMetaPills(en.meta);
     const members = Array.isArray(en.members) ? en.members : [];
 
@@ -1675,7 +1678,7 @@
           </div>
         </div>
 
-        ${(mirrors.length || counterpart) ? `
+        ${(mirrors.length || counterpart || docs.length || usedBy.length) ? `
           <div class="sx-xref-card">
             ${counterpart ? `
               <div class="sx-xref-row">
@@ -1690,6 +1693,27 @@
                 <div class="sx-xref-vals">
                   ${mirrors.map((m) => `
                     <a href="${esc(buildHash(m.slug, en.name))}" class="sx-xref-chip mirror mono" data-sx-nav="${esc(m.slug)}|e|${esc(en.name)}">${esc(m.module)}</a>`).join('')}
+                </div>
+              </div>` : ''}
+            ${docs.length ? `
+              <div class="sx-xref-row">
+                <span class="sx-xref-label">Related Docs</span>
+                <div class="sx-xref-vals">
+                  ${docs.map((d) => `
+                    <button type="button" class="sx-xref-chip doc" data-sx-doc="${esc(d.id)}">${esc(d.label)} &nearr;</button>`).join('')}
+                </div>
+              </div>` : ''}
+            ${usedBy.length ? `
+              <div class="sx-xref-row">
+                <span class="sx-xref-label">Used by (${usedBy.length})</span>
+                <div class="sx-xref-vals">
+                  ${usedByShown.map((un) => {
+                    const ui = findItem(un, slug);
+                    return ui
+                      ? `<a href="${esc(buildHash(ui.slug, ui.name))}" class="sx-xref-chip mono" data-sx-nav="${esc(ui.slug)}|${esc(ui.kind)}|${esc(ui.name)}">${esc(un)}</a>`
+                      : `<span class="sx-xref-chip muted mono">${esc(un)}</span>`;
+                  }).join('')}
+                  ${usedBy.length > CROSS_REF_LIMIT ? `<button type="button" class="sx-xref-more" data-sx-action="toggle-usedby">${state.usedByExpanded ? 'Show less' : `Show all ${usedBy.length}`}</button>` : ''}
                 </div>
               </div>` : ''}
           </div>` : ''}
