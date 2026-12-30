@@ -26,7 +26,6 @@
     ['latest_diff.json', 'api/v1/latest_diff.json', '~20.5 MB', 'Full binary/schema/signature delta report (27215354 -> 27459479).'],
     ['sigs/index.json', 'api/v1/sigs/index.json', '~3 KB', 'Sharded Signatures index (45 modules, 89,465 signatures).'],
     ['sigs/client.json', 'api/v1/sigs/client.json', '~3.8 MB', 'Example per-module shard: 22,111 compact [name, rva, va, pattern, delta, status] tuples.'],
-    ['signatures.json', 'api/v1/signatures.json', '~59.0 MB', 'Legacy monolith IDA/Ghidra patterns (prefer sharded sigs/<slug>.json).'],
   ];
 
   const state = {

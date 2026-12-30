@@ -48,3 +48,7 @@ sandbox/
 
 # Unused duplicate per-binary signature shards (384 MB; canonical source is data/signatures/)
 docs/api/v1/signatures/
+
+# Removed legacy monoliths (replaced by lazy sharded api/v1/sigs/ and api/v1/schemas/)
+docs/portal-data.js
+docs/api/v1/signatures.json
