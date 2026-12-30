@@ -853,7 +853,14 @@ python tools/generate_portal_data.py`;
     document.querySelectorAll('[data-tab]').forEach((b) => {
       b.onclick = () => switchTab(b.dataset.tab);
     });
-    $('sidebarToggle')?.addEventListener('click', () => $('docsSidebar')?.classList.toggle('open'));
+    $('sidebarToggle')?.addEventListener('click', () => {
+      if (state.tab !== 'docs') {
+        switchTab('docs');
+        requestAnimationFrame(() => $('docsSidebar')?.classList.add('open'));
+        return;
+      }
+      $('docsSidebar')?.classList.toggle('open');
+    });
     $('docSearch')?.addEventListener('input', renderDocsList);
     $('binSearch')?.addEventListener('input', loadBinaries);
     $('simSearch')?.addEventListener('input', loadSimulators);

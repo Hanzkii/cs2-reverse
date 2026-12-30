@@ -67,7 +67,7 @@ button, input, select { font-family: inherit; color: inherit; }
 /* Keyframes */
 @keyframes viewEnter {
   from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+  to   { opacity: 1; transform: none; }
 }
 @keyframes cardIn {
   from { opacity: 0; transform: translateY(10px) scale(0.985); }
@@ -255,6 +255,7 @@ button, input, select { font-family: inherit; color: inherit; }
   animation: viewEnter 0.24s var(--ease) both;
 }
 .view-panel.docs-layout.active {
+  position: relative;
   display: flex;
   overflow: hidden;
 }
@@ -845,10 +846,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .mobile-nav { display: flex; }
   .menu-btn { display: inline-flex; }
   .docs-sidebar {
-    position: fixed;
+    position: absolute;
     left: 0;
-    top: 106px;
-    bottom: 38px;
+    top: 0;
+    bottom: 0;
     z-index: 35;
     transform: translateX(-100%);
     transition: transform 0.24s var(--ease);
