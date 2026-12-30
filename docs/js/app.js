@@ -51,7 +51,7 @@
 
   const NATIVE_TOOLS = [
     { name: 'scan_signatures.exe', time: '0.41s', detail: 'Scans 21,230 patterns across all 45 CS2 DLLs (100% unique pass on build 27459479).' },
-    { name: 'pe_profiler.exe', time: '0.22s', detail: 'Extracts PE metadata, 2,283 schemas, 5,200 interfaces, and 2,897 ConVars across 45 binaries.' },
+    { name: 'pe_profiler.exe', time: '0.22s', detail: 'Extracts PE metadata, 2,283 schemas, 5,200 interfaces, and 2,897 exported (4,802 cataloged) ConVars across 45 binaries.' },
     { name: 'xref_scan.exe', time: '0.10s', detail: 'Fast RIP-relative .rdata / .text XREF scanner for x64 Source 2 binaries.' },
     { name: 'vtable_diff.exe', time: '0.05s', detail: 'RTTI-based VTable extraction and cross-build diffing across 4,313+ virtual tables.' },
     { name: 'generate_docs_bundle.exe', time: '0.14s', detail: 'Bundles 92 markdown architecture specs into docs/docs-data.js.' },
@@ -71,6 +71,47 @@
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const stripTicks = (s) => String(s ?? '').replace(/`/g, '');
+  const renderTicks = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  function fmtBytes(n) {
+    const num = Number(n);
+    if (!Number.isFinite(num) || num < 0) return '-';
+    if (num >= 1048576) return `${(num / 1048576).toFixed(2)} MB`;
+    if (num >= 1024) return `${(num / 1024).toFixed(1)} KB`;
+    return `${Math.round(num)} B`;
+  }
+
+  function fmtDelta(oldVal, newVal, explicitDelta) {
+    let d = Number(explicitDelta);
+    if (!Number.isFinite(d)) {
+      const o = Number(oldVal);
+      const n = Number(newVal);
+      if (Number.isFinite(o) && Number.isFinite(n)) d = n - o;
+    }
+    if (!Number.isFinite(d)) return { text: '-', cls: '' };
+    if (d === 0) return { text: '0 B', cls: 'color:var(--text-3);' };
+    const sign = d > 0 ? '+' : '-';
+    const abs = Math.abs(d);
+    const text = abs >= 1048576 ? `${sign}${(abs / 1048576).toFixed(2)} MB`
+      : abs >= 1024 ? `${sign}${(abs / 1024).toFixed(1)} KB`
+      : `${sign}${Math.round(abs)} B`;
+    return { text, cls: d > 0 ? 'color:var(--emerald);' : 'color:var(--rose);' };
+  }
+
+  function fmtBinSize(s) {
+    if (!s) return '';
+    const m = String(s).trim().match(/^(\d+(?:\.\d+)?)\s*(MB|KB|B)$/i);
+    if (!m) return String(s);
+    const val = Number(m[1]);
+    const unit = m[2].toUpperCase();
+    return unit === 'MB' ? `${val.toFixed(2)} MB` : unit === 'KB' ? `${val.toFixed(1)} KB` : `${Math.round(val)} B`;
+  }
+
+  function resetPanelScroll(panelId) {
+    const p = $(panelId);
+    if (p) requestAnimationFrame(() => { p.scrollTop = 0; });
+  }
 
   function showToast(msg) {
     const el = $('toast');
@@ -237,6 +278,7 @@
       history.replaceState(null, '', `#${tab}`);
     }
 
+    if (tab !== 'docs') resetPanelScroll(`panel-${tab}`);
     if (tab === 'docs' && !state.activeDocId && state.docs.length) openDoc(state.docs[0].id, false);
     if (tab === 'diff') loadDiff();
     if (tab === 'binaries') loadBinaries();
@@ -286,8 +328,8 @@
     }
     list.innerHTML = filtered.map((d) =>
       `<button class="doc-item ${d.id === state.activeDocId ? 'active' : ''}" data-doc-id="${esc(d.id)}">` +
-      `<span class="doc-item-cat">${esc(d.badge || d.category || 'Spec')}</span>` +
-      `<span class="doc-item-title">${esc(d.title || d.filename)}</span></button>`
+      `<span class="doc-item-cat">${esc(stripTicks(d.badge || d.category || 'Spec'))}</span>` +
+      `<span class="doc-item-title">${esc(stripTicks(d.title || d.filename))}</span></button>`
     ).join('');
     list.querySelectorAll('[data-doc-id]').forEach((b) => {
       b.onclick = () => {
@@ -348,7 +390,11 @@
         </div>
         <h2>${esc(ai.title || `CS2 Build ${d.new_build_id}`)}</h2>
         <p>${esc(ai.executive_summary || '')}</p>
-        ${items.length ? `<ul class="highlight-list">${items.map((it) => `<li><span class="pill ${it.toLowerCase().includes('hidden') ? 'emerald' : 'sky'}">${it.toLowerCase().includes('hidden') ? 'HIDDEN' : 'DELTA'}</span><span>${esc(it)}</span></li>`).join('')}</ul>` : ''}
+        ${items.length ? `<ul class="highlight-list">${items.map((it) => {
+          const isHidden = it.toLowerCase().includes('hidden');
+          const cleanText = String(it).replace(/^\s*HIDDEN\s*[:\-–—]?\s*/i, '');
+          return `<li><span class="pill ${isHidden ? 'emerald' : 'sky'}">${isHidden ? 'HIDDEN' : 'DELTA'}</span><span>${esc(cleanText)}</span></li>`;
+        }).join('')}</ul>` : ''}
         <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
           <a href="z3-lab.html" class="btn primary">Open z3 v0.9.0 Lab &nearr;</a>
           <button class="btn" id="openZ3DocBtn">Read z3 Codec Spec</button>
@@ -367,14 +413,21 @@
         <table class="data-table">
           <thead><tr><th>Binary</th><th>Status</th><th>Old Size</th><th>New Size</th><th>Delta</th></tr></thead>
           <tbody>
-            ${bins.slice(0, 45).map((b) => `
+            ${bins.slice(0, 45).map((b) => {
+              const oldTxt = b.old_size_human || (b.old_size !== undefined ? fmtBytes(b.old_size) : '-');
+              const newTxt = b.new_size_human || (b.new_size !== undefined ? fmtBytes(b.new_size) : '-');
+              const delta = b.size_delta_human
+                ? { text: b.size_delta_human, cls: String(b.size_delta_human).startsWith('+') ? 'color:var(--emerald);' : String(b.size_delta_human).startsWith('-') ? 'color:var(--rose);' : '' }
+                : fmtDelta(b.old_size, b.new_size, b.size_delta);
+              return `
               <tr>
                 <td class="mono-cell">${esc(b.name || b.binary)}</td>
                 <td><span class="pill amber">${esc(b.status)}</span></td>
-                <td class="mono-cell">${esc(b.old_size_human || b.old_size || '-')}</td>
-                <td class="mono-cell">${esc(b.new_size_human || b.new_size || '-')}</td>
-                <td class="mono-cell">${esc(b.size_delta_human || b.size_delta || '-')}</td>
-              </tr>`).join('')}
+                <td class="mono-cell" style="white-space:nowrap;">${esc(oldTxt)}</td>
+                <td class="mono-cell" style="white-space:nowrap;">${esc(newTxt)}</td>
+                <td class="mono-cell" style="white-space:nowrap;${delta.cls}">${esc(delta.text)}</td>
+              </tr>`;
+            }).join('')}
           </tbody>
         </table>
       </div>`;
@@ -426,7 +479,7 @@
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
             <span class="pill sky">${esc(b.cluster || 'Core')}</span>
-            <span class="mono" style="font-size:0.74rem;color:var(--text-3);">${esc(b.size || '')}</span>
+            <span class="mono" style="font-size:0.74rem;color:var(--text-3);">${esc(fmtBinSize(b.size))}</span>
           </div>
           <div class="card-title mono">${esc(b.name)}</div>
           <div class="card-desc" style="margin-top:6px;">${esc(b.role || '')}</div>
@@ -639,8 +692,8 @@
           <button class="btn sm" id="schemaNext" ${state.schemaPage >= totalPages - 1 ? 'disabled' : ''}>Next</button>
         </div>
       </div>`;
-    $('schemaPrev')?.addEventListener('click', () => { if (state.schemaPage > 0) { state.schemaPage--; renderSchemas(); } });
-    $('schemaNext')?.addEventListener('click', () => { state.schemaPage++; renderSchemas(); });
+    $('schemaPrev')?.addEventListener('click', () => { if (state.schemaPage > 0) { state.schemaPage--; renderSchemas(); resetPanelScroll('panel-schemas'); } });
+    $('schemaNext')?.addEventListener('click', () => { state.schemaPage++; renderSchemas(); resetPanelScroll('panel-schemas'); });
   }
 
   // ---------- ConVars ----------
@@ -741,8 +794,8 @@
       <div class="pager"><span id="sigMeta"></span><div style="display:flex;gap:8px;"><button class="btn sm" id="sigPrev">Prev</button><button class="btn sm" id="sigNext">Next</button></div></div>`;
     $('sigSearch').oninput = () => { state.sigPage = 0; renderSignaturesPage(); };
     $('sigBin').onchange = (e) => { state.sigBinary = e.target.value; state.sigPage = 0; renderSignaturesPage(); };
-    $('sigPrev').onclick = () => { if (state.sigPage > 0) { state.sigPage--; renderSignaturesPage(); } };
-    $('sigNext').onclick = () => { state.sigPage++; renderSignaturesPage(); };
+    $('sigPrev').onclick = () => { if (state.sigPage > 0) { state.sigPage--; renderSignaturesPage(); resetPanelScroll('panel-signatures'); } };
+    $('sigNext').onclick = () => { state.sigPage++; renderSignaturesPage(); resetPanelScroll('panel-signatures'); };
   }
 
   function renderSignaturesPage() {
@@ -789,7 +842,7 @@
           <div class="card-desc" style="margin-top:6px;">${esc(t.detail)}</div>
         </div>
       </div>`).join('');
-    pt.innerHTML = PY_TOOLS.map(([n, d]) => `<tr><td class="mono-cell" style="color:var(--sky);">${esc(n)}</td><td>${esc(d)}</td></tr>`).join('');
+    pt.innerHTML = PY_TOOLS.map(([n, d]) => `<tr><td class="mono-cell" style="color:var(--sky);">${esc(n)}</td><td>${renderTicks(d)}</td></tr>`).join('');
   }
 
   // ---------- Global Search (Ctrl+K) ----------
@@ -952,7 +1005,7 @@ python tools/generate_portal_data.py`;
         <pre><code id="aiPromptBlock">${esc(aiPrompt)}</code></pre>
       </div>
 
-      <div class="card-grid" style="margin-bottom:24px;">
+      <div class="code-grid-2" style="margin-bottom:24px;">
         <div class="code-block" style="margin:0;">
           <div class="code-block-head"><span>bash &middot; curl + jq</span><button class="btn sm" data-copy-id="aiCurlBlock">Copy</button></div>
           <pre><code id="aiCurlBlock">${esc(curlSnippet)}</code></pre>
@@ -1009,8 +1062,8 @@ python tools/generate_portal_data.py`;
         renderSchemas();
       };
     });
-    $('cvarPrev')?.addEventListener('click', () => { if (state.cvarPage > 0) { state.cvarPage--; renderConvarsPage(); } });
-    $('cvarNext')?.addEventListener('click', () => { state.cvarPage++; renderConvarsPage(); });
+    $('cvarPrev')?.addEventListener('click', () => { if (state.cvarPage > 0) { state.cvarPage--; renderConvarsPage(); resetPanelScroll('panel-convars'); } });
+    $('cvarNext')?.addEventListener('click', () => { state.cvarPage++; renderConvarsPage(); resetPanelScroll('panel-convars'); });
 
     document.querySelectorAll('[data-sim-cat]').forEach((b) => {
       b.onclick = () => {
