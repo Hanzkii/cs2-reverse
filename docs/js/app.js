@@ -5,8 +5,24 @@
 (() => {
   'use strict';
 
-  const TABS = ['docs', 'diff', 'binaries', 'visualizers', 'signatures', 'convars', 'tools'];
+  const TABS = ['docs', 'diff', 'binaries', 'signatures', 'convars', 'tools', 'api'];
   const PAGE_SIZE = 40;
+  const BASE_URL = 'https://hanzkii.github.io/cs2-reverse/docs/';
+
+  const API_ENDPOINTS = [
+    ['index.json', 'api/v1/index.json', '~4 KB', 'API manifest, latest build metadata, AI usage guide, and self-update protocol.'],
+    ['progress.json', 'api/v1/progress.json', '~20 KB', 'Layer-by-layer reverse engineering coverage and module counts.'],
+    ['docs.json', 'api/v1/docs.json', '~30 KB', 'Index of all architecture & reversing specification documents.'],
+    ['binaries.json', 'api/v1/binaries.json', '~0.7 MB', '45 core profiled CS2 DLLs (roles, clusters, addresses, sample schemas).'],
+    ['schemas.json', 'api/v1/schemas.json', '~0.7 MB', 'SchemaSystem class layouts, member offsets, and curated modding classes.'],
+    ['convars.json', 'api/v1/convars.json', '~1.7 MB', '4,802 ConVars & console commands with flags, binaries, and descriptions.'],
+    ['interfaces.json', 'api/v1/interfaces.json', '~0.5 MB', 'Exported CreateInterface factory tokens across CS2 DLLs.'],
+    ['vtables.json', 'api/v1/vtables.json', '~10 KB', 'Virtual method table slot layouts and dispatch mappings.'],
+    ['simulators.json', 'api/v1/simulators.json', '~0.7 MB', '33 clean-room C++20 engine simulators with full source code.'],
+    ['sdk.json', 'api/v1/sdk.json', '~2.0 MB', 'Reconstructed C++20 SDK headers & module implementations.'],
+    ['latest_diff.json', 'api/v1/latest_diff.json', '~20.5 MB', 'Full binary/schema/signature delta report (27215354 -> 27459479).'],
+    ['signatures.json', 'api/v1/signatures.json', '~60.6 MB', 'Wildcarded IDA/Ghidra patterns, RVAs/VAs (lazy download recommended).'],
+  ];
 
   const state = {
     tab: 'docs',
@@ -215,10 +231,10 @@
     if (tab === 'docs' && !state.activeDocId && state.docs.length) openDoc(state.docs[0].id, false);
     if (tab === 'diff') loadDiff();
     if (tab === 'binaries') loadBinaries();
-    if (tab === 'visualizers') loadSimulators();
     if (tab === 'convars') loadConvars();
     if (tab === 'tools') renderTools();
     if (tab === 'signatures') loadSignatures();
+    if (tab === 'api') loadApiTab();
   }
 
   // ---------- Docs ----------
@@ -706,19 +722,138 @@
     $('detailModal').classList.add('open');
   }
 
+  // ---------- AI Docs, Integration & Static API Tab ----------
+  async function loadApiTab() {
+    const wrap = $('apiContent');
+    if (!wrap || wrap.dataset.ready) return;
+    wrap.dataset.ready = '1';
+
+    let meta = null;
+    try { meta = await fetchJson('api/v1/index.json'); } catch {}
+    const lb = meta?.latest_build || {};
+    const buildId = lb.build_id || '27459479';
+    const tag = lb.tag || '2026-12-16_27459479';
+
+    const aiPrompt = `You are working on Counter-Strike 2 (Source 2) reverse engineering.
+Use the cs2-reverse static API as your authoritative reference (Build ${buildId}, Patch 1.42.0.2):
+- Compact index: ${BASE_URL}llms.txt
+- Full reference: ${BASE_URL}llms-full.txt
+- API manifest: ${BASE_URL}api/v1/index.json
+- Schemas & offsets: ${BASE_URL}api/v1/schemas.json
+- Signatures (RVAs + wildcard patterns): ${BASE_URL}api/v1/signatures.json
+- ConVars: ${BASE_URL}api/v1/convars.json
+- SDK C++20 headers: ${BASE_URL}api/v1/sdk.json
+- Latest diff: ${BASE_URL}api/v1/latest_diff.json
+Always verify offsets/signatures against the active build and cite binary/VA provenance.`;
+
+    const curlSnippet = `curl -s ${BASE_URL}api/v1/index.json | jq '.latest_build'
+curl -s ${BASE_URL}api/v1/convars.json | jq '.convars[] | select(.name | test("subtick"))'`;
+
+    const pySnippet = `import urllib.request, json
+base = "${BASE_URL}api/v1/"
+idx = json.loads(urllib.request.urlopen(base + "index.json").read())
+print("Latest build:", idx["latest_build"]["build_id"], idx["latest_build"]["tag"])
+bins = json.loads(urllib.request.urlopen(base + "binaries.json").read())["binaries"]
+print("Profiled DLLs:", len(bins))`;
+
+    const selfUpdateCmds = `git clone https://github.com/Hanzkii/cs2-reverse.git && cd cs2-reverse
+.\\tools\\pe_profiler.exe "<STEAM_CS2_GAME_DIR>" versions/profiles/<DATE>_<BUILD>
+.\\tools\\scan_signatures.exe --dir versions/archive/<DATE>_<BUILD> --update-db
+.\\tools\\generate_docs_bundle.exe
+python tools/generate_portal_data.py`;
+
+    wrap.innerHTML = `
+      <div class="hero-card">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span class="pill emerald">Build ${esc(buildId)}</span>
+          <span class="pill sky">${esc(tag)}</span>
+          <span class="pill amber">Static JSON &middot; CORS Ready</span>
+          <span class="pill">Zero API Key</span>
+        </div>
+        <h2>Plug Any AI Agent or Tool Directly Into cs2-reverse</h2>
+        <p>Everything in this portal — architecture docs, SchemaSystem offsets, ConVars, CreateInterface tokens, VTables, C++20 SDK headers, simulators, and patch diffs — is published as clean static JSON and LLM context files on GitHub Pages.</p>
+        <div class="stats-row" style="margin:18px 0 0;">
+          <div class="stat-card"><div class="stat-label">Profiled DLLs</div><div class="stat-val">${esc(lb.binaries_count ?? 45)}</div><div class="stat-sub">of 102 shipping</div></div>
+          <div class="stat-card"><div class="stat-label">Schema Classes</div><div class="stat-val">${esc((lb.schema_classes_count ?? 2283).toLocaleString())}</div><div class="stat-sub">100% reflection ABI</div></div>
+          <div class="stat-card"><div class="stat-label">ConVars</div><div class="stat-val">${esc((lb.convars_count ?? 4802).toLocaleString())}</div><div class="stat-sub">flags &amp; subsystems</div></div>
+          <div class="stat-card"><div class="stat-label">Interfaces</div><div class="stat-val">${esc((lb.interfaces_count ?? 4059).toLocaleString())}</div><div class="stat-sub">CreateInterface tokens</div></div>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 12px;color:#fff;">LLM Context Files (Drop Into ChatGPT / Claude / Cursor / Antigravity)</h2>
+      <div class="card-grid" style="margin-bottom:28px;">
+        <div class="card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="pill emerald">Recommended</span>
+              <span class="mono" style="font-size:0.75rem;color:var(--text-3);">~9.4 MB</span>
+            </div>
+            <div class="card-title mono">llms.txt</div>
+            <div class="card-desc" style="margin-top:6px;">Compact structured index of all Source 2 modules, key offsets, API routes, and build metadata.</div>
+          </div>
+          <div class="card-meta">
+            <a href="llms.txt" target="_blank" rel="noopener noreferrer">Open llms.txt &nearr;</a>
+            <button class="btn sm" data-copy-text="${BASE_URL}llms.txt">Copy URL</button>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="pill amber">Complete Dump</span>
+              <span class="mono" style="font-size:0.75rem;color:var(--text-3);">~46.7 MB</span>
+            </div>
+            <div class="card-title mono">llms-full.txt</div>
+            <div class="card-desc" style="margin-top:6px;">Full concatenated documentation &amp; reference corpus for deep RAG indexing or offline AI workflows.</div>
+          </div>
+          <div class="card-meta">
+            <a href="llms-full.txt" target="_blank" rel="noopener noreferrer">Open llms-full.txt &nearr;</a>
+            <button class="btn sm" data-copy-text="${BASE_URL}llms-full.txt">Copy URL</button>
+          </div>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 12px;color:#fff;">Static JSON API v1 Endpoints</h2>
+      <div class="table-wrap" style="margin-bottom:28px;">
+        <table class="data-table">
+          <thead><tr><th>Endpoint</th><th>Size</th><th>Contents</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${API_ENDPOINTS.map(([label, rel, size, desc]) => `
+              <tr>
+                <td class="mono-cell" style="color:var(--sky);"><a href="${esc(rel)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a></td>
+                <td class="mono-cell" style="white-space:nowrap;">${esc(size)}</td>
+                <td>${esc(desc)}</td>
+                <td style="white-space:nowrap;"><button class="btn sm" data-copy-text="${BASE_URL}${esc(rel)}">Copy URL</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 12px;color:#fff;">Ready-to-Use AI System Prompt</h2>
+      <div class="code-block" style="margin-bottom:24px;">
+        <div class="code-block-head"><span>prompt &middot; ChatGPT / Claude / Cursor / Antigravity</span><button class="btn sm" data-copy-id="aiPromptBlock">Copy Prompt</button></div>
+        <pre><code id="aiPromptBlock">${esc(aiPrompt)}</code></pre>
+      </div>
+
+      <div class="card-grid" style="margin-bottom:24px;">
+        <div class="code-block" style="margin:0;">
+          <div class="code-block-head"><span>bash &middot; curl + jq</span><button class="btn sm" data-copy-id="aiCurlBlock">Copy</button></div>
+          <pre><code id="aiCurlBlock">${esc(curlSnippet)}</code></pre>
+        </div>
+        <div class="code-block" style="margin:0;">
+          <div class="code-block-head"><span>python &middot; zero dependencies</span><button class="btn sm" data-copy-id="aiPyBlock">Copy</button></div>
+          <pre><code id="aiPyBlock">${esc(pySnippet)}</code></pre>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 12px;color:#fff;">Self-Update Protocol (After Any New CS2 Patch)</h2>
+      <div class="code-block">
+        <div class="code-block-head"><span>native C++20 + python pipeline</span><button class="btn sm" data-copy-id="aiUpdateBlock">Copy Commands</button></div>
+        <pre><code id="aiUpdateBlock">${esc(selfUpdateCmds)}</code></pre>
+      </div>`;
+  }
+
   function openApi() {
-    $('detailTitle').textContent = 'AI & Modding Static API';
-    $('detailBody').innerHTML = `
-      <p style="color:var(--text-2);margin:0 0 14px;">Clean static JSON &amp; LLM-ready indexes hosted directly on GitHub Pages:</p>
-      <div class="table-wrap"><table class="data-table"><thead><tr><th>Endpoint</th><th>Description</th></tr></thead><tbody>
-        <tr><td class="mono-cell"><a href="llms.txt" target="_blank">llms.txt</a></td><td>Compact AI context index</td></tr>
-        <tr><td class="mono-cell"><a href="api/v1/index.json" target="_blank">api/v1/index.json</a></td><td>API manifest &amp; latest build metadata</td></tr>
-        <tr><td class="mono-cell"><a href="api/v1/binaries.json" target="_blank">api/v1/binaries.json</a></td><td>45 core CS2 binary profiles</td></tr>
-        <tr><td class="mono-cell"><a href="api/v1/convars.json" target="_blank">api/v1/convars.json</a></td><td>4,802 ConVars &amp; commands</td></tr>
-        <tr><td class="mono-cell"><a href="api/v1/schemas.json" target="_blank">api/v1/schemas.json</a></td><td>SchemaSystem class offsets</td></tr>
-        <tr><td class="mono-cell"><a href="api/v1/simulators.json" target="_blank">api/v1/simulators.json</a></td><td>33 C++20 engine simulators</td></tr>
-      </tbody></table></div>`;
-    $('detailModal').classList.add('open');
+    switchTab('api');
   }
 
   // ---------- Wire Events ----------

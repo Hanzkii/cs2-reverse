@@ -24,10 +24,10 @@
       <button class="nav-tab active" data-tab="docs">Docs</button>
       <button class="nav-tab" data-tab="diff">Patch Diff</button>
       <button class="nav-tab" data-tab="binaries">Binaries</button>
-      <button class="nav-tab" data-tab="visualizers">Visualizers</button>
       <button class="nav-tab" data-tab="signatures">Signatures</button>
       <button class="nav-tab" data-tab="convars">ConVars</button>
       <button class="nav-tab" data-tab="tools">Tools</button>
+      <button class="nav-tab" data-tab="api">AI &amp; API</button>
     </nav>
 
     <div class="topbar-right">
@@ -44,10 +44,10 @@
     <button class="nav-tab active" data-tab="docs">Docs</button>
     <button class="nav-tab" data-tab="diff">Patch Diff</button>
     <button class="nav-tab" data-tab="binaries">Binaries</button>
-    <button class="nav-tab" data-tab="visualizers">Visualizers</button>
     <button class="nav-tab" data-tab="signatures">Signatures</button>
     <button class="nav-tab" data-tab="convars">ConVars</button>
     <button class="nav-tab" data-tab="tools">Tools</button>
+    <button class="nav-tab" data-tab="api">AI &amp; API</button>
   </nav>
 
   <!-- Main Workspace -->
@@ -97,41 +97,17 @@
       </div>
     </section>
 
-    <!-- VISUALIZERS -->
-    <section id="panel-visualizers" class="view-panel">
+    <!-- AI & API -->
+    <section id="panel-api" class="view-panel">
       <div class="container">
         <div class="page-head">
           <div>
-            <h1>Interactive Labs &amp; Simulators</h1>
-            <p>Explore verified binary formats in real time and inspect clean-room C++20 engine simulators.</p>
+            <h1>AI Docs, Integration &amp; Static API</h1>
+            <p>Machine-readable JSON endpoints, LLM context indexes, integration snippets, and the self-update protocol for CS2 Build 27459479.</p>
           </div>
-          <a href="z3-lab.html" class="btn primary">Full-Screen z3 Lab &nearr;</a>
+          <span class="pill emerald">API v1.1.0 &middot; No Auth Required</span>
         </div>
-
-        <div class="lab-shell">
-          <div class="lab-shell-bar">
-            <span style="color:#fff;font-weight:700;">FEATURED LAB &middot; <span style="color:var(--emerald);">z3 v0.9.0 / Z3D1-Z3D2 / VCS3 / KV3 v5</span></span>
-            <div style="display:flex;gap:8px;">
-              <button id="btnToggleLab" class="btn sm">Collapse</button>
-              <a href="z3-lab.html" class="btn sm">Standalone &nearr;</a>
-            </div>
-          </div>
-          <div id="labEmbedWrap">
-            <iframe id="z3LabIframe" src="z3-lab.html?embed=1" title="CS2 z3 v0.9.0 Interactive Lab" class="lab-iframe" loading="lazy"></iframe>
-          </div>
-        </div>
-
-        <div class="toolbar">
-          <input id="simSearch" class="input" placeholder="Search C++20 simulators (smoke, subtick, recoil, IK, nav)..." autocomplete="off" />
-        </div>
-        <div class="chips">
-          <button class="chip active" data-sim-cat="all">All</button>
-          <button class="chip" data-sim-cat="combat">Combat</button>
-          <button class="chip" data-sim-cat="movement">Movement</button>
-          <button class="chip" data-sim-cat="render">Rendering</button>
-          <button class="chip" data-sim-cat="network">Networking &amp; Audio</button>
-        </div>
-        <div id="simGrid" class="card-grid"></div>
+        <div id="apiContent"></div>
       </div>
     </section>
 
@@ -209,8 +185,7 @@
       <button id="btnProgress" class="footer-btn">99.75% Code &middot; 100% Reflection</button>
     </div>
     <div class="footer-group">
-      <a href="z3-lab.html">z3 Lab &nearr;</a>
-      <button id="btnApi" class="footer-btn">AI / Mod API</button>
+      <button id="btnApi" class="footer-btn">AI &amp; API</button>
       <button id="btnShare" class="footer-btn">Share Link</button>
     </div>
   </footer>
