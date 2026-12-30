@@ -71,9 +71,8 @@
         <div class="page-head">
           <div>
             <h1>Patch Diffing</h1>
-            <p>Automated binary, schema, export, and signature differential telemetry across CS2 updates.</p>
+            <p>Binary, schema, export, and signature deltas across CS2 updates.</p>
           </div>
-          <span class="pill amber">Build 27459479 · Patch 1.42.0.2</span>
         </div>
         <div id="diffContent"></div>
       </div>
@@ -85,9 +84,8 @@
         <div class="page-head">
           <div>
             <h1>Core CS2 Binaries</h1>
-            <p>45 profiled Source 2 DLLs out of 102 total shipping binaries, with verified schemas, interfaces, and RVAs.</p>
+            <p>45 Valve Source 2 engine and game modules (excludes third-party libs like Qt5, FFmpeg, Embree, and Cairo).</p>
           </div>
-          <span class="pill sky">45 Profiled DLLs</span>
         </div>
         <div class="toolbar">
           <input id="binSearch" class="input" placeholder="Search binary name, subsystem, or role..." autocomplete="off" />
@@ -102,10 +100,9 @@
       <div class="container">
         <div class="page-head">
           <div>
-            <h1>AI Docs, Integration &amp; Static API</h1>
-            <p>Machine-readable JSON endpoints, LLM context indexes, integration snippets, and the self-update protocol for CS2 Build 27459479.</p>
+            <h1>AI &amp; API</h1>
+            <p>Static JSON endpoints, LLM context files, and integration snippets for CS2 Build 27459479.</p>
           </div>
-          <span class="pill emerald">API v1.1.0 &middot; No Auth Required</span>
         </div>
         <div id="apiContent"></div>
       </div>
@@ -117,9 +114,8 @@
         <div class="page-head">
           <div>
             <h1>Function Signatures</h1>
-            <p>Canonical Source 2 byte patterns verified against CS2 Build 27459479 (lazy-loaded to keep the portal fast).</p>
+            <p>Byte patterns verified against CS2 Build 27459479 (21,230 / 21,230 passing).</p>
           </div>
-          <span class="pill emerald">21,230 / 21,230 Passing</span>
         </div>
         <div id="sigContainer"></div>
       </div>
@@ -131,9 +127,8 @@
         <div class="page-head">
           <div>
             <h1>ConVars &amp; Console Commands</h1>
-            <p>4,802 extracted Source 2 console variables and commands grouped by subsystem.</p>
+            <p>4,802 Source 2 console variables and commands grouped by subsystem.</p>
           </div>
-          <span class="pill sky">4,802 Entries</span>
         </div>
         <div class="toolbar">
           <input id="cvarSearch" class="input" placeholder="Search ConVar name, binary, description, or flag..." autocomplete="off" />
@@ -160,10 +155,9 @@
       <div class="container">
         <div class="page-head">
           <div>
-            <h1>Analysis &amp; Reverse-Engineering Tools</h1>
-            <p>Zero-dependency native C++20 executables paired with Python &amp; Ghidra automation.</p>
+            <h1>Tools</h1>
+            <p>Native C++20 executables and Python / Ghidra scripts.</p>
           </div>
-          <span class="pill emerald">6 Native C++20 Binaries</span>
         </div>
         <div id="nativeToolsGrid" class="card-grid" style="margin-bottom:28px;"></div>
         <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 12px;color:#fff;">Python &amp; Ghidra Utilities</h2>

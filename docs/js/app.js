@@ -767,46 +767,38 @@ python tools/generate_portal_data.py`;
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <span class="pill emerald">Build ${esc(buildId)}</span>
           <span class="pill sky">${esc(tag)}</span>
-          <span class="pill amber">Static JSON &middot; CORS Ready</span>
-          <span class="pill">Zero API Key</span>
         </div>
-        <h2>Plug Any AI Agent or Tool Directly Into cs2-reverse</h2>
-        <p>Everything in this portal — architecture docs, SchemaSystem offsets, ConVars, CreateInterface tokens, VTables, C++20 SDK headers, simulators, and patch diffs — is published as clean static JSON and LLM context files on GitHub Pages.</p>
+        <h2>AI Integration &amp; Static API</h2>
+        <p>Architecture docs, SchemaSystem offsets, ConVars, interfaces, VTables, C++20 SDK headers, and patch diffs as static JSON and LLM context files.</p>
         <div class="stats-row" style="margin:18px 0 0;">
-          <div class="stat-card"><div class="stat-label">Profiled DLLs</div><div class="stat-val">${esc(lb.binaries_count ?? 45)}</div><div class="stat-sub">of 102 shipping</div></div>
+          <div class="stat-card"><div class="stat-label">Core Binaries</div><div class="stat-val">${esc(lb.binaries_count ?? 45)}</div><div class="stat-sub">Valve Source 2 modules</div></div>
           <div class="stat-card"><div class="stat-label">Schema Classes</div><div class="stat-val">${esc((lb.schema_classes_count ?? 2283).toLocaleString())}</div><div class="stat-sub">100% reflection ABI</div></div>
           <div class="stat-card"><div class="stat-label">ConVars</div><div class="stat-val">${esc((lb.convars_count ?? 4802).toLocaleString())}</div><div class="stat-sub">flags &amp; subsystems</div></div>
           <div class="stat-card"><div class="stat-label">Interfaces</div><div class="stat-val">${esc((lb.interfaces_count ?? 4059).toLocaleString())}</div><div class="stat-sub">CreateInterface tokens</div></div>
         </div>
       </div>
 
-      <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 12px;color:#fff;">LLM Context Files (Drop Into ChatGPT / Claude / Cursor / Antigravity)</h2>
+      <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 12px;color:#fff;">LLM Context Files</h2>
       <div class="card-grid" style="margin-bottom:28px;">
         <div class="card">
           <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span class="pill emerald">Recommended</span>
-              <span class="mono" style="font-size:0.75rem;color:var(--text-3);">~9.4 MB</span>
-            </div>
+            <div class="mono" style="font-size:0.74rem;color:var(--text-3);margin-bottom:8px;">Compact index &middot; ~9.4 MB</div>
             <div class="card-title mono">llms.txt</div>
-            <div class="card-desc" style="margin-top:6px;">Compact structured index of all Source 2 modules, key offsets, API routes, and build metadata.</div>
+            <div class="card-desc" style="margin-top:6px;">Module list, key offsets, API routes, and build metadata.</div>
           </div>
           <div class="card-meta">
-            <a href="llms.txt" target="_blank" rel="noopener noreferrer">Open llms.txt &nearr;</a>
+            <a href="llms.txt" target="_blank" rel="noopener noreferrer">Open &nearr;</a>
             <button class="btn sm" data-copy-text="${BASE_URL}llms.txt">Copy URL</button>
           </div>
         </div>
         <div class="card">
           <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span class="pill amber">Complete Dump</span>
-              <span class="mono" style="font-size:0.75rem;color:var(--text-3);">~46.7 MB</span>
-            </div>
+            <div class="mono" style="font-size:0.74rem;color:var(--text-3);margin-bottom:8px;">Full corpus &middot; ~46.7 MB</div>
             <div class="card-title mono">llms-full.txt</div>
-            <div class="card-desc" style="margin-top:6px;">Full concatenated documentation &amp; reference corpus for deep RAG indexing or offline AI workflows.</div>
+            <div class="card-desc" style="margin-top:6px;">Full concatenated documentation and reference dump for RAG.</div>
           </div>
           <div class="card-meta">
-            <a href="llms-full.txt" target="_blank" rel="noopener noreferrer">Open llms-full.txt &nearr;</a>
+            <a href="llms-full.txt" target="_blank" rel="noopener noreferrer">Open &nearr;</a>
             <button class="btn sm" data-copy-text="${BASE_URL}llms-full.txt">Copy URL</button>
           </div>
         </div>
