@@ -9,6 +9,7 @@
   const INDEX_URL = 'api/v1/schemas/index.json';
   const DIFFS_URL = 'api/v1/schemas/diffs.json';
   const ENTITY_IO_URL = 'api/v1/schemas/entity_io.json';
+  const NETWORK_META_URL = 'api/v1/schemas/network_meta.json';
   const MODULE_URL = (slug) => `api/v1/schemas/${encodeURIComponent(slug)}.json`;
 
   const FLAG_ENTITY = 1;
@@ -94,6 +95,9 @@
     entityIo: null,
     entityIoLoaded: false,
     entityIoPromise: null,
+    networkMeta: null,
+    networkMetaLoaded: false,
+    networkMetaPromise: null,
     modules: [],
     moduleByName: new Map(),
     moduleBySlug: new Map(),
@@ -422,6 +426,55 @@
         state.entityIoPromise = null;
       });
     return state.entityIoPromise;
+  }
+
+  async function loadNetworkMeta() {
+    if (state.networkMetaLoaded) return state.networkMeta;
+    if (state.networkMetaPromise) return state.networkMetaPromise;
+    state.networkMetaPromise = fetch(NETWORK_META_URL)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        state.networkMeta = data && typeof data === 'object' && data.modules ? data : null;
+        state.networkMetaLoaded = true;
+        return state.networkMeta;
+      })
+      .catch(() => {
+        state.networkMeta = null;
+        state.networkMetaLoaded = true;
+        return null;
+      })
+      .finally(() => {
+        state.networkMetaPromise = null;
+      });
+    return state.networkMetaPromise;
+  }
+
+  function resolveFieldNetMeta(clsName, slug, fieldName) {
+    const mods = state.networkMeta?.modules;
+    if (!mods || !clsName || !fieldName) return null;
+    const modKey = normModKey(slug);
+    const direct = mods[modKey]?.[clsName]?.[fieldName];
+    if (direct) return direct;
+    return null;
+  }
+
+  function renderNetMetaDetails(nm) {
+    if (!nm) return '';
+    const parts = [];
+    if (nm.ser) parts.push(`<span class="sx-meta-tag" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.35);color:#6ee7b7;" title="MNetworkSerializer">serializer: ${esc(nm.ser)}</span>`);
+    if (nm.enc) parts.push(`<span class="sx-meta-tag" style="background:rgba(56,189,248,0.12);border-color:rgba(56,189,248,0.35);color:#7dd3fc;" title="MNetworkEncoder">encoder: ${esc(nm.enc)}</span>`);
+    if (nm.p !== undefined && nm.p !== null) parts.push(`<span class="sx-meta-tag" style="background:rgba(245,158,11,0.12);border-color:rgba(245,158,11,0.35);color:#fbbf24;" title="MNetworkPriority">priority: ${esc(nm.p)}</span>`);
+    if (Array.isArray(nm.ug)) {
+      for (const ug of nm.ug) {
+        parts.push(`<span class="sx-meta-tag" style="background:rgba(167,139,250,0.12);border-color:rgba(167,139,250,0.35);color:#c4b5fd;" title="MNetworkUserGroup">group: ${esc(ug)}</span>`);
+      }
+    }
+    if (Array.isArray(nm.cb)) {
+      for (const cb of nm.cb) {
+        parts.push(`<span class="sx-meta-tag" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.32);color:#a7f3d0;" title="MNetworkChangeCallback">on change: ${esc(cb)}</span>`);
+      }
+    }
+    return parts.join('');
   }
 
   function resolveEntityIo(clsName, slug) {
@@ -1723,6 +1776,12 @@
         ? `<a href="${esc(buildHash(f._ownerSlug || slug, f._owner))}" class="sx-owner-tag" data-sx-nav="${esc(f._ownerSlug || slug)}|c|${esc(f._owner)}">${esc(f._owner)}</a>`
         : '';
       const metaHtml = renderMetaPills(f.m);
+      const netMeta = resolveFieldNetMeta(f._owner || cls.name, f._ownerSlug || slug, f.n);
+      const netBadge = netMeta
+        ? `<span class="mono" style="font-size:0.65rem;padding:1px 5px;border-radius:4px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.42);color:#6ee7b7;letter-spacing:0.03em;" title="Networked field override extracted from binary">NET</span>`
+        : '';
+      const netMetaHtml = renderNetMetaDetails(netMeta);
+      const combinedMetaHtml = metaHtml + netMetaHtml;
       const isOwnField = !f._owner || f._owner === cls.name;
       const shiftInfo = isOwnField ? shiftedMap.get(f.n) : null;
       const isAddedField = isOwnField && addedSet.has(f.n);
@@ -1741,10 +1800,11 @@
           <td class="sx-col-name">
             <div class="sx-field-name-row">
               <a href="${esc(buildHash(slug, cls.name, f.n))}" class="mono sx-field-name" data-sx-copy="${esc(location.origin + location.pathname + buildHash(slug, cls.name, f.n))}" data-sx-copy-label="Field link copied">${esc(f.n)}</a>
+              ${netBadge}
               ${diffBadge}
               ${ownerTag}
             </div>
-            ${metaHtml ? `<div class="sx-field-meta">${metaHtml}</div>` : ''}
+            ${combinedMetaHtml ? `<div class="sx-field-meta">${combinedMetaHtml}</div>` : ''}
           </td>
           <td class="mono-cell sx-col-type">${renderLinkedType(f.t, slug)}</td>
           <td class="sx-col-act">
@@ -2166,7 +2226,7 @@
       }
 
       if (!state.index) {
-        const [idx] = await Promise.all([loadIndex(false), loadDiffs(), loadEntityIo()]);
+        const [idx] = await Promise.all([loadIndex(false), loadDiffs(), loadEntityIo(), loadNetworkMeta()]);
         if (!idx) return;
         renderFilterPills();
         renderSidebarTree();
@@ -2179,6 +2239,13 @@
         }
         if (!state.entityIoLoaded) {
           loadEntityIo().then(() => {
+            if (state._activeDetail && state._activeDetail.kind === 'c') {
+              renderClassDetail(state._activeDetail.data, state._activeDetail.idxItem, state._activeDetail.chain);
+            }
+          });
+        }
+        if (!state.networkMetaLoaded) {
+          loadNetworkMeta().then(() => {
             if (state._activeDetail && state._activeDetail.kind === 'c') {
               renderClassDetail(state._activeDetail.data, state._activeDetail.idxItem, state._activeDetail.chain);
             }

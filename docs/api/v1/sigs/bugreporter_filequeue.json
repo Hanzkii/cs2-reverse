@@ -1,0 +1,1 @@
+{"module":"bugreporter_filequeue.dll","slug":"bugreporter_filequeue","sigs":[["ExtractModuleMetadata","0x00006b90","0x180006b90","40 56 48 83 EC 20 65 48 8B 04 25 58","+0x0","UNCHANGED"],["entry","0x0000a478","0x18000a478","48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49","+0x0","UNCHANGED"]]}

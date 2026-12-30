@@ -24,7 +24,9 @@
     ['simulators.json', 'api/v1/simulators.json', '~0.7 MB', '33 clean-room C++20 engine simulators with full source code.'],
     ['sdk.json', 'api/v1/sdk.json', '~2.0 MB', 'Reconstructed C++20 SDK headers & module implementations.'],
     ['latest_diff.json', 'api/v1/latest_diff.json', '~20.5 MB', 'Full binary/schema/signature delta report (27215354 -> 27459479).'],
-    ['signatures.json', 'api/v1/signatures.json', '~60.6 MB', 'Wildcarded IDA/Ghidra patterns, RVAs/VAs (lazy download recommended).'],
+    ['sigs/index.json', 'api/v1/sigs/index.json', '~3 KB', 'Sharded Signatures index (45 modules, 89,465 signatures).'],
+    ['sigs/client.json', 'api/v1/sigs/client.json', '~3.8 MB', 'Example per-module shard: 22,111 compact [name, rva, va, pattern, delta, status] tuples.'],
+    ['signatures.json', 'api/v1/signatures.json', '~59.0 MB', 'Legacy monolith IDA/Ghidra patterns (prefer sharded sigs/<slug>.json).'],
   ];
 
   const state = {
@@ -46,10 +48,12 @@
     simCategory: 'all',
     diff: null,
     diffLoading: false,
-    signatures: null,
+    sigIndex: null,
+    sigShards: {},
     sigLoading: false,
     sigPage: 0,
-    sigBinary: 'all',
+    sigSlug: '',
+    sigSearch: '',
   };
 
   const NATIVE_TOOLS = [
@@ -669,75 +673,132 @@
     $('cvarNext').disabled = state.cvarPage >= totalPages - 1;
   }
 
-  // ---------- Signatures (opt-in lazy load of 60MB JSON so site never freezes!) ----------
-  function loadSignatures() {
+  // ---------- Signatures (fast lazy-loaded per-module shards from api/v1/sigs/) ----------
+  async function loadSignatures() {
     const wrap = $('sigContainer');
     if (!wrap) return;
-    if (state.signatures) { renderSignaturesPage(); return; }
-    wrap.innerHTML = `
-      <div class="hero-card" style="text-align:center;">
-        <span class="pill emerald">Build 27459479 · 21,230 / 21,230 Passing</span>
-        <h2 style="margin-top:14px;">Function Signatures Database</h2>
-        <p style="max-width:56ch;margin:0 auto 18px;">
-          The full signatures JSON is <strong>60 MB</strong>. To keep this website instant and crash-free, it is only downloaded when you click below.
-        </p>
-        <button class="btn primary" id="btnFetchSigs">Load Signatures JSON</button>
-      </div>`;
-    $('btnFetchSigs').onclick = async () => {
+    if (!state.sigIndex) {
       if (state.sigLoading) return;
       state.sigLoading = true;
-      wrap.innerHTML = `<div class="loading-box"><div class="spinner"></div><span>Downloading &amp; indexing api/v1/signatures.json...</span></div>`;
+      wrap.innerHTML = `<div class="loading-box"><div class="spinner"></div><span>Loading signature module index (api/v1/sigs/index.json)...</span></div>`;
       try {
-        const d = await fetchJson('api/v1/signatures.json');
-        state.signatures = d.signatures || [];
-        renderSignaturesScaffold();
-        renderSignaturesPage();
+        state.sigIndex = await fetchJson('api/v1/sigs/index.json');
       } catch (e) {
-        wrap.innerHTML = `<div class="loading-box" style="color:var(--rose);">Failed to load signatures.json (${esc(e.message)})</div>`;
-      } finally {
+        wrap.innerHTML = `<div class="loading-box" style="color:var(--rose);">Failed to load sigs/index.json (${esc(e.message)})</div>`;
         state.sigLoading = false;
+        return;
       }
-    };
+      state.sigLoading = false;
+    }
+    const mods = state.sigIndex?.modules || [];
+    if (!mods.length) {
+      wrap.innerHTML = `<div class="loading-box" style="color:var(--text-3);">No signature modules found.</div>`;
+      return;
+    }
+    if (!state.sigSlug || !mods.some((m) => m.slug === state.sigSlug)) {
+      state.sigSlug = mods[0].slug;
+    }
+    if (!$('sigBin')) {
+      renderSignaturesScaffold();
+    }
+    await loadSignatureShard(state.sigSlug);
   }
 
   function renderSignaturesScaffold() {
-    const bins = ['all', ...new Set(state.signatures.map((s) => s.binary || 'unknown'))];
+    const idx = state.sigIndex || {};
+    const mods = idx.modules || [];
+    const buildTxt = idx.build_id ? `Build ${esc(idx.build_id)}` : 'Latest Build';
     $('sigContainer').innerHTML = `
-      <div class="toolbar">
-        <input id="sigSearch" class="input" placeholder="Search symbol name, RVA, VA, or byte pattern..." />
-        <select id="sigBin" class="select">${bins.map((b) => `<option value="${esc(b)}">${esc(b === 'all' ? 'All Binaries' : b)}</option>`).join('')}</select>
+      <div class="hero-card" style="padding:18px 22px;margin-bottom:16px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <span class="pill emerald">${buildTxt}</span>
+            <span class="pill sky">${esc((idx.total || 0).toLocaleString())} signatures</span>
+            <span class="pill">${mods.length} modules · sharded JSON</span>
+          </div>
+          <span style="font-size:0.78rem;color:var(--text-3);">Lazy-loads only the selected DLL shard</span>
+        </div>
       </div>
-      <div class="table-wrap"><table class="data-table"><thead><tr><th>Binary</th><th>Symbol</th><th>VA</th><th>Action</th></tr></thead><tbody id="sigBody"></tbody></table></div>
+      <div class="toolbar">
+        <input id="sigSearch" class="input" value="${esc(state.sigSearch)}" placeholder="Search symbol name, RVA, VA, pattern, or status..." />
+        <select id="sigBin" class="select">${mods.map((m) => `<option value="${esc(m.slug)}"${m.slug === state.sigSlug ? ' selected' : ''}>${esc(m.name)} (${m.count.toLocaleString()} · ${esc(m.size_kb)} KB)</option>`).join('')}</select>
+      </div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Symbol</th><th>RVA</th><th>VA</th><th>Delta</th><th>Status</th><th>Action</th></tr></thead><tbody id="sigBody"></tbody></table></div>
       <div class="pager"><span id="sigMeta"></span><div style="display:flex;gap:8px;"><button class="btn sm" id="sigPrev">Prev</button><button class="btn sm" id="sigNext">Next</button></div></div>`;
-    $('sigSearch').oninput = () => { state.sigPage = 0; renderSignaturesPage(); };
-    $('sigBin').onchange = (e) => { state.sigBinary = e.target.value; state.sigPage = 0; renderSignaturesPage(); };
-    $('sigPrev').onclick = () => { if (state.sigPage > 0) { state.sigPage--; renderSignaturesPage(); resetPanelScroll('panel-signatures'); } };
-    $('sigNext').onclick = () => { state.sigPage++; renderSignaturesPage(); resetPanelScroll('panel-signatures'); };
+    $('sigSearch').oninput = (e) => {
+      state.sigSearch = e.target.value;
+      state.sigPage = 0;
+      renderSignaturesPage();
+    };
+    $('sigBin').onchange = (e) => {
+      state.sigSlug = e.target.value;
+      state.sigPage = 0;
+      loadSignatureShard(state.sigSlug);
+    };
+    $('sigPrev').onclick = () => {
+      if (state.sigPage > 0) {
+        state.sigPage--;
+        renderSignaturesPage();
+        resetPanelScroll('panel-signatures');
+      }
+    };
+    $('sigNext').onclick = () => {
+      state.sigPage++;
+      renderSignaturesPage();
+      resetPanelScroll('panel-signatures');
+    };
+  }
+
+  async function loadSignatureShard(slug) {
+    const body = $('sigBody');
+    if (!body || !slug) return;
+    if (state.sigShards[slug]) {
+      renderSignaturesPage();
+      return;
+    }
+    const meta = (state.sigIndex?.modules || []).find((m) => m.slug === slug);
+    const label = meta ? `${meta.name} (${meta.size_kb} KB)` : `${slug}.json`;
+    body.innerHTML = `<tr><td colspan="6"><div class="loading-box"><div class="spinner"></div><span>Loading api/v1/sigs/${esc(slug)}.json (${esc(label)})...</span></div></td></tr>`;
+    $('sigMeta').textContent = `Loading ${label}...`;
+    $('sigPrev').disabled = true;
+    $('sigNext').disabled = true;
+    try {
+      const shard = await fetchJson(`api/v1/sigs/${slug}.json`);
+      state.sigShards[slug] = shard;
+      if (state.sigSlug === slug) renderSignaturesPage();
+    } catch (e) {
+      if (state.sigSlug === slug) {
+        body.innerHTML = `<tr><td colspan="6" style="color:var(--rose);padding:24px;text-align:center;">Failed to load sigs/${esc(slug)}.json (${esc(e.message)})</td></tr>`;
+        $('sigMeta').textContent = 'Load failed';
+      }
+    }
   }
 
   function renderSignaturesPage() {
     const body = $('sigBody');
-    if (!body || !state.signatures) return;
-    const q = ($('sigSearch')?.value || '').trim().toLowerCase();
-    const filtered = state.signatures.filter((s) => {
-      if (state.sigBinary !== 'all' && (s.binary || 'unknown') !== state.sigBinary) return false;
-      if (!q) return true;
-      return `${s.name || s.symbol} ${s.binary} ${s.current_va || s.va || ''} ${s.pattern || ''}`.toLowerCase().includes(q);
-    });
+    const shard = state.sigShards[state.sigSlug];
+    if (!body || !shard) return;
+    const rows = shard.sigs || [];
+    const q = (state.sigSearch || $('sigSearch')?.value || '').trim().toLowerCase();
+    const filtered = q
+      ? rows.filter((r) => `${r[0] || ''} ${r[1] || ''} ${r[2] || ''} ${r[3] || ''} ${r[5] || ''}`.toLowerCase().includes(q))
+      : rows;
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     state.sigPage = Math.min(state.sigPage, totalPages - 1);
     const slice = filtered.slice(state.sigPage * PAGE_SIZE, (state.sigPage + 1) * PAGE_SIZE);
-    body.innerHTML = slice.map((s) => {
-      const sym = s.name || s.symbol || 'unknown';
-      const va = s.current_va || s.va || '-';
+    body.innerHTML = slice.map((r) => {
+      const [name, rva, va, pattern, delta, status] = r;
+      const statusCls = status === 'SHIFTED' ? 'amber' : status === 'BROKEN' ? 'rose' : 'emerald';
       return `<tr>
-        <td class="mono-cell" style="color:var(--amber);">${esc(s.binary)}</td>
-        <td class="mono-cell" style="color:#fff;">${esc(sym)}</td>
-        <td class="mono-cell" style="color:var(--sky);">${esc(va)}</td>
-        <td><button class="btn sm" data-copy-text="${esc(s.pattern || va)}">Copy Sig</button></td>
+        <td class="mono-cell" style="color:#fff;">${esc(name || 'unknown')}</td>
+        <td class="mono-cell" style="color:var(--text-2);white-space:nowrap;">${esc(rva || '-')}</td>
+        <td class="mono-cell" style="color:var(--sky);white-space:nowrap;">${esc(va || '-')}</td>
+        <td class="mono-cell" style="color:var(--text-3);white-space:nowrap;">${esc(delta || '-')}</td>
+        <td><span class="pill ${statusCls}">${esc(status || '-')}</span></td>
+        <td><button class="btn sm" data-copy-text="${esc(pattern || va || '')}">Copy Sig</button></td>
       </tr>`;
-    }).join('');
-    $('sigMeta').textContent = `${filtered.length.toLocaleString()} signatures · Page ${state.sigPage + 1} / ${totalPages}`;
+    }).join('') || `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-3);">No matching signatures in ${esc(shard.module || state.sigSlug)}</td></tr>`;
+    $('sigMeta').textContent = `${shard.module || state.sigSlug}: ${filtered.length.toLocaleString()} signatures · Page ${state.sigPage + 1} / ${totalPages}`;
     $('sigPrev').disabled = state.sigPage === 0;
     $('sigNext').disabled = state.sigPage >= totalPages - 1;
   }
@@ -837,7 +898,8 @@ Use the cs2-reverse static API as your authoritative reference (Build ${buildId}
 - API manifest: ${BASE_URL}api/v1/index.json
 - Schema Explorer index (fast, 4,611 classes / 1,039 enums / 25 modules): ${BASE_URL}api/v1/schemas/index.json
 - Per-module schema shards (95.2% binary-typed, metadata, bases, used_by): ${BASE_URL}api/v1/schemas/<slug>.json (e.g. client.json, server.json, engine2.json)
-- Signatures (RVAs + wildcard patterns): ${BASE_URL}api/v1/signatures.json
+- Signatures index (fast, 45 modules / 89,465 sigs): ${BASE_URL}api/v1/sigs/index.json
+- Per-module signature shards ([name, rva, va, pattern, delta, status]): ${BASE_URL}api/v1/sigs/<slug>.json (e.g. client.json, server.json)
 - ConVars: ${BASE_URL}api/v1/convars.json
 - SDK C++20 headers: ${BASE_URL}api/v1/sdk.json
 - Latest diff: ${BASE_URL}api/v1/latest_diff.json

@@ -1,0 +1,1 @@
+{"module":"vfx_dx11.dll","slug":"vfx_dx11","sigs":[["ExtractModuleMetadata","0x000219e0","0x1800219e0","40 56 48 83 EC 20 65 48 8B 04 25 58","+0x0","UNCHANGED"],["entry","0x0005e768","0x18005e768","48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 49 8B F8 8B DA","+0x0","UNCHANGED"]]}

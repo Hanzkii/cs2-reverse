@@ -21,6 +21,7 @@
 //   - materialsystem2.dll @ 0x18011f050: embedded Z3D2 dict (65,377 B, dict_id 0xe60c546c)
 //   - materialsystem2.dll @ 0x18012efc0: embedded Z3D2 dict (65,365 B, dict_id 0xc832b0cc)
 
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cstddef>
@@ -47,13 +48,20 @@ inline constexpr std::array<uint32_t, 4> kZ3InitialRepeatOffsets = {1U, 4U, 8U, 
 //   0: Encoded table (reads 1-bit selector -> FUN_18027d310 / FUN_18027d7d0 -> FUN_18027ad60)
 //   1: RLE single-symbol table (reads ceil(log2(alphabet_size)) bits)
 //   2: Repeat previous/dict table (requires prev bit in [RBX + 0x4009] and valid bit in [RBX + 0x4008])
-//   3: Flat uniform distribution (requires alphabet_size == 256, uses tier0.dll @ 0x1803f9400)
+//   3: Flat uniform 8-bit Huffman table (requires alphabet_size == 256; built from 11-bit
+//      bit-reversal table tier0.dll @ 0x1803f9400 as (symbol << 8) | 8, repeated 8x to 2048 entries)
 enum class Z3EntropyMode : uint8_t {
     Encoded = 0,
     Rle = 1,
     Repeat = 2,
     Flat = 3
 };
+
+inline constexpr uint32_t kZ3HuffmanTableBits = 11U;
+inline constexpr size_t kZ3HuffmanTableSize = size_t{1} << kZ3HuffmanTableBits; // 2048 (0x800)
+inline constexpr uint32_t kZ3MetaHuffmanBits = 7U;
+inline constexpr size_t kZ3MetaHuffmanTableSize = size_t{1} << kZ3MetaHuffmanBits; // 128 (0x80)
+inline constexpr size_t kZ3MetaHuffmanSymbols = 0x12; // 18 symbols (0..15 literals, 16/17 zero runs)
 
 // Standard 192-byte XXH3 default secret verified byte-for-byte at tier0.dll @ 0x1803f3340.
 inline constexpr std::array<uint8_t, 192> kZ3Xxh3DefaultSecret = {{
@@ -668,6 +676,321 @@ struct Z3RepeatOffsetCache {
         return chosen;
     }
 };
+
+// Computes the 11-bit bit-reversal matching the lookup table at tier0.dll @ 0x1803f9400.
+[[nodiscard]] constexpr uint16_t Z3BitRev11(uint16_t value) noexcept {
+    uint16_t v = value & 0x07ffU;
+    uint16_t r = 0;
+    for (unsigned i = 0; i < kZ3HuffmanTableBits; ++i) {
+        r = static_cast<uint16_t>((r << 1) | (v & 1U));
+        v >>= 1;
+    }
+    return r;
+}
+
+// Builds the flat uniform 8-bit canonical Huffman lookup table (Z3EntropyMode::Flat).
+// Each uint16_t slot packs (symbol << 8) | codelen (codelen = 8).
+// Provenance: tier0.dll @ 0x18027565e..0x18027572d (uses 0x1803f9400 bitrev11 table).
+inline void BuildZ3FlatHuffmanTable(std::span<uint16_t, kZ3HuffmanTableSize> table) noexcept {
+    for (uint16_t i = 0; i < 256; ++i) {
+        const uint16_t entry = static_cast<uint16_t>(((Z3BitRev11(i) & 0xfff8U) << 5) | 8U);
+        table[i] = entry;
+    }
+    for (size_t span = 256; span < kZ3HuffmanTableSize; span *= 2) {
+        std::memcpy(table.data() + span, table.data(), span * sizeof(uint16_t));
+    }
+}
+
+// Validates a canonical Huffman code-length distribution (max 11 bits, Kraft sum == 2048,
+// at least 2 non-zero symbols), matching the scalar contract of FUN_18027ad60.
+// Provenance: tier0.dll @ 0x18027ad60.
+[[nodiscard]] inline bool ValidateZ3CodeLengths(std::span<const uint8_t> lengths,
+                                                uint16_t& out_max_sym) noexcept {
+    uint32_t kraft_sum = 0;
+    uint32_t nnz = 0;
+    uint16_t max_sym = 0;
+    for (size_t i = 0; i < lengths.size(); ++i) {
+        const uint8_t len = lengths[i];
+        if (len == 0) {
+            continue;
+        }
+        if (len > kZ3HuffmanTableBits) {
+            return false;
+        }
+        kraft_sum += (uint32_t{1} << (kZ3HuffmanTableBits - len));
+        ++nnz;
+        max_sym = static_cast<uint16_t>(i);
+    }
+    if (nnz < 2U || kraft_sum != static_cast<uint32_t>(kZ3HuffmanTableSize)) {
+        return false;
+    }
+    out_max_sym = max_sym;
+    return true;
+}
+
+// Builds an 11-bit LSB-first canonical Huffman lookup table from validated code lengths.
+// Entry layout matches tier0.dll @ 0x180275584..0x18027572d: (symbol << 8) | codelen.
+[[nodiscard]] inline bool BuildZ3HuffmanTable(std::span<const uint8_t> lengths,
+                                              std::span<uint16_t, kZ3HuffmanTableSize> table) noexcept {
+    uint16_t max_sym = 0;
+    if (lengths.size() > 256 || !ValidateZ3CodeLengths(lengths, max_sym)) {
+        return false;
+    }
+
+    std::array<uint32_t, kZ3HuffmanTableBits + 1> counts{};
+    for (uint8_t len : lengths) {
+        if (len != 0) {
+            ++counts[len];
+        }
+    }
+
+    std::array<uint32_t, kZ3HuffmanTableBits + 1> next_code{};
+    uint32_t code = 0;
+    for (unsigned len = 1; len <= kZ3HuffmanTableBits; ++len) {
+        next_code[len] = code;
+        code = (code + counts[len]) << 1;
+    }
+
+    std::fill(table.begin(), table.end(), uint16_t{0});
+    for (size_t sym = 0; sym < lengths.size(); ++sym) {
+        const uint8_t len = lengths[sym];
+        if (len == 0) {
+            continue;
+        }
+        const uint32_t c = next_code[len]++;
+        const uint32_t rev = static_cast<uint32_t>(Z3BitRev11(static_cast<uint16_t>(c))) >>
+                             (kZ3HuffmanTableBits - len);
+        const uint32_t step = uint32_t{1} << len;
+        const uint16_t entry = static_cast<uint16_t>((static_cast<uint16_t>(sym) << 8) | len);
+        for (uint32_t idx = rev; idx < kZ3HuffmanTableSize; idx += step) {
+            table[idx] = entry;
+        }
+    }
+    return true;
+}
+
+// Decodes bitmap-encoded Huffman code lengths (Z3EntropyMode::Encoded, selector == 1).
+// Provenance: tier0.dll @ 0x18027d310 (FUN_18027d310).
+[[nodiscard]] inline bool DecodeZ3CodeLengthsBitmap(Z3BitStreamState& bs,
+                                                    std::span<uint8_t> out_lengths,
+                                                    int32_t& out_max_sym) noexcept {
+    if (out_lengths.empty()) {
+        return false;
+    }
+    std::fill(out_lengths.begin(), out_lengths.end(), uint8_t{0});
+
+    if (out_lengths.size() == 256) {
+        uint64_t min_len = 0;
+        uint64_t delta_bits = 0;
+        uint64_t lo16 = 0;
+        uint64_t hi16 = 0;
+        if (!ReadZ3Bits(bs, 4, min_len) ||
+            !ReadZ3Bits(bs, 3, delta_bits) ||
+            delta_bits >= 5 ||
+            !ReadZ3Bits(bs, 16, lo16) ||
+            !ReadZ3Bits(bs, 16, hi16)) {
+            return false;
+        }
+        const uint32_t group_mask = static_cast<uint32_t>(lo16) | (static_cast<uint32_t>(hi16) << 16);
+        std::array<uint8_t, 32> sub_masks{};
+        uint32_t num_groups = 0;
+        uint32_t nnz = 0;
+        for (uint32_t g = 0; g < 32; ++g) {
+            if (((group_mask >> g) & 1U) == 0U) {
+                continue;
+            }
+            uint64_t m = 0;
+            if (!ReadZ3Bits(bs, 8, m)) {
+                return false;
+            }
+            sub_masks[num_groups++] = static_cast<uint8_t>(m);
+            nnz += static_cast<uint32_t>(std::popcount(static_cast<uint8_t>(m)));
+        }
+
+        std::array<uint8_t, 256> values{};
+        for (uint32_t i = 0; i < nnz; ++i) {
+            uint64_t d = 0;
+            if (!ReadZ3Bits(bs, static_cast<uint32_t>(delta_bits), d)) {
+                return false;
+            }
+            values[i] = static_cast<uint8_t>(min_len + d);
+        }
+
+        size_t val_idx = 0;
+        uint32_t g_idx = 0;
+        int32_t max_sym = 0;
+        for (uint32_t g = 0; g < 32; ++g) {
+            if (((group_mask >> g) & 1U) == 0U) {
+                continue;
+            }
+            const uint8_t m = sub_masks[g_idx++];
+            for (uint32_t b = 0; b < 8; ++b) {
+                if (((m >> b) & 1U) != 0U) {
+                    const size_t sym = static_cast<size_t>(g) * 8 + b;
+                    out_lengths[sym] = values[val_idx++];
+                    max_sym = static_cast<int32_t>(sym);
+                }
+            }
+        }
+        out_max_sym = max_sym;
+        return true;
+    }
+
+    uint64_t max_sym_raw = 0;
+    uint64_t min_len = 0;
+    uint64_t delta_bits = 0;
+    if (!ReadZ3Bits(bs, 8, max_sym_raw) ||
+        !ReadZ3Bits(bs, 4, min_len) ||
+        !ReadZ3Bits(bs, 3, delta_bits) ||
+        delta_bits >= 5 ||
+        max_sym_raw >= out_lengths.size()) {
+        return false;
+    }
+
+    const size_t count = static_cast<size_t>(max_sym_raw) + 1;
+    std::array<uint8_t, 32> present_bytes{};
+    uint32_t nnz = 0;
+    const size_t full_bytes = (count + 7) / 8;
+    if (full_bytes > present_bytes.size()) {
+        return false;
+    }
+    for (size_t bi = 0; bi < full_bytes; ++bi) {
+        const uint32_t nbits = static_cast<uint32_t>(
+            (bi + 1 == full_bytes) ? (count - bi * 8) : 8);
+        uint64_t m = 0;
+        if (!ReadZ3Bits(bs, nbits, m)) {
+            return false;
+        }
+        present_bytes[bi] = static_cast<uint8_t>(m);
+        nnz += static_cast<uint32_t>(std::popcount(static_cast<uint8_t>(m)));
+    }
+
+    size_t val_idx = 0;
+    std::array<uint8_t, 256> values{};
+    for (uint32_t i = 0; i < nnz; ++i) {
+        uint64_t d = 0;
+        if (!ReadZ3Bits(bs, static_cast<uint32_t>(delta_bits), d)) {
+            return false;
+        }
+        values[i] = static_cast<uint8_t>(min_len + d);
+    }
+
+    for (size_t sym = 0; sym < count; ++sym) {
+        if (((present_bytes[sym >> 3] >> (sym & 7)) & 1U) != 0U) {
+            out_lengths[sym] = values[val_idx++];
+        }
+    }
+    out_max_sym = static_cast<int32_t>(max_sym_raw);
+    return true;
+}
+
+// Decodes canonical meta-Huffman run-length code lengths (Z3EntropyMode::Encoded, selector == 0).
+// Provenance: tier0.dll @ 0x18027d7d0 (FUN_18027d7d0).
+//   - 8-bit max_symbol (< out_lengths.size())
+//   - 18 (0x12) 3-bit code lengths for meta-alphabet (0..15 literals, 16: 3..10 zeros, 17: 11..138 zeros)
+//   - 7-bit (128-entry) canonical lookup table built via Z3BitRev11.
+[[nodiscard]] inline bool DecodeZ3CodeLengthsHuffman(Z3BitStreamState& bs,
+                                                     std::span<uint8_t> out_lengths,
+                                                     int32_t& out_max_sym) noexcept {
+    if (out_lengths.empty()) {
+        return false;
+    }
+    uint64_t max_sym_raw = 0;
+    if (!ReadZ3Bits(bs, 8, max_sym_raw) || max_sym_raw >= out_lengths.size()) {
+        return false;
+    }
+    std::array<uint8_t, kZ3MetaHuffmanSymbols> meta_lens{};
+    std::array<uint32_t, kZ3MetaHuffmanBits + 1> counts{};
+    for (size_t i = 0; i < kZ3MetaHuffmanSymbols; ++i) {
+        uint64_t ml = 0;
+        if (!ReadZ3Bits(bs, 3, ml)) {
+            return false;
+        }
+        meta_lens[i] = static_cast<uint8_t>(ml);
+        ++counts[ml];
+    }
+
+    std::array<uint32_t, kZ3MetaHuffmanBits + 1> next_code{};
+    uint32_t code = 0;
+    for (unsigned len = 1; len <= kZ3MetaHuffmanBits; ++len) {
+        next_code[len] = code;
+        code = (code + counts[len]) << 1;
+    }
+
+    // Packed entry format matches FUN_18027d7d0:
+    //   [0..5] total_bits, [6..9] codelen, [10..15] extra_bits, [16..23] run_base, [24..31] value
+    std::array<uint32_t, kZ3MetaHuffmanTableSize> meta_table{};
+    meta_table.fill(0x10000U);
+    for (uint32_t sym = 0; sym < kZ3MetaHuffmanSymbols; ++sym) {
+        const uint8_t len = meta_lens[sym];
+        if (len == 0) {
+            continue;
+        }
+        const uint32_t c = next_code[len]++;
+        const uint32_t rev = static_cast<uint32_t>(Z3BitRev11(static_cast<uint16_t>(c))) >>
+                             (kZ3HuffmanTableBits - len);
+        uint32_t value = 0;
+        uint32_t run_base = 1;
+        uint32_t extra_bits = 0;
+        if (sym < 16U) {
+            value = sym;
+        } else if (sym == 16U) {
+            run_base = 3U;
+            extra_bits = 3U;
+        } else {
+            run_base = 11U;
+            extra_bits = 7U;
+        }
+        const uint32_t packed = ((((value << 8) | run_base) << 6) | extra_bits) << 10 |
+                                (static_cast<uint32_t>(len) << 6) |
+                                (extra_bits + len);
+        const uint32_t step = uint32_t{1} << len;
+        for (uint32_t idx = rev; idx < kZ3MetaHuffmanTableSize; idx += step) {
+            meta_table[idx] = packed;
+        }
+    }
+
+    std::fill(out_lengths.begin(), out_lengths.end(), uint8_t{0});
+    const size_t target = static_cast<size_t>(max_sym_raw) + 1;
+    size_t pos = 0;
+    while (pos < target) {
+        const uint64_t total_bits = static_cast<uint64_t>(bs.end - bs.base) * 8ULL;
+        const uint64_t rem_bits = (bs.bit_pos <= total_bits) ? (total_bits - bs.bit_pos) : 0ULL;
+        const uint32_t peek_bits = static_cast<uint32_t>(rem_bits < 7ULL ? rem_bits : 7ULL);
+        uint64_t peek_val = 0;
+        Z3BitStreamState saved = bs;
+        if (!ReadZ3Bits(saved, peek_bits, peek_val)) {
+            return false;
+        }
+        const uint32_t entry = meta_table[peek_val & 0x7fULL];
+        const uint32_t codelen = (entry >> 6) & 0x0fU;
+        const uint32_t extra_bits = (entry >> 10) & 0x0fU;
+        const uint32_t run_base = (entry >> 16) & 0xffU;
+        const uint8_t value = static_cast<uint8_t>(entry >> 24);
+        if (codelen == 0 || codelen > rem_bits) {
+            return false;
+        }
+        uint64_t dummy = 0;
+        if (!ReadZ3Bits(bs, codelen, dummy)) {
+            return false;
+        }
+        uint64_t extra = 0;
+        if (extra_bits > 0 && !ReadZ3Bits(bs, extra_bits, extra)) {
+            return false;
+        }
+        const size_t run_len = static_cast<size_t>(run_base) + static_cast<size_t>(extra);
+        const size_t write_end = (pos + run_len < out_lengths.size()) ? (pos + run_len) : out_lengths.size();
+        for (; pos < write_end; ++pos) {
+            out_lengths[pos] = value;
+        }
+        if (pos == out_lengths.size() && pos < target) {
+            return false;
+        }
+    }
+
+    out_max_sym = static_cast<int32_t>(max_sym_raw);
+    return true;
+}
 
 // Safely executes one z3 sequence: copies `lit_len` literals, then copies
 // `match_len` bytes from `dst_pos - match_offset` with overlapping RLE semantics.

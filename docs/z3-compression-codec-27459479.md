@@ -172,8 +172,28 @@ In two call sites referencing the `CCompressZ3::CompressFrame(), ...\src\tier0\k
   - `ll_code = (c / 12) & 3` (`0..2` inline literal length, `3` = pop extra litlen)
   - `ml_code = c % 12` (`0..10` &rarr; `matchlen = ml_code + 3`, `11` = pop extra matchlen)
 
+### Entropy Decoding Pipeline (`FUN_180275240` & Helpers, `tier0.dll`)
+
+Directly verified from Ghidra decompilation/disassembly in `/2026-12-16_27459479/tier0.dll`:
+
+- **2-bit Per-Table Entropy Mode (`FUN_180275240` @ `0x180275240`):**
+  - `0` (**Encoded**): reads a 1-bit selector to choose between:
+    - `selector == 0` &rarr; `FUN_18027d7d0` (`0x18027d7d0`): canonical meta-Huffman run-length code-length decoder. Reads 8-bit `max_symbol` (`< alphabet_size`), 18 (`0x12`) 3-bit meta code lengths, builds a 7-bit (128-entry) lookup table via the 11-bit bit-reversal table (`0x1803f9400`) where symbols `0..15` are literal lengths, `16` is a zero-run of `3..10` (`base=3, extra=3`), and `17` is a zero-run of `11..138` (`base=11, extra=7`).
+    - `selector == 1` &rarr; `FUN_18027d310` (`0x18027d310`): compact bitmap code-length decoder. For `alphabet_size == 256`, reads 4-bit `min_len`, 3-bit `delta_bits` (`< 5`), 32-bit `group_mask`, per-group 8-bit sub-masks, and `nnz * delta_bits` deltas (scattered via `PSHUFB` masks at `0x1803fa400`). For `alphabet_size != 256`, reads 8-bit `max_symbol`, 4-bit `min_len`, 3-bit `delta_bits` (`< 5`), `(max_symbol + 1)`-bit present mask, and `nnz * delta_bits` deltas.
+    - Both paths validate the length vector via `FUN_18027ad60` (`0x18027ad60`): at least 2 non-zero symbols, max code length `<= 11`, and exact Kraft sum `sum(1 << (11 - len)) == 0x800` (`2048`).
+    - Dispatches table construction by alphabet size: `<= 64` &rarr; `0x18022daf0`, `<= 128` &rarr; `0x18022dd60`, `> 128` &rarr; `0x18022e180`.
+  - `1` (**RLE**): reads `ceil(log2(alphabet_size))` bits for a single symbol stored in `[RBX + 0x400b + table_idx]`.
+  - `2` (**Repeat**): reuses previous/dictionary table when bit is set in `[RBX + 0x4009]` and valid bit is set in `[RBX + 0x4008]`.
+  - `3` (**Flat**): requires `alphabet_size == 256`; builds an 11-bit (2048-entry) uniform 8-bit Huffman lookup table from `0x1803f9400` (`(bitrev11[i] & 0xfff8) << 5 | 8`, repeated 8x across `[0..2048)`).
+- **11-bit Lookup Table Entry Layout (`uint16_t[2048]`, `0x1000` B per table):** low byte `entry & 0xff` = `codelen` (`1..11`), high byte `entry >> 8` = `symbol` (`0..255`).
+- **`0x1803f9400` Identification:** Verified to be a standard **11-bit bit-reversal table** (`uint16_t kBitRev11[2048]`, first 8 entries: `0x0000, 0x0400, 0x0200, 0x0600, 0x0100, 0x0500, 0x0300, 0x0700`).
+
 ### New PE Sections
 - **`z3text`** (`0x1803e5000 - 0x1803eabff`, `0x5c00` B): 16 hand-written SIMD/BMI2 assembly kernels (8 multi-stream bitstream decoders + 4 AVX2 block decoders + 4 baseline SSE/SSSE3 block decoders) plus trailing stub at `0x1803eab50`.
 - **`z3const`** (`0x180519000 - 0x18051c3ff`, `0x3400` B): `PSHUFB` permutation/compaction masks, 5-slot repeat-offset LRU rotation tables, and 4-byte lane right-shift insertion masks.
+
+### Clean-Room Verification
+- Implemented in [`../game/tier0/z3_codec.hpp`](../game/tier0/z3_codec.hpp): `Z3BitRev11`, `BuildZ3FlatHuffmanTable`, `ValidateZ3CodeLengths`, `BuildZ3HuffmanTable`, `DecodeZ3CodeLengthsBitmap`, `DecodeZ3CodeLengthsHuffman`.
+- Unit tests in [`../tests/test_z3_codec.cpp`](../tests/test_z3_codec.cpp) pass under MSVC x64 (`/O2 /std:c++20 /EHsc /W4 /WX`), including both real embedded `Z3D2` dictionaries in `materialsystem2.dll`.
 
 > See also: [`z3-kv3-integration-27459479.md`](./z3-kv3-integration-27459479.md) for KV3 v5 encoding GUID & threshold details.
