@@ -514,14 +514,21 @@ def parse_kv3_v5(data: bytes) -> tuple[Any, dict[str, int]]:
     p2 += c_obj * 4
     buf2_b1 = b2[p2:p2 + c2_b1]
     p2 += c2_b1
-    p2 = (p2 + 1) & ~1
-    p2 += c2_b2 * 2
-    p2 = (p2 + 3) & ~3
-    buf2_b4 = b2[p2:p2 + c2_b4 * 4]
-    p2 += c2_b4 * 4
-    p2 = (p2 + 7) & ~7
-    buf2_b8 = b2[p2:p2 + c2_b8 * 8]
-    p2 += c2_b8 * 8
+    if c2_b2:
+        p2 = (p2 + 1) & ~1
+        p2 += c2_b2 * 2
+    if c2_b4:
+        p2 = (p2 + 3) & ~3
+        buf2_b4 = b2[p2:p2 + c2_b4 * 4]
+        p2 += c2_b4 * 4
+    else:
+        buf2_b4 = b""
+    if c2_b8:
+        p2 = (p2 + 7) & ~7
+        buf2_b8 = b2[p2:p2 + c2_b8 * 8]
+        p2 += c2_b8 * 8
+    else:
+        buf2_b8 = b""
     types_buf = b2[p2:p2 + c_types]
     p2 += c_types
     trailer = struct.unpack_from("<I", b2, p2)[0]
