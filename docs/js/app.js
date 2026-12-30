@@ -5,7 +5,7 @@
 (() => {
   'use strict';
 
-  const TABS = ['docs', 'diff', 'binaries', 'signatures', 'convars', 'tools', 'api'];
+  const TABS = ['docs', 'diff', 'binaries', 'signatures', 'schemas', 'convars', 'tools', 'api'];
   const PAGE_SIZE = 40;
   const BASE_URL = 'https://hanzkii.github.io/cs2-reverse/docs/';
 
@@ -35,6 +35,10 @@
     convars: null,
     cvarCategory: 'all',
     cvarPage: 0,
+    schemas: null,
+    schemaMode: 'curated',
+    schemaBin: 'all',
+    schemaPage: 0,
     simulators: null,
     simCategory: 'all',
     diff: null,
@@ -234,6 +238,7 @@
     if (tab === 'convars') loadConvars();
     if (tab === 'tools') renderTools();
     if (tab === 'signatures') loadSignatures();
+    if (tab === 'schemas') loadSchemas();
     if (tab === 'api') loadApiTab();
   }
 
@@ -515,6 +520,121 @@
         <pre><code id="${cid}">${esc(s.code || '')}</code></pre>
       </div>`;
     $('detailModal').classList.add('open');
+  }
+
+  // ---------- Schemas ----------
+  async function loadSchemas() {
+    const wrap = $('schemasContainer');
+    if (!wrap) return;
+    if (!state.schemas) {
+      wrap.innerHTML = `<div class="loading-box"><div class="spinner"></div><span>Loading SchemaSystem offsets (0.65 MB)...</span></div>`;
+      try {
+        state.schemas = await fetchJson('api/v1/schemas.json');
+      } catch (e) {
+        wrap.innerHTML = `<div class="loading-box" style="color:var(--rose);">Failed to load schemas.json (${esc(e.message)})</div>`;
+        return;
+      }
+      const allMap = state.schemas.all_classes_summary || {};
+      const bins = ['all', ...new Set(Object.values(allMap).map((v) => v.module || 'unknown'))].sort();
+      const sel = $('schemaBin');
+      if (sel) {
+        sel.innerHTML = bins.map((b) => `<option value="${esc(b)}">${esc(b === 'all' ? 'All Binaries' : b)}</option>`).join('');
+      }
+    }
+    renderSchemas();
+  }
+
+  function renderSchemas() {
+    const wrap = $('schemasContainer');
+    if (!wrap || !state.schemas) return;
+    const q = ($('schemaSearch')?.value || '').trim().toLowerCase();
+
+    if (state.schemaMode === 'curated') {
+      const curated = Object.entries(state.schemas.curated_classes || {});
+      const filtered = curated.filter(([cls, info]) => {
+        if (state.schemaBin !== 'all' && info.binary !== state.schemaBin) return false;
+        if (!q) return true;
+        if (`${cls} ${info.binary} ${info.base || ''} ${info.size_hex || ''}`.toLowerCase().includes(q)) return true;
+        return (info.fields || []).some((f) => `${f.name} ${f.type} ${f.offset_hex}`.toLowerCase().includes(q));
+      });
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="loading-box">No matching curated schema classes</div>`;
+        return;
+      }
+      wrap.innerHTML = `<div style="display:grid;gap:14px;">` + filtered.map(([cls, info]) => {
+        const fields = (info.fields || []).filter((f) => {
+          if (!q || `${cls} ${info.binary} ${info.base || ''}`.toLowerCase().includes(q)) return true;
+          return `${f.name} ${f.type} ${f.offset_hex}`.toLowerCase().includes(q);
+        });
+        const shown = fields.slice(0, 80);
+        return `
+          <div class="card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                  <span class="mono" style="font-size:1.02rem;font-weight:700;color:#fff;">${esc(cls)}</span>
+                  <span class="pill amber">${esc(info.binary)}</span>
+                  <span class="pill">${esc(info.size_hex || '')} (${esc(info.size)} B)</span>
+                  ${info.base ? `<span class="mono" style="font-size:0.74rem;color:var(--text-3);">: ${esc(info.base)}</span>` : ''}
+                </div>
+              </div>
+              <button class="btn sm" data-copy-schema="${esc(cls)}">Copy JSON</button>
+            </div>
+            <div class="table-wrap" style="margin:0;">
+              <table class="data-table">
+                <thead><tr><th>Offset</th><th>Field</th><th>Type</th><th></th></tr></thead>
+                <tbody>
+                  ${shown.map((f) => `
+                    <tr>
+                      <td class="mono-cell" style="color:var(--amber);white-space:nowrap;">${esc(f.offset_hex)}</td>
+                      <td class="mono-cell" style="color:#fff;">${esc(f.name)}</td>
+                      <td class="mono-cell" style="color:var(--sky);">${esc(f.type)}</td>
+                      <td style="text-align:right;white-space:nowrap;"><button class="btn sm" data-copy-text="${esc(f.offset_hex)}">Copy</button></td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+            ${fields.length > shown.length ? `<div class="mono" style="font-size:0.74rem;color:var(--text-3);">Showing first ${shown.length} of ${fields.length} fields — download schemas.json for the full layout.</div>` : ''}
+          </div>`;
+      }).join('') + `</div>`;
+      return;
+    }
+
+    // All 2,283 classes summary (paginated 40 rows/page)
+    const entries = Object.entries(state.schemas.all_classes_summary || {});
+    const filtered = entries.filter(([cls, info]) => {
+      if (state.schemaBin !== 'all' && info.module !== state.schemaBin) return false;
+      if (!q) return true;
+      return `${cls} ${info.module} ${info.base || ''} ${info.size_hex || ''}`.toLowerCase().includes(q);
+    });
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    state.schemaPage = Math.min(state.schemaPage, totalPages - 1);
+    const slice = filtered.slice(state.schemaPage * PAGE_SIZE, (state.schemaPage + 1) * PAGE_SIZE);
+    wrap.innerHTML = `
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Class</th><th>Module</th><th>Base</th><th>Size</th><th>Fields</th></tr></thead>
+          <tbody>
+            ${slice.map(([cls, info]) => `
+              <tr>
+                <td class="mono-cell" style="color:#fff;">${esc(cls)}</td>
+                <td class="mono-cell" style="color:var(--amber);">${esc(info.module)}</td>
+                <td class="mono-cell">${esc(info.base || '-')}</td>
+                <td class="mono-cell" style="color:var(--sky);">${esc(info.size_hex || info.size)}</td>
+                <td class="mono-cell">${esc(info.field_count ?? 0)}</td>
+              </tr>`).join('') || `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-3);">No matching classes</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span>${filtered.length.toLocaleString()} classes &middot; Page ${state.schemaPage + 1} / ${totalPages}</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn sm" id="schemaPrev" ${state.schemaPage === 0 ? 'disabled' : ''}>Prev</button>
+          <button class="btn sm" id="schemaNext" ${state.schemaPage >= totalPages - 1 ? 'disabled' : ''}>Next</button>
+        </div>
+      </div>`;
+    $('schemaPrev')?.addEventListener('click', () => { if (state.schemaPage > 0) { state.schemaPage--; renderSchemas(); } });
+    $('schemaNext')?.addEventListener('click', () => { state.schemaPage++; renderSchemas(); });
   }
 
   // ---------- ConVars ----------
@@ -865,6 +985,16 @@ python tools/generate_portal_data.py`;
     $('binSearch')?.addEventListener('input', loadBinaries);
     $('simSearch')?.addEventListener('input', loadSimulators);
     $('cvarSearch')?.addEventListener('input', () => { state.cvarPage = 0; renderConvarsPage(); });
+    $('schemaSearch')?.addEventListener('input', () => { state.schemaPage = 0; renderSchemas(); });
+    $('schemaBin')?.addEventListener('change', (e) => { state.schemaBin = e.target.value; state.schemaPage = 0; renderSchemas(); });
+    document.querySelectorAll('[data-schema-mode]').forEach((b) => {
+      b.onclick = () => {
+        state.schemaMode = b.dataset.schemaMode;
+        state.schemaPage = 0;
+        document.querySelectorAll('[data-schema-mode]').forEach((x) => x.classList.toggle('active', x.dataset.schemaMode === state.schemaMode));
+        renderSchemas();
+      };
+    });
     $('cvarPrev')?.addEventListener('click', () => { if (state.cvarPage > 0) { state.cvarPage--; renderConvarsPage(); } });
     $('cvarNext')?.addEventListener('click', () => { state.cvarPage++; renderConvarsPage(); });
 
@@ -897,6 +1027,11 @@ python tools/generate_portal_data.py`;
     });
 
     document.body.addEventListener('click', (e) => {
+      const copySchema = e.target.closest?.('[data-copy-schema]')?.dataset.copySchema;
+      if (copySchema && state.schemas?.curated_classes?.[copySchema]) {
+        copyText(JSON.stringify(state.schemas.curated_classes[copySchema], null, 2), `${copySchema} JSON copied`);
+        return;
+      }
       const copyId = e.target.closest?.('[data-copy-id]')?.dataset.copyId;
       if (copyId) { copyText($(copyId)?.textContent || '', 'Code copied'); return; }
       const copyRaw = e.target.closest?.('[data-copy-text]')?.dataset.copyText;

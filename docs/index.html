@@ -25,6 +25,7 @@
       <button class="nav-tab" data-tab="diff">Patch Diff</button>
       <button class="nav-tab" data-tab="binaries">Binaries</button>
       <button class="nav-tab" data-tab="signatures">Signatures</button>
+      <button class="nav-tab" data-tab="schemas">Schemas</button>
       <button class="nav-tab" data-tab="convars">ConVars</button>
       <button class="nav-tab" data-tab="tools">Tools</button>
       <button class="nav-tab" data-tab="api">AI &amp; API</button>
@@ -118,6 +119,28 @@
           </div>
         </div>
         <div id="sigContainer"></div>
+      </div>
+    </section>
+
+    <!-- SCHEMAS -->
+    <section id="panel-schemas" class="view-panel">
+      <div class="container">
+        <div class="page-head">
+          <div>
+            <h1>SchemaSystem Offsets</h1>
+            <p>Class layouts, inheritance, and field byte offsets from CS2 Build 27459479.</p>
+          </div>
+          <a href="api/v1/schemas.json" download="schemas.json" class="btn primary">Download JSON</a>
+        </div>
+        <div class="chips" style="margin-bottom:14px;">
+          <button class="chip active" data-schema-mode="curated">Curated (48)</button>
+          <button class="chip" data-schema-mode="all">All Classes (2,283)</button>
+        </div>
+        <div class="toolbar">
+          <input id="schemaSearch" class="input" placeholder="Search class name, field, binary, or offset (e.g. m_iHealth, 0x0330)..." autocomplete="off" />
+          <select id="schemaBin" class="select"><option value="all">All Binaries</option></select>
+        </div>
+        <div id="schemasContainer"></div>
       </div>
     </section>
 
